@@ -12,7 +12,19 @@ Rennen.Zeichner = function (leinwand, strecke) {
   this.ctx = leinwand.getContext('2d');
   this.strecke = strecke;
   this.daten = strecke.daten;
-  this.objekte = Rennen.Objekte.erzeuge(strecke.daten.objekte);
+  var alle = {}, name, d = strecke.daten;
+  for (name in d.objekte) alle[name] = d.objekte[name];
+  for (name in d.hindernisse.arten) alle[name] = d.hindernisse.arten[name];
+  alle.stern = d.sterne.art;
+  this.objekte = Rennen.Objekte.erzeuge(alle);
+  // Gegnerautos: je Farbe ein Bild, normal und mit Bremslicht
+  this.autoBilder = [];
+  var f, F = Rennen.Gegner.FARBEN;
+  for (f = 0; f < F.length; f++)
+    this.autoBilder.push([Rennen.Objekte.autoBild(F[f], false), Rennen.Objekte.autoBild(F[f], true)]);
+  this.eimer = [];
+  for (f = 0; f < Rennen.Technik.sichtweite; f++) this.eimer.push([]);
+  this.turboRand = null;
   this.breite = 0;
   this.hoehe = 0;
   this.ebenen = [];
@@ -26,6 +38,11 @@ Rennen.Zeichner.prototype.groesse = function (breite, hoehe) {
   this.leinwand.width = breite;
   this.leinwand.height = hoehe;
   this.baueHintergrund();
+  // Turbo: farbiger Rand
+  var g = this.ctx.createRadialGradient(breite / 2, hoehe / 2, hoehe * 0.35, breite / 2, hoehe / 2, breite * 0.62);
+  g.addColorStop(0, 'rgba(90,210,255,0)');
+  g.addColorStop(1, 'rgba(90,210,255,0.55)');
+  this.turboRand = g;
 };
 
 // ---------------------------------------------------------------------------
@@ -209,9 +226,12 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
 // Ein ganzes Bild
 // ---------------------------------------------------------------------------
 
-Rennen.Zeichner.prototype.zeichne = function (z) {
+Rennen.Zeichner.PALETTE_SPIELER = { oben: '#f0494f', unten: '#c42a31', dach: '#d3323a' };
+
+Rennen.Zeichner.prototype.zeichne = function (z, r) {
   var ctx = this.ctx, B = this.breite, H = this.hoehe;
   var T = Rennen.Technik, W = Rennen.Werkzeug, S = this.strecke, teile = S.teile;
+  var tiefe = T.kameraTiefe * (1 - 0.14 * z.turboAnteil);     // Turbo: weiterer Blickwinkel
   var basis = Rennen.Strecke.finde(S, z.position);
   var basisAnteil = W.restAnteil(z.position, T.segmentLaenge);
   var autoTeil = Rennen.Strecke.finde(S, z.position + T.autoZ);
@@ -231,13 +251,13 @@ Rennen.Zeichner.prototype.zeichne = function (z) {
     t.hinten = maxY;   // alles unterhalb dieser Linie ist schon von naeheren Teilstuecken verdeckt
 
     var kz = z.position - (t.schleife ? S.laenge : 0);
-    W.projiziere(t.p1, (z.x * T.strassenBreite) - x, autoY + T.kameraHoehe, kz, T.kameraTiefe, B, H, T.strassenBreite);
-    W.projiziere(t.p2, (z.x * T.strassenBreite) - x - dx, autoY + T.kameraHoehe, kz, T.kameraTiefe, B, H, T.strassenBreite);
+    W.projiziere(t.p1, (z.x * T.strassenBreite) - x, autoY + T.kameraHoehe, kz, tiefe, B, H, T.strassenBreite);
+    W.projiziere(t.p2, (z.x * T.strassenBreite) - x - dx, autoY + T.kameraHoehe, kz, tiefe, B, H, T.strassenBreite);
 
     x += dx;
     dx += t.kurve;
 
-    if (t.p1.kamera.z <= T.kameraTiefe ||       // hinter uns
+    if (t.p1.kamera.z <= tiefe ||               // hinter uns
         t.p2.schirm.y >= t.p1.schirm.y ||       // von hinten gesehen
         t.p2.schirm.y >= maxY)                  // hinter einer Kuppe
       continue;
@@ -247,14 +267,32 @@ Rennen.Zeichner.prototype.zeichne = function (z) {
     maxY = t.p1.schirm.y;
   }
 
-  // Randobjekte und Auto, von hinten nach vorne
+  // Gegner nach Teilstueck sortieren
+  var eimer = this.eimer, g, relZ, rel, pos;
+  for (n = 0; n < eimer.length; n++) eimer[n].length = 0;
+  if (r) {
+    for (i = 0; i < r.gegner.length; i++) {
+      g = r.gegner[i];
+      pos = W.schleife(r.strecke.ziellinie * S.segLaenge, g.weg, S.laenge);
+      relZ = W.schleife(pos, -z.position, S.laenge);
+      rel = (z.position % T.segmentLaenge) + relZ;
+      n = Math.floor(rel / T.segmentLaenge);
+      if (n >= 1 && n < T.sichtweite) {
+        g.zeichenAnteil = (rel % T.segmentLaenge) / T.segmentLaenge;
+        eimer[n].push(g);
+      }
+    }
+  }
+
+  var zeit = z.zeitGesamt, lift, wippen;
+  // Randobjekte, Hindernisse, Sterne, Autos, von hinten nach vorne
   for (n = T.sichtweite - 1; n > 0; n--) {
     t = teile[(basis.index + n) % teile.length];
-    if (t.p1.kamera.z > T.kameraTiefe) {
+    if (t.p1.kamera.z > tiefe) {
+      s = t.p1.schirm.scale;
       for (i = 0; i < t.objekte.length; i++) {
         o = t.objekte[i];
         typ = this.objekte[o.name];
-        s = t.p1.schirm.scale;
         dw = typ.breite * s * T.strassenBreite * B / 2;
         if (dw < 2) continue;
         dh = dw * typ.verhaeltnis;
@@ -271,35 +309,115 @@ Rennen.Zeichner.prototype.zeichne = function (z) {
                       bx, by, dw, dh - clipH);
         if (alpha < 1) ctx.globalAlpha = 1;
       }
+      // Hindernisse
+      for (i = 0; i < t.hindernisse.length; i++) {
+        o = t.hindernisse[i];
+        typ = this.objekte[o.name];
+        dw = typ.breite * s * T.strassenBreite * B / 2;
+        if (dw < 2) continue;
+        dh = dw * typ.verhaeltnis;
+        sx = t.p1.schirm.x + (s * o.x * T.strassenBreite * B / 2);
+        sy = t.p1.schirm.y;
+        bx = sx - dw / 2;
+        if (bx > B || bx + dw < 0) continue;
+        clipH = Math.max(0, sy - t.hinten);
+        if (clipH >= dh) continue;
+        alpha = Math.min(1, t.nebel * 2.2);
+        if (alpha < 1) ctx.globalAlpha = alpha;
+        ctx.drawImage(typ.bild, 0, 0, typ.bild.width, typ.bild.height * (1 - clipH / dh),
+                      bx, sy - dh, dw, dh - clipH);
+        if (alpha < 1) ctx.globalAlpha = 1;
+      }
+      // Sterne (schweben, wippen und glaenzen leicht)
+      for (i = 0; i < t.sterne.length; i++) {
+        o = t.sterne[i];
+        if (z.sterneGeholt[o.id]) continue;
+        typ = this.objekte.stern;
+        wippen = Math.sin(zeit * 4 + o.id * 0.9);
+        dw = typ.breite * s * T.strassenBreite * B / 2 * (1 + 0.08 * wippen);
+        if (dw < 2) continue;
+        dh = dw;
+        lift = (0.10 + 0.025 * wippen) * s * T.strassenBreite * B / 2;
+        sx = t.p1.schirm.x + (s * o.x * T.strassenBreite * B / 2);
+        sy = t.p1.schirm.y - lift;
+        bx = sx - dw / 2;
+        if (bx > B || bx + dw < 0) continue;
+        clipH = Math.max(0, t.p1.schirm.y - t.hinten);
+        if (clipH >= dh + lift) continue;
+        alpha = Math.min(1, t.nebel * 2.2);
+        if (alpha < 1) ctx.globalAlpha = alpha;
+        ctx.drawImage(typ.bild, bx, sy - dh, dw, dh);
+        if (alpha < 1) ctx.globalAlpha = 1;
+      }
+      // Gegnerautos
+      for (i = 0; i < eimer[n].length; i++) this.zeichneGegner(eimer[n][i], t, tiefe);
     }
-    if (t === autoTeil) this.zeichneAuto(z, autoTeil, autoAnteil);
+    if (t === autoTeil) this.zeichneAuto(z, autoTeil, autoAnteil, tiefe);
   }
+
+  if (z.turboAnteil > 0.03) this.zeichneTurboRand(z);
 };
 
 // ---------------------------------------------------------------------------
-// Das Auto von hinten (selbst gezeichnet, glatte Formen)
+// Gegnerauto (fertiges Bild, skaliert)
+// ---------------------------------------------------------------------------
+
+Rennen.Zeichner.prototype.zeichneGegner = function (g, t, tiefe) {
+  var ctx = this.ctx, B = this.breite, H = this.hoehe, T = Rennen.Technik, W = Rennen.Werkzeug;
+  var f = g.zeichenAnteil;
+  var s = W.mische(t.p1.schirm.scale, t.p2.schirm.scale, f);
+  var sx = W.mische(t.p1.schirm.x, t.p2.schirm.x, f) + s * g.x * T.strassenBreite * B / 2;
+  var sy = W.mische(t.p1.schirm.y, t.p2.schirm.y, f);
+  var einheit = T.autoBreite * s * T.strassenBreite * B / 2 / 100;     // Pixel je Zeicheneinheit
+  if (einheit * 100 < 3) return;
+  var angehoben = H * 0.03 * (s / (tiefe / T.autoZ));
+  var fuss = sy - angehoben;
+  var bild = this.autoBilder[g.farbe][g.bremst ? 1 : 0];
+  var bw = 128 * einheit, bh = 105 * einheit;
+  var alpha = Math.min(1, t.nebel * 2.2);
+  if (g.unverwundbar > 0 && g.schleudern <= 0 && Math.floor(g.unverwundbar * 10) % 2 === 0) alpha *= 0.55;
+  if (alpha < 1) ctx.globalAlpha = alpha;
+  var wink = g.drehung;
+  var unten = fuss + 5 * einheit;
+  var clipH = Math.max(0, unten - t.hinten);
+  if (g.rutschen > 0) wink += Math.sin(g.rutschen * 28) * 0.07;
+  // Schatten
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(sx, fuss - 2 * einheit, 62 * einheit, 9 * einheit, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (wink !== 0) {
+    ctx.save();
+    ctx.translate(sx, fuss - 35 * einheit);
+    ctx.rotate(wink);
+    ctx.drawImage(bild, -bw / 2, -(bh - 5 * einheit - 35 * einheit), bw, bh);
+    ctx.restore();
+  } else if (clipH < bh) {
+    ctx.drawImage(bild, 0, 0, bild.width, bild.height * (1 - clipH / bh), sx - bw / 2, unten - bh, bw, bh - clipH);
+  }
+  if (alpha < 1) ctx.globalAlpha = 1;
+};
+
+// ---------------------------------------------------------------------------
+// Das Auto des Spielers von hinten (selbst gezeichnet, glatte Formen)
 // ---------------------------------------------------------------------------
 
 Rennen.Zeichner.prototype.rundRechteck = function (x, y, w, h, r) {
-  var ctx = this.ctx;
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+  Rennen.Objekte.rundRechteck(this.ctx, x, y, w, h, r);
 };
 
-Rennen.Zeichner.prototype.zeichneAuto = function (z, teil, anteil) {
+Rennen.Zeichner.prototype.zeichneAuto = function (z, teil, anteil, tiefe) {
   var ctx = this.ctx, B = this.breite, H = this.hoehe, T = Rennen.Technik, W = Rennen.Werkzeug;
-  var s = T.kameraTiefe / T.autoZ;
-  var breitePx = 0.30 * s * T.strassenBreite * B / 2;     // Auto ist 0,3 halbe Strassen breit
+  var s = tiefe / T.autoZ;
+  var breitePx = T.autoBreite * s * T.strassenBreite * B / 2;     // Auto: 21 Prozent der Bildbreite
   var u = breitePx / 100;
   var kamY = W.mische(teil.p1.kamera.y, teil.p2.kamera.y, anteil);
   var fuss = (H / 2) - (s * kamY * H / 2) - H * 0.03;   // etwas angehoben, damit die Raeder nicht abgeschnitten sind
   var lehnen = z.lenkung * Math.min(1, z.tempo / (T.hoechstTempo * 0.5));
   var wackeln = z.nebenStrasse ? Math.sin(z.zeitGesamt * 45) * 0.03 * Math.min(1, z.tempo / (T.hoechstTempo * 0.3)) : 0;
+  if (z.rutschen > 0) wackeln += Math.sin(z.rutschen * 28) * 0.07;
+  var blinkt = z.unverwundbar > 0 && z.schleudern <= 0 && Math.floor(z.unverwundbar * 10) % 2 === 0;
+  var vs = -lehnen * 4;
 
   ctx.save();
   ctx.translate(B / 2, fuss);
@@ -311,70 +429,56 @@ Rennen.Zeichner.prototype.zeichneAuto = function (z, teil, anteil) {
   ctx.ellipse(0, -2, 62, 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  if (z.drehung !== 0) { ctx.translate(0, -35); ctx.rotate(z.drehung); ctx.translate(0, 35); }
   ctx.rotate(lehnen * 0.045 + wackeln);
+  if (blinkt) ctx.globalAlpha = 0.5;
 
-  // Raeder
-  ctx.fillStyle = '#1f1f24';
-  this.rundRechteck(-57, -32, 15, 32, 6); ctx.fill();
-  this.rundRechteck(42, -32, 15, 32, 6); ctx.fill();
+  Rennen.Objekte.auto(ctx, Rennen.Zeichner.PALETTE_SPIELER, z.bremst, vs);
 
-  // Karosserie unten
-  var g = ctx.createLinearGradient(0, -48, 0, -8);
-  g.addColorStop(0, '#f0494f');
-  g.addColorStop(1, '#c42a31');
-  ctx.fillStyle = g;
-  this.rundRechteck(-50, -48, 100, 40, 11); ctx.fill();
-
-  // Fahrerhaus (verschiebt sich beim Lenken etwas gegen die Karosserie)
-  var vs = -lehnen * 4;
-  ctx.fillStyle = '#d3323a';
-  ctx.beginPath();
-  ctx.moveTo(-38 + vs * 0.4, -44);
-  ctx.lineTo(38 + vs * 0.4, -44);
-  ctx.lineTo(27 + vs, -74);
-  ctx.lineTo(-27 + vs, -74);
-  ctx.closePath();
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#d3323a';
-  ctx.lineWidth = 6;
-  ctx.stroke();
-  ctx.fill();
-  // Heckscheibe
-  var gs = ctx.createLinearGradient(0, -70, 0, -48);
-  gs.addColorStop(0, '#b9dcef');
-  gs.addColorStop(1, '#6fa6c9');
-  ctx.fillStyle = gs;
-  ctx.beginPath();
-  ctx.moveTo(-31 + vs * 0.4, -47);
-  ctx.lineTo(31 + vs * 0.4, -47);
-  ctx.lineTo(22 + vs, -69);
-  ctx.lineTo(-22 + vs, -69);
-  ctx.closePath();
-  ctx.fill();
-
-  // Heckfluegel
-  ctx.fillStyle = '#2a2a31';
-  this.rundRechteck(-46 + vs, -84, 92, 7, 3.5); ctx.fill();
-  ctx.fillRect(-30 + vs * 0.8, -78, 5, 9);
-  ctx.fillRect(25 + vs * 0.8, -78, 5, 9);
-
-  // Ruecklichter (heller beim Bremsen)
-  if (z.bremst) {
-    ctx.fillStyle = 'rgba(255,70,60,0.35)';
-    this.rundRechteck(-54, -46, 32, 18, 8); ctx.fill();
-    this.rundRechteck(22, -46, 32, 18, 8); ctx.fill();
-    ctx.fillStyle = '#ff6a5e';
-  } else {
-    ctx.fillStyle = '#a3131b';
+  // Turbo: Flammen am Heck
+  if (z.turboAnteil > 0.05) {
+    var k, fx, len, flackern = z.zeitGesamt * 50;
+    ctx.globalAlpha = Math.min(1, z.turboAnteil * 1.2);
+    for (k = -1; k <= 1; k += 2) {
+      fx = k * 30;
+      len = 34 + 10 * Math.sin(flackern + k) + 6 * Math.sin(flackern * 1.7);
+      ctx.fillStyle = '#ff8a1c';
+      ctx.beginPath();
+      ctx.moveTo(fx - 10, -14);
+      ctx.quadraticCurveTo(fx - 8, -14 + len * 0.6, fx, -14 + len);
+      ctx.quadraticCurveTo(fx + 8, -14 + len * 0.6, fx + 10, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffe27a';
+      ctx.beginPath();
+      ctx.moveTo(fx - 5, -14);
+      ctx.quadraticCurveTo(fx - 4, -14 + len * 0.35, fx, -14 + len * 0.6);
+      ctx.quadraticCurveTo(fx + 4, -14 + len * 0.35, fx + 5, -14);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
-  this.rundRechteck(-46, -42, 24, 11, 4); ctx.fill();
-  this.rundRechteck(22, -42, 24, 11, 4); ctx.fill();
-
-  // Nummernschild und Stossfaenger
-  ctx.fillStyle = '#f6f6f6';
-  this.rundRechteck(-13, -34, 26, 11, 3); ctx.fill();
-  ctx.fillStyle = '#2a2a31';
-  this.rundRechteck(-52, -17, 104, 11, 5); ctx.fill();
-
   ctx.restore();
+};
+
+// Turbo: leuchtender Rand und Streifen, die von der Mitte nach aussen laufen
+Rennen.Zeichner.prototype.zeichneTurboRand = function (z) {
+  var ctx = this.ctx, B = this.breite, H = this.hoehe, a = z.turboAnteil, i, w, ph, ang, r1, r2, R = Math.sqrt(B * B + H * H) / 2;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = this.turboRand;
+  ctx.fillRect(0, 0, B, H);
+  ctx.lineCap = 'round';
+  for (i = 0; i < 24; i++) {
+    ph = (z.zeitGesamt * 2.2 + i * 0.381) % 1;
+    ang = i * 2.399963;               // verteilt die Streifen gleichmaessig rundherum
+    r1 = R * (0.42 + 0.58 * ph);
+    r2 = R * (0.50 + 0.80 * ph);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - ph * 0.5)).toFixed(2) + ')';
+    ctx.lineWidth = 2 + 6 * ph;
+    ctx.beginPath();
+    ctx.moveTo(B / 2 + Math.cos(ang) * r1 * 1.25, H * 0.5 + Math.sin(ang) * r1 * 0.9);
+    ctx.lineTo(B / 2 + Math.cos(ang) * r2 * 1.25, H * 0.5 + Math.sin(ang) * r2 * 0.9);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 };

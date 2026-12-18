@@ -47,8 +47,52 @@ Rennen.Daten.sommer = {
     [45, 75, 45, 0, 0, 'Ausrollen zur Zielgeraden']
   ],
 
-  // Wo die Ziellinie liegt (Nummer des Teilstuecks von Streckenbeginn).
-  ziellinie: 14,
+  // Wo die Ziellinie liegt (Nummer des Teilstuecks von Streckenbeginn). Dahinter beginnt das Rennen,
+  // davor steht die Startaufstellung.
+  ziellinie: 60,
+
+  // Hindernisse. Die Zahl je Runde steht in schwierigkeit.js.
+  //   treffer: halbe Breite der Trefferflaeche (in halben Strassenbreiten, die Strasse ist -1 bis 1)
+  //   wirkung: 'hart' (Tempoverlust und Schleudern) oder 'rutschen' (Pfuetze)
+  hindernisse: {
+    arten: {
+      fels:    { art: 'fels',    breite: 0.34, hoehe: 0.27, treffer: 0.14, wirkung: 'hart',
+                 farbe: '#8d8f99', hell: '#b9bcc7', dunkel: '#62646f' },
+      stamm:   { art: 'stamm',   breite: 0.85, hoehe: 0.20, treffer: 0.40, wirkung: 'hart',
+                 farbe: '#9a6236', hell: '#c08650', dunkel: '#6b4122', schnitt: '#e6c48f' },
+      pfuetze: { art: 'pfuetze', breite: 0.62, hoehe: 0.10, treffer: 0.28, wirkung: 'rutschen',
+                 farbe: '#5aa8d6', hell: '#bfe5f7' }
+    },
+    // Ereignisse. gewicht: wie oft im Verhaeltnis zu den anderen.
+    //   einzeln: ein Hindernis in einer Spur; doppelt: zwei Felsen nebeneinander, eine Spur bleibt frei;
+    //   slalom: zwei Felsen kurz hintereinander in verschiedenen Spuren.
+    ereignisse: [
+      { muster: 'einzeln', objekte: ['fels', 'stamm'], gewicht: 5 },
+      { muster: 'einzeln', objekte: ['pfuetze'],        gewicht: 3 },
+      { muster: 'doppelt', objekte: ['fels'],           gewicht: 2 },
+      { muster: 'slalom',  objekte: ['fels', 'stamm'],  gewicht: 1 }
+    ],
+    // Wo nichts stehen darf
+    regeln: {
+      maxKurve: 2.2,        // keine Hindernisse in oder kurz vor engen Kurven
+      kurveUmkreis: 10,     // so viele Teilstuecke davor und danach zaehlen mit
+      sichtVorher: 60,      // so viele Teilstuecke vorher muss man das Hindernis schon sehen koennen (Kuppen)
+      freiNachStart: 40,    // Teilstuecke nach der Ziellinie ohne Hindernisse
+      freiVorStart: 24      // Teilstuecke vor der Ziellinie ohne Hindernisse (Startaufstellung)
+    }
+  },
+
+  // Sterne. Muster werden auf die Strecke verteilt, dazu Reihen neben einem Teil der Hindernisse.
+  sterne: {
+    art: { art: 'stern', breite: 0.16, hoehe: 0.16, treffer: 0.22, farbe: '#ffc928', hell: '#fff0a0', dunkel: '#e8961a' },
+    muster: [
+      { name: 'reihe',    anzahl: 7, abstand: 3, gewicht: 3 },
+      { name: 'bogen',    anzahl: 9, abstand: 3, gewicht: 3 },
+      { name: 'zickzack', anzahl: 8, abstand: 3, gewicht: 2 }
+    ],
+    musterAbstand: 28,          // Teilstuecke zwischen zwei Mustern
+    beiHindernis: 0.2           // Anteil der Hindernisse mit einer Sternreihe in der freien Nachbarspur
+  },
 
   farben: {
     himmelOben: '#4d9de0',

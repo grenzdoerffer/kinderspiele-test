@@ -48,8 +48,9 @@ button { border: none; font-family: inherit; font-size: inherit; font-weight: 70
   color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.45);
   pointer-events: none;
 }
-#runde { font-size: 4vmin; font-weight: 700; min-height: 1.2em; }
-#zeit { font-size: 5vmin; font-weight: 800; font-variant-numeric: tabular-nums; min-height: 1.2em; }
+#platz { font-size: 6vmin; font-weight: 800; min-height: 1.1em; }
+#runde { font-size: 3.6vmin; font-weight: 700; min-height: 1.2em; }
+#zeit { font-size: 4.2vmin; font-weight: 800; font-variant-numeric: tabular-nums; min-height: 1.2em; }
 #meldung {
   position: absolute; left: 0; right: 0; top: 24%;
   text-align: center; color: #fff; font-size: 7vmin; font-weight: 800;
@@ -133,3 +134,47 @@ button.gross:active { transform: scale(0.97); }
   0%, 20% { transform: rotate(0deg); }
   60%, 100% { transform: rotate(-90deg); }
 }
+
+/* Sterne und Turbo */
+#sterne {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 16vmin);
+  right: calc(env(safe-area-inset-right, 0px) + 20px);
+  text-align: right; pointer-events: none;
+  color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+#sterne-punkte { display: flex; gap: 0.8vmin; justify-content: flex-end; }
+#sterne-punkte .punkt {
+  width: 3vmin; height: 3vmin; border-radius: 50%;
+  background: rgba(0,0,0,0.35); border: 0.4vmin solid rgba(255,255,255,0.8);
+}
+#sterne-punkte .punkt.voll { background: #ffc928; border-color: #fff3b0; box-shadow: 0 0 1.4vmin rgba(255,201,40,0.9); }
+#sterne-text { font-size: 3vmin; font-weight: 700; margin-top: 0.8vmin; }
+#sterne.turbo #sterne-text { color: #8fe4ff; font-size: 4.4vmin; font-weight: 800; }
+#sterne.turbo .punkt { background: #8fe4ff; border-color: #fff; box-shadow: 0 0 1.6vmin rgba(120,220,255,0.95); }
+
+/* Countdown */
+#zaehler {
+  position: absolute; left: 0; right: 0; top: 18%;
+  text-align: center; color: #fff; font-size: 24vmin; font-weight: 900; line-height: 1;
+  text-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  pointer-events: none; opacity: 0;
+}
+#zaehler.sichtbar { opacity: 1; animation: aufpoppen 0.9s ease-out; }
+#zaehler.los { color: #8dff9a; }
+@keyframes aufpoppen { 0% { transform: scale(1.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1); } }
+
+/* Zielschirm */
+#zielschirm { display: none; z-index: 5; background: rgba(29, 42, 58, 0.9); }
+#zielschirm h1 { font-size: 13vmin; color: #ffd84d; }
+#zielschirm p { font-size: 5vmin; margin: 0.6vmin 0; }
+.knoepfe { display: flex; gap: 5vmin; margin-top: 5vmin; }
+.knoepfe .gross { margin-top: 0; }
+a.gross {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 38vmin; min-height: 14vmin; padding: 1vmin 6vmin;
+  font-size: 7vmin; font-weight: 700; border-radius: 4vmin;
+  background: #fff; color: #3D5A80; text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.hinweis-rennen { font-weight: 700; color: #ffd84d; }

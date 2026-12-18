@@ -28,11 +28,15 @@ Rennen.Technik = (function () {
   t.beschleunigung = t.hoechstTempo / 5;      // in 5 Sekunden auf Hoechsttempo
   t.bremsen = -t.hoechstTempo;                // Bremse: in 1 Sekunde von 100 auf 0
   t.ausrollen = -t.hoechstTempo / 5;          // ohne Gas und Bremse
-  t.nebenStrasse = -t.hoechstTempo * 0.6;     // zusaetzliche Bremswirkung neben der Strasse
+  t.nebenStrasse = -t.hoechstTempo * 1.0;     // zusaetzliche Bremswirkung neben der Strasse
   t.nebenStrasseMindest = t.hoechstTempo * 0.2; // darunter wird nicht weiter gebremst
   t.lenkTempo = 2.2;       // Seitwaerts pro Sekunde bei Hoechsttempo (1 = halbe Strassenbreite)
   t.lenkWeich = 9;         // wie schnell die Lenkung dem Daumen folgt (je Sekunde)
-  t.fliehkraft = 0.3;
+  t.fliehkraft = 0.3;      // Vorgabe; im Rennen gilt der Wert aus schwierigkeit.js
+  t.lenkMindest = 0.3;     // so viel Lenkwirkung bleibt auch bei kleinem Tempo
+  t.autoBreite = 0.21;     // Auto = 21 Prozent der Bildbreite (in halben Strassenbreiten)
+  t.autoHalb = 0.105;
+  t.autoLaenge = 260;      // Laenge des Autos in Welteinheiten (fuer Zusammenstoesse)
   t.strassenRand = 1.05;   // ab hier zaehlt das Auto als neben der Strasse
   t.seitenGrenze = 1.45;   // weiter hinaus kommt das Auto nicht
   return t;
@@ -40,27 +44,35 @@ Rennen.Technik = (function () {
 
 Rennen.Fahren = {
 
-  neu: function (strecke) {
-    var T = Rennen.Technik;
+  // regeln: Werte aus schwierigkeit.js, startWeg: Weg ab Ziellinie (vor dem Start negativ)
+  neu: function (strecke, regeln, startWeg, startX) {
     var z = {
       strecke: strecke,
+      regeln: regeln,
+      zielZ: strecke.ziellinie * strecke.segLaenge,
+      weg: startWeg,     // Weg des Autos ab der Ziellinie (ueber alle Runden, nicht zurueckgesetzt)
       position: 0,       // Kamera entlang der Strecke
       tempo: 0,
-      x: 0,              // -1 bis 1 ist die Strasse
+      x: startX,         // -1 bis 1 ist die Strasse
       lenkung: 0,        // geglaettete Lenkung, -1 bis 1
+      stoss: 0,          // seitlicher Schub durch Beruehrung
       bremst: false,
       nebenStrasse: false,
-      gefahren: 0,       // Weg in Teilstuecken seit Start (fuer Hintergrund und Test)
+      gefahren: 0,       // Weg in Teilstuecken seit Start (fuer Hintergrund)
       himmel: 0, huegel: [], // Verschiebungen der Hintergrundebenen, 0 bis 1
       zeitGesamt: 0,
-      runde: 0,          // 0 = noch vor der ersten Ziellinie
-      rundenZeit: 0,
-      letzteRunde: 0,
-      rundeFertig: 0,    // zaehlt hoch, wenn eine Runde beendet wurde (fuer die Anzeige)
-      lastRel: null
+      istSpieler: true,
+      // Zusammenstoesse
+      schleudern: 0, schleudernDauer: 1, drehung: 0, drehRichtung: 1,
+      unverwundbar: 0, rutschen: 0, rutschRichtung: 1,
+      // Sterne und Turbo
+      sterne: 0, sterneGesamt: 0, sterneGeholt: new Uint8Array(strecke.sterne ? strecke.sterne.length : 0),
+      turbo: 0, turboAnteil: 0,
+      runde: 1
     };
     var n;
     for (n = 0; n < strecke.daten.horizont.length; n++) z.huegel.push(0);
+    z.position = Rennen.Werkzeug.schleife(z.zielZ - Rennen.Technik.autoZ, z.weg, strecke.laenge);
     return z;
   },
 
@@ -73,29 +85,47 @@ Rennen.Fahren = {
   },
 
   schritt: function (z, eingabe, dt) {
-    var T = Rennen.Technik, W = Rennen.Werkzeug;
+    var T = Rennen.Technik, W = Rennen.Werkzeug, R = z.regeln;
     var strecke = z.strecke;
     var teil = Rennen.Strecke.finde(strecke, z.position + T.autoZ);
-    var tempoAnteil = z.tempo / T.hoechstTempo;
-    var dx = dt * T.lenkTempo * tempoAnteil;
+    var hoechst = T.hoechstTempo;
+    var grenze = hoechst * (z.turbo > 0 ? R.turbo.faktor : 1);
+    var tempoAnteil = z.tempo / hoechst;
     var n;
 
-    // Lenkung: sanft dem Wunsch folgen
+    // Zeitgeber
+    if (z.turbo > 0) z.turbo = Math.max(0, z.turbo - dt);
+    z.turboAnteil += ((z.turbo > 0 ? 1 : 0) - z.turboAnteil) * (1 - Math.exp(-7 * dt));
+    if (z.schleudern > 0) z.schleudern = Math.max(0, z.schleudern - dt);
+    if (z.unverwundbar > 0) z.unverwundbar = Math.max(0, z.unverwundbar - dt);
+    if (z.rutschen > 0) z.rutschen = Math.max(0, z.rutschen - dt);
+
+    // Lenkung: sanft dem Wunsch folgen. Beim Schleudern lenkt das Auto nicht, es faehrt von allein geradeaus.
     var wunsch = (eingabe.links ? -1 : 0) + (eingabe.rechts ? 1 : 0);
+    var weich = T.lenkWeich;
+    if (z.schleudern > 0) { wunsch = 0; weich = 3; }
+    else if (z.rutschen > 0) wunsch = wunsch * 0.35 + z.rutschRichtung * 0.8 * (z.rutschen / R.rutschZeit);
     var weg = wunsch - z.lenkung;
-    var maxAenderung = T.lenkWeich * dt;
+    var maxAenderung = weich * dt;
     z.lenkung += W.begrenze(weg, -maxAenderung, maxAenderung);
 
-    z.x += z.lenkung * dx;
+    var lenkFaktor = Math.max(Math.min(tempoAnteil, 1.1), T.lenkMindest);
+    z.x += z.lenkung * dt * T.lenkTempo * lenkFaktor;
     // Fliehkraft: schiebt in Kurven nach aussen, staerker bei hohem Tempo
-    z.x -= dx * tempoAnteil * teil.kurve * T.fliehkraft;
+    var fl = Math.min(tempoAnteil, 1.1);
+    z.x -= dt * T.lenkTempo * fl * fl * teil.kurve * R.fliehkraft;
+    // Schub durch Beruehrung
+    z.x += z.stoss * dt;
+    z.stoss *= Math.exp(-5 * dt);
 
-    // Gas und Bremse (Bremse gewinnt)
-    z.bremst = !!eingabe.bremse;
-    if (eingabe.bremse)
+    // Gas und Bremse (Bremse gewinnt). Beim Schleudern rollt das Auto aus.
+    z.bremst = !!eingabe.bremse && z.schleudern <= 0;
+    if (z.schleudern > 0)
+      z.tempo += T.ausrollen * 0.4 * dt;
+    else if (eingabe.bremse)
       z.tempo += T.bremsen * dt;
     else if (eingabe.gas)
-      z.tempo += T.beschleunigung * dt;
+      z.tempo += T.beschleunigung * (z.turbo > 0 ? 2.4 : 1) * dt;
     else
       z.tempo += T.ausrollen * dt;
 
@@ -105,12 +135,21 @@ Rennen.Fahren = {
       z.tempo += T.nebenStrasse * dt;
 
     z.x = W.begrenze(z.x, -T.seitenGrenze, T.seitenGrenze);
-    z.tempo = W.begrenze(z.tempo, 0, T.hoechstTempo);
+    if (z.tempo > grenze) z.tempo = Math.max(grenze, z.tempo - hoechst * 0.5 * dt);
+    z.tempo = W.begrenze(z.tempo, 0, Math.max(grenze, z.tempo));
+    if (z.tempo < 0) z.tempo = 0;
+
+    // Drehung beim Schleudern (fuer das Bild)
+    if (z.schleudern > 0) {
+      var p = 1 - z.schleudern / z.schleudernDauer;
+      z.drehung = z.drehRichtung * 2 * Math.PI * (1 - (1 - p) * (1 - p));
+    } else z.drehung = 0;
 
     // Vorwaerts fahren
-    var weite = z.tempo * dt;
-    z.position = W.schleife(z.position, weite, strecke.laenge);
-    var teile = weite / T.segmentLaenge;
+    var wegschritt = z.tempo * dt;
+    z.weg += wegschritt;
+    z.position = W.schleife(z.zielZ - T.autoZ, z.weg, strecke.laenge);
+    var teile = wegschritt / T.segmentLaenge;
     z.gefahren += teile;
 
     // Hintergrund zieht in Kurven mit (nach der Kurve unter dem Auto)
@@ -119,24 +158,10 @@ Rennen.Fahren = {
     for (n = 0; n < h.length; n++)
       z.huegel[n] = W.schleife(z.huegel[n], h[n].tempo * teil.kurve * teile, 1);
 
-    // Zeit und Runden
     z.zeitGesamt += dt;
-    var rel = W.schleife(z.position + T.autoZ, -strecke.ziellinie * T.segmentLaenge, strecke.laenge);
-    if (z.lastRel !== null && rel < z.lastRel) {
-      // Ziellinie ueberfahren
-      if (z.runde > 0) {
-        z.letzteRunde = z.rundenZeit;
-        z.rundeFertig++;
-      }
-      z.runde++;
-      z.rundenZeit = 0;
-    } else if (z.runde > 0) {
-      z.rundenZeit += dt;
-    }
-    z.lastRel = rel;
   },
 
-  // Tempoanzeige (wie bei einem Auto, Hoechsttempo = 120)
+  // Tempoanzeige (wie bei einem Auto, Hoechsttempo ohne Turbo = 120)
   tempoAnzeige: function (z) {
     return Math.round(z.tempo / Rennen.Technik.hoechstTempo * 120);
   }
