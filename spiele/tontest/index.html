@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ton-Test</title>
+<link rel="manifest" href="../../manifest.json?v=202612182026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ton-Test">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612182026">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/stil.css?v=202612182026">
+</head>
+<body>
+  <button id="zurueck">Zurück</button>
+  <button id="knopf">Tippen</button>
+  <div id="ergebnis">
+    <p>Getippt: <span id="getippt">0</span></p>
+    <p>Rekord: <span id="rekord">0</span></p>
+  </div>
+  <div id="version">Version 1.3</div>
+
+<script src="../../js/speicher.js?v=202612182026"></script>
+<script>
+let audioContext = null;
+let getippt = 0;
+
+function toneSpielen() {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+  oscillator.frequency.exponentialRampToValueAtTime(900, audioContext.currentTime + 0.1);
+  gainNode.gain.setValueAtTime(0.0001, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.3, audioContext.currentTime + 0.01);
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.25);
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.25);
+}
+
+const knopf = document.getElementById('knopf');
+const zurueck = document.getElementById('zurueck');
+const getipptAnzeige = document.getElementById('getippt');
+const rekordAnzeige = document.getElementById('rekord');
+
+// Lade den Rekord für diese Stufe
+let rekord = bestwertLesen("tontest", "normal");
+rekordAnzeige.textContent = rekord;
+
+// Ein Tipp: Ton, Zähler, Rekord. Der Rekord wird sofort gespeichert und angezeigt.
+function getippen() {
+  toneSpielen();
+  knopf.classList.add('aktiv');
+  getippt++;
+  getipptAnzeige.textContent = getippt;
+  if (getippt > rekord) {
+    rekord = getippt;
+    rekordAnzeige.textContent = rekord;
+    bestwertSpeichern("tontest", "normal", rekord);
+  }
+}
+
+function loslassen() {
+  knopf.classList.remove('aktiv');
+}
+
+// iOS gibt Ton erst nach dem Loslassen sicher frei, deshalb dort noch einmal freischalten.
+function tonFreischalten() {
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+}
+
+knopf.addEventListener('touchstart', function(e) {
+  e.preventDefault();
+  getippen();
+}, { passive: false });
+
+knopf.addEventListener('touchend', function(e) {
+  e.preventDefault();
+  tonFreischalten();
+  loslassen();
+}, { passive: false });
+
+// Wird die Berührung vom System abgebrochen, darf der Knopf nicht rot hängen bleiben.
+knopf.addEventListener('touchcancel', loslassen);
+
+// Maus (nur am PC zum Testen). Auf dem iPad wird click durch preventDefault unterdrückt.
+knopf.addEventListener('click', function() {
+  getippen();
+  setTimeout(loslassen, 120);
+});
+
+zurueck.addEventListener('click', function() {
+  window.location.href = '../../index.html?v=202612182026';
+});
+</script>
+</body>
+</html>

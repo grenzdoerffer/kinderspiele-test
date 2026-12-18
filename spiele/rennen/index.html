@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rennen</title>
+<link rel="manifest" href="../../manifest.json?v=202612182026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rennen">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612182026">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="rennen.css?v=202612182026">
+</head>
+<body>
+<div id="spiel">
+  <canvas id="buehne"></canvas>
+
+  <a id="zurueck" href="../../index.html?v=202612182026">Zurück</a>
+
+  <div id="anzeige">
+    <div id="runde"></div>
+    <div id="zeit"></div>
+  </div>
+  <div id="tempo"><span id="tempo-zahl">0</span><span class="einheit">km/h</span></div>
+  <div id="fps" data-klick>Bilder/s</div>
+  <div id="meldung"></div>
+
+  <div id="lenkpad">
+    <div id="knopf-links" class="knopf"><i class="pfeil links"></i></div>
+    <div id="knopf-rechts" class="knopf"><i class="pfeil rechts"></i></div>
+  </div>
+  <div id="pedalpad">
+    <div id="knopf-bremse" class="knopf"><span>Bremse</span></div>
+    <div id="knopf-gas" class="knopf"><span>Gas</span></div>
+  </div>
+
+  <div id="startschirm" class="schirm">
+    <h1>Rennen</h1>
+    <p class="hinweis-pc">Am Computer: Pfeiltasten. Hoch ist Gas, runter ist Bremse.</p>
+    <p class="hinweis-ipad">Am iPad: links lenken, rechts Gas und Bremse. Du kannst alles gleichzeitig drücken.</p>
+    <button id="los" class="gross">Los</button>
+  </div>
+
+  <div id="drehen" class="schirm">
+    <div class="dreh-bild"></div>
+    <p>Bitte iPad drehen</p>
+  </div>
+</div>
+
+<script src="werkzeug.js?v=202612182026"></script>
+<script src="strecke-daten.js?v=202612182026"></script>
+<script src="strecke.js?v=202612182026"></script>
+<script src="fahren.js?v=202612182026"></script>
+<script src="objekte.js?v=202612182026"></script>
+<script src="zeichnen.js?v=202612182026"></script>
+<script src="steuerung.js?v=202612182026"></script>
+<script src="spiel.js?v=202612182026"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rhythmus</title>
+<link rel="manifest" href="../../manifest.json?v=202612182026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rhythmus">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612182026">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="rhythmus.css?v=202612182026">
+</head>
+<body>
+<div id="spiel">
+  <div id="kopf">
+    <button id="ende-knopf">Zurück</button>
+    <div id="punkte">0</div>
+    <div id="serie"></div>
+  </div>
+  <div id="mitte">
+    <div id="feld">
+      <canvas id="buehne"></canvas>
+      <div id="tasten"></div>
+    </div>
+    <div id="hund"><div id="hund-box"></div></div>
+  </div>
+  <div id="zaehler"></div>
+
+  <div id="start-schirm" class="schirm">
+    <h1 id="lied-name">Rhythmus</h1>
+    <p>Tippe die Taste, wenn die Note die Linie erreicht.</p>
+    <div class="begleiter-titel">Dein Lied</div>
+    <div id="lied-wahl"></div>
+    <div class="begleiter-titel">Dein Begleiter</div>
+    <div id="begleiter-wahl"></div>
+    <div class="knoepfe">
+      <button id="start-knopf" class="gross">Start</button>
+      <button id="menue-knopf" class="gross leise">Zurück</button>
+    </div>
+    <div class="version">Version 1.3 · Klavier: Salamander Grand Piano von Alexander Holm (CC BY 3.0)</div>
+  </div>
+
+  <div id="ergebnis-schirm" class="schirm" hidden>
+    <h1>Geschafft!</h1>
+    <div class="werte">
+      <div>Punkte: <b id="e-punkte">0</b></div>
+      <div>Treffer: <span id="e-treffer">0</span></div>
+      <div>Beste Serie: <span id="e-serie">0</span></div>
+    </div>
+    <div class="knoepfe">
+      <button id="nochmal-knopf" class="gross">Nochmal</button>
+      <button id="zurueck-knopf" class="gross leise">Zurück</button>
+    </div>
+    <div class="version">Version 1.3</div>
+  </div>
+
+  <div id="quer-hinweis" hidden>Bitte iPad quer halten</div>
+</div>
+
+<script src="lieder.js?v=202612182026"></script>
+<script src="begleiter.js?v=202612182026"></script>
+<script src="hund.js?v=202612182026"></script>
+<script src="spiel.js?v=202612182026"></script>
+</body>
+</html>

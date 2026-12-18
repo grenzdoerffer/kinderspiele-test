@@ -1,0 +1,96 @@
+:root { color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: #3D5A80;
+  display: flex; align-items: center; justify-content: center;
+  font-family: -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  position: fixed;
+  inset: 0;
+}
+button {
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+}
+#knopf {
+  width: 55vmin; height: 55vmin;
+  max-width: 320px; max-height: 320px;
+  min-width: 160px; min-height: 160px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #3D5A80;
+  font-size: 2rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+#knopf.aktiv {
+  background: #EE6C4D;
+  color: #FFFFFF;
+  transform: scale(0.96);
+}
+#zurueck {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  left: calc(env(safe-area-inset-left, 0px) + 1rem);
+  min-width: 56px;
+  min-height: 48px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.6rem;
+  background: #FFFFFF;
+  color: #3D5A80;
+  font-size: 1.1rem;
+}
+#ergebnis {
+  position: absolute;
+  bottom: 6rem;
+  text-align: center;
+  color: white;
+  font-size: 1.2rem;
+}
+#version {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 0; right: 0;
+  text-align: center;
+  color: rgba(255,255,255,0.6);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+#menue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+  height: 100%;
+}
+.kachel {
+  width: 200px;
+  height: 200px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+.kachel-1 {
+  background: #EE6C4D;
+}
+.kachel-2 {
+  background: #2A9D8F;
+  color: #FFFFFF;
+}
+.kachel-2.inaktiv {
+  opacity: 0.5;
+}

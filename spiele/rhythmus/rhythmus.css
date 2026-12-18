@@ -1,0 +1,98 @@
+:root { color-scheme: light; --hund-breite: clamp(200px, 26vw, 320px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: #3D5A80;
+  font-family: -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0;
+  color: #fff;
+}
+button { border: none; font-family: inherit; font-size: inherit; font-weight: 700; cursor: pointer; touch-action: none; }
+
+#spiel { position: absolute; inset: 0; display: flex; flex-direction: column; }
+#kopf {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) 1rem 0.5rem 1rem;
+  min-height: 3.5rem;
+}
+#ende-knopf {
+  min-width: 56px; min-height: 44px; padding: 0.4rem 1.1rem;
+  border-radius: 0.6rem; background: #fff; color: #3D5A80; font-size: 1.05rem;
+}
+#punkte { font-size: 1.6rem; font-weight: 700; }
+#serie { font-size: 1.2rem; opacity: 0.9; }
+#mitte { flex: 1; min-height: 0; display: flex; }
+#feld { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#buehne { flex: 1; min-height: 0; width: 100%; display: block; }
+#hund {
+  width: var(--hund-breite); flex: none;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 6px calc(env(safe-area-inset-bottom, 0px) + 10px) 6px;
+  pointer-events: none;
+}
+#hund-box { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 100%; }
+.hund-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
+.hund-hand { position: absolute; left: 31%; top: 6%; width: 38%; height: auto; opacity: 0; pointer-events: none; z-index: 5; }
+.hund-herz { position: absolute; top: 12%; width: 13%; aspect-ratio: 1; pointer-events: none; z-index: 6; }
+#tasten {
+  display: flex; width: 100%;
+  height: 30vh; min-height: 110px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.taste {
+  flex: 1; border-radius: 22px; margin: 0 4px 6px 4px;
+  color: rgba(255,255,255,0.9); font-size: 1.6rem;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+.taste.an { transform: translateY(5px); filter: brightness(1.35); box-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+
+.schirm {
+  position: absolute; top: 0; bottom: 0; left: 0; right: var(--hund-breite); z-index: 5;
+  background: rgba(61, 90, 128, 0.97);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; text-align: center; padding: 1rem;
+}
+.schirm h1 { margin: 0; font-size: 2.2rem; }
+.schirm p { margin: 0; font-size: 1.3rem; max-width: 34rem; }
+#lied-wahl { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+.lied-knopf {
+  min-width: 190px; min-height: 64px; padding: 0.4rem 1.2rem; border-radius: 1.2rem;
+  background: #fff; color: #3D5A80; border: 5px solid transparent; font-size: 1.4rem;
+}
+.lied-knopf.gewaehlt { border-color: #EE6C4D; box-shadow: 0 0 0 4px rgba(238,108,77,0.45); }
+#begleiter-wahl { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+.begleiter-titel { font-size: 1.3rem; margin-top: 0.4rem; }
+.begleiter-knopf {
+  width: 130px; min-height: 130px; padding: 0.4rem; border-radius: 1.2rem;
+  background: #fff; color: #3D5A80; border: 5px solid transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 1.2rem;
+}
+.begleiter-knopf img { width: 96px; height: 96px; object-fit: contain; pointer-events: none; }
+.begleiter-knopf.gewaehlt { border-color: #EE6C4D; box-shadow: 0 0 0 4px rgba(238,108,77,0.45); }
+.knoepfe { display: flex; gap: 1.5rem; margin-top: 0.8rem; }
+.gross {
+  min-width: 190px; min-height: 76px; padding: 0.6rem 1.6rem;
+  border-radius: 1.2rem; font-size: 1.8rem;
+  background: #EE6C4D; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+}
+.gross.leise { background: #fff; color: #3D5A80; }
+.werte { font-size: 1.5rem; line-height: 1.7; }
+.werte b { font-size: 2.6rem; }
+.version { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+
+#zaehler {
+  position: absolute; left: 0; right: var(--hund-breite); top: 28%; z-index: 3; pointer-events: none;
+  text-align: center; font-size: 7rem; font-weight: 800; text-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+#quer-hinweis {
+  position: absolute; inset: 0; z-index: 20; background: #3D5A80;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;
+}
+
+button:disabled { opacity: 0.6; }
