@@ -4,22 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Spiele</title>
-<link rel="manifest" href="manifest.json?v=202612182054">
+<link rel="manifest" href="manifest.json?v=202612191854">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spiele">
-<link rel="apple-touch-icon" href="icon-180.png?v=202612182054">
+<link rel="apple-touch-icon" href="icon-180.png?v=202612191854">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="css/stil.css?v=202612182054">
+<link rel="stylesheet" href="css/stil.css?v=202612191854">
 </head>
 <body>
-  <div id="menue">
-    <h1>Meine Spiele</h1>
-    <a href="spiele/tontest/?v=202612182054" class="kachel kachel-1">Ton-Test</a>
-    <a href="spiele/rhythmus/?v=202612182054" class="kachel kachel-2">Rhythmus</a>
+  <!-- Verzierungen: nur zum Anschauen, nicht antippbar -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="stern" viewBox="-50 -50 100 100"><path d="M0 -42 L12 -14 L42 -12 L19 8 L26 38 L0 22 L-26 38 L-19 8 L-42 -12 L-12 -14 Z" stroke-linejoin="round" stroke-width="10" stroke="currentColor" fill="currentColor"/></symbol>
+      <symbol id="herz" viewBox="-50 -50 100 100"><path d="M0 38 C-46 8 -44 -30 -22 -34 C-10 -36 -2 -28 0 -20 C2 -28 10 -36 22 -34 C44 -30 46 8 0 38 Z" stroke-linejoin="round" stroke-width="8" stroke="currentColor" fill="currentColor"/></symbol>
+      <symbol id="note" viewBox="-50 -50 100 100"><ellipse cx="-14" cy="30" rx="17" ry="12" transform="rotate(-20 -14 30)" fill="currentColor"/><path d="M0 28 V-34 C4 -28 24 -26 30 -10 C22 -16 12 -16 6 -14" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    </defs>
+  </svg>
+  <div id="zier" aria-hidden="true">
+    <svg class="z z1"><use href="#stern"/></svg>
+    <svg class="z z2"><use href="#herz"/></svg>
+    <svg class="z z3"><use href="#note"/></svg>
+    <svg class="z z4"><use href="#stern"/></svg>
+    <svg class="z z5"><use href="#herz"/></svg>
+    <svg class="z z6"><use href="#note"/></svg>
+    <svg class="z z7"><use href="#stern"/></svg>
+    <svg class="z z8"><use href="#note"/></svg>
+    <svg class="z z9"><use href="#herz"/></svg>
+    <svg class="z z10"><use href="#stern"/></svg>
   </div>
-  <div id="version">Version 1.3</div>
+
+  <main id="menue">
+    <h1 id="titel" aria-label="Meine Spiele"><span>M</span><span>e</span><span>i</span><span>n</span><span>e</span><span class="luecke"></span><span>S</span><span>p</span><span>i</span><span>e</span><span>l</span><span>e</span></h1>
+
+    <!-- Neues Spiel: einen weiteren <a class="kachel">-Block unten einfügen (Farben über
+         --f1 und --f2, Symbol als kleines <svg>). Es gibt nur so viele Kacheln wie Spiele. -->
+    <nav id="kacheln">
+      <a href="spiele/rhythmus/?v=202612191854" class="kachel" style="--f1:#ff9ac4;--f2:#ff5d9e">
+        <span class="symbol">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <ellipse cx="30" cy="72" rx="13" ry="9.5" transform="rotate(-20 30 72)" fill="#ff5d9e"/>
+            <ellipse cx="68" cy="64" rx="13" ry="9.5" transform="rotate(-20 68 64)" fill="#ff5d9e"/>
+            <path d="M40 68 V28 L78 20 V60" stroke="#ff5d9e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M40 38 L78 30" stroke="#ff5d9e" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="name">Rhythmus</span>
+      </a>
+      <a href="spiele/rennen/?v=202612191854" class="kachel" style="--f1:#7fd6ff;--f2:#2f9bea">
+        <span class="symbol">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <ellipse cx="50" cy="86" rx="34" ry="6" fill="#1b6fb8" opacity=".35"/>
+            <rect x="19" y="66" width="12" height="20" rx="5" fill="#1d3557"/>
+            <rect x="69" y="66" width="12" height="20" rx="5" fill="#1d3557"/>
+            <rect x="14" y="44" width="72" height="34" rx="12" fill="#ff5d6c"/>
+            <path d="M26 46 L35 22 H65 L74 46 Z" fill="#e8434f" stroke="#e8434f" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M33 44 L39 27 H61 L67 44 Z" fill="#bfe6fb"/>
+            <rect x="20" y="52" width="15" height="9" rx="4" fill="#9c1623"/>
+            <rect x="65" y="52" width="15" height="9" rx="4" fill="#9c1623"/>
+            <path d="M80 12 l3 7 7 .6 -5.3 4.6 1.7 7 -6.4 -3.8 -6.4 3.8 1.7 -7 -5.3 -4.6 7 -.6z" fill="#ffd23c"/>
+          </svg>
+        </span>
+        <span class="name">Rennen</span>
+      </a>
+    </nav>
+  </main>
+  <div id="version">Version 2.3</div>
+  <button id="neu-laden" type="button" aria-label="Neu laden">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+    <span>Neu laden</span>
+  </button>
 
 <script>
 // Kein Offline-Betrieb: alte Service Worker und deren gespeicherte Dateien entfernen.
@@ -33,6 +88,25 @@ if (window.caches) {
     names.forEach(function(name) { caches.delete(name); });
   });
 }
+
+// "Neu laden": holt Menü und alle Dateien frisch vom Server (hilft, wenn die App vom Home-Bildschirm
+// noch eine alte Version zeigt) und startet dann neu. Braucht Netz, sonst bleibt alles wie es ist.
+document.getElementById('neu-laden').addEventListener('click', function () {
+  var knopf = this, text = knopf.querySelector('span');
+  if (knopf.disabled) return;
+  knopf.disabled = true; text.textContent = 'Lädt …';
+  var pfad = location.pathname;
+  var frisch = function (u) { return fetch(u, { cache: 'reload' }); };
+  frisch(pfad)
+    .then(function (r) {
+      if (!r.ok) throw new Error('offline');
+      location.replace(pfad);
+    })
+    .catch(function () {
+      text.textContent = 'Kein Netz';
+      setTimeout(function () { text.textContent = 'Neu laden'; knopf.disabled = false; }, 2500);
+    });
+});
 </script>
 </body>
 </html>

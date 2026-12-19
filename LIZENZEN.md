@@ -36,3 +36,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+## Schlagzeug, Bass, Schellenkranz und Hall (spiele/rhythmus/begleitung.js)
+
+- Alles selbst erzeugt: Bassdrum, Snare, Besen, Hi-Hat, Schellenkranz und Bass entstehen beim Spielen aus einfachen Schwingungen und Rauschen (Web Audio), der Raumklang aus selbst berechnetem Rauschen. Es wird keine fremde Aufnahme verwendet, deshalb ist keine Namensnennung nötig.
+- Die Begleit-Akkorde (linke Hand) spielen dieselben Klavier-Töne wie oben (Salamander Grand Piano, CC BY 3.0).

@@ -38,6 +38,47 @@
   var meldungBis = 0;
   var zielGezeigt = false;
   var zaehlerText = '';
+  var haltenBis = 0;           // bis dahin steht "Halte das Gerät bequem" im Bild
+  var haltenText = false;
+  var radWinkel = null, gasAn = null, bremseAn = null;
+
+  // Steuerung: 'tasten', 'lenkrad' oder 'kippen'. Die Wahl wird nur lokal auf dem Geraet gespeichert.
+  var SCHLUESSEL = 'kinderspiele.rennen.steuerung';
+  var NAMEN = { tasten: true, lenkrad: true, kippen: true };
+  var HINWEISE = {
+    tasten: 'Links unten lenken, rechts unten Gas und Bremse. Du kannst alles gleichzeitig drücken.',
+    lenkrad: 'Dreh das Gerät wie ein Lenkrad. Gas und Bremse tippst du unten an: links Bremse, rechts Gas.',
+    kippen: 'Dreh das Gerät wie ein Lenkrad. Oberkante vom Körper weg kippen gibt Gas, zu dir heran bremst.'
+  };
+  var gewaehlt = 'tasten';     // Wahl auf dem Startbild
+  var modus = 'tasten';        // Steuerung im laufenden Rennen (kann auf Tasten zurueckfallen)
+  var neigungMoeglich = false;
+  var elStatus = document.getElementById('startstatus');
+  var elLos = document.getElementById('los');
+  var elHalte = document.getElementById('haltetext');
+  var elRad = document.getElementById('lenkrad-bild');
+  var elKippGas = document.getElementById('kipp-gas');
+  var elKippBremse = document.getElementById('kipp-bremse');
+  var raeder = document.querySelectorAll('.wahl');
+
+  function wahlLesen() {
+    try { var w = localStorage.getItem(SCHLUESSEL); if (NAMEN[w]) return w; } catch (e) {}
+    return 'tasten';
+  }
+  function wahlSpeichern(w) { try { localStorage.setItem(SCHLUESSEL, w); } catch (e) {} }
+
+  function wahlZeigen() {
+    var k;
+    for (k = 0; k < raeder.length; k++) {
+      var m = raeder[k].getAttribute('data-modus');
+      raeder[k].className = 'wahl' + (m === gewaehlt ? ' gewaehlt' : '');
+      raeder[k].style.display = (m === 'tasten' || neigungMoeglich) ? '' : 'none';
+    }
+    document.getElementById('steuerhinweis').textContent = HINWEISE[gewaehlt];
+    document.getElementById('steuerwahl').style.display = neigungMoeglich ? 'flex' : 'none';
+    document.getElementById('drehsperre').style.display =
+      (neigungMoeglich && gewaehlt !== 'tasten' && Rennen.Neigung.istIPad()) ? 'block' : 'none';
+  }
 
   // Bilder pro Sekunde (nur Testanzeige)
   var fps = { anzahl: 0, seit: 0, laengster: 0, rechnen: 0, sichtbar: true };
@@ -74,9 +115,9 @@
     }
   }
 
-  function zeigeMeldung(text, sekunden) {
+  function zeigeMeldung(text, sekunden, lang) {
     elMeldung.textContent = text;
-    elMeldung.className = 'sichtbar';
+    elMeldung.className = 'sichtbar' + (lang ? ' lang' : '');
     meldungBis = performance.now() + sekunden * 1000;
   }
 
@@ -125,6 +166,8 @@
       elMeldung.className = '';
     }
 
+    neigungAnzeigen(jetzt);
+
     // Ziel
     if (lauf.phase === 'ziel' && !zielGezeigt) {
       zielGezeigt = true;
@@ -137,13 +180,30 @@
     }
   }
 
+  // Haltetext, kleines Lenkrad und Gas/Bremse-Anzeige (nur bei Lenkrad und Kippen)
+  function neigungAnzeigen(jetzt) {
+    var E = Rennen.Eingabe;
+    var sichtbar = modus !== 'tasten' && laeuft && (lauf.phase === 'zaehlen' || jetzt < haltenBis);
+    if (sichtbar !== haltenText) {
+      haltenText = sichtbar;
+      elHalte.className = sichtbar ? 'sichtbar' : '';
+    }
+    if (modus === 'tasten') return;
+    var wert = E.lenkAnalog !== null ? E.lenkAnalog : (E.rechts ? 1 : 0) - (E.links ? 1 : 0);
+    var w = Math.round(wert * 80);
+    if (w !== radWinkel) { radWinkel = w; elRad.setAttribute('transform', 'rotate(' + w + ')'); }
+    if (E.gas !== gasAn) { gasAn = E.gas; elKippGas.className = E.gas ? 'an' : ''; }
+    if (E.bremse !== bremseAn) { bremseAn = E.bremse; elKippBremse.className = E.bremse ? 'an' : ''; }
+  }
+
   function bildratePruefen(jetzt, dt) {
     fps.anzahl++;
     if (dt * 1000 > fps.laengster) fps.laengster = dt * 1000;
     if (jetzt - fps.seit >= 500) {
       if (fps.sichtbar) {
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
-          ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms';
+          ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
+          (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '');
       }
       fps.anzahl = 0;
       fps.laengster = 0;
@@ -160,6 +220,8 @@
     if (dt < 0) dt = 0;
     var echt = dt;
     if (dt > 0.1) dt = 0.1;   // nach einer Pause nicht aufholen
+    // Neigung auslesen (im Countdown gilt die Haltung als Mitte), dann fahren. Im Hochformat pausiert alles.
+    if (laeuft) Rennen.Eingabe.bild(dt, lauf.phase === 'zaehlen');
     if (laeuft && quer) Rennen.Rennlauf.aktualisiere(lauf, Rennen.Eingabe, dt);
     zeichner.zeichne(lauf.spieler, lauf);
     anzeigen(jetzt);
@@ -168,13 +230,62 @@
     bildratePruefen(jetzt, echt);
   }
 
-  // Start
-  document.getElementById('los').addEventListener('click', function () {
+  // Start: Bei Lenkrad und Kippen wird hier (direkt nach der Beruehrung) die Erlaubnis erfragt.
+  function losgehen(wirklich, hinweis) {
+    modus = wirklich;
+    Rennen.Eingabe.setzeModus(modus);
     elStart.style.display = 'none';
+    elLos.disabled = false;
+    elStatus.textContent = '';
     laeuft = true;
     letzteZeit = null;
+    if (hinweis) zeigeMeldung(hinweis, 5, true);
+    if (modus !== 'tasten') querlageHalten();
     Rennen.Eingabe.loslassen();
     Rennen.Rennlauf.starten(lauf);
+  }
+
+  // Wo der Browser es erlaubt (Android), Querformat festhalten. Auf dem iPad geht das nicht.
+  function querlageHalten() {
+    try {
+      if (Rennen.Neigung.istIOS()) return;
+      var o = screen.orientation;
+      if (!o || !o.lock) return;
+      var de = document.documentElement;
+      var vollbild = de.requestFullscreen ? de.requestFullscreen() : null;
+      Promise.resolve(vollbild).then(function () { return o.lock('landscape'); }).catch(function () {});
+    } catch (e) {}
+  }
+
+  elLos.addEventListener('click', function () {
+    var wunsch = gewaehlt;
+    if (wunsch === 'tasten' || !neigungMoeglich) { losgehen('tasten'); return; }
+    elLos.disabled = true;
+    elStatus.textContent = 'Einen Moment ...';
+    // Wichtig: anfragen() wird sofort im Antippen aufgerufen (iPhone und iPad verlangen das)
+    Rennen.Neigung.anfragen().then(function (erg) {
+      if (erg.ok) { losgehen(wunsch); return; }
+      wahlSpeichern('tasten'); gewaehlt = 'tasten'; wahlZeigen();
+      var text = erg.grund === 'abgelehnt'
+        ? 'Das Gerät darf nicht neigen. Du fährst mit den Tasten.'
+        : 'Das Gerät meldet keine Neigung. Du fährst mit den Tasten.';
+      losgehen('tasten', text);
+    });
+  });
+
+  for (i = 0; i < raeder.length; i++) {
+    raeder[i].addEventListener('click', function () {
+      gewaehlt = this.getAttribute('data-modus');
+      wahlSpeichern(gewaehlt);
+      elStatus.textContent = '';
+      wahlZeigen();
+    });
+  }
+
+  document.getElementById('mitte').addEventListener('click', function () {
+    Rennen.Neigung.ausrichten();
+    elHalte.className = 'sichtbar';
+    haltenBis = performance.now() + Rennen.NeigungWerte.mitteKnopfSekunden * 1000 + 300;
   });
 
   // Nochmal: sauber von vorne
@@ -193,7 +304,22 @@
 
   window.addEventListener('resize', anzeigeAendern);
   window.addEventListener('orientationchange', function () { setTimeout(anzeigeAendern, 150); });
-  document.addEventListener('visibilitychange', function () { letzteZeit = null; });
+  document.addEventListener('visibilitychange', function () {
+    letzteZeit = null;
+    // Nach einem App-Wechsel: Sensor neu anschliessen, Haltung neu als Mitte nehmen
+    if (!document.hidden && laeuft && modus !== 'tasten') {
+      Rennen.Neigung.neuVerbinden();
+      haltenBis = performance.now() + Rennen.NeigungWerte.ausrichtenSekunden * 1000 + 300;
+    }
+  });
+
+  gewaehlt = wahlLesen();
+  Rennen.Neigung.pruefen(function (ja) {
+    neigungMoeglich = ja;
+    if (!ja) gewaehlt = 'tasten';     // gespeicherte Wahl bleibt erhalten
+    wahlZeigen();
+  });
+  wahlZeigen();
 
   neuesRennen();
   Rennen.Eingabe.start();

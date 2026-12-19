@@ -32,3 +32,12 @@ Der Begleiter neben den Spuren ist auf dem Startbildschirm wählbar (Wahl lokal 
 2. In `spiele/rhythmus/begleiter.js` eine Zeile `{ name: 'Anzeigename', ordner: '<ordner>' }` anfügen.
 3. `python version-setzen.py X.Y`, danach ohne Nummer prüfen. Verhalten und Code bleiben für alle Begleiter gleich. Keine Begleiter nach bekannten Figuren.
 Anleitung für die Zeichnungen: `C:\SPIELE-LAUFMAPPE\grafik\begleiter-anleitung.md`.
+
+## Liedeinträge der lokalen KI prüfen
+Die lokale KI zählt unzuverlässig und meldet Vorgaben als erfüllt, die sie nicht erfüllt hat. Deshalb beurteilt sie ihre Liedeinträge nicht selbst, sondern prüft sie mit `python werkzeuge/lied-pruefen.py DATEI` (Optionen: `--soll "Ton:Länge ..."` oder `--soll-datei` für eine vorgegebene Melodie, `--bericht DATEI.md` für den Berichtsnamen). Das Werkzeug prüft Format samt Begleitung, zählt Noten und Dauer, bewertet die Spielbarkeit und lässt den Test-Automaten im Spiel laufen.
+- Die lokale KI überarbeitet den Liedeintrag, bis das Werkzeug `GESAMT: OK` meldet, und übernimmt die Ausgabe des Werkzeugs wörtlich in ihren Bericht.
+- Eigene Zählungen oder Aussagen wie "die Melodie stimmt" sind nicht erlaubt; es gilt nur, was das Werkzeug ausgibt.
+- Fertige Lieder im Spiel prüft man mit `--lied ID` auf `spiele/rhythmus/lieder.js`; Spielbarkeitswarnungen erscheinen dort nur als Hinweis, weil diese Lieder auf dem iPad abgenommen sind.
+- Begleitstile (Feld `begleitung.stil`): `feierlich` (ruhig), `flott` (Jingle Bells) und `wiegend` (Wiegenlied im 3/4-Takt: weicher Bass auf Schlag 1, leiser Akkord auf 2 und 3, kein Schlagzeug, ruhiger Schluss). `wiegend` verlangt `takt: 3`; das Prüfwerkzeug meldet sonst einen Fehler. Akkorde dürfen lang sein, das Muster beginnt in jedem Takt neu.
+- Notennamen sind deutsch: C D E F G A H (H = Ton unter dem C, in Stille Nacht Absicht), dazu die Oktave. `B` ist ein Halbton tiefer als H und fast immer ein Tippfehler; das Prüfwerkzeug gibt bei B einen HINWEIS aus ("ist das gewollt?").
+- Jeder Liedeintrag kann ein Feld `hintergrund` haben (`'sterne'` oder `'winter'`, gezeichnet in `spiele/rhythmus/hintergruende.js`; ohne Angabe `'sterne'`). Das Prüfwerkzeug kennt das Feld. Neuer Hintergrund: dort eintragen und im Werkzeug bei `HINTERGRUENDE` ergänzen.

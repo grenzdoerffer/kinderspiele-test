@@ -178,3 +178,58 @@ a.gross {
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
 }
 .hinweis-rennen { font-weight: 700; color: #ffd84d; }
+
+/* Steuerung waehlen (Startbild) */
+#steuerwahl { display: flex; gap: 2.4vmin; margin-top: 2.4vmin; justify-content: center; }
+.wahl {
+  width: 30vmin; padding: 1.4vmin 1.2vmin 1.6vmin; border-radius: 3vmin;
+  background: rgba(255,255,255,0.1); color: #fff; font-weight: 400;
+  border: 0.6vmin solid rgba(255,255,255,0.35);
+  display: flex; flex-direction: column; align-items: center; gap: 0.6vmin;
+}
+.wahl svg { width: 100%; height: auto; display: block; }
+.wahl b { font-size: 3.3vmin; font-weight: 800; }
+.wahl span { font-size: 2.3vmin; line-height: 1.25; opacity: 0.9; }
+.wahl.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 0.5vmin #ffd84d; }
+.hinweis-steuerung { color: #fff; }
+.hinweis-drehsperre { display: none; font-size: 2.6vmin !important; opacity: 0.85; }
+.hinweis-status { color: #ffd84d; font-weight: 700; min-height: 1.4em; }
+#startschirm .hinweis-pc, #startschirm .hinweis-rennen { font-size: 2.8vmin; }
+#startschirm h1 { margin-bottom: 0.5vmin; }
+#startschirm button.gross { margin-top: 2.4vmin; min-height: 12vmin; }
+#startschirm button.gross:disabled { opacity: 0.6; }
+
+/* Steuerung im Rennen: Tasten, Lenkrad oder Kippen */
+#mitte, #lenkanzeige, #haltetext { display: none; }
+.modus-lenkrad #mitte, .modus-kippen #mitte {
+  display: block; position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 70px);
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  min-width: 56px; min-height: 40px; padding: 0.4rem 1rem;
+  border-radius: 0.6rem; background: rgba(255,255,255,0.85); color: #3D5A80; font-size: 1rem;
+}
+.modus-lenkrad #lenkpad, .modus-kippen #lenkpad, .modus-kippen #pedalpad { display: none; }
+.modus-lenkrad #pedalpad { left: calc(env(safe-area-inset-left, 0px) + 18px); justify-content: space-between; align-items: flex-end; }
+.modus-lenkrad #knopf-bremse { width: 30vmin; height: 34vmin; font-size: 4.4vmin; }
+.modus-lenkrad #knopf-gas { width: 36vmin; height: 40vmin; font-size: 5.6vmin; }
+.modus-lenkrad #lenkanzeige, .modus-kippen #lenkanzeige {
+  display: block; position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 22px); top: 42%;
+  width: 14vmin; height: 14vmin; pointer-events: none;
+}
+#lenkanzeige svg { width: 100%; height: 100%; display: block; }
+#kipp-gas, #kipp-bremse {
+  position: absolute; left: 50%; width: 5vmin; height: 2.4vmin; margin-left: -2.5vmin;
+  border-radius: 1vmin; opacity: 0.25;
+}
+#kipp-gas { top: -3.4vmin; background: #8dff9a; }
+#kipp-bremse { bottom: -3.4vmin; background: #ff8a80; }
+.modus-lenkrad #kipp-gas, .modus-lenkrad #kipp-bremse { display: none; }
+#kipp-gas.an, #kipp-bremse.an { opacity: 1; }
+#haltetext {
+  position: absolute; left: 0; right: 0; top: 46%;
+  text-align: center; color: #fff; font-size: 4.6vmin; font-weight: 800;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.55); pointer-events: none;
+}
+.modus-lenkrad #haltetext.sichtbar, .modus-kippen #haltetext.sichtbar { display: block; }
+#meldung.lang { font-size: 4.2vmin; padding: 0 6vmin; top: 52%; }

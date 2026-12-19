@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const MENUE = '../../index.html?v=202612182054';
+  const MENUE = '../../index.html?v=202612191854';
   const SPURFARBEN = ['#EE6C4D', '#F4B942', '#5BBF8A', '#6CB4EE'];
   const TASTEN_TEXT = ['D', 'F', 'J', 'K']; // nur zum Testen am PC
   const PUNKTE = { super: 100, gut: 60, daneben: 0 };
@@ -27,6 +27,10 @@
   let klavier = null;           // { halbton: AudioBuffer } sobald alles geladen ist, sonst null
 
   let audio = null, master = null;
+  let hallEin = null;           // bleibt bestehen: Eingang des Halls
+  let melBus = null, begBus = null, hallSendM = null, hallSendB = null; // pro Durchlauf neu
+  let planer = null;            // Zeitgeber, der die Begleitung kurz vor Gebrauch einplant
+  let begleitPlan = [], planNr = 0;
   let phase = 'start';          // start | spiel | ende
   let pausiert = false;
   let t0 = 0;                   // Audio-Zeit von Schlag 0
@@ -107,22 +111,30 @@
   }
 
   // ---------- Ton ----------
-  function ton(freq, start, dauer, lautstaerke) {
+  // Jeder Melodieton läuft über einen eigenen "Dämpfer": Bei "Daneben" wird nur dieser Ton leiser.
+  // Einfacher Ersatzklang, falls die Klavieraufnahmen nicht geladen werden konnten.
+  function ton(freq, start, dauer, lautstaerke, ziel) {
     const o = audio.createOscillator();
     const v = audio.createGain();
+    const dp = audio.createGain();
     o.type = 'triangle';
     o.frequency.value = freq;
     v.gain.setValueAtTime(0.0001, start);
     v.gain.exponentialRampToValueAtTime(lautstaerke, start + 0.015);
-    v.gain.exponentialRampToValueAtTime(0.0001, start + dauer);
-    o.connect(v); v.connect(master);
+    v.gain.setValueAtTime(lautstaerke, start + Math.max(dauer * 0.8, 0.02));
+    v.gain.setTargetAtTime(0.0001, start + Math.max(dauer * 0.8, 0.02), 0.08);
+    o.connect(v); v.connect(dp); dp.connect(ziel);
     o.start(start);
-    o.stop(start + dauer + 0.05);
+    o.stop(start + dauer + 0.8);
+    return dp;
   }
   // Klavierton: nächste Aufnahme, per Wiedergabegeschwindigkeit auf die Tonhöhe gebracht.
-  // Der Ton klingt nach dem Notenende natürlich aus und schneidet den nächsten nicht ab.
-  function klavierTon(name, start, dauer, lautstaerke) {
-    const nr = halbtonNr(name);
+  // Der Ton klingt so lange, wie die Note dauert, und klingt danach natürlich aus.
+  // Die Aufnahmen beginnen wegen der MP3-Entschlüsselung etwa 10 bis 15 Millisekunden
+  // verspätet; diese Stille wird übersprungen, damit der Anschlag genau auf der Zeit liegt.
+  const MP3_VORLAUF = 0.010;
+  function klavierTon(nr, start, dauer, lautstaerke, ziel) {
+    if (!klavier) return ton(261.63 * Math.pow(2, (nr - 60) / 12), start, dauer, lautstaerke * 0.12, ziel);
     let wurzel = null, abstand = 99;
     Object.keys(klavier).forEach(function (k) {
       const a = Math.abs(klavier[k].nr - nr);
@@ -132,13 +144,15 @@
     q.buffer = wurzel.puffer;
     q.playbackRate.value = Math.pow(2, (nr - wurzel.nr) / 12);
     const v = audio.createGain();
-    const halten = Math.max(dauer, 0.7);          // mindestens so lange klingen lassen
+    const dp = audio.createGain();
+    const halten = Math.max(dauer, 0.12);
     v.gain.setValueAtTime(lautstaerke, start);
     v.gain.setValueAtTime(lautstaerke, start + halten);
-    v.gain.linearRampToValueAtTime(0, start + halten + 0.5);
-    q.connect(v); v.connect(master);
-    q.start(start);
-    q.stop(start + halten + 0.55);
+    v.gain.setTargetAtTime(0, start + halten, 0.13);     // Abklingen wie nach dem Loslassen der Taste
+    q.connect(v); v.connect(dp); dp.connect(ziel);
+    q.start(start, MP3_VORLAUF * q.playbackRate.value);
+    q.stop(start + halten + 1.3);
+    return dp;
   }
   function klavierLaden() {
     const knopf = $('start-knopf');
@@ -148,6 +162,15 @@
     try {
       audio = new (window.AudioContext || window.webkitAudioContext)();
     } catch (e) { fertig(); return; }
+    // Hall einmalig bauen (Raumklang), so ist beim Start alles fertig.
+    try {
+      hallEin = audio.createGain();
+      const faltung = audio.createConvolver();
+      faltung.buffer = Begleitung.hallImpuls(audio);
+      const hallAus = audio.createGain();
+      hallAus.gain.value = 0.8;
+      hallEin.connect(faltung); faltung.connect(hallAus); hallAus.connect(audio.destination);
+    } catch (e) { hallEin = null; }
     const namen = Object.keys(KLAVIER);
     const limit = new Promise(function (_, nein) { setTimeout(function () { nein(new Error('zu langsam')); }, 20000); });
     const laden = Promise.all(namen.map(function (n) {
@@ -188,10 +211,51 @@
     $('ergebnis-schirm').hidden = true;
   }
 
-  function los() {
+  // Pro Durchlauf neue Lautstärke-Stufen: Melodie vorn, Begleitung leiser, beide mit etwas Hall.
+  function busseBauen() {
     master = audio.createGain();
     master.gain.value = 0.5;
     master.connect(audio.destination);
+    melBus = audio.createGain(); melBus.gain.value = 1; melBus.connect(master);
+    begBus = audio.createGain(); begBus.gain.value = 0.22; begBus.connect(master);
+    hallSendM = hallSendB = null;
+    if (hallEin) {
+      hallSendM = audio.createGain(); hallSendM.gain.value = 0.28; melBus.connect(hallSendM); hallSendM.connect(hallEin);
+      hallSendB = audio.createGain(); hallSendB.gain.value = 0.35; begBus.connect(hallSendB); hallSendB.connect(hallEin);
+    }
+  }
+  function busseAbbauen(ausblenden) {
+    const alle = [master, melBus, begBus, hallSendM, hallSendB];
+    if (ausblenden && master) {
+      try { master.gain.setTargetAtTime(0, audio.currentTime, 0.25); } catch (e) {}
+    } else if (master) {
+      try { master.gain.setValueAtTime(0, audio.currentTime); } catch (e) {}
+    }
+    const trennen = function () { alle.forEach(function (n) { try { if (n) n.disconnect(); } catch (e) {} }); };
+    if (ausblenden) setTimeout(trennen, 1500); else trennen();
+    master = melBus = begBus = hallSendM = hallSendB = null;
+  }
+
+  // Begleitung nicht auf einmal, sondern kurz vor Gebrauch einplanen (Last bleibt klein).
+  const VORAUS = 1.5;
+  function begleitungPlanen() {
+    if (!audio || !begBus) return;
+    const bis = audio.currentTime + VORAUS;
+    while (planNr < begleitPlan.length) {
+      const e = begleitPlan[planNr];
+      const t = t0 + e.s * sek;
+      if (t > bis) break;
+      planNr++;
+      if (t < audio.currentTime) continue;
+      Begleitung.spiele(audio, begBus, e, t, sek, klavierTon);
+    }
+    if (planNr >= begleitPlan.length) planerStoppen();
+  }
+  function planerStoppen() { if (planer) { clearInterval(planer); planer = null; } }
+
+  function los() {
+    planerStoppen();
+    busseBauen();
 
     noten = notenBauen();
     punkte = 0; serie = 0; besteSerie = 0;
@@ -203,26 +267,44 @@
     for (let k = 1; k <= lied.einzaehlen; k++) klick(t0 - k * sek);
     noten.forEach(function (n) {
       n.zeit = t0 + n.schlag * sek;
-      const d = Math.min(n.dauer * sek * 0.9, n.dauer * sek - 0.04);
-      if (klavier) klavierTon(n.ton, n.zeit, n.dauer * sek, 0.9);
-      else ton(frequenz(n.ton), n.zeit, d, 0.3);
+      // Der Ton dauert so lange wie die Note (Viertel, Halbe, Ganze) und klingt dann aus.
+      n.daempfer = klavierTon(halbtonNr(n.ton), n.zeit, n.dauer * sek, 2.6, melBus);
     });
+    begleitPlan = Begleitung.plan(lied);
+    planNr = 0;
+    if (begleitPlan.length) {
+      begleitungPlanen();
+      planer = setInterval(begleitungPlanen, 50);
+    }
     const letzte = noten[noten.length - 1];
-    endeZeit = letzte.zeit + letzte.dauer * sek + 1.2;
+    endeZeit = letzte.zeit + letzte.dauer * sek + 1.6;
 
     phase = 'spiel';
+    dimmen(true);
     pausiert = false;
     anzeigePunkte = anzeigeSerie = -1; anzeigeZaehler = '';
     pauseAktualisieren();
     requestAnimationFrame(zeichnen);
   }
 
+  // Daneben oder verpasst: nur dieser Melodieton wird deutlich leiser, die Begleitung läuft weiter.
+  function tonLeiser(n) {
+    if (n.leiser || !n.daempfer) return;
+    n.leiser = true;
+    try { n.daempfer.gain.setTargetAtTime(0.12, audio.currentTime, 0.02); } catch (e) { /* ignorieren */ }
+  }
+
+  // Hintergrund nur im Spiel abdunkeln (über die ganze Breite, auch hinter dem Begleiter); Spurenbild löschen.
+  function dimmen(an) {
+    $('spiel').classList.toggle('laeuft', an);
+    if (!an && g) g.clearRect(0, 0, W, H);
+  }
+
   function beenden(zumMenue) {
     phase = 'start';
-    if (master) {
-      try { master.gain.setValueAtTime(0, audio.currentTime); master.disconnect(); } catch (e) {}
-      master = null;
-    }
+    dimmen(false);
+    planerStoppen();
+    busseAbbauen(false);
     if (audio && audio.state === 'suspended') audio.resume();
     pausiert = false;
     if (zumMenue) window.location.href = MENUE;
@@ -230,7 +312,9 @@
 
   function ende() {
     phase = 'ende';
-    if (master) { try { master.disconnect(); } catch (e) {} master = null; }
+    dimmen(false);
+    planerStoppen();
+    busseAbbauen(true);
     const gesamt = noten.length;
     $('e-punkte').textContent = punkte;
     $('e-treffer').textContent = (anzahl.super + anzahl.gut) + ' von ' + gesamt;
@@ -247,13 +331,17 @@
     if (!(lag >= 0 && lag < 0.15)) lag = 0;
     const t = spielzeit() - lag;
 
-    let beste = null, bestAbstand = 1e9;
+    // Zuerst die früheste noch offene Note, die im "gut"-Fenster liegt (wichtig, wenn zwei Noten
+    // auf einer Spur nur 0,3 s auseinander liegen und jemand etwas spät tippt). Sonst die nächste.
+    let beste = null, bestAbstand = 1e9, fruehe = null;
     for (let i = 0; i < noten.length; i++) {
       const n = noten[i];
       if (n.ergebnis || n.spur !== spur) continue;
       const a = Math.abs(t - n.zeit);
       if (a <= F.daneben && a < bestAbstand) { beste = n; bestAbstand = a; }
+      if (a <= F.gut && (!fruehe || n.zeit < fruehe.zeit)) fruehe = n;
     }
+    if (fruehe) { beste = fruehe; bestAbstand = Math.abs(t - fruehe.zeit); }
     if (!beste) return; // Tipp ohne Note in der Nähe zählt nicht
     if (bestAbstand <= F.super) bewerten(beste, 'super');
     else if (bestAbstand <= F.gut) bewerten(beste, 'gut');
@@ -265,6 +353,7 @@
     anzahl[wert]++;
     Hund.ereignis(wert);
     if (wert === 'daneben') {
+      tonLeiser(n);
       serie = 0;
       feedback = { text: TEXTE.daneben, farbe: '#d6dbe3', zeit: spielzeit() };
     } else {
@@ -309,6 +398,8 @@
 
   function hintergrund(sz) {
     g.clearRect(0, 0, W, H);
+    // Vor dem Start und im Ergebnis sieht man nur den Hintergrund des Lieds (ohne Spuren).
+    if (phase !== 'spiel') return;
     const bahn = W / N;
     const linieY = H * 0.84;
     for (let i = 0; i < N; i++) {
@@ -341,6 +432,8 @@
     for (let i = 0; i < noten.length; i++) {
       const n = noten[i];
       // Verpasste Noten abrechnen
+      // Wer bis "gut" nichts getippt hat, kann die Note nicht mehr treffen: Ton leiser (Wertung folgt später).
+      if (!n.ergebnis && !n.leiser && sz > n.zeit + F.gut) tonLeiser(n);
       if (!n.ergebnis && sz > n.zeit + F.daneben) bewerten(n, 'daneben');
       if (n.ergebnis === 'super' || n.ergebnis === 'gut') continue;
       const y = linieY * (1 - (n.zeit - sz) / stufe.fallzeit);
@@ -399,6 +492,7 @@
     lied = LIEDER.filter(function (l) { return l.id === id; })[0] || LIEDER[0];
     sek = 60 / (lied.tempo * stufe.tempoFaktor);
     try { localStorage.setItem(LIED_KEY, lied.id); } catch (e) { /* ignorieren */ }
+    Hintergruende.waehle(lied.hintergrund);
     Array.prototype.forEach.call($('lied-wahl').children, function (b) {
       b.classList.toggle('gewaehlt', b.dataset.id === lied.id);
     });
@@ -453,8 +547,23 @@
     Hund.init(ordner);
     begleiterWaehlen(ordner);
   }
+  Hintergruende.start($('grund'));
   liedAufbauen();
   begleiterAufbauen();
+  // Nur für den Testautomaten am PC (Adresse mit ?test=1): liest Zeit und Noten, ändert nichts.
+  if (/[?&]test=1/.test(window.location.search)) {
+    window.__rhythmusTest = {
+      zeit: function () { return spielzeit(); },
+      noten: function () { return noten; },
+      audio: function () { return audio; },
+      melBus: function () { return melBus; },
+      begBus: function () { return begBus; },
+      master: function () { return master; },
+      phase: function () { return phase; },
+      lied: function () { return lied; },
+      punkte: function () { return anzahl; }
+    };
+  }
   klavierLaden();
   groesse();
   pauseAktualisieren();

@@ -101,7 +101,9 @@ Rennen.Fahren = {
     if (z.rutschen > 0) z.rutschen = Math.max(0, z.rutschen - dt);
 
     // Lenkung: sanft dem Wunsch folgen. Beim Schleudern lenkt das Auto nicht, es faehrt von allein geradeaus.
-    var wunsch = (eingabe.links ? -1 : 0) + (eingabe.rechts ? 1 : 0);
+    // Stufenlos (Neigungssteuerung): eingabe.lenkAnalog von -1 bis 1. Sonst Tasten: links, rechts.
+    var wunsch = (typeof eingabe.lenkAnalog === 'number') ? W.begrenze(eingabe.lenkAnalog, -1, 1)
+                                                         : (eingabe.links ? -1 : 0) + (eingabe.rechts ? 1 : 0);
     var weich = T.lenkWeich;
     if (z.schleudern > 0) { wunsch = 0; weich = 3; }
     else if (z.rutschen > 0) wunsch = wunsch * 0.35 + z.rutschRichtung * 0.8 * (z.rutschen / R.rutschZeit);

@@ -17,16 +17,21 @@ Rennen.Eingabe = (function () {
   var maus = null;   // { x, y } solange die Maustaste gedrueckt ist
   var knoepfe = {};
   var felder = null;
+  var neigung = { lenk: null, gas: false, bremse: false };   // Werte der Neigungssteuerung (null = nicht benutzt)
 
   var E = {
     links: false, rechts: false, gas: false, bremse: false,
+    lenkAnalog: null,        // Zahl von -1 bis 1 bei Lenkrad-Steuerung, sonst null (dann zaehlen links und rechts)
+    modus: 'tasten',         // 'tasten', 'lenkrad' oder 'kippen'
 
     // Wird nach jeder Aenderung neu zusammengesetzt.
     zusammensetzen: function () {
       E.links = taste.links || beruehrung.links;
       E.rechts = taste.rechts || beruehrung.rechts;
-      E.gas = taste.gas || beruehrung.gas;
-      E.bremse = taste.bremse || beruehrung.bremse;
+      E.gas = taste.gas || beruehrung.gas || neigung.gas;
+      E.bremse = taste.bremse || beruehrung.bremse || neigung.bremse;
+      // Pfeiltasten gehen immer; sonst lenkt die Neigung stufenlos
+      E.lenkAnalog = (neigung.lenk !== null && !taste.links && !taste.rechts) ? neigung.lenk : null;
       var name;
       for (name in knoepfe) {
         if (knoepfe.hasOwnProperty(name)) {
@@ -37,6 +42,32 @@ Rennen.Eingabe = (function () {
           }
         }
       }
+    },
+
+    // Steuerung waehlen: 'tasten', 'lenkrad' (Drehen lenkt, Gas und Bremse als Flaechen)
+    // oder 'kippen' (Drehen lenkt, Kippen gibt Gas und bremst, keine Knoepfe).
+    setzeModus: function (modus) {
+      E.modus = modus;
+      document.getElementById('spiel').className = 'modus-' + modus;
+      E.loslassen();
+    },
+
+    // Einmal je Bild: Neigungswerte holen. imCountdown: Die Haltung gilt als Mitte.
+    bild: function (dt, imCountdown) {
+      var N = Rennen.Neigung;
+      if (E.modus === 'tasten' || !N.aktiv) {
+        if (neigung.lenk !== null || neigung.gas || neigung.bremse) {
+          neigung.lenk = null; neigung.gas = neigung.bremse = false;
+          E.zusammensetzen();
+        }
+        return;
+      }
+      if (imCountdown) N.imCountdown();
+      N.aktualisiere(dt);
+      neigung.lenk = N.lenk;
+      neigung.gas = E.modus === 'kippen' && N.gas;
+      neigung.bremse = E.modus === 'kippen' && N.bremse;
+      E.zusammensetzen();
     },
 
     // Alles loslassen (App verlassen, Drehen, Pause, Abbruch).
@@ -75,6 +106,17 @@ Rennen.Eingabe = (function () {
     mitte = (document.getElementById('knopf-links').getBoundingClientRect().right +
              document.getElementById('knopf-rechts').getBoundingClientRect().left) / 2;
     var gasGrenze = (felder.bremseRechts + felder.gasLinks) / 2;
+    if (E.modus === 'kippen') return neu;             // keine Flaechen
+    if (E.modus === 'lenkrad') {
+      // Untere Haelfte des Bildes: links Bremse, rechts Gas (grosse Flaechen fuer die Daumen)
+      for (i = 0; i < punkte.length; i++) {
+        p = punkte[i];
+        if (p.y >= window.innerHeight * 0.4) {
+          if (p.x < window.innerWidth / 2) neu.bremse = true; else neu.gas = true;
+        }
+      }
+      return neu;
+    }
     for (i = 0; i < punkte.length; i++) {
       p = punkte[i];
       if (drin(felder.lenk, p.x, p.y)) {

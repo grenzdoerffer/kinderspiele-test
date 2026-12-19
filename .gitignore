@@ -2,6 +2,7 @@
 # Lokale Startdateien, nicht veroeffentlichen
 Lokale-KI-starten.bat
 Lokale-KI-starten.ps1
+Lokale-KI-27b-starten.ps1
 
 # Lokale Werkzeugeinstellungen, nicht veroeffentlichen
 .claude/

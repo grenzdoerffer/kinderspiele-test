@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rennen</title>
-<link rel="manifest" href="../../manifest.json?v=202612182054">
+<link rel="manifest" href="../../manifest.json?v=202612191854">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rennen">
-<link rel="apple-touch-icon" href="../../icon-180.png?v=202612182054">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612191854">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="rennen.css?v=202612182054">
+<link rel="stylesheet" href="rennen.css?v=202612191854">
 </head>
 <body>
 <div id="spiel">
   <canvas id="buehne"></canvas>
 
-  <a id="zurueck" href="../../index.html?v=202612182054">Zurück</a>
+  <a id="zurueck" href="../../index.html?v=202612191854">Zurück</a>
 
   <div id="anzeige">
     <div id="platz"></div>
@@ -27,7 +27,18 @@
   <div id="tempo"><span id="tempo-zahl">0</span><span class="einheit">km/h</span></div>
   <div id="sterne"><div id="sterne-punkte"></div><div id="sterne-text"></div></div>
   <div id="fps" data-klick>Bilder/s</div>
+  <button id="mitte" type="button">Mitte</button>
+  <div id="lenkanzeige" aria-hidden="true">
+    <svg viewBox="-50 -50 100 100"><g id="lenkrad-bild">
+      <circle r="38" fill="rgba(24,38,62,0.45)" stroke="#fff" stroke-width="7"/>
+      <path d="M-38 0H38M0 0V38" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <circle r="9" fill="#fff"/>
+      <rect x="-5" y="-46" width="10" height="14" rx="3" fill="#EE6C4D"/>
+    </g></svg>
+    <div id="kipp-gas"></div><div id="kipp-bremse"></div>
+  </div>
   <div id="zaehler"></div>
+  <div id="haltetext">Halte das Gerät bequem</div>
   <div id="meldung"></div>
 
   <div id="lenkpad">
@@ -43,7 +54,47 @@
     <h1>Rennen</h1>
     <p class="hinweis-rennen">8 Autos, 2 Runden. Sammle Sterne: 10 Sterne geben Turbo!</p>
     <p class="hinweis-pc">Am Computer: Pfeiltasten. Hoch ist Gas, runter ist Bremse.</p>
-    <p class="hinweis-ipad">Am iPad: links lenken, rechts Gas und Bremse. Du kannst alles gleichzeitig drücken.</p>
+    <div id="steuerwahl">
+      <button type="button" class="wahl" data-modus="tasten">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <rect x="1" y="1" width="118" height="68" rx="9" fill="#2b3f5c" stroke="#fff" stroke-width="2.5"/>
+          <rect x="9" y="38" width="20" height="22" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
+          <rect x="33" y="38" width="20" height="22" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
+          <path d="M23 49l-8 0m3-4l-5 4 5 4M39 49h8m-3-4l5 4-5 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="70" y="42" width="16" height="18" rx="5" fill="#c83737" stroke="#fff" stroke-width="2.5"/>
+          <rect x="91" y="34" width="20" height="26" rx="5" fill="#289646" stroke="#fff" stroke-width="2.5"/>
+        </svg>
+        <b>Tasten</b><span>Pfeile und Gas antippen</span>
+      </button>
+      <button type="button" class="wahl" data-modus="lenkrad">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <rect x="1" y="1" width="118" height="68" rx="9" fill="#2b3f5c" stroke="#fff" stroke-width="2.5"/>
+          <path d="M40 22a24 24 0 0 1 40 0" stroke="#ffd84d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M80 22l1-9m-1 9l-9-1" stroke="#ffd84d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="40" r="13" fill="none" stroke="#fff" stroke-width="4"/>
+          <path d="M47 40h26M60 40v13" stroke="#fff" stroke-width="3.5"/>
+          <rect x="8" y="46" width="22" height="16" rx="5" fill="#c83737" stroke="#fff" stroke-width="2.5"/>
+          <rect x="90" y="42" width="22" height="20" rx="5" fill="#289646" stroke="#fff" stroke-width="2.5"/>
+        </svg>
+        <b>Lenkrad</b><span>Gerät drehen lenkt. Gas und Bremse antippen</span>
+      </button>
+      <button type="button" class="wahl" data-modus="kippen">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <rect x="1" y="1" width="118" height="68" rx="9" fill="#2b3f5c" stroke="#fff" stroke-width="2.5"/>
+          <path d="M22 18a20 20 0 0 1 32 0" stroke="#ffd84d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M54 18l1-8m-1 8l-8-1" stroke="#ffd84d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="38" cy="42" r="11" fill="none" stroke="#fff" stroke-width="4"/>
+          <path d="M27 42h22M38 42v11" stroke="#fff" stroke-width="3.5"/>
+          <path d="M72 14l22-4 14 38-22 4z" fill="#3a557d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M104 18v-8m0 0l-4 5m4-5l4 5" stroke="#8dff9a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M70 54v8m0 0l-4-5m4 5l4-5" stroke="#ff8a80" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b>Lenkrad + Kippen</b><span>Oben weg kippen = Gas, heran = Bremse</span>
+      </button>
+    </div>
+    <p id="steuerhinweis" class="hinweis-steuerung"></p>
+    <p id="drehsperre" class="hinweis-drehsperre">Tipp: Dreh das iPad quer und schalte die Drehsperre ein. Dann springt das Bild beim Lenken nicht um.</p>
+    <p id="startstatus" class="hinweis-status"></p>
     <button id="los" class="gross">Los</button>
   </div>
 
@@ -53,7 +104,7 @@
     <p id="ziel-sterne"></p>
     <div class="knoepfe">
       <button id="nochmal" class="gross">Nochmal</button>
-      <a id="ziel-zurueck" class="gross" href="../../index.html?v=202612182054">Zurück</a>
+      <a id="ziel-zurueck" class="gross" href="../../index.html?v=202612191854">Zurück</a>
     </div>
   </div>
 
@@ -63,17 +114,19 @@
   </div>
 </div>
 
-<script src="werkzeug.js?v=202612182054"></script>
-<script src="schwierigkeit.js?v=202612182054"></script>
-<script src="strecke-daten.js?v=202612182054"></script>
-<script src="strecke.js?v=202612182054"></script>
-<script src="fahren.js?v=202612182054"></script>
-<script src="inhalte.js?v=202612182054"></script>
-<script src="objekte.js?v=202612182054"></script>
-<script src="gegner.js?v=202612182054"></script>
-<script src="rennlauf.js?v=202612182054"></script>
-<script src="zeichnen.js?v=202612182054"></script>
-<script src="steuerung.js?v=202612182054"></script>
-<script src="spiel.js?v=202612182054"></script>
+<script src="werkzeug.js?v=202612191854"></script>
+<script src="schwierigkeit.js?v=202612191854"></script>
+<script src="neigung-werte.js?v=202612191854"></script>
+<script src="neigung.js?v=202612191854"></script>
+<script src="strecke-daten.js?v=202612191854"></script>
+<script src="strecke.js?v=202612191854"></script>
+<script src="fahren.js?v=202612191854"></script>
+<script src="inhalte.js?v=202612191854"></script>
+<script src="objekte.js?v=202612191854"></script>
+<script src="gegner.js?v=202612191854"></script>
+<script src="rennlauf.js?v=202612191854"></script>
+<script src="zeichnen.js?v=202612191854"></script>
+<script src="steuerung.js?v=202612191854"></script>
+<script src="spiel.js?v=202612191854"></script>
 </body>
 </html>
