@@ -344,11 +344,11 @@ Rennen.Objekte.autoFlitzer = function (ctx, pal, bremst, vs) {
   ctx.fillStyle = 'rgba(255,255,255,0.9)';        // Rennstreifen
   ctx.fillRect(-5, -42, 10, 12);
   ctx.fillStyle = '#2a2a31';                      // Heckfluegel mit Stuetzen
-  ctx.fillRect(-14 + vs * 0.8, -72, 6, 14); ctx.fillRect(8 + vs * 0.8, -72, 6, 14);
-  rr(ctx, -58 + vs, -80, 116, 8, 4); ctx.fill();
+  ctx.fillRect(-14 + vs * 0.8, -69, 6, 11); ctx.fillRect(8 + vs * 0.8, -69, 6, 11);
+  rr(ctx, -58 + vs, -77, 116, 8, 4); ctx.fill();
   ctx.fillStyle = pal.unten;                      // Seitenplatten
-  rr(ctx, -61 + vs, -88, 7, 28, 3); ctx.fill();
-  rr(ctx, 54 + vs, -88, 7, 28, 3); ctx.fill();
+  rr(ctx, -61 + vs, -84, 7, 24, 3); ctx.fill();
+  rr(ctx, 54 + vs, -84, 7, 24, 3); ctx.fill();
   Rennen.Objekte.lichter(ctx, bremst, -45, -36, 90, 6, 3, false);   // Lichtleiste
   ctx.fillStyle = '#2a2a31';                      // Diffusor und Auspuffrohre
   rr(ctx, -52, -15, 104, 9, 4); ctx.fill();
@@ -371,11 +371,11 @@ Rennen.Objekte.autoGelaende = function (ctx, pal, bremst, vs) {
   ctx.fillStyle = g;
   rr(ctx, -50, -62, 100, 46, 6); ctx.fill();
   ctx.fillStyle = pal.dach;                       // kantiges Fahrerhaus
-  rr(ctx, -42 + vs * 0.5, -94, 84, 38, 6); ctx.fill();
+  rr(ctx, -42 + vs * 0.5, -82, 84, 30, 6); ctx.fill();
   ctx.fillStyle = Rennen.Objekte.glas(ctx);
-  rr(ctx, -35 + vs * 0.6, -88, 70, 26, 4); ctx.fill();
+  rr(ctx, -35 + vs * 0.6, -77, 70, 20, 4); ctx.fill();
   ctx.fillStyle = '#2a2a31';                      // Dachtraeger
-  ctx.fillRect(-40 + vs, -99, 80, 4); ctx.fillRect(-30 + vs, -99, 4, 8); ctx.fillRect(26 + vs, -99, 4, 8);
+  ctx.fillRect(-40 + vs, -87, 80, 4); ctx.fillRect(-30 + vs, -87, 4, 7); ctx.fillRect(26 + vs, -87, 4, 7);
   Rennen.Objekte.lichter(ctx, bremst, -47, -58, 10, 26, 3, false);   // hohe Ruecklichter
   Rennen.Objekte.lichter(ctx, bremst, 37, -58, 10, 26, 3, false);
   ctx.fillStyle = '#26262c';                      // Reserverad

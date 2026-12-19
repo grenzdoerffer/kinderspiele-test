@@ -179,69 +179,89 @@ a.gross {
 }
 .hinweis-rennen { font-weight: 700; color: #ffd84d; }
 
-/* Startbild: Garage und Steuerung (passt ohne Scrollen auch auf kleinen Geraeten, Masse in vmin) */
-#startschirm, #autoschirm { padding: 1.5vmin 2.5vmin; gap: 1.2vmin; overflow: hidden; }
-#kopf, #auto-kopf { display: flex; align-items: center; gap: 4vmin; }
-#startschirm h1, #autoschirm h1 { font-size: 8vmin; margin: 0; }
-#startschirm button.gross, #autoschirm button.gross {
-  margin: 0; min-width: 22vmin; min-height: max(44px, 10vmin); padding: 0 4vmin; font-size: max(18px, 5vmin); border-radius: 3vmin;
+/* Masseinheit des Startbilds: normal 1vmin. Auf grossen Bildschirmen (iPad) wird alles groesser, die Garage steht dann ueber der Steuerung. */
+#startschirm, #autoschirm { --e: 1vmin; }
+@media (min-height: 560px) and (max-aspect-ratio: 16/10) {
+  #startschirm, #autoschirm { --e: 1vmin; }
+  #startspalten { flex-direction: column; align-items: center; gap: calc(2 * var(--e)); }
+  #garage-spalte #garage-reihe { flex-direction: row; align-items: center; gap: calc(2.5 * var(--e)); }
+  #garage-reihe button.klein { margin-top: 0; min-height: calc(9 * var(--e)); padding: 0 calc(3 * var(--e)); }
 }
-#startschirm .hinweis-rennen, #startschirm .hinweis-pc { font-size: max(11px, 2.8vmin); margin: 0; max-width: none; }
-#startspalten { display: flex; gap: 4vmin; align-items: flex-start; justify-content: center; }
+@media (min-height: 560px) and (max-aspect-ratio: 16/10) {
+  html #startschirm button.gross { min-height: calc(12 * var(--e)); min-width: calc(28 * var(--e)); font-size: calc(6 * var(--e)); }
+  html #startschirm .wahl { width: calc(21 * var(--e)); }
+  html #startschirm .wahl b { font-size: calc(2.9 * var(--e)); }
+}
+@media (pointer: coarse) { .hinweis-pc { display: none !important; } }
+@media (pointer: coarse) and (min-height: 560px) and (max-aspect-ratio: 16/10) { #startschirm, #autoschirm { --e: 1.1vmin; } }
+@media (min-height: 560px) and (min-aspect-ratio: 16/10) {
+  #startschirm, #autoschirm { --e: 1.1vmin; }
+}
+
+/* Startbild: Garage und Steuerung (passt ohne Scrollen auch auf kleinen Geraeten, Masse in vmin) */
+#startschirm, #autoschirm { padding: calc(1.5 * var(--e)) calc(2.5 * var(--e)); gap: calc(1.2 * var(--e)); overflow: hidden; }
+#kopf, #auto-kopf { display: flex; align-items: center; gap: calc(4 * var(--e)); }
+#startschirm h1, #autoschirm h1 { font-size: calc(8 * var(--e)); margin: 0; }
+#startschirm button.gross, #autoschirm button.gross {
+  margin: 0; min-width: calc(22 * var(--e)); min-height: max(44px, calc(10 * var(--e))); padding: 0 calc(4 * var(--e)); font-size: max(18px, calc(5 * var(--e))); border-radius: calc(3 * var(--e));
+}
+#startschirm .hinweis-rennen, #startschirm .hinweis-pc { font-size: max(11px, calc(2.8 * var(--e))); margin: 0; max-width: none; }
+#startspalten { display: flex; gap: calc(4 * var(--e)); align-items: flex-start; justify-content: center; }
 #garage-spalte, #steuer-spalte { display: flex; flex-direction: column; align-items: center; }
-#startspalten h2 { font-size: max(12px, 3.2vmin); margin: 0 0 1vmin; font-weight: 800; }
-#garage, #steuerwahl { display: flex; gap: 1.6vmin; justify-content: center; }
+#startspalten h2 { font-size: max(12px, calc(3.2 * var(--e))); margin: 0 0 calc(1 * var(--e)); font-weight: 800; }
+#garage-reihe { display: flex; flex-direction: column; align-items: center; }
+#garage, #steuerwahl { display: flex; gap: calc(1.6 * var(--e)); justify-content: center; }
 
 /* Garage */
 .platz {
-  width: 21vmin; padding: 1vmin 0.8vmin 1.2vmin; border-radius: 2.4vmin;
+  width: calc(21 * var(--e)); padding: calc(1 * var(--e)) calc(0.8 * var(--e)) calc(1.2 * var(--e)); border-radius: calc(2.4 * var(--e));
   background: rgba(255,255,255,0.1); color: #fff; font-weight: 700;
-  border: 0.5vmin solid rgba(255,255,255,0.35);
-  display: flex; flex-direction: column; align-items: center; gap: 0.4vmin;
+  border: calc(0.5 * var(--e)) solid rgba(255,255,255,0.35);
+  display: flex; flex-direction: column; align-items: center; gap: calc(0.4 * var(--e));
 }
 .platz canvas { width: 92%; height: auto; display: block; }
-.platz span { font-size: max(11px, 2.6vmin); }
-.platz.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 0.5vmin #ffd84d; }
+.platz span { font-size: max(11px, calc(2.6 * var(--e))); }
+.platz.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; }
 button.klein {
-  margin-top: 1.2vmin; min-height: max(40px, 8vmin); padding: 0 2.6vmin; border-radius: 2vmin;
-  background: #fff; color: #3D5A80; font-size: max(13px, 3vmin);
+  margin-top: calc(1.2 * var(--e)); min-height: max(40px, calc(8 * var(--e))); padding: 0 calc(2.6 * var(--e)); border-radius: calc(2 * var(--e));
+  background: #fff; color: #3D5A80; font-size: max(13px, calc(3 * var(--e)));
 }
 
 /* Steuerung waehlen */
 .wahl {
-  width: 17vmin; padding: 1vmin 0.8vmin 1.2vmin; border-radius: 2.4vmin;
+  width: calc(17 * var(--e)); padding: calc(1 * var(--e)) calc(0.8 * var(--e)) calc(1.2 * var(--e)); border-radius: calc(2.4 * var(--e));
   background: rgba(255,255,255,0.1); color: #fff; font-weight: 400;
-  border: 0.5vmin solid rgba(255,255,255,0.35);
-  display: flex; flex-direction: column; align-items: center; gap: 0.5vmin;
+  border: calc(0.5 * var(--e)) solid rgba(255,255,255,0.35);
+  display: flex; flex-direction: column; align-items: center; gap: calc(0.5 * var(--e));
 }
 .wahl svg { width: 100%; height: auto; display: block; }
-.wahl b { font-size: max(11px, 2.7vmin); font-weight: 800; line-height: 1.1; }
-.wahl.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 0.5vmin #ffd84d; }
-.hinweis-steuerung { color: #fff; font-size: max(11px, 2.6vmin) !important; margin: 1vmin 0 0 !important; max-width: 62vmin !important; min-height: 2.4em; }
-.hinweis-drehsperre { display: none; font-size: max(11px, 2.4vmin) !important; opacity: 0.85; margin: 0 !important; max-width: none !important; }
-.hinweis-status { color: #ffd84d; font-weight: 700; margin: 0 !important; font-size: max(12px, 2.8vmin) !important; min-height: 1.2em; }
+.wahl b { font-size: max(11px, calc(2.7 * var(--e))); font-weight: 800; line-height: 1.1; }
+.wahl.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; }
+.hinweis-steuerung { color: #fff; font-size: max(11px, calc(2.6 * var(--e))) !important; margin: calc(1 * var(--e)) 0 0 !important; max-width: calc(62 * var(--e)) !important; min-height: 2.4em; }
+.hinweis-drehsperre { display: none; font-size: max(11px, calc(2.4 * var(--e))) !important; opacity: 0.85; margin: 0 !important; max-width: none !important; }
+.hinweis-status { color: #ffd84d; font-weight: 700; margin: 0 !important; font-size: max(12px, calc(2.8 * var(--e))) !important; min-height: 1.2em; }
 #startschirm button.gross:disabled { opacity: 0.6; }
 
 /* Auto aendern */
 #autoschirm { display: none; z-index: 6; background: rgba(29, 42, 58, 0.97); }
-#auto-mitte { display: flex; gap: 5vmin; align-items: center; justify-content: center; }
-#auto-vorschau { width: 34vmin; height: auto; background: rgba(255,255,255,0.1); border-radius: 3vmin; }
-#auto-wahl { display: flex; flex-direction: column; gap: 1.6vmin; align-items: flex-start; }
-#formen, #farben { display: flex; gap: 1.6vmin; }
+#auto-mitte { display: flex; gap: calc(5 * var(--e)); align-items: center; justify-content: center; }
+#auto-vorschau { width: calc(34 * var(--e)); height: auto; background: rgba(255,255,255,0.1); border-radius: calc(3 * var(--e)); }
+#auto-wahl { display: flex; flex-direction: column; gap: calc(1.6 * var(--e)); align-items: flex-start; }
+#formen, #farben { display: flex; gap: calc(1.6 * var(--e)); }
 .form-knopf {
-  width: 20vmin; padding: 0.8vmin; border-radius: 2vmin; background: rgba(255,255,255,0.1); color: #fff;
-  border: 0.5vmin solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; gap: 0.3vmin;
+  width: calc(20 * var(--e)); padding: calc(0.8 * var(--e)); border-radius: calc(2 * var(--e)); background: rgba(255,255,255,0.1); color: #fff;
+  border: calc(0.5 * var(--e)) solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; gap: calc(0.3 * var(--e));
 }
 .form-knopf canvas { width: 100%; height: auto; display: block; }
-.form-knopf span { font-size: max(10px, 2.1vmin); font-weight: 700; white-space: nowrap; }
-.form-knopf.gewaehlt, .farb-knopf.gewaehlt { border-color: #ffd84d; box-shadow: 0 0 0 0.5vmin #ffd84d; background: rgba(255,255,255,0.28); }
+.form-knopf span { font-size: max(10px, calc(2.1 * var(--e))); font-weight: 700; white-space: nowrap; }
+.form-knopf.gewaehlt, .farb-knopf.gewaehlt { border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; background: rgba(255,255,255,0.28); }
 .farb-knopf {
-  width: max(40px, 9vmin); height: max(40px, 9vmin); border-radius: 50%;
-  border: 0.6vmin solid #fff;
+  width: max(40px, calc(9 * var(--e))); height: max(40px, calc(9 * var(--e))); border-radius: 50%;
+  border: calc(0.6 * var(--e)) solid #fff;
 }
-#zuruecksetzen-zeile { display: flex; align-items: center; gap: 1.4vmin; flex-wrap: wrap; min-height: max(40px, 8vmin); }
-#zuruecksetzen-zeile button.klein { margin-top: 0; background: rgba(255,255,255,0.18); color: #fff; font-size: max(12px, 2.6vmin); }
-#rueckfrage, #rueck-ok { display: none; font-size: max(12px, 2.8vmin); align-items: center; gap: 1.4vmin; }
+#zuruecksetzen-zeile { display: flex; align-items: center; gap: calc(1.4 * var(--e)); flex-wrap: wrap; min-height: max(40px, calc(8 * var(--e))); }
+#zuruecksetzen-zeile button.klein { margin-top: 0; background: rgba(255,255,255,0.18); color: #fff; font-size: max(12px, calc(2.6 * var(--e))); }
+#rueckfrage, #rueck-ok { display: none; font-size: max(12px, calc(2.8 * var(--e))); align-items: center; gap: calc(1.4 * var(--e)); }
 #rueckfrage.sichtbar { display: flex; }
 #rueck-ok.sichtbar { display: block; color: #8dff9a; font-weight: 700; }
 #rueckfrage button.klein { background: #fff; color: #3D5A80; }
