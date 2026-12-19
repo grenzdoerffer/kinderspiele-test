@@ -36,6 +36,11 @@ Rennen.Sim = {
         }
       };
     },
+    // Anfaenger (Kind): reagiert langsam (0,3 s), sieht nur 12 Teilstuecke weit, uebersieht 30 Prozent,
+    // nimmt Kurven meist zu schnell (bremst nur halb), lenkt ungenau.
+    anfaenger: function () { return Rennen.Sim.bauen({ takt: 0.3, sicht: 12, uebersehen: 0.3, kurve: 1.15, kurveSicht: 10, tot: 0.08, bremsAb: 3000 }); },
+    // Sehr schwacher Fahrer: reagiert alle 0,55 s, sieht 7 Teilstuecke weit, uebersieht die Haelfte, bremst nie, lenkt grob.
+    schwach: function () { return Rennen.Sim.bauen({ takt: 0.55, sicht: 7, uebersehen: 0.5, kurve: null, tot: 0.15 }); },
     // Guter Fahrer: sieht alles, bremst vor Kurven genau, sammelt Sterne.
     gut: function () {
       return {
@@ -52,9 +57,28 @@ Rennen.Sim = {
     }
   },
 
+  // Ein Fahrer nach Zahlen (takt, sicht, uebersehen, kurve (Sicherheit oder null), kurveSicht, tot, bremsAb)
+  bauen: function (o) {
+    return {
+      takt: o.takt,
+      waehle: function (r, z, e) {
+        z.vorliebe = 0; z.ignorieren = z.ignorieren || {};
+        var x = Rennen.Gegner.waehleSpur(r, z, { sicht: o.sicht, uebersehen: o.uebersehen });
+        if (o.kurve) {
+          var grenze = Rennen.Gegner.kurvenTempo(r, z, o.kurveSicht, o.kurve);
+          e.gas = z.tempo < grenze; e.bremse = z.tempo > grenze + o.bremsAb;
+        } else { e.gas = true; e.bremse = false; }
+        var d = x - z.x;
+        e.links = d < -o.tot; e.rechts = d > o.tot;
+      }
+    };
+  },
+
   // Ein ganzes Rennen. bild: Zeit je simuliertem Bild (Standard 1/60).
-  rennen: function (name, samen, bild) {
+  // niveau (Zahl): Rennen mit dem Niveau der Garage (Gegner und Hindernisse wie im Spiel), sonst feste Werte "mittel".
+  rennen: function (name, samen, bild, niveau) {
     var S = Rennen.StreckeGebaut, R = Rennen.Regeln, RL = Rennen.Rennlauf;
+    if (typeof niveau === 'number') R = Rennen.Niveau.vorbereiten(S, S.daten, niveau);
     var r = RL.neu(S, R, samen), z = r.spieler, f = Rennen.Sim.fahrer[name]();
     var e = { links: false, rechts: false, gas: false, bremse: false };
     var dt = bild || 1 / 60, t = 0, naechste = 0, zaehl = { hart: 0, pfuetze: 0, stern: 0, turbo: 0 };
@@ -74,6 +98,7 @@ Rennen.Sim = {
       for (k = 0; k < r.ereignisse.length; k++) if (zaehl[r.ereignisse[k]] !== undefined) zaehl[r.ereignisse[k]]++;
       r.ereignisse.length = 0;
     }
+    var rho = (r.ergebnis && Rennen.Niveau) ? Rennen.Niveau.bewerten(r) : null;
     // Gegner zu Ende fahren lassen (Spieler steht), um ihre Zeiten zu sehen
     var rest = 0;
     while (rest < 120 && r.gegner.some(function (g) { return !g.ziel; })) {
@@ -82,7 +107,7 @@ Rennen.Sim = {
     }
     var ziele = r.gegner.map(function (g) { return g.ziel ? g.zielZeit : null; });
     return {
-      fahrer: name, samen: samen,
+      fahrer: name, samen: samen, rho: rho,
       platz: r.ergebnis ? r.ergebnis.platz : 0,
       zeit: r.ergebnis ? Math.round(r.ergebnis.zeit * 10) / 10 : null,
       sterne: z.sterneGesamt, turbos: zaehl.turbo, hart: zaehl.hart, pfuetzen: zaehl.pfuetze,
@@ -91,6 +116,18 @@ Rennen.Sim = {
       gegnerZeiten: ziele.map(function (v) { return v === null ? null : Math.round(v * 10) / 10; }),
       gegnerZeitMittel: Math.round(ziele.reduce(function (a, b) { return a + (b || 0); }, 0) / ziele.length * 10) / 10
     };
+  },
+
+  // Viele Rennen hintereinander, das Niveau wird nach jedem Rennen angepasst (wie im Spiel).
+  // versatz: andere Zufallsfolge (fuer mehrere unabhaengige Serien). Rueckgabe: Liste { platz, niveau (vor dem Rennen), rho, zeit }
+  serie: function (name, anzahl, start, versatz) {
+    var N = Rennen.Niveau, n = (typeof start === 'number') ? start : Rennen.Schwierigkeit.niveau.start, aus = [], k, x;
+    for (k = 0; k < anzahl; k++) {
+      x = Rennen.Sim.rennen(name, 1000 + (k + 1) * 17 + (versatz || 0) * 7919, undefined, n);
+      aus.push({ platz: x.platz, niveau: Math.round(n * 100) / 100, rho: Math.round(x.rho * 100) / 100, zeit: x.zeit, hart: x.hart });
+      n = N.nachRennen(n, x.rho);
+    }
+    return aus;
   },
 
   tabelle: function (namen, anzahl, bild) {

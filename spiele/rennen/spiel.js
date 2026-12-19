@@ -6,7 +6,8 @@
   var T = Rennen.Technik, W = Rennen.Werkzeug;
 
   var daten = Rennen.Daten.sommer;
-  var regeln = Rennen.Schwierigkeit.waehle('mittel');
+  var platzNr = Rennen.Garage.gewaehlt();                 // gewaehlter Stellplatz der Garage
+  var regeln = Rennen.Niveau.regeln(Rennen.Garage.platz(platzNr).niveau);
   var strecke = Rennen.Strecke.bauen(daten, T);
   Rennen.Inhalte.setzen(strecke, daten, regeln);
   var leinwand = document.getElementById('buehne');
@@ -91,9 +92,14 @@
     punkte.push(p);
   }
 
+  // Neues Rennen mit dem Auto und dem Niveau des gewaehlten Stellplatzes. Das Niveau aendert sich nur
+  // zwischen den Rennen (nach dem Ziel), nie waehrend der Fahrt.
   function neuesRennen() {
     rennNummer++;
-    lauf = Rennen.Rennlauf.neu(strecke, regeln, 1000 + rennNummer * 17);
+    var platz = Rennen.Garage.platz(platzNr);
+    regeln = Rennen.Niveau.vorbereiten(strecke, daten, platz.niveau);
+    Rennen.Regeln = regeln;
+    lauf = Rennen.Rennlauf.neu(strecke, regeln, 1000 + rennNummer * 17, { form: platz.form, farbe: platz.farbe });
     Rennen.Lauf = lauf;
     Rennen.Zustand = lauf.spieler;
     zielGezeigt = false;
@@ -177,6 +183,8 @@
       document.getElementById('ziel-sterne').textContent = 'Sterne: ' + erg.sterne;
       elZiel.style.display = 'flex';
       Rennen.Eingabe.loslassen();
+      // Das Rennen ist beendet: das Niveau fuer das naechste Rennen anpassen (abgebrochene Rennen kommen nie hierher)
+      Rennen.Garage.rennenBeendet(platzNr, Rennen.Niveau.bewerten(lauf));
     }
   }
 
@@ -229,6 +237,119 @@
     if (rechnen > fps.rechnen) fps.rechnen = rechnen;
     bildratePruefen(jetzt, echt);
   }
+
+  // --- Garage und "Auto ändern" -----------------------------------------------------------
+  var elGarage = document.getElementById('garage');
+  var elAutoSchirm = document.getElementById('autoschirm');
+  var elVorschau = document.getElementById('auto-vorschau');
+  var elFormen = document.getElementById('formen');
+  var elFarben = document.getElementById('farben');
+  var elRueckfrage = document.getElementById('rueckfrage');
+  var elRueckOk = document.getElementById('rueck-ok');
+  var elRueckKnopf = document.getElementById('gegner-zurueck');
+  var A = Rennen.Autos;
+
+  function autoMalen(leinwand, form, farbe) {
+    var c = leinwand.getContext('2d');
+    c.clearRect(0, 0, leinwand.width, leinwand.height);
+    c.drawImage(Rennen.Objekte.autoBild(A.FARBEN[farbe], false, form), 0, 0);
+  }
+  function kleineLeinwand() {
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 210;
+    return c;
+  }
+
+  function garageZeigen() {
+    var k, knopf, c, p, t;
+    elGarage.innerHTML = '';
+    for (k = 0; k < Rennen.Garage.ANZAHL; k++) {
+      p = Rennen.Garage.platz(k);
+      knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'platz' + (k === platzNr ? ' gewaehlt' : '');
+      knopf.setAttribute('data-platz', String(k));
+      c = kleineLeinwand();
+      autoMalen(c, p.form, p.farbe);
+      t = document.createElement('span');
+      t.textContent = 'Platz ' + (k + 1);
+      knopf.appendChild(c);
+      knopf.appendChild(t);
+      knopf.addEventListener('click', function () {
+        platzNr = parseInt(this.getAttribute('data-platz'), 10);
+        Rennen.Garage.waehle(platzNr);
+        garageZeigen();
+        neuesRennen();
+      });
+      elGarage.appendChild(knopf);
+    }
+  }
+
+  function aendernZeigen() {
+    var p = Rennen.Garage.platz(platzNr), k, knopf, c, t;
+    autoMalen(elVorschau, p.form, p.farbe);
+    elFormen.innerHTML = '';
+    for (k = 0; k < A.FORMEN.length; k++) {
+      knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'form-knopf' + (A.FORMEN[k].id === p.form ? ' gewaehlt' : '');
+      knopf.setAttribute('data-form', A.FORMEN[k].id);
+      c = kleineLeinwand();
+      autoMalen(c, A.FORMEN[k].id, p.farbe);
+      t = document.createElement('span');
+      t.textContent = A.FORMEN[k].name;
+      knopf.appendChild(c);
+      knopf.appendChild(t);
+      knopf.addEventListener('click', function () {
+        var q = Rennen.Garage.platz(platzNr);
+        Rennen.Garage.aussehenAendern(platzNr, this.getAttribute('data-form'), q.farbe);
+        aendernZeigen();
+      });
+      elFormen.appendChild(knopf);
+    }
+    elFarben.innerHTML = '';
+    for (k = 0; k < A.WAHL_FARBEN; k++) {
+      knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'farb-knopf' + (k === p.farbe ? ' gewaehlt' : '');
+      knopf.setAttribute('data-farbe', String(k));
+      knopf.setAttribute('aria-label', A.FARBEN[k].name);
+      knopf.style.background = 'linear-gradient(' + A.FARBEN[k].oben + ',' + A.FARBEN[k].unten + ')';
+      knopf.addEventListener('click', function () {
+        var q = Rennen.Garage.platz(platzNr);
+        Rennen.Garage.aussehenAendern(platzNr, q.form, parseInt(this.getAttribute('data-farbe'), 10));
+        aendernZeigen();
+      });
+      elFarben.appendChild(knopf);
+    }
+  }
+
+  function rueckfrageZu() {
+    elRueckfrage.className = '';
+    elRueckKnopf.style.display = '';
+  }
+
+  document.getElementById('auto-aendern').addEventListener('click', function () {
+    rueckfrageZu();
+    elRueckOk.className = '';
+    aendernZeigen();
+    elAutoSchirm.style.display = 'flex';
+  });
+  document.getElementById('auto-fertig').addEventListener('click', function () {
+    elAutoSchirm.style.display = 'none';
+    garageZeigen();
+    neuesRennen();
+  });
+  elRueckKnopf.addEventListener('click', function () {
+    elRueckKnopf.style.display = 'none';
+    elRueckfrage.className = 'sichtbar';
+  });
+  document.getElementById('rueck-nein').addEventListener('click', rueckfrageZu);
+  document.getElementById('rueck-ja').addEventListener('click', function () {
+    Rennen.Garage.niveauZuruecksetzen(platzNr);
+    rueckfrageZu();
+    elRueckOk.className = 'sichtbar';
+  });
 
   // Start: Bei Lenkrad und Kippen wird hier (direkt nach der Beruehrung) die Erlaubnis erfragt.
   function losgehen(wirklich, hinweis) {
@@ -321,6 +442,7 @@
   });
   wahlZeigen();
 
+  garageZeigen();
   neuesRennen();
   Rennen.Eingabe.start();
   anzeigeAendern();

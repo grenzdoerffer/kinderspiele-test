@@ -17,11 +17,8 @@ Rennen.Zeichner = function (leinwand, strecke) {
   for (name in d.hindernisse.arten) alle[name] = d.hindernisse.arten[name];
   alle.stern = d.sterne.art;
   this.objekte = Rennen.Objekte.erzeuge(alle);
-  // Gegnerautos: je Farbe ein Bild, normal und mit Bremslicht
-  this.autoBilder = [];
-  var f, F = Rennen.Gegner.FARBEN;
-  for (f = 0; f < F.length; f++)
-    this.autoBilder.push([Rennen.Objekte.autoBild(F[f], false), Rennen.Objekte.autoBild(F[f], true)]);
+  // Autobilder (Form, Farbe, mit oder ohne Bremslicht): werden erst bei Bedarf gezeichnet und gemerkt
+  this.autoBilder = {};
   this.eimer = [];
   for (f = 0; f < Rennen.Technik.sichtweite; f++) this.eimer.push([]);
   this.turboRand = null;
@@ -226,9 +223,15 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
 // Ein ganzes Bild
 // ---------------------------------------------------------------------------
 
-Rennen.Zeichner.PALETTE_SPIELER = { oben: '#f0494f', unten: '#c42a31', dach: '#d3323a' };
+Rennen.Zeichner.prototype.autoBild = function (form, farbe, bremst) {
+  var schluessel = form + farbe + (bremst ? 'b' : 'n');
+  var b = this.autoBilder[schluessel];
+  if (!b) b = this.autoBilder[schluessel] = Rennen.Objekte.autoBild(Rennen.Autos.FARBEN[farbe], bremst, form);
+  return b;
+};
 
 Rennen.Zeichner.prototype.zeichne = function (z, r) {
+  this.spielerAuto = r.auto;
   var ctx = this.ctx, B = this.breite, H = this.hoehe;
   var T = Rennen.Technik, W = Rennen.Werkzeug, S = this.strecke, teile = S.teile;
   var tiefe = T.kameraTiefe * (1 - 0.14 * z.turboAnteil);     // Turbo: weiterer Blickwinkel
@@ -372,7 +375,7 @@ Rennen.Zeichner.prototype.zeichneGegner = function (g, t, tiefe) {
   if (einheit * 100 < 3) return;
   var angehoben = H * 0.03 * (s / (tiefe / T.autoZ));
   var fuss = sy - angehoben;
-  var bild = this.autoBilder[g.farbe][g.bremst ? 1 : 0];
+  var bild = this.autoBild(g.form, g.farbe, g.bremst);
   var bw = 128 * einheit, bh = 105 * einheit;
   var alpha = Math.min(1, t.nebel * 2.2);
   if (g.unverwundbar > 0 && g.schleudern <= 0 && Math.floor(g.unverwundbar * 10) % 2 === 0) alpha *= 0.55;
@@ -433,7 +436,7 @@ Rennen.Zeichner.prototype.zeichneAuto = function (z, teil, anteil, tiefe) {
   ctx.rotate(lehnen * 0.045 + wackeln);
   if (blinkt) ctx.globalAlpha = 0.5;
 
-  Rennen.Objekte.auto(ctx, Rennen.Zeichner.PALETTE_SPIELER, z.bremst, vs);
+  Rennen.Objekte.auto(ctx, Rennen.Autos.FARBEN[this.spielerAuto.farbe], z.bremst, vs, this.spielerAuto.form);
 
   // Turbo: Flammen am Heck
   if (z.turboAnteil > 0.05) {

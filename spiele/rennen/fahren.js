@@ -28,8 +28,11 @@ Rennen.Technik = (function () {
   t.beschleunigung = t.hoechstTempo / 5;      // in 5 Sekunden auf Hoechsttempo
   t.bremsen = -t.hoechstTempo;                // Bremse: in 1 Sekunde von 100 auf 0
   t.ausrollen = -t.hoechstTempo / 5;          // ohne Gas und Bremse
-  t.nebenStrasse = -t.hoechstTempo * 1.0;     // zusaetzliche Bremswirkung neben der Strasse
-  t.nebenStrasseMindest = t.hoechstTempo * 0.2; // darunter wird nicht weiter gebremst
+  t.nebenStrasse = -t.hoechstTempo * 4;       // zusaetzliche Bremswirkung neben der Strasse (Gras bremst hart)
+  t.nebenStrasseMindest = t.hoechstTempo * 0.1; // darunter wird nicht weiter gebremst
+  t.grasBeschleunigung = 0.2; // Anteil der Beschleunigung auf dem Gras
+  t.grasNachZeit = 2.5;       // Sekunden nach dem Gras mit schwacher Beschleunigung
+  t.grasNachFaktor = 0.35;     // Anteil der Beschleunigung in dieser Zeit
   t.lenkTempo = 2.2;       // Seitwaerts pro Sekunde bei Hoechsttempo (1 = halbe Strassenbreite)
   t.lenkWeich = 9;         // wie schnell die Lenkung dem Daumen folgt (je Sekunde)
   t.fliehkraft = 0.3;      // Vorgabe; im Rennen gilt der Wert aus schwierigkeit.js
@@ -58,6 +61,7 @@ Rennen.Fahren = {
       stoss: 0,          // seitlicher Schub durch Beruehrung
       bremst: false,
       nebenStrasse: false,
+      grasNach: 0,       // Restzeit der schwachen Beschleunigung nach dem Gras
       gefahren: 0,       // Weg in Teilstuecken seit Start (fuer Hintergrund)
       himmel: 0, huegel: [], // Verschiebungen der Hintergrundebenen, 0 bis 1
       zeitGesamt: 0,
@@ -127,12 +131,13 @@ Rennen.Fahren = {
     else if (eingabe.bremse)
       z.tempo += T.bremsen * dt;
     else if (eingabe.gas)
-      z.tempo += T.beschleunigung * (z.turbo > 0 ? 2.4 : 1) * dt;
+      z.tempo += T.beschleunigung * (z.turbo > 0 ? 2.4 : 1) * (z.nebenStrasse ? T.grasBeschleunigung : (z.grasNach > 0 ? T.grasNachFaktor : 1)) * dt;
     else
       z.tempo += T.ausrollen * dt;
 
     // Neben der Strasse: deutlich langsamer
     z.nebenStrasse = (z.x < -T.strassenRand || z.x > T.strassenRand);
+    if (z.nebenStrasse) z.grasNach = T.grasNachZeit; else if (z.grasNach > 0) z.grasNach = Math.max(0, z.grasNach - dt);
     if (z.nebenStrasse && z.tempo > T.nebenStrasseMindest)
       z.tempo += T.nebenStrasse * dt;
 

@@ -10,10 +10,12 @@ Rennen.Rennlauf = {
   GEGNER_ZAHL: 7,
   ZAEHLEN: 3,          // Sekunden Countdown
 
-  neu: function (strecke, regeln, samen) {
+  // auto: { form, farbe } des Spielers (Standard: roter Flitzer)
+  neu: function (strecke, regeln, samen, auto) {
     var W = Rennen.Werkzeug, G = Rennen.Gegner;
     var r = {
       strecke: strecke, regeln: regeln,
+      auto: auto || { form: 'flitzer', farbe: 0 },
       zufall: W.zufallsfolge(samen || 20260101),
       phase: 'warten',          // warten, zaehlen, rennen, ziel
       zaehler: 0, zeit: 0, losZeigen: 0,

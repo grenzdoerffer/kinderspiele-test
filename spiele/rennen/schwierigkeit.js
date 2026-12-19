@@ -43,6 +43,36 @@ Rennen.Schwierigkeit = {
     }
   },
 
+  // --- Anpassung der Gegner (Niveau) ---
+  // Jeder Stellplatz der Garage hat ein eigenes Niveau von 0 (sehr leicht) bis 10 (sehr schwer).
+  // "mittel" oben entspricht etwa Niveau 8,3. Das Niveau wird nur ZWISCHEN den Rennen angepasst
+  // (niveau.js) und dem Spieler nie gezeigt.
+  niveau: {
+    start: 7.2,             // erstes Rennen: etwas leichter als "mittel"
+    min: 0, max: 10,
+    tempo: [0.5, 1.08],     // Faktor auf das mittlere Gegnertempo bei Niveau 0 und 10
+    streuung: 0.30,         // Abstand zwischen dem schnellsten und dem langsamsten Gegner (Anteil vom mittleren Tempo)
+    tempoMax: 1.03,         // schneller als dieser Anteil vom Hoechsttempo faehrt kein Gegner
+    uebersehen: [2.6, 0.5], // Faktor auf gegnerUebersehen bei Niveau 0 und 10
+    sicht: [14, 26],        // so viele Teilstuecke schauen die Gegner voraus (Niveau 0 und ab "sichtBis")
+    sichtBis: 7,
+    // Auf niedrigem Niveau (unter "hindernisBis") weniger und weichere Hindernisse
+    hindernisBis: 6,
+    hindernisse: [12, 30],      // Ereignisse je Runde bei Niveau 0 und ab "hindernisBis"
+    hartTempoRest: [0.6, 0.35], // Tempo nach hartem Treffer
+    schleuderZeit: [0.6, 1.0],
+    // Bewertung nach dem Rennen: Platz und Zeitabstand ergeben eine Zahl rho (0 = klar gewonnen,
+    // 2,5 = Mitte von Platz 3, 7,5 = weit hinten). Ziel ist rho um "ziel".
+    ziel: 2.5,
+    toterBereich: 0.35,     // so nah am Ziel wird nichts geaendert
+    hoch: 0.5,              // Niveau je rho-Einheit nach oben (zu gut gefahren)
+    runter: 0.85,           // Niveau je rho-Einheit nach unten (zu schlecht gefahren): schneller als hoch
+    maxHoch: 0.9,           // groesste Aenderung je Rennen
+    maxRunter: 2.2,
+    siegSpanne: 0.03,       // Vorsprung als Anteil der Rennzeit, ab dem rho ganz bei 0 liegt
+    letzterSpanne: 0.06     // Rueckstand als Anteil der Rennzeit, ab dem rho bei 8 liegt
+  },
+
   waehle: function (name) {
     return Rennen.Schwierigkeit.stufen[name || 'mittel'];
   }

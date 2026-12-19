@@ -292,79 +292,130 @@ Rennen.Objekte.rundRechteck = function (ctx, x, y, w, h, r) {
   ctx.closePath();
 };
 
-Rennen.Objekte.auto = function (ctx, pal, bremst, vs) {
-  var rr = Rennen.Objekte.rundRechteck, g, gs;
-  // Raeder
-  ctx.fillStyle = '#1f1f24';
-  rr(ctx, -57, -32, 15, 32, 6); ctx.fill();
-  rr(ctx, 42, -32, 15, 32, 6); ctx.fill();
+// Die drei Formen. Alle haben dieselbe Breite der Karosserie (100 Einheiten) und passen in dasselbe Bild
+// (von -64 bis 64 seitlich, von -100 bis 5 hoch). Die Trefferflaeche im Spiel ist fuer alle gleich.
+Rennen.Objekte.auto = function (ctx, pal, bremst, vs, form) {
+  var O = Rennen.Objekte;
+  if (form === 'gelaende') O.autoGelaende(ctx, pal, bremst, vs);
+  else if (form === 'klein') O.autoKlein(ctx, pal, bremst, vs);
+  else O.autoFlitzer(ctx, pal, bremst, vs);
+};
 
-  // Karosserie unten
-  g = ctx.createLinearGradient(0, -48, 0, -8);
-  g.addColorStop(0, pal.oben);
-  g.addColorStop(1, pal.unten);
-  ctx.fillStyle = g;
-  rr(ctx, -50, -48, 100, 40, 11); ctx.fill();
-
-  // Fahrerhaus
-  ctx.fillStyle = pal.dach;
-  ctx.beginPath();
-  ctx.moveTo(-38 + vs * 0.4, -44);
-  ctx.lineTo(38 + vs * 0.4, -44);
-  ctx.lineTo(27 + vs, -74);
-  ctx.lineTo(-27 + vs, -74);
-  ctx.closePath();
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = pal.dach;
-  ctx.lineWidth = 6;
-  ctx.stroke();
-  ctx.fill();
-  // Heckscheibe
-  gs = ctx.createLinearGradient(0, -70, 0, -48);
-  gs.addColorStop(0, '#b9dcef');
-  gs.addColorStop(1, '#6fa6c9');
-  ctx.fillStyle = gs;
-  ctx.beginPath();
-  ctx.moveTo(-31 + vs * 0.4, -47);
-  ctx.lineTo(31 + vs * 0.4, -47);
-  ctx.lineTo(22 + vs, -69);
-  ctx.lineTo(-22 + vs, -69);
-  ctx.closePath();
-  ctx.fill();
-
-  // Heckfluegel
-  ctx.fillStyle = '#2a2a31';
-  rr(ctx, -46 + vs, -84, 92, 7, 3.5); ctx.fill();
-  ctx.fillRect(-30 + vs * 0.8, -78, 5, 9);
-  ctx.fillRect(25 + vs * 0.8, -78, 5, 9);
-
-  // Ruecklichter (heller beim Bremsen)
+// Rotes Licht, beim Bremsen heller mit Schein
+Rennen.Objekte.lichter = function (ctx, bremst, x, y, w, h, r, rund) {
+  var rr = Rennen.Objekte.rundRechteck;
   if (bremst) {
     ctx.fillStyle = 'rgba(255,70,60,0.35)';
-    rr(ctx, -54, -46, 32, 18, 8); ctx.fill();
-    rr(ctx, 22, -46, 32, 18, 8); ctx.fill();
+    if (rund) { ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w * 0.85, 0, Math.PI * 2); ctx.fill(); }
+    else { rr(ctx, x - 5, y - 5, w + 10, h + 10, r + 4); ctx.fill(); }
     ctx.fillStyle = '#ff6a5e';
-  } else {
-    ctx.fillStyle = '#a3131b';
-  }
-  rr(ctx, -46, -42, 24, 11, 4); ctx.fill();
-  rr(ctx, 22, -42, 24, 11, 4); ctx.fill();
+  } else ctx.fillStyle = '#a3131b';
+  if (rund) { ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); ctx.fill(); }
+  else { rr(ctx, x, y, w, h, r); ctx.fill(); }
+};
 
-  // Nummernschild und Stossfaenger
-  ctx.fillStyle = '#f6f6f6';
-  rr(ctx, -13, -34, 26, 11, 3); ctx.fill();
+Rennen.Objekte.glas = function (ctx) {
+  var gs = ctx.createLinearGradient(0, -90, 0, -40);
+  gs.addColorStop(0, '#b9dcef');
+  gs.addColorStop(1, '#6fa6c9');
+  return gs;
+};
+
+// Flitzer: flach und breit, schmale Kabine, grosser Heckfluegel mit Seitenplatten, weisser Streifen
+Rennen.Objekte.autoFlitzer = function (ctx, pal, bremst, vs) {
+  var rr = Rennen.Objekte.rundRechteck, g;
+  ctx.fillStyle = '#1b1b20';                      // breite, flache Reifen
+  rr(ctx, -63, -29, 20, 29, 6); ctx.fill();
+  rr(ctx, 43, -29, 20, 29, 6); ctx.fill();
+  g = ctx.createLinearGradient(0, -42, 0, -6);    // Karosserie
+  g.addColorStop(0, pal.oben); g.addColorStop(1, pal.unten);
+  ctx.fillStyle = g;
+  rr(ctx, -50, -42, 100, 36, 13); ctx.fill();
+  ctx.fillStyle = pal.dach;                       // flache Kabine
+  ctx.lineJoin = 'round'; ctx.strokeStyle = pal.dach; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-31 + vs * 0.4, -40); ctx.lineTo(31 + vs * 0.4, -40);
+  ctx.lineTo(19 + vs, -62); ctx.lineTo(-19 + vs, -62); ctx.closePath();
+  ctx.stroke(); ctx.fill();
+  ctx.fillStyle = Rennen.Objekte.glas(ctx);
+  ctx.beginPath();
+  ctx.moveTo(-24 + vs * 0.4, -43); ctx.lineTo(24 + vs * 0.4, -43);
+  ctx.lineTo(15 + vs, -58); ctx.lineTo(-15 + vs, -58); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';        // Rennstreifen
+  ctx.fillRect(-5, -42, 10, 12);
+  ctx.fillStyle = '#2a2a31';                      // Heckfluegel mit Stuetzen
+  ctx.fillRect(-14 + vs * 0.8, -72, 6, 14); ctx.fillRect(8 + vs * 0.8, -72, 6, 14);
+  rr(ctx, -58 + vs, -80, 116, 8, 4); ctx.fill();
+  ctx.fillStyle = pal.unten;                      // Seitenplatten
+  rr(ctx, -61 + vs, -88, 7, 28, 3); ctx.fill();
+  rr(ctx, 54 + vs, -88, 7, 28, 3); ctx.fill();
+  Rennen.Objekte.lichter(ctx, bremst, -45, -36, 90, 6, 3, false);   // Lichtleiste
+  ctx.fillStyle = '#2a2a31';                      // Diffusor und Auspuffrohre
+  rr(ctx, -52, -15, 104, 9, 4); ctx.fill();
+  ctx.fillStyle = '#9aa0a8';
+  ctx.beginPath(); ctx.arc(-17, -10, 5, 0, Math.PI * 2); ctx.arc(17, -10, 5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#2a2a31';
-  rr(ctx, -52, -17, 104, 11, 5); ctx.fill();
+  ctx.beginPath(); ctx.arc(-17, -10, 2.6, 0, Math.PI * 2); ctx.arc(17, -10, 2.6, 0, Math.PI * 2); ctx.fill();
+};
+
+// Geländewagen: hoch und kantig, grosse Raeder, Reserverad hinten, Dachtraeger
+Rennen.Objekte.autoGelaende = function (ctx, pal, bremst, vs) {
+  var rr = Rennen.Objekte.rundRechteck, g;
+  ctx.fillStyle = '#1f1f24';                      // grosse Raeder
+  rr(ctx, -60, -46, 20, 46, 8); ctx.fill();
+  rr(ctx, 40, -46, 20, 46, 8); ctx.fill();
+  ctx.fillStyle = '#4a4a52';
+  rr(ctx, -56, -40, 12, 6, 2); ctx.fill(); rr(ctx, 44, -40, 12, 6, 2); ctx.fill();
+  g = ctx.createLinearGradient(0, -62, 0, -16);   // hohe Karosserie
+  g.addColorStop(0, pal.oben); g.addColorStop(1, pal.unten);
+  ctx.fillStyle = g;
+  rr(ctx, -50, -62, 100, 46, 6); ctx.fill();
+  ctx.fillStyle = pal.dach;                       // kantiges Fahrerhaus
+  rr(ctx, -42 + vs * 0.5, -94, 84, 38, 6); ctx.fill();
+  ctx.fillStyle = Rennen.Objekte.glas(ctx);
+  rr(ctx, -35 + vs * 0.6, -88, 70, 26, 4); ctx.fill();
+  ctx.fillStyle = '#2a2a31';                      // Dachtraeger
+  ctx.fillRect(-40 + vs, -99, 80, 4); ctx.fillRect(-30 + vs, -99, 4, 8); ctx.fillRect(26 + vs, -99, 4, 8);
+  Rennen.Objekte.lichter(ctx, bremst, -47, -58, 10, 26, 3, false);   // hohe Ruecklichter
+  Rennen.Objekte.lichter(ctx, bremst, 37, -58, 10, 26, 3, false);
+  ctx.fillStyle = '#26262c';                      // Reserverad
+  ctx.beginPath(); ctx.arc(0, -40, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6a6a74';
+  ctx.beginPath(); ctx.arc(0, -40, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a2a31';                      // Stossstange
+  rr(ctx, -53, -20, 106, 9, 3); ctx.fill();
+};
+
+// Kleinwagen: kurz und rund, hohe runde Kabine, runde Ruecklichter
+Rennen.Objekte.autoKlein = function (ctx, pal, bremst, vs) {
+  var rr = Rennen.Objekte.rundRechteck, g;
+  ctx.fillStyle = '#1f1f24';                      // kleine Raeder
+  rr(ctx, -56, -26, 13, 26, 6); ctx.fill();
+  rr(ctx, 43, -26, 13, 26, 6); ctx.fill();
+  g = ctx.createLinearGradient(0, -46, 0, -8);    // runde Karosserie
+  g.addColorStop(0, pal.oben); g.addColorStop(1, pal.unten);
+  ctx.fillStyle = g;
+  rr(ctx, -50, -46, 100, 38, 18); ctx.fill();
+  ctx.fillStyle = pal.dach;                       // hohe runde Kabine
+  rr(ctx, -35 + vs * 0.5, -86, 70, 52, 25); ctx.fill();
+  ctx.fillStyle = Rennen.Objekte.glas(ctx);
+  rr(ctx, -27 + vs * 0.6, -79, 54, 34, 16); ctx.fill();
+  Rennen.Objekte.lichter(ctx, bremst, -43, -38, 16, 16, 8, true);   // runde Lichter
+  Rennen.Objekte.lichter(ctx, bremst, 27, -38, 16, 16, 8, true);
+  ctx.fillStyle = '#f6f6f6';                      // Nummernschild
+  rr(ctx, -12, -28, 24, 10, 3); ctx.fill();
+  ctx.fillStyle = '#2a2a31';
+  rr(ctx, -44, -15, 88, 8, 4); ctx.fill();
 };
 
 // Fertiges Bild eines Gegnerautos (einmal gezeichnet, dann nur noch skaliert). 2 Pixel je Einheit.
 // Das Bild ist 128 Einheiten breit und 105 hoch, der Fuss des Autos liegt 5 Einheiten ueber dem unteren Rand.
-Rennen.Objekte.autoBild = function (pal, bremst) {
+Rennen.Objekte.autoBild = function (pal, bremst, form) {
   var c = document.createElement('canvas');
   c.width = 256; c.height = 210;
   var ctx = c.getContext('2d');
   ctx.translate(128, 200);
   ctx.scale(2, 2);
-  Rennen.Objekte.auto(ctx, pal, bremst, 0);
+  Rennen.Objekte.auto(ctx, pal, bremst, 0, form);
   return c;
 };
