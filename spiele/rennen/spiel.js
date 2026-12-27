@@ -399,7 +399,7 @@
   function bildratePruefen(jetzt, dt) {
     fps.anzahl++;
     if (dt * 1000 > fps.laengster) fps.laengster = dt * 1000;
-    if (fps.sichtbar && laeuft && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
+    if (fps.sichtbar && laeuft && lauf.zeit > 2 && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
     if (jetzt - fps.seit >= 500) {
       if (fps.sichtbar) {
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
