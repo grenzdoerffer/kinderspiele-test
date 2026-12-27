@@ -99,7 +99,10 @@
     { bild: 'segler', voll: true, h: 1.8, fuss: 0.15, name: 'Segelschiff', text: 'Früher fuhren Schiffe nur mit Wind und Rudern.' },
     { bild: 'wal', voll: true, h: 1.8, fuss: 0.15, name: 'Walmutter mit Kind', text: 'Ein Walkind bleibt lange dicht bei seiner Mutter.' },
     { bild: 'stadtfrueher', voll: true, h: 1.8, fuss: 0.15, name: 'Die Stadt früher', text: 'Das ist erfunden. So könnte die Stadt früher ausgesehen haben.' }
-  ], { galerie: { unten: 0.30, oben: 1.42 }, klar: 0.45, quader: true, rippe: 1.6, freiDavor: 45, szeneErste: 30, szeneAlle: 45,
+  ], { galerie: { unten: 0.30, oben: 1.42 }, klar: 0.45, freiDavor: 45,
+    // altes Mauerwerk, in der Mitte eine Halle unter einer Glaskuppel mit Blick auf einen Wal
+    gemalt: { wand: 'bilder/versunkene-stadt/tunnel-mauerwerk.webp', kammer: 'bilder/versunkene-stadt/tunnel-glaskuppel.webp', saeule: 'bilder/versunkene-stadt/tempel-saeule.webp', laenge: 100, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.6, saeuleAlle: 17, grund: ['#6d8a86', '#2b7f92'], licht: 0.55, glatt: true },
+    szeneErste: 30, szeneAlle: 45,
     einschnitt: { wand: 'bilder/versunkene-stadt/stadtmauer.webp', farbe: '#5f8a84', schatten: 'rgba(0,30,40,0.22)', huegel: 0, vor: 110, schraeg: 0.04 },
     einfahrt: { bild: 'bilder/versunkene-stadt/tunnel-palast.webp', links: 0.3704, rechts: 0.6170, oben: 0.6746 } });
 
