@@ -82,7 +82,7 @@ Rennen.Landschaften.versunkenestadt = {
     haeuser: ['hausA', 'hausB', 'hausC', 'palast', 'tempel', 'turm', 'arkade'],
     niedrig: ['arkade', 'gartenmauer', 'tempel'],
     abstand: [1.75, 2.15], groesse: [0.92, 1.15],
-    schritt: [6, 9], schrittPlatz: [11, 17],
+    schritt: [7, 11], schrittPlatz: [11, 17],
     dicht: [90, 170], platz: [30, 55],
     tor: { objekt: 'stadttor', schritt: [230, 340] }
   },
@@ -106,13 +106,13 @@ Rennen.Landschaften.versunkenestadt = {
   // Objekte mit "bild": die Hoehe folgt aus dem Bild (hoehe gilt fuer den Rueckfall). "schweben": Abstand ueber dem Boden.
   objekte: {
     // Ruinen der Stadt
-    hausA: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-a.webp', gross: true, breite: 2.70, hoehe: 2.91, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    hausB: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-b.webp', gross: true, breite: 2.60, hoehe: 2.92, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    hausC: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-c.webp', gross: true, breite: 2.80, hoehe: 2.95, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    palast: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-palast.webp', gross: true, breite: 4.20, hoehe: 2.35, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    tempel: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-tempel.webp', gross: true, breite: 3.60, hoehe: 2.46, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    turm: {            art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-turm.webp', gross: true, breite: 1.70, hoehe: 3.50, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-    arkade: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-arkade.webp', gross: true, breite: 3.80, hoehe: 1.47, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    hausA: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-a.webp', gross: true, breite: 3.38, hoehe: 3.64, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    hausB: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-b.webp', gross: true, breite: 3.25, hoehe: 3.65, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    hausC: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-c.webp', gross: true, breite: 3.50, hoehe: 3.69, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    palast: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-palast.webp', gross: true, breite: 5.04, hoehe: 2.82, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    tempel: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-tempel.webp', gross: true, breite: 4.32, hoehe: 2.95, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    turm: {            art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-turm.webp', gross: true, breite: 2.12, hoehe: 4.38, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    arkade: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-arkade.webp', gross: true, breite: 4.37, hoehe: 1.69, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     gartenmauer: {     art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-mauer.webp', gross: true, breite: 3.00, hoehe: 0.83, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     stadttor: {        art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-tor.webp', gross: true, breite: 7.40, hoehe: 3.23, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     // Tiere, die schwimmen (bewegung.js)

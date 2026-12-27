@@ -87,7 +87,9 @@ Rennen.Landschaften.wueste = {
   sandwind: { farbe: '#ffe6bd', anzahl: 30, tempo: 0.42, deckung: [0.16, 0.12, 0.08] },
   // Karawane und Voegel am Horizont; ort und tempo als Anteil der Panoramabreite, hoehe und tief als Anteil der Bildhoehe
   horizontLeben: {
-    karawane: { objekt: 'kamel', anzahl: 5, ort: 0.62, tempo: 0.0022, hoehe: 0.040, tief: 0.003 },
+    // "kamm": Linie des grossen Duenenkamms im Panorama [Stelle, Hoehe] (Anteile des Bildes); die Fuesse stehen genau darauf
+    karawane: { objekt: 'kamel', anzahl: 6, tempo: 0.005, hoehe: 0.019,
+      kamm: [[0.22, 0.668], [0.24, 0.662], [0.27, 0.666], [0.30, 0.676], [0.33, 0.672], [0.36, 0.705], [0.40, 0.719], [0.44, 0.746], [0.49, 0.770], [0.54, 0.789], [0.60, 0.811], [0.66, 0.826], [0.72, 0.836], [0.78, 0.840], [0.85, 0.832], [0.92, 0.814], [0.97, 0.793]] },
     voegel: { anzahl: 6, ort: 0.45, tempo: 0.004, farbe: 'rgba(70,45,40,0.75)' }
   },
 

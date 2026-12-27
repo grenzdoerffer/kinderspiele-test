@@ -228,7 +228,7 @@ Rennen.Strecke = {
   // Haeuserzeile auf beiden Seiten und Tore ueber der Strasse (Landschaft mit "gasse"). Nur Aussehen, eigene Zufallsfolge:
   // Hindernisse, Sterne und die uebrigen Randobjekte aendern sich dadurch nicht. Ab und zu ein freier Platz mit Fernblick.
   gasseSetzen: function (strecke, daten) {
-    var teile = strecke.teile, N = teile.length, G = daten.gasse, n, k;
+    var teile = strecke.teile, N = teile.length, G = daten.gasse, n, k, name, g;
     var zufall = Rennen.Werkzeug.zufallsfolge((daten.randSamen ^ 0x6a55e) >>> 0);
     function zwischen(b) { return b[0] + zufall() * (b[1] - b[0]); }
     [-1, 1].forEach(function (seite) {
@@ -246,8 +246,18 @@ Rennen.Strecke = {
         n += Math.max(2, Math.round(zwischen(platz ? G.schrittPlatz : G.schritt)));
       }
     });
+    var tore = [].concat(G.tor.objekt);
     for (n = Math.round(zwischen(G.tor.schritt)) >> 1; n < N - 40; n += Math.round(zwischen(G.tor.schritt)))
-      teile[n].objekte.push({ name: G.tor.objekt, versatz: 0, groesse: 1, spiegel: zufall() < 0.5, tor: true });
+      teile[n].objekte.push({ name: tore[n % tore.length], versatz: 0, groesse: 1, spiegel: zufall() < 0.5, tor: true });
+    // Wahlweise "kurve": grosse Objekte dicht an der Innenseite der Kurven, die Strasse biegt sichtbar um sie herum
+    if (G.kurve) for (n = 0; n < N; n++) {
+      k = teile[n].kurve;
+      if (Math.abs(k) < G.kurve.ab) continue;
+      name = G.kurve.objekte[Math.floor(zufall() * G.kurve.objekte.length)];
+      g = zwischen(G.kurve.groesse);
+      teile[n].objekte.push({ name: name, versatz: (k < 0 ? -1 : 1) * (zwischen(G.kurve.abstand) + daten.objekte[name].breite * g / 2), groesse: g, spiegel: zufall() < 0.5 });
+      n += Math.round(zwischen(G.kurve.schritt));
+    }
   },
 
   // Stadt neben der Hochstrasse (Landschaft mit "stadt"): nahe und ferne Haeuserreihe, Dinge auf Daechern, Flugobjekte.

@@ -406,6 +406,22 @@ Rennen.Zeichner.prototype.platten = function (x1, y1, w1, x2, y2, w2, index, P) 
   }
 };
 
+// Lichtnetz unter Wasser: helle, geschwungene Lichtbaender, die langsam ueber Boden und Strasse wandern ("lichtnetz").
+// Jedes Band laeuft ueber L.laenge Teilstuecke, wird erst breiter und dann wieder schmal. Nur aus Rennzeit und Ort.
+Rennen.Zeichner.prototype.lichtFlecken = function (x1, y1, w1, x2, y2, w2, index, L) {
+  var i, h, n, v, u, a, g1, g2, zeit = this.zeitBild || 0, gruppe;
+  for (i = 0; i < L.anzahl; i++) {
+    n = index + i * 3;                                   // die Baender beginnen versetzt
+    gruppe = Math.floor(n / L.laenge); v = n - gruppe * L.laenge;
+    h = Math.imul(gruppe * L.anzahl + i + 3, -1640531535) >>> 0;
+    a = L.breite * (0.6 + (h >>> 24) / 320) * (0.75 + 0.35 * Math.sin(zeit * (0.8 + (h & 7) * 0.1) + (h >>> 5 & 63) * 0.1));
+    g1 = a * Math.sin(Math.PI * v / L.laenge); g2 = a * Math.sin(Math.PI * (v + 1) / L.laenge);
+    u = ((h >>> 12 & 1023) / 1023 * 2 - 1) * L.weit;
+    var m1 = u + 0.13 * Math.sin(index * 0.55 + zeit * 0.9 + i), m2 = u + 0.13 * Math.sin((index + 1) * 0.55 + zeit * 0.9 + i);
+    this.polygon(x1 + w1 * (m1 - g1), y1, x1 + w1 * (m1 + g1), y1, x2 + w2 * (m2 + g2), y2, x2 + w2 * (m2 - g2), y2, L.farbe);
+  }
+};
+
 Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   var ctx = this.ctx, f = this.daten.farben, B = this.breite;
   var spuren = Rennen.Technik.spuren;
@@ -456,6 +472,7 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   if (P && P.bueschel && w1 > 12) this.grasBueschel(x1, y1, w1, x2, y2, w2, teil.index, P.bueschel);
   if (hell && !P && HS) Rennen.Hochstrasse.spuren(ctx, x1, y1, w1, x2, y2, w2, HS.neon);
   if (this.daten.platten && w1 > 9) this.platten(x1, y1, w1, x2, y2, w2, teil.index, this.daten.platten);
+  if (this.daten.lichtnetz && w1 > 14) this.lichtFlecken(x1, y1, w1, x2, y2, w2, teil.index, this.daten.lichtnetz);
   if (hell && !P && !HS && !this.daten.platten) {
     sb1 = w1 * 2 / spuren;
     sb2 = w2 * 2 / spuren;
@@ -568,10 +585,10 @@ Rennen.Zeichner.prototype.zeichneStadt = function (basis, tiefe) {
       typ = this.objekte[o.name];
       dw = typ.breite * o.groesse * halb;
       if (dw < mindest) continue;
-      bx = t.p1.schirm.x + o.versatz * halb - dw / 2;
+      bx = t.p1.schirm.gx + o.versatz * halb - dw / 2;
       if (bx > B || bx + dw < 0) continue;
       dh = dw * typ.verhaeltnis;
-      unten = t.p1.schirm.y + o.tiefe * halb;
+      unten = t.p1.schirm.gy + o.tiefe * halb;
       var weiter = this.daten.hochstrasse && this.daten.stadt.tuerme.indexOf(o.name) >= 0 ? Rennen.Hochstrasse.VERLAENGERN : 1;
       if (unten + (weiter - 1) * dh < 0 || unten - dh > H) continue;
       stufe = Math.min(2, o.dunst + (n > sicht * 0.55 ? 1 : 0));
@@ -844,13 +861,17 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         d = n - basisAnteil;                 // stufenlose Entfernung
         if (d >= grenze) continue;
         typ = this.objekte[o.name];
+        if (typ.blatt && grenze > Rennen.Bewegung.TIERE_WEIT) {      // Tiere nur, solange man sie auch als Tiere erkennt
+          grenze = Rennen.Bewegung.TIERE_WEIT;
+          if (d >= grenze) continue;
+        }
         dw = typ.breite * (o.groesse || 1) * s * T.strassenBreite * B / 2;
         if (dw < mindest) continue;
         dh = dw * typ.verhaeltnis;
         bew = this.daten.objekte[o.name].bewegung;            // im Wind, laufend, fliegend (bewegung.js)
         lage = bew ? Rennen.Bewegung.lage(o, bew, zeit, t.index) : null;
-        sx = t.p1.schirm.x + (s * (lage ? lage.versatz : o.versatz) * T.strassenBreite * B / 2);
-        sy = t.p1.schirm.y;
+        sx = t.p1.schirm.gx + (s * (lage ? lage.versatz : o.versatz) * T.strassenBreite * B / 2);
+        sy = t.p1.schirm.gy;
         bx = sx - dw / 2;
         if (bx > B || bx + dw < 0) continue;
         by = sy - dh;
@@ -858,6 +879,8 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         if (clipH >= dh) continue;
         alpha = Math.min(1, t.nebel * (V.deckend || 1.8));      // "deckend": je groesser, desto spaeter wird in der Ferne etwas durchscheinend
         if (ein && d > grenze * (1 - ein)) alpha *= (grenze - d) / (grenze * ein);
+        // Laufende Tiere nur mit sichtbarem Boden unter den Fuessen: hinter einer Kuppe ganz weg statt unten abgeschnitten
+        if (lage && clipH > 0 && Rennen.Bewegung.amBoden(bew)) { alpha *= 1 - clipH / (dh * 0.15); if (alpha <= 0) continue; }
         if (this.beobachter) this.beobachter(o, alpha, n);   // nur fuer Pruefungen
         if (alpha < 1) ctx.globalAlpha = alpha;
         if (lage) {
@@ -907,8 +930,8 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         if (dw < 2) continue;
         dh = dw * bild.verhaeltnis;
         lage = bild.rollt ? Rennen.Bewegung.hereinrollen(o, n - basisAnteil, zeit) : null;
-        sx = t.p1.schirm.x + (s * (lage ? lage.versatz : o.x) * T.strassenBreite * B / 2);
-        sy = t.p1.schirm.y;
+        sx = t.p1.schirm.gx + (s * (lage ? lage.versatz : o.x) * T.strassenBreite * B / 2);
+        sy = t.p1.schirm.gy;
         bx = sx - dw / 2;
         if (bx > B || bx + dw < 0) continue;
         clipH = Math.max(0, sy - t.hinten);
@@ -932,8 +955,8 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         // Sterne in der Luft haengen auf der Hoehe des Autos im Sprung
         lift = (0.10 + 0.025 * wippen) * s * T.strassenBreite * B / 2;
         if (o.h) lift += (s * (o.h + 190 + 20 * wippen) * H / 2 - dw / 2 - lift) * (1 - Rennen.Rampen.gesunken(z, o));
-        sx = t.p1.schirm.x + (s * o.x * T.strassenBreite * B / 2);
-        sy = t.p1.schirm.y - lift;
+        sx = t.p1.schirm.gx + (s * o.x * T.strassenBreite * B / 2);
+        sy = t.p1.schirm.gy - lift;
         bx = sx - dw / 2;
         if (bx > B || bx + dw < 0) continue;
         clipH = Math.max(0, t.p1.schirm.y - t.hinten);
@@ -979,7 +1002,7 @@ Rennen.Zeichner.prototype.zeichneSchild = function (t) {
   var TN = t.tunnel ? Rennen.Tunnel : null;
   var dw = (TN ? TN.SCHILD_BREIT : S.BREITE) * halb;
   if (dw < 4) return;
-  var bx = t.p1.schirm.x + t.schild.seite * (TN ? TN.SCHILD_QUER : S.VERSATZ) * halb - dw / 2, sy = t.p1.schirm.y;
+  var bx = t.p1.schirm.gx + t.schild.seite * (TN ? TN.SCHILD_QUER : S.VERSATZ) * halb - dw / 2, sy = t.p1.schirm.gy;
   var clipH = Math.max(0, sy - t.hinten);   // Teil, der hinter der Kuppe liegt
   if (bx > B || bx + dw < 0 || clipH >= dw) return;
   var alpha = Math.min(1, t.nebel * 2.6);
@@ -991,8 +1014,25 @@ Rennen.Zeichner.prototype.zeichneSchild = function (t) {
 // Leichter Schneefall (nur Landschaften mit Feld "schnee"): wenige Flocken, ein einziger Zeichenvorgang je Bild.
 // Die Lage der Flocken folgt nur aus ihrer Nummer und der Zeit; es wird nichts gespeichert und nichts Zufaelliges benutzt.
 // Ein Objektbild zeichnen (nur den oberen Anteil, der Rest liegt hinter einer Kuppe), wahlweise seitenverkehrt
+// Kleine Fassungen eines Bildes, jeweils halb so gross, einmal gezeichnet und am Bild gemerkt. In einem Schritt stark
+// verkleinert saehe ein Bild pixelig aus und flimmerte beim Naeherkommen. w: gewuenschte Breite auf dem Bildschirm.
+Rennen.Zeichner.fein = function (bild, w) {
+  var b = bild, n = 0, c;
+  while (n < 4 && b.width >= 2 * w && b.width > 48) {
+    if (!b.halb) {
+      c = document.createElement('canvas');
+      c.width = Math.ceil(b.width / 2); c.height = Math.max(1, Math.ceil(b.height / 2));
+      c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+      b.halb = c;
+    }
+    b = b.halb; n++;
+  }
+  return b;
+};
+
 Rennen.Zeichner.prototype.bildAn = function (bild, spiegel, anteil, x, y, w, h) {
   var ctx = this.ctx;
+  bild = Rennen.Zeichner.fein(bild, w);
   if (!spiegel) { ctx.drawImage(bild, 0, 0, bild.width, bild.height * anteil, x, y, w, h); return; }
   ctx.save();
   ctx.translate(x + w, y);
@@ -1063,14 +1103,15 @@ Rennen.Zeichner.prototype.zeichneGegner = function (g, t, tiefe) {
   var ctx = this.ctx, B = this.breite, H = this.hoehe, T = Rennen.Technik, W = Rennen.Werkzeug;
   var f = g.zeichenAnteil;
   var s = W.mische(t.p1.schirm.scale, t.p2.schirm.scale, f);
-  var sx = W.mische(t.p1.schirm.x, t.p2.schirm.x, f) + s * g.x * T.strassenBreite * B / 2;
-  var sy = W.mische(t.p1.schirm.y, t.p2.schirm.y, f);
+  var sx = W.mische(t.p1.schirm.gx, t.p2.schirm.gx, f) + s * g.x * T.strassenBreite * B / 2;
+  var sy = W.mische(t.p1.schirm.gy, t.p2.schirm.gy, f);
   var einheit = T.autoBreite * s * T.strassenBreite * B / 2 / 100;     // Pixel je Zeicheneinheit
   if (einheit * 100 < 3) return;
   var angehoben = H * 0.03 * (s / (tiefe / T.autoZ));
   var fuss = sy - angehoben, boden = fuss;
   var bild = g.fern ? this.fernBild(g.farbe, g.bremst) : this.autoBild(g.form, g.farbe, g.bremst);
   var bw = 128 * einheit, bh = bw * bild.height / bild.width;
+  bild = Rennen.Zeichner.fein(bild, bw);
   var alpha = Math.min(1, t.nebel * 2.2);
   if (g.fern) { fuss -= g.hoehe * s * H / 2; alpha *= g.deckung === undefined ? 1 : g.deckung; }      // Sprung: der Schatten bleibt unten
   if (g.unverwundbar > 0 && g.schleudern <= 0 && Math.floor(g.unverwundbar * 10) % 2 === 0) alpha *= 0.55;
@@ -1117,8 +1158,8 @@ Rennen.Zeichner.prototype.zeichneVerkehr = function (c, t, tiefe, blinkAn) {
   var ctx = this.ctx, B = this.breite, H = this.hoehe, T = Rennen.Technik, W = Rennen.Werkzeug;
   var f = c.zeichenAnteil;
   var s = W.mische(t.p1.schirm.scale, t.p2.schirm.scale, f);
-  var sx = W.mische(t.p1.schirm.x, t.p2.schirm.x, f) + s * c.x * T.strassenBreite * B / 2;
-  var sy = W.mische(t.p1.schirm.y, t.p2.schirm.y, f);
+  var sx = W.mische(t.p1.schirm.gx, t.p2.schirm.gx, f) + s * c.x * T.strassenBreite * B / 2;
+  var sy = W.mische(t.p1.schirm.gy, t.p2.schirm.gy, f);
   var einheit = T.autoBreite * s * T.strassenBreite * B / 2 / 100;
   if (einheit * 100 < 3) return;
   var angehoben = H * 0.03 * (s / (tiefe / T.autoZ));

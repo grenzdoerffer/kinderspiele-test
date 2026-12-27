@@ -61,6 +61,10 @@ Rennen.Werkzeug = {
     p.schirm.x = Math.round((breite / 2) + (p.schirm.scale * p.kamera.x * breite / 2));
     p.schirm.y = Math.round((hoehe / 2) - (p.schirm.scale * p.kamera.y * hoehe / 2));
     p.schirm.w = Math.round(p.schirm.scale * strassenBreite * breite / 2);
+    // ungerundet, fuer alles, was am Strassenrand oder auf der Strasse steht: gerundet spraenge es beim langsamen
+    // Fahren um ganze Bildpunkte, waehrend seine Groesse gleichmaessig waechst (Haeuser wackelten)
+    p.schirm.gx = (breite / 2) + (p.schirm.scale * p.kamera.x * breite / 2);
+    p.schirm.gy = (hoehe / 2) - (p.schirm.scale * p.kamera.y * hoehe / 2);
   },
 
   zeitText: function (sekunden) {

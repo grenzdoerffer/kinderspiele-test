@@ -14,6 +14,11 @@ Rennen.Bewegung = {
   START: 200,
   WEIT: 1.7,             // so weit neben der Mitte beginnt es (halbe Strassenbreiten), also neben der Fahrbahn
 
+  TIERE_WEIT: 130,       // weiter weg (Teilstuecke) sind Tiere nur noch wenige Bildpunkte gross und werden nicht gezeichnet
+
+  // Laeuft oder rollt auf dem Boden (schwimmt und fliegt nicht)
+  amBoden: function (b) { return (b.art === 'laufen' || b.art === 'rollen') && !b.hoehe; },
+
   _lage: { versatz: 0, hoch: 0, alpha: 1, dreh: 0, scher: 0, spiegel: false, blatt: 0 },
 
   // Windboen: 0,4 bis 1,6, langsam wechselnd, laufen ueber das Land
@@ -57,7 +62,7 @@ Rennen.Bewegung = {
 
   // Bild zeichnen: x = Mitte, y = Boden, alles in Bildpunkten; einheit = halbe Strassenbreite; anteil = sichtbarer oberer Teil
   bild: function (ctx, typ, L, x, y, w, h, einheit, anteil) {
-    var B = typ.blatt, img = typ.bild, bw = img.width, bh = img.height, qx = 0, qy = 0, n;
+    var B = typ.blatt, img = Rennen.Zeichner.fein(typ.bild, w * (B ? B.spalten : 1)), bw = img.width, bh = img.height, qx = 0, qy = 0, n;
     if (B) {
       bw = bw / B.spalten; bh = bh / B.zeilen;
       n = Math.floor(L.blatt * B.tempo) % B.bilder;
@@ -117,13 +122,23 @@ Rennen.Bewegung = {
   horizont: function (Z, z, off, breite) {
     var D = Z.daten.horizontLeben, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, y0 = H / 2, zeit = z.zeitGesamt, i, x, y, r, f;
     function ort(anteil) { var p = (((anteil % 1) + 1) % 1) * breite - off; return p < -B * 0.4 ? p + breite : p; }
-    if (D.karawane) {
-      var typ = Z.objekte[D.karawane.objekt], h = H * D.karawane.hoehe, w = h / typ.verhaeltnis, L = Rennen.Bewegung._lage;
-      if (typ.blatt) for (i = 0; i < D.karawane.anzahl; i++) {
-        x = ort(D.karawane.ort - zeit * D.karawane.tempo) + i * w * 1.25;
-        if (x < -w || x > B + w) continue;
-        L.hoch = L.dreh = L.scher = 0; L.spiegel = false; L.blatt = zeit + i * 0.37;
-        Rennen.Bewegung.bild(ctx, typ, L, x, y0 + H * D.karawane.tief + Math.sin(i * 1.3) * h * 0.05, w, h, 1, 1);
+    if (D.karawane && Z.panorama) {
+      // zieht auf dem Duenenkamm des Panoramas entlang; an den Enden des Kamms weich ein- und ausgeblendet
+      var K = D.karawane, kamm = K.kamm, typ = Z.objekte[K.objekt], h = H * K.hoehe, w = h / typ.verhaeltnis, L = Rennen.Bewegung._lage;
+      var von = kamm[0][0], lang = kamm[kamm.length - 1][0] - von, s, n, rand;
+      if (typ.blatt) for (i = 0; i < K.anzahl; i++) {
+        s = (((0.62 - zeit * K.tempo / lang + i * w * 1.35 / breite / lang) % 1) + 1) % 1;
+        rand = Math.min(1, s / 0.05, (1 - s) / 0.05);
+        s = von + s * lang;
+        if (rand <= 0) continue;
+        for (n = 1; n < kamm.length - 1 && kamm[n][0] < s; n++);
+        f = (s - kamm[n - 1][0]) / (kamm[n][0] - kamm[n - 1][0]);
+        y = (kamm[n - 1][1] + (kamm[n][1] - kamm[n - 1][1]) * f) * Z.panorama.height;
+        L.hoch = L.dreh = L.scher = 0; L.spiegel = false; L.blatt = zeit * 0.8 + i * 0.37;
+        ctx.globalAlpha = rand;
+        // auf breiten Bildschirmen ist das Panorama zweimal nebeneinander zu sehen, dann auch die Karawane
+        for (x = s * breite - off; x < B + w; x += breite) if (x > -w) Rennen.Bewegung.bild(ctx, typ, L, x, y + h * 0.04, w, h, 1, 1);
+        ctx.globalAlpha = 1;
       }
     }
     if (D.voegel) {
