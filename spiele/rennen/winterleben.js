@@ -40,7 +40,7 @@ Rennen.Winterleben = {
     var zeit = z.zeitGesamt || 0, weg = z.position / Rennen.Technik.segmentLaenge * c.fahrt, i, f1, f2, f3, tief, x, y, r, a, nah = c.nah, weit = c.weit, raum = weit - nah;
     var boe = Math.sin(zeit * 0.35) + 0.5 * Math.sin(zeit * 0.83 + 1.7), mitte = H * 0.5, dreh = (z.huegel ? z.huegel[0] : 0) * 14;
     for (i = 0; i < c.tiefe; i++) {
-      f1 = (i * 0.7548777 + 0.13) % 1; f2 = (i * 0.5698403 + 0.37) % 1; f3 = (i * 0.6180339 + 0.71) % 1;
+      f1 = Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1; f2 = Math.abs(Math.sin(i * 78.233 + 1.7) * 12543.853) % 1; f3 = Math.abs(Math.sin(i * 39.425 + 2.9) * 27183.129) % 1;      // unregelmaessig verteilt, sonst fliegen sie in Reihen
       tief = nah + raum * ((((f1 - (weg + zeit * 0.12) / raum) % 1) + 1) % 1);
       // quer: verteilt ueber die Breite in dieser Tiefe; Wind schiebt alle, jede Flocke taumelt etwas anders
       x = (f2 + dreh + zeit * 0.018 * (1 + f3) + boe * 0.02 + 0.012 * Math.sin(zeit * (0.9 + f3) + i)) % 1; if (x < 0) x += 1;
