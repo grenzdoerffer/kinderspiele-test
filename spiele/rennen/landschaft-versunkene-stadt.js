@@ -1,4 +1,5 @@
-// Landschaft "Versunkene Stadt": dunkle Unterwasserwelt aus Bildern (Ordner bilder/versunkene-stadt/, KI-generiert).
+// Landschaft "Versunkene Stadt": Fahrt durch die Strassen einer Ruinenstadt unter Wasser (Bilder: bilder/versunkene-stadt/, KI-generiert).
+// Haeuserzeilen und Tore: Feld "gasse" (strecke.js, gasseSetzen). Pflaster: Feld "platten" (zeichnen.js). Tiere: bewegung.js.
 // Hintergrund ist ein umlaufendes Panorama, Sand und Strasse in den daraus gemessenen Farben.
 // Neben der Strasse 24 Objekte in zufaelliger Mischung ("vielfalt").
 // Fehlt ein Bild, zeichnet das Spiel stattdessen die einfachen Formen der Landschaft "Unterwasser"
@@ -13,8 +14,8 @@ Rennen.Landschaften.versunkenestadt = {
   name: 'Versunkene Stadt',
   schild: 'stein',   // Material der Kurvenschilder (schilder.js)
 
-  panorama: 'bilder/versunkene-stadt/panorama.webp',
-  vorschaubild: 'bilder/versunkene-stadt/vorschau.webp',
+  panorama: 'bilder/versunkene-stadt/panorama-stadt.webp',
+  vorschaubild: 'bilder/versunkene-stadt/vorschau-stadt.webp',
 
   // Kleines Ersatzbild (Innenteil einer SVG, Flaeche 60 x 50)
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#0d3a52"/><path d="M10 38V22h5v6h5V16h6v22zM34 38l3-12h4l2 6 6-2 3 8z" fill="#06202f"/><rect x="1" y="38" width="58" height="11" rx="5" fill="#26383f"/>',
@@ -62,16 +63,29 @@ Rennen.Landschaften.versunkenestadt = {
   fahrzeuge: Rennen.Tauchboote,
 
   farben: {
-    himmelOben: '#1e7590', himmelMitte: '#14313e', himmelUnten: '#14313e',
-    nebel: '#14313e',
+    himmelOben: '#8cdacb', himmelMitte: '#316a6c', himmelUnten: '#316a6c',
+    nebel: '#316a6c',
     wolke: '#d6fbff', wolkenAlpha: 0.04,
-    gras: { hell: '#34484b', dunkel: '#2b3d41' },
-    strasse: { hell: '#1d282a', dunkel: '#192325' },
-    randstein: { hell: '#a9afb1', dunkel: '#606d6f' },
-    linie: '#bec2c4',
+    gras: { hell: '#5b8f86', dunkel: '#568a82' },
+    strasse: { hell: '#5d7f80', dunkel: '#597b7d' },
+    randstein: { hell: '#cfe0cf', dunkel: '#7fa39b' },
+    linie: '#cfe0cf',
     ziel: { hell: '#ffffff', dunkel: '#1d1d1d' }
   },
   // ENDE GEMESSEN
+
+  // Pflaster aus grossen Steinplatten: laenge in Teilstuecken, breite und quer = Fugen
+  platten: { anzahl: 5, laenge: 3, breite: 0.007, quer: 0.22, fuge: '#456669', toene: ['#668a88', '#557679', '#6c8f8a', '#5f8382'] },
+
+  // Haeuserzeile links und rechts, freie Plaetze, Tore ueber der Strasse (Abstaende in halben Strassenbreiten, Schritte in Teilstuecken)
+  gasse: {
+    haeuser: ['hausA', 'hausB', 'hausC', 'palast', 'tempel', 'turm', 'arkade'],
+    niedrig: ['arkade', 'gartenmauer', 'tempel'],
+    abstand: [1.75, 2.15], groesse: [0.92, 1.15],
+    schritt: [6, 9], schrittPlatz: [11, 17],
+    dicht: [90, 170], platz: [30, 55],
+    tor: { objekt: 'stadttor', schritt: [230, 340] }
+  },
 
   // Rueckfall ohne Panorama: Lichtstrahlen und Riffe wie in "Unterwasser"
   strahlen: [
@@ -91,10 +105,26 @@ Rennen.Landschaften.versunkenestadt = {
 
   // Objekte mit "bild": die Hoehe folgt aus dem Bild (hoehe gilt fuer den Rueckfall). "schweben": Abstand ueber dem Boden.
   objekte: {
-    faecherkoralle: { art: 'koralle', bild: 'bilder/versunkene-stadt/faecherkoralle.webp', breite: 0.80, hoehe: 0.95, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
-    leuchtpflanze:  { art: 'tang',    bild: 'bilder/versunkene-stadt/leuchtpflanze.webp',  breite: 0.70, hoehe: 0.85, farbe: '#2aa0c8', hell: '#8fe6ff', dunkel: '#135878' },
+    // Ruinen der Stadt
+    hausA: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-a.webp', gross: true, breite: 2.70, hoehe: 2.91, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    hausB: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-b.webp', gross: true, breite: 2.60, hoehe: 2.92, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    hausC: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-c.webp', gross: true, breite: 2.80, hoehe: 2.95, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    palast: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-palast.webp', gross: true, breite: 4.20, hoehe: 2.35, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    tempel: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-tempel.webp', gross: true, breite: 3.60, hoehe: 2.46, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    turm: {            art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-turm.webp', gross: true, breite: 1.70, hoehe: 3.50, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    arkade: {          art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-arkade.webp', gross: true, breite: 3.80, hoehe: 1.47, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    gartenmauer: {     art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-mauer.webp', gross: true, breite: 3.00, hoehe: 0.83, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    stadttor: {        art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-tor.webp', gross: true, breite: 7.40, hoehe: 3.23, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
+    // Tiere, die schwimmen (bewegung.js)
+    fischBlau: {       art: 'muschel', bild: 'bilder/versunkene-stadt/fisch-schwimmt.webp', einzeln: true, breite: 0.36, hoehe: 0.22, blatt: { spalten: 4, bilder: 8, tempo: 7 }, bewegung: { art: 'laufen', von: 1.4, bis: 3.4, schnell: 0.45, hoehe: 0.55 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    delfin: {          art: 'muschel', bild: 'bilder/versunkene-stadt/delfin-schwimmt.webp', einzeln: true, breite: 0.95, hoehe: 0.55, blatt: { spalten: 5, bilder: 10, tempo: 5 }, bewegung: { art: 'fliegen', bis: 6, schnell: 1.5, hoehe: 1.5 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    rochen: {          art: 'muschel', bild: 'bilder/versunkene-stadt/rochen-schwimmt.webp', einzeln: true, breite: 1.10, hoehe: 0.69, blatt: { spalten: 5, bilder: 10, tempo: 5 }, bewegung: { art: 'fliegen', bis: 6, schnell: 0.9, hoehe: 1.8 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    qualle: {          art: 'muschel', bild: 'bilder/versunkene-stadt/qualle-treibt.webp', einzeln: true, breite: 0.42, hoehe: 0.60, blatt: { spalten: 5, bilder: 10, tempo: 5 }, bewegung: { art: 'treiben', hoehe: 0.9, hub: 0.25, tempo: 0.7 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    schildkroete: {    art: 'muschel', bild: 'bilder/versunkene-stadt/schildkroete-schwimmt.webp', einzeln: true, breite: 0.70, hoehe: 0.34, blatt: { spalten: 5, bilder: 10, tempo: 5 }, bewegung: { art: 'fliegen', bis: 5, schnell: 0.55, hoehe: 1.2 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    faecherkoralle: { art: 'koralle', bild: 'bilder/versunkene-stadt/faecherkoralle.webp', breite: 0.80, hoehe: 0.95, bewegung: { art: 'wiegen', staerke: 0.030, tempo: 0.9 }, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
+    leuchtpflanze:  { art: 'tang',    bild: 'bilder/versunkene-stadt/leuchtpflanze.webp',  breite: 0.70, hoehe: 0.85, bewegung: { art: 'wiegen', staerke: 0.060, tempo: 1.2 }, farbe: '#2aa0c8', hell: '#8fe6ff', dunkel: '#135878' },
     seeigel:        { art: 'muschel', bild: 'bilder/versunkene-stadt/seeigel.webp',        breite: 0.25, hoehe: 0.20, farbe: '#5d3f7a', hell: '#9d7fc0', dunkel: '#2c1c40' },
-    fischschwarm:   { art: 'muschel', bild: 'bilder/versunkene-stadt/fischschwarm.webp',   breite: 1.20, hoehe: 0.60, schweben: 0.55, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    fischschwarm:   { art: 'muschel', bild: 'bilder/versunkene-stadt/fischschwarm.webp',   breite: 1.20, hoehe: 0.60, bewegung: { art: 'fliegen', bis: 6, schnell: 0.7, hoehe: 1.0 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
     wrack:          { art: 'korallenblock', bild: 'bilder/versunkene-stadt/wrack.webp', gross: true,    breite: 2.60, hoehe: 1.90, farbe: '#4a4f5c', hell: '#7c8494', dunkel: '#23262f' },
     saeule:          { art: 'korallenblock', bild: 'bilder/versunkene-stadt/saeule.webp', breite: 0.75, hoehe: 1.05, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     roehrenkorallen: { art: 'koralle', bild: 'bilder/versunkene-stadt/roehrenkorallen.webp', breite: 0.85, hoehe: 0.93, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
@@ -102,7 +132,6 @@ Rennen.Landschaften.versunkenestadt = {
     torbogen:        { art: 'korallenblock', bild: 'bilder/versunkene-stadt/torbogen.webp', breite: 3.00, hoehe: 2.79, gross: true, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     anemonen:        { art: 'koralle', bild: 'bilder/versunkene-stadt/anemonen.webp', breite: 0.85, hoehe: 0.75, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
     anker:           { art: 'korallenblock', bild: 'bilder/versunkene-stadt/anker.webp', breite: 1.10, hoehe: 1.14, gross: true, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
-    schildkroete:    { art: 'muschel', bild: 'bilder/versunkene-stadt/schildkroete.webp', breite: 0.45, hoehe: 0.28, schweben: 0.55, farbe: '#5a8a5c', hell: '#a6c89a', dunkel: '#2c4a32' },
     statue:          { art: 'korallenblock', bild: 'bilder/versunkene-stadt/statue.webp', breite: 0.70, hoehe: 1.23, gross: true, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     schatztruhe:     { art: 'korallenblock', bild: 'bilder/versunkene-stadt/schatztruhe.webp', breite: 0.75, hoehe: 0.62, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
     riesenmuschel:   { art: 'muschel', bild: 'bilder/versunkene-stadt/riesenmuschel.webp', breite: 1.20, hoehe: 1.08, gross: true, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
@@ -110,7 +139,7 @@ Rennen.Landschaften.versunkenestadt = {
     seesterne:       { art: 'muschel', bild: 'bilder/versunkene-stadt/seesterne.webp', breite: 0.40, hoehe: 0.24, farbe: '#c8603a', hell: '#f0a070', dunkel: '#70301c' },
     steuerrad:       { art: 'korallenblock', bild: 'bilder/versunkene-stadt/steuerrad.webp', breite: 0.85, hoehe: 0.79, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
     schiffsmast:     { art: 'korallenblock', bild: 'bilder/versunkene-stadt/schiffsmast.webp', breite: 1.60, hoehe: 1.58, gross: true, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
-    fischernetz:     { art: 'tang', bild: 'bilder/versunkene-stadt/fischernetz.webp', breite: 1.30, hoehe: 1.12, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
+    fischernetz:     { art: 'tang', bild: 'bilder/versunkene-stadt/fischernetz.webp', breite: 1.30, hoehe: 1.12, bewegung: { art: 'wiegen', staerke: 0.025, tempo: 0.8 }, farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f' },
     mauertreppe:     { art: 'korallenblock', bild: 'bilder/versunkene-stadt/mauertreppe.webp', breite: 1.70, hoehe: 1.40, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     tonkruege:       { art: 'korallenblock', bild: 'bilder/versunkene-stadt/tonkruege.webp', breite: 0.85, hoehe: 0.56, farbe: '#a0603c', hell: '#d09468', dunkel: '#542c1a' },
     saeulentruemmer: { art: 'korallenblock', bild: 'bilder/versunkene-stadt/saeulentruemmer.webp', breite: 1.20, hoehe: 0.90, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
@@ -126,52 +155,47 @@ Rennen.Landschaften.versunkenestadt = {
     blickfangAbstand: 20,              // Teilstuecke zwischen zwei Blickfaengen
     abschnitt: [30, 70],               // Laenge eines Abschnitts gleicher Dichte
     dichten: [                         // Teilstuecke bis zum naechsten Objekt
-      { schritt: [6, 8], gewicht: 1 },
-      { schritt: [4, 6],  gewicht: 5 },
-      { schritt: [3, 4],  gewicht: 4 }
+      { schritt: [10, 14], gewicht: 1 },
+      { schritt: [6, 9],  gewicht: 5 },
+      { schritt: [5, 7],  gewicht: 2 }
     ],
     // Warme Dinge haeufiger, graue Ruinen seltener (ohne Angabe 1)
-    gewicht: { schatztruhe: 2.2, faesser: 2, anemonen: 2.2, roehrenkorallen: 1.8, seesterne: 1.8, tonkruege: 1.8,
-               saeule: 0.7, mauertreppe: 0.5, saeulentruemmer: 0.6, felsen: 0.4, felsnadel: 0.7 },
+    gewicht: { schatztruhe: 1.6, anemonen: 1.6, roehrenkorallen: 1.4, statue: 1.6, saeule: 1.6, leuchtpflanze: 1.6, delfin: 0.8, rochen: 0.8, qualle: 1.6, fischBlau: 1.8 },
     // Kleine Objekte neben einem groesseren (Blickfaenge und die Arten in "auch"); weit = Zeichenweite in Teilstuecken
     begleiter: { anteil: 0.7, anzahl: [2, 4], groesse: [0.45, 0.75], weit: 110,
                  auch: ['saeule', 'schatztruhe', 'faecherkoralle', 'roehrenkorallen'],
                  arten: ['seesterne', 'anemonen', 'roehrenkorallen', 'faesser', 'tonkruege', 'seeigel', 'leuchtpflanze', 'felsen'] },
-    // Zweite Reihe: weiter aussen, kleiner, hinter der vorderen
-    reihe: { schritt: [4, 7], abstand: [3, 6], groesse: [0.5, 0.75], weit: 115,
-             arten: ['faecherkoralle', 'roehrenkorallen', 'anemonen', 'leuchtpflanze', 'saeule', 'faesser', 'fischernetz', 'felsen'] },
     // Kleine Fuellobjekte einzeln dazwischen
     fueller: { schritt: [7, 11], abstand: [1.85, 3], groesse: [0.45, 0.7], weit: 70,
                arten: ['seesterne', 'anemonen', 'seeigel', 'leuchtpflanze', 'roehrenkorallen', 'tonkruege'] },
-    einblenden: 0.12,                  // nur ganz am Ende der Sichtweite durchsichtig beginnen
+    deckend: 4,
+    einblenden: 0.10,                  // nur ganz am Ende der Sichtweite durchsichtig beginnen
     ausduennen: { anteil: 0.4, ab: 120 },   // so viele der kleinen Objekte erst ab dieser Entfernung (Rechenzeit)
     mindestBreite: 0.006               // kleiner als dieser Anteil der Bildbreite: nicht zeichnen
   },
 
   rand: [
-    { objekt: 'saeule', abstand: [1.9, 3.6] },
-    { objekt: 'roehrenkorallen', abstand: [1.9, 3.4] },
-    { objekt: 'faesser', abstand: [1.9, 4.5] },
-    { objekt: 'torbogen', abstand: [2.2, 6] },
-    { objekt: 'anemonen', abstand: [1.9, 3.4] },
-    { objekt: 'anker', abstand: [2, 5] },
-    { objekt: 'faecherkoralle', abstand: [1.9, 4] },
-    { objekt: 'schildkroete', abstand: [2, 5] },
-    { objekt: 'statue', abstand: [2, 4.5] },
-    { objekt: 'schatztruhe', abstand: [1.9, 3.6] },
-    { objekt: 'leuchtpflanze', abstand: [1.85, 3.2] },
-    { objekt: 'riesenmuschel', abstand: [2, 5] },
-    { objekt: 'felsnadel', abstand: [2.4, 8] },
-    { objekt: 'seesterne', abstand: [1.85, 3.2] },
-    { objekt: 'seeigel', abstand: [1.85, 3] },
-    { objekt: 'steuerrad', abstand: [1.9, 4] },
-    { objekt: 'schiffsmast', abstand: [2.4, 8] },
-    { objekt: 'fischernetz', abstand: [2.2, 6] },
+    { objekt: 'delfin', abstand: [2, 4] },
+    { objekt: 'fischBlau', abstand: [1.6, 3] },
+    { objekt: 'rochen', abstand: [2, 4] },
+    { objekt: 'qualle', abstand: [1.4, 2] },
+    { objekt: 'schildkroete', abstand: [2, 4] },
+    { objekt: 'saeule', abstand: [1.35, 1.6] },
+    { objekt: 'roehrenkorallen', abstand: [1.35, 1.7] },
+    { objekt: 'faesser', abstand: [1.4, 1.7] },
+    { objekt: 'anemonen', abstand: [1.35, 1.7] },
+    { objekt: 'anker', abstand: [1.4, 1.7] },
+    { objekt: 'faecherkoralle', abstand: [1.35, 1.7] },
+    { objekt: 'statue', abstand: [1.4, 1.6] },
+    { objekt: 'schatztruhe', abstand: [1.4, 1.7] },
+    { objekt: 'leuchtpflanze', abstand: [1.35, 1.6] },
+    { objekt: 'riesenmuschel', abstand: [1.4, 1.7] },
+    { objekt: 'seesterne', abstand: [1.35, 1.6] },
+    { objekt: 'seeigel', abstand: [1.35, 1.6] },
+    { objekt: 'steuerrad', abstand: [1.4, 1.7] },
+    { objekt: 'fischernetz', abstand: [1.5, 1.8] },
     { objekt: 'fischschwarm', abstand: [2.4, 6] },
-    { objekt: 'mauertreppe', abstand: [2.6, 9] },
-    { objekt: 'tonkruege', abstand: [1.9, 3.8] },
-    { objekt: 'saeulentruemmer', abstand: [2.2, 7] },
-    { objekt: 'felsen', abstand: [4, 12] },
-    { objekt: 'wrack', abstand: [5, 11] }
+    { objekt: 'tonkruege', abstand: [1.35, 1.7] },
+    { objekt: 'saeulentruemmer', abstand: [1.45, 1.8] }
   ]
 };

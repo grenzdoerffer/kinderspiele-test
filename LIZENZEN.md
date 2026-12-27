@@ -21,6 +21,7 @@
 
 - Gokarts, Traktoren, Schneemobile, Buggys (mit Fahrer) und die Salto-Bilder (salto-*.webp): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0), Dezember 2026.
 - Wüste mit Dünen (`bilder/wueste/`: Panorama, Dünen, Palmen, Akazie, Zelt, Lehmturm, Brunnen, Krüge, Säulen, Felsen, Steppenläufer, laufendes Kamel, fliegender Falke, Eingang der Wasserleitung): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0), Dezember 2026.
+- Versunkene Stadt als Ruinenstadt (`bilder/versunkene-stadt/`: Dateien `ruine-*`, `*-schwimmt`, `qualle-treibt`, `panorama-stadt`, `vorschau-stadt`): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0), Dezember 2026.
 
 ## Liedtexte (spiele/rhythmus/lieder.js, Feld text)
 

@@ -1,7 +1,7 @@
 // Bewegung am Strassenrand und auf der Strasse (nur Aussehen, nie Regeln oder Trefferflaechen): Pflanzen wiegen sich im Wind,
 // Tiere laufen und fliegen (Bildfolgen), Steppenlaeufer rollen, Sand weht, am Horizont ziehen Voegel und eine Karawane.
 // Alles folgt nur aus der Rennzeit und der Lage des Objekts: nichts Zufaelliges, nichts wird gespeichert, in der Pause steht es still.
-// Je Objekt in der Landschaft:  bewegung: { art: 'wiegen' | 'laufen' | 'fliegen' | 'rollen' | 'stehen', ... }
+// Je Objekt in der Landschaft:  bewegung: { art: 'wiegen' | 'laufen' | 'fliegen' | 'rollen' | 'treiben' | 'stehen', ... }
 //                               blatt: { spalten, bilder, tempo }   Bildfolge in einem Bild (Zeilen ergeben sich), tempo = Bilder je Sekunde
 
 var Rennen = window.Rennen || {};
@@ -39,7 +39,10 @@ Rennen.Bewegung = {
       if (b.art === 'rollen') {
         L.dreh = L.versatz * b.dreh;
         L.hoch = b.huepfen * Math.abs(Math.sin(zeit * 4.2 + p));
-      }
+      } else if (b.hoehe) L.hoch = b.hoehe + 0.10 * Math.sin(zeit * 0.8 + p);      // Fische schwimmen ueber dem Boden
+    } else if (b.art === 'treiben') {                       // Quallen: auf der Stelle auf und ab
+      L.hoch = b.hoehe + b.hub * Math.sin(zeit * b.tempo + p);
+      L.versatz += 0.15 * Math.sin(zeit * 0.4 + p);
     } else if (b.art === 'fliegen') {
       // quer ueber die Strasse, hoch oben; an den Enden durchsichtig
       weit = 2 * b.bis;

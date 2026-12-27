@@ -390,6 +390,22 @@ Rennen.Zeichner.prototype.polygon = function (x1, y1, x2, y2, x3, y3, x4, y4, fa
   ctx.fill();
 };
 
+// Alte Pflasterstrasse: Steinplatten in leicht verschiedenen Toenen, versetzt, mit Fugen (Landschaft mit "platten")
+Rennen.Zeichner.prototype.platten = function (x1, y1, w1, x2, y2, w2, index, P) {
+  var reihe = Math.floor(index / P.laenge), n = P.anzahl, versatz = reihe % 2 ? 0.5 : 0, k, a, b, h, fuge = P.breite;
+  for (k = 0; k <= n; k++) {
+    a = Math.max(-1, -1 + 2 * (k - versatz) / n); b = Math.min(1, -1 + 2 * (k + 1 - versatz) / n);
+    if (b <= a) continue;
+    h = Math.imul(reihe * 31 + k + 7, -1640531535) >>> 0;
+    if ((h >>> 28) < 11) this.polygon(x1 + w1 * a, y1, x1 + w1 * b, y1, x2 + w2 * b, y2, x2 + w2 * a, y2, P.toene[(h >>> 12) % P.toene.length]);
+    if (a > -1 && w1 > 40) this.polygon(x1 + w1 * (a - fuge), y1, x1 + w1 * (a + fuge), y1, x2 + w2 * (a + fuge), y2, x2 + w2 * (a - fuge), y2, P.fuge);
+  }
+  if (index % P.laenge === 0 && y1 - y2 > 1.5) {
+    var t = Math.min(0.3, P.quer), xm = x1 + (x2 - x1) * t, wm = w1 + (w2 - w1) * t, ym = y1 + (y2 - y1) * t;
+    this.polygon(x1 - w1, y1, x1 + w1, y1, xm + wm, ym, xm - wm, ym, P.fuge);
+  }
+};
+
 Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   var ctx = this.ctx, f = this.daten.farben, B = this.breite;
   var spuren = Rennen.Technik.spuren;
@@ -439,7 +455,8 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   if (P && P.kies && w1 > 24) this.kiesFlecken(x1, y1, w1, x2, y2, w2, teil.index, P.kies);
   if (P && P.bueschel && w1 > 12) this.grasBueschel(x1, y1, w1, x2, y2, w2, teil.index, P.bueschel);
   if (hell && !P && HS) Rennen.Hochstrasse.spuren(ctx, x1, y1, w1, x2, y2, w2, HS.neon);
-  if (hell && !P && !HS) {
+  if (this.daten.platten && w1 > 9) this.platten(x1, y1, w1, x2, y2, w2, teil.index, this.daten.platten);
+  if (hell && !P && !HS && !this.daten.platten) {
     sb1 = w1 * 2 / spuren;
     sb2 = w2 * 2 / spuren;
     l1 = w1 / Math.max(32, 8 * spuren);

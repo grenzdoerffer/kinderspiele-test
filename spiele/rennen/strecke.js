@@ -83,6 +83,7 @@ Rennen.Strecke = {
     teile[(strecke.ziellinie + 1) % teile.length].ziel = true;
 
     Rennen.Strecke.objekteSetzen(strecke, daten);
+    if (daten.gasse) Rennen.Strecke.gasseSetzen(strecke, daten);
     if (daten.stadt) Rennen.Strecke.stadtSetzen(strecke, daten);
     if (daten.wandHoehen) daten.wandHoehen(strecke, daten);
     if (Rennen.Schilder) Rennen.Schilder.setzen(strecke, daten);   // Kurvenschilder (schilder.js)
@@ -222,6 +223,31 @@ Rennen.Strecke = {
       var liste = teile[(n + N) % N].objekte;
       if (hinten) liste.unshift(o); else liste.push(o);
     }
+  },
+
+  // Haeuserzeile auf beiden Seiten und Tore ueber der Strasse (Landschaft mit "gasse"). Nur Aussehen, eigene Zufallsfolge:
+  // Hindernisse, Sterne und die uebrigen Randobjekte aendern sich dadurch nicht. Ab und zu ein freier Platz mit Fernblick.
+  gasseSetzen: function (strecke, daten) {
+    var teile = strecke.teile, N = teile.length, G = daten.gasse, n, k;
+    var zufall = Rennen.Werkzeug.zufallsfolge((daten.randSamen ^ 0x6a55e) >>> 0);
+    function zwischen(b) { return b[0] + zufall() * (b[1] - b[0]); }
+    [-1, 1].forEach(function (seite) {
+      var n = Math.floor(zufall() * 5), zuletzt = [], name, typ, g, wechsel = Math.round(zwischen(G.dicht)), platz = false, vorrat;
+      while (n < N) {
+        if (n >= wechsel) { platz = !platz; wechsel = n + Math.round(zwischen(platz ? G.platz : G.dicht)); }
+        vorrat = platz ? G.niedrig : G.haeuser;
+        do name = vorrat[Math.floor(zufall() * vorrat.length)]; while (vorrat.length > 2 && zuletzt.indexOf(name) >= 0);
+        zuletzt.push(name);
+        if (zuletzt.length > Math.min(2, vorrat.length - 1)) zuletzt.shift();
+        typ = daten.objekte[name];
+        g = zwischen(G.groesse);
+        // hinter den uebrigen Objekten desselben Teilstuecks
+        teile[n].objekte.unshift({ name: name, versatz: seite * (zwischen(G.abstand) + typ.breite * g / 2), groesse: g, spiegel: zufall() < 0.5 });
+        n += Math.max(2, Math.round(zwischen(platz ? G.schrittPlatz : G.schritt)));
+      }
+    });
+    for (n = Math.round(zwischen(G.tor.schritt)) >> 1; n < N - 40; n += Math.round(zwischen(G.tor.schritt)))
+      teile[n].objekte.push({ name: G.tor.objekt, versatz: 0, groesse: 1, spiegel: zufall() < 0.5, tor: true });
   },
 
   // Stadt neben der Hochstrasse (Landschaft mit "stadt"): nahe und ferne Haeuserreihe, Dinge auf Daechern, Flugobjekte.

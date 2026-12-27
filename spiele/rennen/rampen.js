@@ -115,6 +115,13 @@ Rennen.Rampen = {
     var R = Rennen.Rampen, teile = strecke.teile, N = teile.length, L = strecke.segLaenge, i;
     var rampen = R.waehle(strecke, daten);
     strecke.rampen = rampen;
+    // Tore ueber der Strasse (strecke.js, gasseSetzen) nicht im Sprungbereich und nicht dicht dahinter
+    if (daten.gasse) rampen.forEach(function (r) {
+      for (var i = -30; i <= 130; i++) {
+        var t = strecke.teile[(r.seg + i + strecke.teile.length) % strecke.teile.length];
+        t.objekte = t.objekte.filter(function (o) { return !o.tor; });
+      }
+    });
     for (i = 0; i < N; i++) teile[i].rampe = null;
     function abstandZu(seg, r) { return (seg - r.seg + N + Math.floor(N / 2)) % N - Math.floor(N / 2); }
     // Hindernisse: direkt an der Rampe alle weg, davor und im Landebereich alle, die man im Sprung erreichen kann
