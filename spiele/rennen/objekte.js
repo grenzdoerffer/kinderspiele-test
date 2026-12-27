@@ -83,6 +83,13 @@ Rennen.Objekte = {
   },
 
   varianten: function (b) {
+    // "aufbruch": [Pfad, Mass]: Felsen, die aus der Fahrbahn brechen. Das Bild ist um "Mass" breiter als das Hindernis, weil die
+    // gekippten Strassenplatten ringsum nur Aussehen sind; die Felsen selbst sind so breit wie die Trefferflaeche.
+    var auf = (b.aufbruch || []).map(function (t) {
+      var foto = Rennen.Bilder && Rennen.Bilder.holen(t[0]);
+      return foto && { bild: foto, mal: t[1], hoehe: b.breite * t[1] * foto.naturalHeight / foto.naturalWidth, verhaeltnis: foto.naturalHeight / foto.naturalWidth };
+    }).filter(Boolean);
+    if (auf.length) return auf;
     var liste = Rennen.Objekte.aufgebaut(b);
     if (liste.length) return liste;
     (b.bilder || []).forEach(function (pfad) {

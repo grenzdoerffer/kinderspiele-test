@@ -358,6 +358,7 @@ Rennen.Zeichner.prototype.zeichneHintergrund = function (z) {
       if (P - off < B) ctx.drawImage(this.tiefenBild, P - off, horizont + 2);
     }
     if (this.daten.horizontLeben) Rennen.Bewegung.horizont(this, z, off, P);
+    if (this.daten.siedlung) Rennen.Planetleben.horizont(this, z.zeitGesamt, off, P);
     return;
   }
   if (this.tiefenBild) ctx.drawImage(this.tiefenBild, 0, horizont + 2);
@@ -856,6 +857,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     }
     if (t.grab && !t.tunnel && t.p2.kamera.z > tiefe) Rennen.Einschnitt.zeichne(this, t, n, tiefe);      // Felswaende am Tunnel
     if (t.berg) Rennen.Tempelberg.schmuck(this, t, tiefe);
+    if (t.bahn) Rennen.Planetleben.bahn(this, t, tiefe, zeit);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
       for (i = 0; !t.tunnel && !t.frei && !t.berg && i < t.objekte.length; i++) {
@@ -873,7 +875,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         if (dw < mindest) continue;
         dh = dw * typ.verhaeltnis;
         bew = this.daten.objekte[o.name].bewegung;            // im Wind, laufend, fliegend (bewegung.js)
-        lage = bew ? Rennen.Bewegung.lage(o, bew, zeit, t.index) : null;
+        lage = bew && !bew.schiff ? Rennen.Bewegung.lage(o, bew, zeit, t.index) : null;
         sx = t.p1.schirm.gx + (s * (lage ? lage.versatz : o.versatz) * T.strassenBreite * B / 2);
         sy = t.p1.schirm.gy;
         if (t.grab) {                          // neben dem Einschnitt stehen die Dinge oben auf dem Boden
@@ -885,13 +887,14 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         if (bx > B || bx + dw < 0) continue;
         by = sy - dh;
         clipH = Math.max(0, sy - t.hinten);   // Teil, der hinter der Kuppe liegt
-        if (clipH >= dh) continue;
+        if (clipH >= dh && !(bew && bew.schiff)) continue;
         alpha = Math.min(1, t.nebel * (V.deckend || 1.8));      // "deckend": je groesser, desto spaeter wird in der Ferne etwas durchscheinend
         if (ein && d > grenze * (1 - ein)) alpha *= (grenze - d) / (grenze * ein);
         // Laufende Tiere nur mit sichtbarem Boden unter den Fuessen: hinter einer Kuppe ganz weg statt unten abgeschnitten
         if (lage && clipH > 0 && Rennen.Bewegung.amBoden(bew)) { alpha *= 1 - clipH / (dh * 0.15); if (alpha <= 0) continue; }
         if (this.beobachter) this.beobachter(o, alpha, n);   // nur fuer Pruefungen
         if (alpha < 1) ctx.globalAlpha = alpha;
+        if (bew && bew.schiff) Rennen.Planetleben.schiff(this, o, typ, bew, d, zeit, sx, sy, dw, dh, s * T.strassenBreite * B / 2, clipH); else
         if (lage) {
           if (lage.alpha < 1) ctx.globalAlpha = alpha * lage.alpha;
           Rennen.Bewegung.bild(ctx, typ, lage, sx, sy, dw, dh, s * T.strassenBreite * B / 2, lage.hoch > 0.5 ? 1 : 1 - clipH / dh);
@@ -935,7 +938,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
           spiegel = (h >>> 30 & 1) === 1;
           bild = typ.varianten[(h >>> 12) % typ.varianten.length];
         } else bild = typ;
-        dw = typ.breite * s * T.strassenBreite * B / 2;
+        dw = typ.breite * (bild.mal || 1) * s * T.strassenBreite * B / 2;
         if (dw < 2) continue;
         dh = dw * bild.verhaeltnis;
         lage = bild.rollt ? Rennen.Bewegung.hereinrollen(o, n - basisAnteil, zeit) : null;

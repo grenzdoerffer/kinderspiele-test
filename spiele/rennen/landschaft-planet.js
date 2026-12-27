@@ -25,6 +25,7 @@ Rennen.Landschaften.planet = {
   hindernisse: {
     arten: {
       fels:    { art: 'fels',    breite: 0.34, hoehe: 0.27, treffer: 0.14, wirkung: 'hart', hoechstens: 0.30,
+                 aufbruch: [['bilder/planet/aufbruch-a.webp', 1.35], ['bilder/planet/aufbruch-b.webp', 1.25], ['bilder/planet/aufbruch-c.webp', 1.45]],
                  aufbau: [[['bilder/planet/aderfels.webp', 0.5, 1]],
                           [['bilder/planet/kristallgruppe.webp', 0.5, 0.95]],
                           [['bilder/planet/steinstapel.webp', 0.5, 0.92]],
@@ -37,6 +38,7 @@ Rennen.Landschaften.planet = {
                           'bilder/planet/truemmerbogen.webp'],
                  farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
       stamm:   { art: 'kristall', breite: 0.85, hoehe: 0.50, treffer: 0.40, wirkung: 'hart', hoechstens: 0.45,
+                 aufbruch: [['bilder/planet/aufbruch-breit-a.webp', 1.2], ['bilder/planet/aufbruch-breit-b.webp', 1.2], ['bilder/planet/aufbruch-breit-c.webp', 1.12], ['bilder/planet/aufbruch-breit-d.webp', 1.08]],
                  aufbau: [[['bilder/planet/felsplatten.webp', 0.5, 1], ['bilder/planet/steinstapel.webp', 0.27, 0.3], ['bilder/planet/aderfels.webp', 0.7, 0.36]],
                           [['bilder/planet/kristallhaufen.webp', 0.5, 1], ['bilder/planet/kristallgruppe.webp', 0.28, 0.34], ['bilder/planet/kristallgruppe.webp', 0.72, 0.38]],
                           [['bilder/planet/rumpfteil.webp', 0.5, 1], ['bilder/planet/landekapsel.webp', 0.66, 0.48]],
@@ -103,7 +105,31 @@ Rennen.Landschaften.planet = {
   ],
   wolkenTempo: 0.0003,
 
+  // Leben neben der Strasse und am Horizont (planetleben.js)
+  siedlung: {
+    folge: ['raketeStart', 'wohnkuppel', 'frachterLandet', 'kuppeldorf', 'raketeLandet', 'wohnkuppelB', 'frachterStart', 'kuppeldorfB'],
+    schritt: [95, 150],
+    abstand: { sonst: [1.7, 2.6], raketeStart: [2.2, 3.4], raketeLandet: [2.2, 3.4], frachterStart: [1.9, 2.8], frachterLandet: [1.9, 2.8] },
+    bahn: { stelze: '#4a3a44', stelzeHell: '#7c6470', schiene: '#a99aa2', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#efe6d4', schuerze: '#5d5a68', streifen: '#e0682e',
+      fenster: '#ffd98a', rahmen: '#cfc4b4', scheibe: '#23303f', dach: '#c9bfae', heck: '#b9ad9c' },
+    horizont: {
+      kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.050 }, { objekt: 'kuppeldorf', ort: 0.47, hoehe: 0.042 }, { objekt: 'wohnkuppel', ort: 0.73, hoehe: 0.050 }],
+      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.30, hoehe: 0.095, dauer: 13, versatz: 9 },
+                { objekt: 'frachterLandet', schiff: 'frachter', art: 'landen', ort: 0.53, hoehe: 0.050, dauer: 15, versatz: 4 },
+                { objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.80, hoehe: 0.080, dauer: 17, versatz: 2 },
+                { objekt: 'raketeLandet', schiff: 'rakete', art: 'landen', ort: 0.06, hoehe: 0.085, dauer: 16, versatz: 11 }]
+    }
+  },
+
   objekte: {
+    raketeStart:    { bild: 'bilder/planet/rakete.webp', gross: true, breite: 1.45, hoehe: 2.78, bewegung: { art: 'starten', schiff: 'rakete', hub: 7 }, art: 'felsnadel', farbe: '#d8c8a8', hell: '#fff0d0', dunkel: '#8a4a2a' },
+    raketeLandet:   { bild: 'bilder/planet/rakete.webp', gross: true, breite: 1.45, hoehe: 2.78, bewegung: { art: 'landen', schiff: 'rakete', hub: 6 }, art: 'felsnadel', farbe: '#d8c8a8', hell: '#fff0d0', dunkel: '#8a4a2a' },
+    frachterStart:  { bild: 'bilder/planet/frachter.webp', gross: true, breite: 2.50, hoehe: 1.73, bewegung: { art: 'starten', schiff: 'frachter', hub: 6 }, art: 'fels', farbe: '#6fa8a0', hell: '#c8e0d0', dunkel: '#3a5f5e' },
+    frachterLandet: { bild: 'bilder/planet/frachter-c.webp', gross: true, breite: 2.50, hoehe: 1.80, bewegung: { art: 'landen', schiff: 'frachter', hub: 5 }, art: 'fels', farbe: '#6fa8a0', hell: '#c8e0d0', dunkel: '#3a5f5e' },
+    wohnkuppel:     { bild: 'bilder/planet/wohnkuppel.webp', gross: true, breite: 4.60, hoehe: 2.00, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    wohnkuppelB:    { bild: 'bilder/planet/wohnkuppel-b.webp', gross: true, breite: 5.00, hoehe: 1.95, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    kuppeldorf:     { bild: 'bilder/planet/kuppeldorf.webp', gross: true, breite: 4.40, hoehe: 1.51, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    kuppeldorfB:    { bild: 'bilder/planet/kuppeldorf-b.webp', gross: true, breite: 4.40, hoehe: 1.53, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     felsnadel:      { bild: 'bilder/planet/felsnadel.webp', breite: 1.10, hoehe: 1.56, art: 'felsnadel', farbe: '#8a4a3a', hell: '#c98a72', dunkel: '#4e2620' },
     kristallgruppe: { bild: 'bilder/planet/kristallgruppe.webp', breite: 0.75, hoehe: 1.10, art: 'kristall', farbe: '#e25ab4', hell: '#ffb4e6', dunkel: '#8a2a78', rand: '#5e1a58' },
     pilzfels:       { bild: 'bilder/planet/pilzfels.webp', breite: 1.00, hoehe: 1.33, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },

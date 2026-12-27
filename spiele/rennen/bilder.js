@@ -59,7 +59,7 @@ Rennen.Bilder = (function () {
         a = L.hindernisse.arten[n];
         liste.push(a.bild);
         (a.aufbau || []).forEach(function (teile) { teile.forEach(function (t) { liste.push(t[0]); }); });
-        liste = liste.concat(a.bilder || []);
+        liste = liste.concat(a.bilder || [], (a.aufbruch || []).map(function (t) { return t[0]; }));
       }
       if (L.wand) liste = liste.concat([L.wand.bilder.fels, L.wand.bilder.mauer]);
       if (L.tal) liste.push(L.tal);
