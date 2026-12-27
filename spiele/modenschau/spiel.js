@@ -1,12 +1,24 @@
 (function () {
   'use strict';
-  var ANHANG = '?v=202612271639';
+  var ANHANG = '?v=202612271656';
   var SPEICHER = 'kinderspiele.modenschau.looks';
   var HOECHSTENS = 30;
   var REITER = [['frisur', 'Frisur'], ['kopfschmuck', 'Kopf'], ['oberteil', 'Oberteil'], ['unterteil', 'Unterteil'], ['kleid', 'Kleid'],
     ['schuhe', 'Schuhe'], ['extras', 'Extras']];
-  // Im Reiter "Extras" darf aus jeder dieser Gruppen ein Teil gleichzeitig getragen werden.
-  var EXTRAS = [['brille', 'Brille und Maske'], ['kette', 'Kette und Schal'], ['ohrringe', 'Ohrringe'], ['ruecken', 'Flügel und Umhang'], ['tasche', 'Tasche']];
+  // Unterkategorien je Reiter: [Kennung (Feld "sorte" in teile.js), Name]
+  var SORTEN = {
+    frisur: [['offen', 'Offen'], ['gebunden', 'Gebunden']],
+    kopfschmuck: [['schmuck', 'Haarschmuck'], ['hut', 'Hüte'], ['muetze', 'Mützen']],
+    oberteil: [['shirt', 'Blusen und Shirts'], ['pulli', 'Pullis'], ['jacke', 'Jacken']],
+    unterteil: [['hose', 'Hosen'], ['rock', 'Röcke']],
+    kleid: [['kurz', 'Kurz'], ['lang', 'Lang'], ['anzug', 'Einteiler']],
+    schuhe: [['flach', 'Flach'], ['fein', 'Elegant'], ['stiefel', 'Stiefel']]
+  };
+  // Ausklappmenü bei den Extras: [Kennung, Name, Gruppe, Sorten]; eine Klappe ist offen.
+  // Aus jeder Gruppe darf ein Teil gleichzeitig getragen werden.
+  var KLAPPEN = [['brille', 'Brillen', 'brille', 'brille'], ['maske', 'Masken', 'brille', 'maske'], ['kette', 'Ketten', 'kette', 'kette'], ['schal', 'Schals und Tücher', 'kette', 'schal'],
+    ['ohrringe', 'Ohrringe', 'ohrringe', ''], ['ruecken', 'Flügel und Umhänge', 'ruecken', ''], ['tasche', 'Taschen und mehr', 'tasche', '']];
+  var sorte = {}, klappe = 'brille'; // sorte: Reiter → gewählte Unterkategorie (fehlt: alle)
   var GRUPPEN = ['frisur', 'kopfschmuck', 'oberteil', 'unterteil', 'kleid', 'schuhe', 'brille', 'kette', 'ohrringe', 'ruecken', 'tasche'];
   // Alle Maße in Bildpunkten der großen Bilder (1296 x 1728). Die Bilder in klein/ sind genau ein Drittel
   // davon, deshalb müssen alle Zahlen hier durch 3 teilbar bleiben.
@@ -77,7 +89,7 @@
   }
 
   var look = leer(), verlauf = [];
-  var bereich = 'schminken', gruppe = 'frisur', art = 'lippen', extra = 'brille';
+  var bereich = 'schminken', gruppe = 'frisur', art = 'lippen';
 
   function aendern(tun) {
     var vorher = JSON.stringify(look);
@@ -293,12 +305,14 @@
       if (e.g === 'koerper') {
         var k = blatt(), g = k.getContext('2d');
         g.drawImage(bild, 0, 0);
+        // Enge lange Kleider: das Standbein schaut sonst seitlich heraus. Unter dem Kleid wird es nicht gebraucht.
+        if (eigen(z.kleid).schmal) g.clearRect(430 / q, 1000 / q, 436 / q, 540 / q);
         SCHMINKE.malen(g, z, q > 1 ? SCHMINKE.KACHEL : SCHMINKE.KLEIN);
         g.globalCompositeOperation = 'lighter'; // die Zeile am Handgelenk ist auf beide Bilder verteilt
         if (!z.tasche) g.drawImage(vorrat['hand-links.webp'].bild, 0, 0);
         else if (q > 1) g.drawImage(vorrat[z.tasche].bild, 0, 300, B, 1, 0, 300, B, 1);
         else g.drawImage(vorrat[z.tasche].bild, 0, 899, BREITE, 4, 0, 899, BREITE, 4);
-        aus.push({ bild: k, art: 'koerper', key: key + JSON.stringify([z.lippen, z.lid, z.rouge, z.tasche]) });
+        aus.push({ bild: k, art: 'koerper', key: key + JSON.stringify([z.lippen, z.lid, z.rouge, z.tasche, !!eigen(z.kleid).schmal]) });
         return;
       }
       if (e.muetze) bild = haareUnterMuetze(bild, e, ab, q);
@@ -308,7 +322,7 @@
         bild = h;
       }
       if (e.g === 'unterteil') art = teil && teil.art === 'rock' ? 'rock' : 'hose';
-      else if (e.g === 'kleid') art = eigen(e.n).eng ? 'anzug' : 'kleid';
+      else if (e.g === 'kleid') art = eigen(e.n).eng || eigen(e.n).hosen ? 'anzug' : 'kleid';
       else if (e.g === 'oberteil') art = 'oben';
       else if (e.g === 'frisur') art = 'haar';
       else if (e.g === 'brille' || e.g === 'kopfschmuck' || e.g === 'ohrringe' || e.g === 'hinten') art = 'kopf';
@@ -408,7 +422,7 @@
       // Vom Körper nur so viel wie nötig, sonst ragen unten die Arme ins Bild.
       function koerper() {
         var bis = eigen(d).ausschnitt || g === 'kette' ? HOEHE : UNTERLAGE[g];
-        if (!bis) return;
+        if (!bis || g === 'tasche') return;
         var h = Math.min(a[3], bis / KLEIN_TEILER - a[1]);
         x.drawImage(klein['koerper.webp'].bild, a[0], a[1], a[2], h, 0, 0, a[2], h);
         // Bei Ketten, Schals, Flügeln und Umhängen mit den grauen Grundsachen, sonst fehlt der Oberkörper.
@@ -440,19 +454,21 @@
   var tafelStand = '';
   function tafelBauen() {
     var box = $('auswahl'), st = $('staerken'), reihe = $('farbreihe');
-    var stand = bereich + (bereich === 'anziehen' ? gruppe : art);
+    var stand = bereich + (bereich === 'anziehen' ? gruppe + (gruppe === 'extras' ? klappe : sorte[gruppe] || '') : art);
     var rollen = stand === tafelStand ? box.scrollTop : 0;
     tafelStand = stand;
     box.textContent = ''; st.textContent = ''; reihe.textContent = ''; reihe.hidden = true;
+    $('sorten').textContent = ''; $('sorten').hidden = true;
     if (bereich === 'anziehen') {
-      reiterBauen(REITER, gruppe, function (g) { gruppe = g; });
+      if (gruppe === 'looks' && runde) gruppe = 'frisur';
+      reiterBauen(!runde ? REITER.concat([['looks', 'Looks']]) : REITER, gruppe, function (g) { gruppe = g; });
       box.className = 'auswahl teile g-' + gruppe;
-      if (gruppe === 'extras') {
-        EXTRAS.forEach(function (e) {
-          box.appendChild(neu('h3', 'gruppenkopf', e[1]));
-          kachelnBauen(box, e[0]);
-        });
-      } else kachelnBauen(box, gruppe);
+      if (gruppe === 'looks') looksBauen(box);
+      else if (gruppe === 'extras') klappenBauen(box);
+      else {
+        sortenBauen();
+        kachelnBauen(box, gruppe, sorte[gruppe]);
+      }
       farbreiheBauen(reihe);
     } else {
       reiterBauen(ARTEN.map(function (a) { return [a, SCHMINKE.ARTEN[a].name]; }), art, function (a) { art = a; });
@@ -482,16 +498,15 @@
     box.scrollTop = rollen;
   }
 
-  function kachelnBauen(box, g) {
+  function kachelnBauen(box, g, nur) {
     TEILE.forEach(function (t) {
-      if (t[0] !== g) return;
+      if (t[0] !== g || (nur && eigen(t[2]).sorte !== nur)) return;
       var k = neu('button', 'teil');
       k.setAttribute('data-gruppe', g);
       k.setAttribute('aria-pressed', basis[look[g]] === t[2]);
       k.appendChild(vorschau(g, wahl[t[2]] || t[2]));
       k.appendChild(neu('span', '', t[1]));
       k.onclick = function () {
-        if (gruppe === 'extras') extra = g;
         aendern(function (z) {
           var vorher = z[g];
           if (basis[vorher] === t[2]) { z[g] = null; return; }
@@ -506,16 +521,60 @@
     });
   }
 
-  function farbenVon(g) {
-    var liste = FARBEN[basis[look[g]]];
-    return liste && liste.length > 1 ? liste : null;
+  // Unterkategorien: eine Reihe Knöpfe unter den Reitern
+  function sortenBauen() {
+    var box = $('sorten');
+    [['', 'Alle']].concat(SORTEN[gruppe]).forEach(function (s) {
+      var k = neu('button', '', s[1]);
+      k.setAttribute('aria-pressed', (sorte[gruppe] || '') === s[0]);
+      k.onclick = function () { sorte[gruppe] = s[0]; tafelBauen(); };
+      box.appendChild(k);
+    });
+    box.hidden = false;
   }
-  // Farbpunkte des angezogenen Teils der offenen Gruppe. Bei den Extras: des zuletzt angetippten,
-  // sonst des ersten getragenen Teils mit mehreren Farben.
+  function klappenBauen(box) {
+    KLAPPEN.forEach(function (e) {
+      function drin(d) { return !!d && (!e[3] || eigen(d).sorte === e[3]); }
+      var teile = TEILE.filter(function (t) { return t[0] === e[2] && drin(t[2]); });
+      var auf = klappe === e[0], an = drin(look[e[2]]) ? look[e[2]] : null;
+      var k = neu('button', 'klappe');
+      k.setAttribute('aria-expanded', auf);
+      k.setAttribute('data-klappe', e[0]);
+      k.appendChild(neu('b', '', e[1]));
+      k.appendChild(neu('span', an ? 'an' : '', an ? L.teilVon[an].name : String(teile.length)));
+      k.onclick = function () {
+        klappe = auf ? '' : e[0];
+        tafelBauen();
+        var neuer = box.querySelector('[data-klappe="' + e[0] + '"]');
+        if (!auf) box.scrollTop += neuer.getBoundingClientRect().top - box.getBoundingClientRect().top - 2;
+      };
+      box.appendChild(k);
+      if (auf) kachelnBauen(box, e[2], e[3]);
+    });
+  }
+  // Fertige Looks aus teile.js: ein Tipp zieht alles an, danach lässt sich jedes Teil ändern.
+  function looksBauen(box) {
+    LOOKS.forEach(function (l) {
+      var z = pruefen(l[1]), k = neu('button', 'teil look'), c = neu('canvas');
+      c.width = FIGUR[2] / KLEIN_TEILER; c.height = FIGUR[3] / KLEIN_TEILER;
+      kachelMalen(c, z);
+      k.setAttribute('aria-pressed', GRUPPEN.every(function (g) { return look[g] === z[g]; }));
+      k.appendChild(c);
+      k.appendChild(neu('span', '', l[0]));
+      k.onclick = function () { aendern(function (x) { GRUPPEN.concat(ARTEN).forEach(function (g) { x[g] = kopie(z[g]); }); }); };
+      box.appendChild(k);
+    });
+  }
+
+  function farbenVon(g) {
+    var liste = (FARBEN[basis[look[g]]] || []).filter(function (f) { return !f[3] || f[2] === look[g]; });
+    return liste.length > 1 ? liste : null;
+  }
+  // Farbpunkte des angezogenen Teils, aber nur, wenn seine Kachel gerade in der Auswahl steht und es
+  // mehrere Farben hat. Sonst würden die Punkte ein anderes Teil umfärben als das, das man ansieht.
   function farbreiheBauen(reihe) {
-    var g = gruppe;
-    if (g === 'extras') g = [extra].concat(EXTRAS.map(function (e) { return e[0]; })).filter(farbenVon)[0];
-    var liste = g && farbenVon(g);
+    var kachel = $('auswahl').querySelector('.teil[data-gruppe][aria-pressed="true"]');
+    var g = kachel && kachel.getAttribute('data-gruppe'), liste = g && farbenVon(g);
     if (!liste) return;
     liste.forEach(function (f) {
       var k = neu('button', 'farbe'), punkt = neu('i');

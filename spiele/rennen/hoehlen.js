@@ -48,7 +48,8 @@
     { bild: 'kruege', h: 1.7, fuss: 0.15, name: 'Alte Krüge', text: 'In Krügen aus Ton bleibt Wasser schön kühl.' },
     { bild: 'fenneks', h: 1.6, fuss: 0.15, name: 'Wüstenfüchse', text: 'Mit ihren riesigen Ohren hören sie sogar Käfer im Sand.' },
     { bild: 'karawane', h: 1.8, fuss: 0.15, name: 'Kamele', text: 'Kamele können viele Tage ohne Wasser laufen.' }
-  ], { schacht: 60, quader: true, rippe: 2.2, klar: 0.45, freiDavor: 45,
+  ], { klar: 0.45, freiDavor: 45,
+    gemalt: { wand: 'bilder/wueste/tunnel-fels.webp', kammer: 'bilder/wueste/tunnel-grabkammer.webp', saeule: 'bilder/wueste/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118 },
     einschnitt: { wand: 'bilder/wueste/felswand.webp', farbe: '#b8703a' },
     einfahrt: { bild: 'bilder/wueste/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 

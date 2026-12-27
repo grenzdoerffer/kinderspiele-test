@@ -68,7 +68,6 @@ button { font-family: var(--ohne); color: inherit; cursor: pointer; }
 .teil canvas { width: 100%; height: clamp(110px, 25vh, 230px); object-fit: contain; }
 .g-schuhe .teil canvas { height: clamp(80px, 15vh, 130px); }
 .teil span { font: 400 1rem var(--serif); }
-.gruppenkopf { grid-column: 1 / -1; margin: 4px 0 -4px; font: 400 1.05rem var(--serif); color: var(--gold); letter-spacing: .08em; }
 .g-extras .teil canvas { height: clamp(90px, 17vh, 160px); }
 .teil[aria-pressed="true"] { border-color: var(--wein); box-shadow: 0 0 0 2px var(--wein) inset; background: #f6e9ee; }
 .farben { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
@@ -79,6 +78,20 @@ button { font-family: var(--ohne); color: inherit; cursor: pointer; }
 .farbe span { font-size: .8rem; }
 .farbe[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--wein); }
 .farbe[aria-pressed="true"] span { font-weight: 700; color: var(--wein); }
+/* Unterkategorien unter den Reitern, Ausklappmenü bei den Extras */
+.sorten { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sorten[hidden] { display: none; }
+.sorten button { min-height: 44px; padding: 0 14px; border: 1px solid var(--linie); border-radius: 999px; background: #fffdf9; color: var(--tinte); font: 400 1rem var(--serif); }
+.sorten button[aria-pressed="true"] { background: var(--wein); border-color: var(--wein); color: #fff8ef; }
+.klappe { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--linie); border-radius: 14px;
+  background: #fffdf9; color: var(--tinte); font: 400 1.1rem var(--serif); text-align: left; }
+.klappe b { font-weight: 400; flex: 1; }
+.klappe span { color: var(--gold); font-size: .95rem; }
+.klappe span.an { color: var(--wein); }
+.klappe::after { content: ''; width: 9px; height: 9px; margin: -4px 4px 0; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.klappe[aria-expanded="true"] { border-color: var(--gold); }
+.klappe[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 6px; }
+.g-looks .teil canvas { height: clamp(150px, 32vh, 280px); }
 /* Farbpunkte des angezogenen Teils: eine Reihe unter den Kacheln */
 .farbreihe { display: flex; flex: none; justify-content: center; border-top: 1px solid var(--linie); padding-top: 6px; }
 .farbreihe .farbe { flex: 1 1 0; min-width: 0; max-width: 90px; min-height: 48px; }
@@ -130,6 +143,8 @@ button { font-family: var(--ohne); color: inherit; cursor: pointer; }
   .farbreihe .farbe { gap: 2px; padding: 0; }
   .farbreihe .farbe i { width: 36px; height: 36px; border-width: 2px; }
   .farbreihe .farbe span { font-size: min(.62rem, 1.35vw); }
+  .sorten { gap: 4px; } .sorten button { min-height: 34px; padding: 0 9px; font-size: .8rem; }
+  .klappe { min-height: 40px; font-size: .95rem; }
   .teil { padding: 6px 3px; }
   .teil span { font-size: .85rem; }
   .teile { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }

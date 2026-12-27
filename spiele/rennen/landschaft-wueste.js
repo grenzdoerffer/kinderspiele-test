@@ -13,6 +13,7 @@ Rennen.Landschaften.wueste = {
   name: 'Wüste am Abend',
   schild: 'blech',   // Material der Kurvenschilder (schilder.js)
 
+  fein: true,       // feinere Zeichenbreite (spiel.js, BREITEN)
   panorama: 'bilder/wueste/panorama-duenen.webp',
   vorschaubild: 'bilder/wueste/vorschau-duenen.webp',
   // Kleines Bild fuer den Knopf auf dem Startbild (Innenteil einer SVG, Flaeche 60 x 50)

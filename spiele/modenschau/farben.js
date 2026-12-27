@@ -1,6 +1,7 @@
 // Farben je Teil: [Farbname, Ton für den Farbpunkt, Datei]. Der erste Eintrag ist das Original aus teile.js.
 // Neue Farbe: Bild groß nach bilder/, klein nach bilder/klein/, dann hier EINEN Eintrag anfügen.
 // Dateinamen und Farbnamen nie ändern.
+// Vierter Wert true: sieht fast aus wie eine andere Farbe und wird nicht mehr angeboten (gespeicherte Looks behalten sie).
 var FARBEN = {
   'frisur-bob-braun.webp': [
     ['Braun', '#3b271d', 'frisur-bob-braun.webp'],
@@ -539,5 +540,390 @@ var FARBEN = {
     ['Schwarz', '#2f2c2f', 'acc-abenteuertasche-braun--schwarz.webp'],
     ['Weinrot', '#7a1c2f', 'acc-abenteuertasche-braun--weinrot.webp'],
     ['Senfgelb', '#d39e37', 'acc-abenteuertasche-braun--senfgelb.webp']
+  ],
+  'oberteil-rollkragen-rost.webp': [
+    ['Kupfer', '#994227', 'oberteil-rollkragen-rost.webp'],
+    ['Creme', '#eae1cf', 'oberteil-rollkragen-rost--creme.webp'],
+    ['Petrol', '#377b86', 'oberteil-rollkragen-rost--petrol.webp'],
+    ['Beeren', '#964069', 'oberteil-rollkragen-rost--beeren.webp'],
+    ['Schwarz', '#3d3b40', 'oberteil-rollkragen-rost--schwarz.webp']
+  ],
+  'oberteil-karohemd-rot.webp': [
+    ['Rot', '#8c2b29', 'oberteil-karohemd-rot.webp'],
+    ['Blau', '#375c8b', 'oberteil-karohemd-rot--blau.webp'],
+    ['Lila', '#72418b', 'oberteil-karohemd-rot--lila.webp'],
+    ['Gelb', '#9f8439', 'oberteil-karohemd-rot--gelb.webp']
+  ],
+  'oberteil-rueschenbluse-creme.webp': [
+    ['Creme', '#f0ede0', 'oberteil-rueschenbluse-creme.webp'],
+    ['Rosa', '#f0bfce', 'oberteil-rueschenbluse-creme--rosa.webp'],
+    ['Himmelblau', '#b5d1e9', 'oberteil-rueschenbluse-creme--himmelblau.webp'],
+    ['Flieder', '#c5b1e1', 'oberteil-rueschenbluse-creme--flieder.webp'],
+    ['Schwarz', '#45434b', 'oberteil-rueschenbluse-creme--schwarz.webp']
+  ],
+  'oberteil-norweger-blau.webp': [
+    ['Blau', '#2f4c70', 'oberteil-norweger-blau.webp'],
+    ['Rot', '#7b3338', 'oberteil-norweger-blau--rot.webp'],
+    ['Tannengrün', '#355f4b', 'oberteil-norweger-blau--tannengruen.webp'],
+    ['Violett', '#583f70', 'oberteil-norweger-blau--violett.webp']
+  ],
+  'oberteil-trenchjacke-beige.webp': [
+    ['Beige', '#d6c497', 'oberteil-trenchjacke-beige.webp'],
+    ['Nachtblau', '#495783', 'oberteil-trenchjacke-beige--nachtblau.webp'],
+    ['Rot', '#bc4850', 'oberteil-trenchjacke-beige--rot.webp'],
+    ['Schwarz', '#403f45', 'oberteil-trenchjacke-beige--schwarz.webp']
+  ],
+  'oberteil-batikshirt-bunt.webp': [
+    ['Bunt', '#e2dfdb', 'oberteil-batikshirt-bunt.webp']
+  ],
+  'oberteil-kimonobluse-rot.webp': [
+    ['Rot', '#c65658', 'oberteil-kimonobluse-rot.webp'],
+    ['Nachtblau', '#5265a7', 'oberteil-kimonobluse-rot--nachtblau.webp'],
+    ['Violett', '#9c6cbb', 'oberteil-kimonobluse-rot--violett.webp'],
+    ['Petrol', '#61a4b1', 'oberteil-kimonobluse-rot--petrol.webp']
+  ],
+  'oberteil-matrosenbluse-weiss.webp': [
+    ['Weiß', '#eceeeb', 'oberteil-matrosenbluse-weiss.webp']
+  ],
+  'oberteil-folklorebluse-weiss.webp': [
+    ['Weiß', '#e8e8e0', 'oberteil-folklorebluse-weiss.webp']
+  ],
+  'oberteil-regenjacke-gelb.webp': [
+    ['Gelb', '#f0d442', 'oberteil-regenjacke-gelb.webp'],
+    ['Rot', '#dc444a', 'oberteil-regenjacke-gelb--rot.webp'],
+    ['Blau', '#5796e4', 'oberteil-regenjacke-gelb--blau.webp'],
+    ['Pink', '#f06da7', 'oberteil-regenjacke-gelb--pink.webp']
+  ],
+  'oberteil-strickjacke-lavendel.webp': [
+    ['Lavendel', '#ab9ad6', 'oberteil-strickjacke-lavendel.webp'],
+    ['Rosa', '#dfa3bb', 'oberteil-strickjacke-lavendel--rosa.webp'],
+    ['Himmelblau', '#9cc3e4', 'oberteil-strickjacke-lavendel--himmelblau.webp'],
+    ['Mint', '#9fd8bd', 'oberteil-strickjacke-lavendel--mint.webp'],
+    ['Koralle', '#eda894', 'oberteil-strickjacke-lavendel--koralle.webp']
+  ],
+  'unterteil-schlagjeans-blau.webp': [
+    ['Dunkelblau', '#2d495f', 'unterteil-schlagjeans-blau.webp'],
+    ['Hellblau', '#93b2d3', 'unterteil-schlagjeans-blau--hellblau.webp'],
+    ['Schwarz', '#34353c', 'unterteil-schlagjeans-blau--schwarz.webp'],
+    ['Weiß', '#e6e3de', 'unterteil-schlagjeans-blau--weiss.webp']
+  ],
+  'unterteil-cargohose-beige.webp': [
+    ['Beige', '#c7ac75', 'unterteil-cargohose-beige.webp'],
+    ['Braun', '#7f634d', 'unterteil-cargohose-beige--braun.webp'],
+    ['Dunkelgrün', '#64725a', 'unterteil-cargohose-beige--dunkelgruen.webp'],
+    ['Schwarz', '#434247', 'unterteil-cargohose-beige--schwarz.webp']
+  ],
+  'unterteil-satinrock-champagner.webp': [
+    ['Champagner', '#dfc9aa', 'unterteil-satinrock-champagner.webp'],
+    ['Smaragd', '#28755d', 'unterteil-satinrock-champagner--smaragd.webp'],
+    ['Weinrot', '#963e55', 'unterteil-satinrock-champagner--weinrot.webp'],
+    ['Nachtblau', '#46568d', 'unterteil-satinrock-champagner--nachtblau.webp'],
+    ['Rosa', '#eeb1c2', 'unterteil-satinrock-champagner--rosa.webp']
+  ],
+  'unterteil-blumenrock-creme.webp': [
+    ['Creme', '#ecdfcd', 'unterteil-blumenrock-creme.webp']
+  ],
+  'unterteil-jeansrock-blau.webp': [
+    ['Jeansblau', '#507490', 'unterteil-jeansrock-blau.webp'],
+    ['Schwarz', '#3a3b42', 'unterteil-jeansrock-blau--schwarz.webp'],
+    ['Rosa', '#e5abbc', 'unterteil-jeansrock-blau--rosa.webp']
+  ],
+  'unterteil-glanzrock-gold.webp': [
+    ['Gold', '#c8a558', 'unterteil-glanzrock-gold.webp'],
+    ['Silber', '#b8bdc6', 'unterteil-glanzrock-gold--silber.webp'],
+    ['Roségold', '#dea69a', 'unterteil-glanzrock-gold--rosegold.webp'],
+    ['Violett', '#8358b5', 'unterteil-glanzrock-gold--violett.webp'],
+    ['Türkis', '#45abb2', 'unterteil-glanzrock-gold--tuerkis.webp']
+  ],
+  'unterteil-karohose-braun.webp': [
+    ['Braun', '#9c8367', 'unterteil-karohose-braun.webp'],
+    ['Blau', '#6b7b93', 'unterteil-karohose-braun--blau.webp'],
+    ['Weinrot', '#84565d', 'unterteil-karohose-braun--weinrot.webp']
+  ],
+  'unterteil-jogginghose-rosa.webp': [
+    ['Rosa', '#ecbabc', 'unterteil-jogginghose-rosa.webp'],
+    ['Blau', '#9aacc9', 'unterteil-jogginghose-rosa--blau.webp'],
+    ['Violett', '#c3aad5', 'unterteil-jogginghose-rosa--violett.webp'],
+    ['Türkis', '#9ac5c9', 'unterteil-jogginghose-rosa--tuerkis.webp']
+  ],
+  'unterteil-bundfaltenhose-senf.webp': [
+    ['Senfgelb', '#d3a533', 'unterteil-bundfaltenhose-senf.webp'],
+    ['Weinrot', '#893549', 'unterteil-bundfaltenhose-senf--weinrot.webp'],
+    ['Petrol', '#377985', 'unterteil-bundfaltenhose-senf--petrol.webp'],
+    ['Schwarz', '#3b3a40', 'unterteil-bundfaltenhose-senf--schwarz.webp'],
+    ['Creme', '#e9deca', 'unterteil-bundfaltenhose-senf--creme.webp']
+  ],
+  'unterteil-sternenrock-blau.webp': [
+    ['Nachtblau', '#1d2d49', 'unterteil-sternenrock-blau.webp'],
+    ['Violett', '#633794', 'unterteil-sternenrock-blau--violett.webp'],
+    ['Weinrot', '#7f213a', 'unterteil-sternenrock-blau--weinrot.webp'],
+    ['Schwarz', '#2f2e35', 'unterteil-sternenrock-blau--schwarz.webp']
+  ],
+  'unterteil-reithose-beige.webp': [
+    ['Beige', '#e0d0a9', 'unterteil-reithose-beige.webp'],
+    ['Weiß', '#eceae4', 'unterteil-reithose-beige--weiss.webp'],
+    ['Braun', '#7c5f4a', 'unterteil-reithose-beige--braun.webp'],
+    ['Schwarz', '#3f3f44', 'unterteil-reithose-beige--schwarz.webp'],
+    ['Marine', '#3b4873', 'unterteil-reithose-beige--marine.webp']
+  ],
+  'unterteil-blumenhose-blau.webp': [
+    ['Marine', '#30405c', 'unterteil-blumenhose-blau.webp']
+  ],
+  'unterteil-bermuda-hellblau.webp': [
+    ['Hellblau', '#81a6bd', 'unterteil-bermuda-hellblau.webp'],
+    ['Dunkelblau', '#49628b', 'unterteil-bermuda-hellblau--dunkelblau.webp'],
+    ['Beige', '#d2bc97', 'unterteil-bermuda-hellblau--beige.webp']
+  ],
+  'kleid-strick-weinrot.webp': [
+    ['Weinrot', '#5e2429', 'kleid-strick-weinrot.webp'],
+    ['Creme', '#e9decb', 'kleid-strick-weinrot--creme.webp'],
+    ['Petrol', '#377985', 'kleid-strick-weinrot--petrol.webp'],
+    ['Senfgelb', '#d7a94e', 'kleid-strick-weinrot--senfgelb.webp'],
+    ['Schwarz', '#3c3a40', 'kleid-strick-weinrot--schwarz.webp']
+  ],
+  'kleid-charleston-schwarz.webp': [
+    ['Schwarz', '#2c2b2b', 'kleid-charleston-schwarz.webp'],
+    ['Weinrot', '#80273e', 'kleid-charleston-schwarz--weinrot.webp'],
+    ['Nachtblau', '#314381', 'kleid-charleston-schwarz--nachtblau.webp'],
+    ['Smaragd', '#236853', 'kleid-charleston-schwarz--smaragd.webp']
+  ],
+  'kleid-jumpsuit-blau.webp': [
+    ['Blau', '#1f4d98', 'kleid-jumpsuit-blau.webp'],
+    ['Weinrot', '#802239', 'kleid-jumpsuit-blau--weinrot.webp'],
+    ['Smaragd', '#1a6b52', 'kleid-jumpsuit-blau--smaragd.webp'],
+    ['Schwarz', '#313037', 'kleid-jumpsuit-blau--schwarz.webp'],
+    ['Pink', '#dc5d95', 'kleid-jumpsuit-blau--pink.webp']
+  ],
+  'kleid-latzhose-blau.webp': [
+    ['Jeansblau', '#456884', 'kleid-latzhose-blau.webp']
+  ],
+  'kleid-punkte-rot.webp': [
+    ['Rot', '#be2b29', 'kleid-punkte-rot.webp'],
+    ['Blau', '#3c6eb4', 'kleid-punkte-rot--blau.webp'],
+    ['Pink', '#d1568b', 'kleid-punkte-rot--pink.webp'],
+    ['Petrol', '#3594a1', 'kleid-punkte-rot--petrol.webp']
+  ],
+  'kleid-tracht-blau.webp': [
+    ['Blau', '#7f668a', 'kleid-tracht-blau.webp']
+  ],
+  'schuhe-spangen-schwarz.webp': [
+    ['Schwarz', '#393836', 'schuhe-spangen-schwarz.webp'],
+    ['Rot', '#b32f3d', 'schuhe-spangen-schwarz--rot.webp'],
+    ['Rosa', '#e39cb2', 'schuhe-spangen-schwarz--rosa.webp'],
+    ['Blau', '#405d9c', 'schuhe-spangen-schwarz--blau.webp'],
+    ['Weiß', '#e6e3e1', 'schuhe-spangen-schwarz--weiss.webp']
+  ],
+  'schuhe-gummistiefel-gelb.webp': [
+    ['Gelb', '#efc830', 'schuhe-gummistiefel-gelb.webp'],
+    ['Rot', '#d73438', 'schuhe-gummistiefel-gelb--rot.webp'],
+    ['Blau', '#4585d7', 'schuhe-gummistiefel-gelb--blau.webp'],
+    ['Pink', '#ef609f', 'schuhe-gummistiefel-gelb--pink.webp']
+  ],
+  'schuhe-schnuerstiefel-braun.webp': [
+    ['Braun', '#7c4727', 'schuhe-schnuerstiefel-braun.webp'],
+    ['Schwarz', '#38363b', 'schuhe-schnuerstiefel-braun--schwarz.webp'],
+    ['Weinrot', '#7a2a41', 'schuhe-schnuerstiefel-braun--weinrot.webp'],
+    ['Weiß', '#e9e5df', 'schuhe-schnuerstiefel-braun--weiss.webp']
+  ],
+  'schuhe-glitzer-gold.webp': [
+    ['Gold', '#e0b04e', 'schuhe-glitzer-gold.webp'],
+    ['Silber', '#c9ccd2', 'schuhe-glitzer-gold--silber.webp'],
+    ['Rot', '#b8323f', 'schuhe-glitzer-gold--rot.webp'],
+    ['Pink', '#e26a9c', 'schuhe-glitzer-gold--pink.webp'],
+    ['Saphir', '#3158ad', 'schuhe-glitzer-gold--saphir.webp']
+  ],
+  'schuhe-slipper-weinrot.webp': [
+    ['Weinrot', '#6a2b2f', 'schuhe-slipper-weinrot.webp'],
+    ['Schwarz', '#333137', 'schuhe-slipper-weinrot--schwarz.webp'],
+    ['Braun', '#785034', 'schuhe-slipper-weinrot--braun.webp'],
+    ['Marine', '#31406e', 'schuhe-slipper-weinrot--marine.webp']
+  ],
+  'schuhe-leinen-blau.webp': [
+    ['Blau', '#6381a9', 'schuhe-leinen-blau.webp'],
+    ['Rot', '#a95d64', 'schuhe-leinen-blau--rot.webp'],
+    ['Violett', '#8d70a9', 'schuhe-leinen-blau--violett.webp'],
+    ['Pink', '#c1769c', 'schuhe-leinen-blau--pink.webp']
+  ],
+  'frisur-extralang-braun.webp': [
+    ['Braun', '#513d32', 'frisur-extralang-braun.webp'],
+    ['Schwarz', '#343135', 'frisur-extralang-braun--schwarz.webp'],
+    ['Blond', '#cca87b', 'frisur-extralang-braun--blond.webp'],
+    ['Kupfer', '#a9522b', 'frisur-extralang-braun--kupfer.webp'],
+    ['Rosa', '#ee97b9', 'frisur-extralang-braun--rosa.webp'],
+    ['Türkis', '#40adb4', 'frisur-extralang-braun--tuerkis.webp'],
+    ['Violett', '#8454b4', 'frisur-extralang-braun--violett.webp']
+  ],
+  'frisur-dutt-braun.webp': [
+    ['Braun', '#513828', 'frisur-dutt-braun.webp'],
+    ['Schwarz', '#333034', 'frisur-dutt-braun--schwarz.webp'],
+    ['Blond', '#cca87b', 'frisur-dutt-braun--blond.webp'],
+    ['Kupfer', '#a9512a', 'frisur-dutt-braun--kupfer.webp'],
+    ['Rosa', '#ee95b8', 'frisur-dutt-braun--rosa.webp'],
+    ['Türkis', '#40adb4', 'frisur-dutt-braun--tuerkis.webp'],
+    ['Violett', '#8354b4', 'frisur-dutt-braun--violett.webp']
+  ],
+  'frisur-halboffen-blond.webp': [
+    ['Blond', '#c79e5e', 'frisur-halboffen-blond.webp'],
+    ['Braun', '#6e5243', 'frisur-halboffen-blond--braun.webp'],
+    ['Schwarz', '#423f43', 'frisur-halboffen-blond--schwarz.webp'],
+    ['Kupfer', '#b05f3c', 'frisur-halboffen-blond--kupfer.webp'],
+    ['Rosa', '#ef9fbf', 'frisur-halboffen-blond--rosa.webp'],
+    ['Türkis', '#51b5bb', 'frisur-halboffen-blond--tuerkis.webp'],
+    ['Violett', '#8d62ba', 'frisur-halboffen-blond--violett.webp']
+  ],
+  'kopf-cap-marine.webp': [
+    ['Marine', '#273654', 'kopf-cap-marine.webp'],
+    ['Rot', '#b3202e', 'kopf-cap-marine--rot.webp'],
+    ['Rosa', '#ea93b2', 'kopf-cap-marine--rosa.webp'],
+    ['Schwarz', '#2b2a30', 'kopf-cap-marine--schwarz.webp'],
+    ['Weiß', '#ebe8e4', 'kopf-cap-marine--weiss.webp']
+  ],
+  'kopf-filzhut-beige.webp': [
+    ['Beige', '#cda57b', 'kopf-filzhut-beige.webp'],
+    ['Schwarz', '#2d2b31', 'kopf-filzhut-beige--schwarz.webp'],
+    ['Weinrot', '#7a1f34', 'kopf-filzhut-beige--weinrot.webp'],
+    ['Petrol', '#22636f', 'kopf-filzhut-beige--petrol.webp']
+  ],
+  'kopf-glockenhut-weinrot.webp': [
+    ['Weinrot', '#652130', 'kopf-glockenhut-weinrot.webp'],
+    ['Nachtblau', '#2b3b74', 'kopf-glockenhut-weinrot--nachtblau.webp'],
+    ['Petrol', '#22707c', 'kopf-glockenhut-weinrot--petrol.webp'],
+    ['Schwarz', '#2c2b31', 'kopf-glockenhut-weinrot--schwarz.webp'],
+    ['Rosa', '#e6a0b4', 'kopf-glockenhut-weinrot--rosa.webp']
+  ],
+  'kopf-perlenreif-blau.webp': [
+    ['Nachtblau', '#22346f', 'kopf-perlenreif-blau.webp'],
+    ['Rot', '#a31d2e', 'kopf-perlenreif-blau--rot.webp'],
+    ['Schwarz', '#2a2930', 'kopf-perlenreif-blau--schwarz.webp'],
+    ['Rosa', '#e78fb0', 'kopf-perlenreif-blau--rosa.webp'],
+    ['Smaragd', '#17664c', 'kopf-perlenreif-blau--smaragd.webp']
+  ],
+  'kopf-stirnband-weiss.webp': [
+    ['Weiß', '#e8e5da', 'kopf-stirnband-weiss.webp'],
+    ['Rosa', '#eba3ba', 'kopf-stirnband-weiss--rosa.webp'],
+    ['Rot', '#b52a38', 'kopf-stirnband-weiss--rot.webp'],
+    ['Petrol', '#25717d', 'kopf-stirnband-weiss--petrol.webp'],
+    ['Senfgelb', '#d8a53e', 'kopf-stirnband-weiss--senfgelb.webp']
+  ],
+  'kopf-kopfhoerer-rosa.webp': [
+    ['Rosa', '#ec97ab', 'kopf-kopfhoerer-rosa.webp'],
+    ['Türkis', '#35a9ae', 'kopf-kopfhoerer-rosa--tuerkis.webp'],
+    ['Violett', '#7a4bb4', 'kopf-kopfhoerer-rosa--violett.webp'],
+    ['Schwarz', '#302f36', 'kopf-kopfhoerer-rosa--schwarz.webp']
+  ],
+  'acc-hornbrille-braun.webp': [
+    ['Braun', '#6b4524', 'acc-hornbrille-braun.webp'],
+    ['Schwarz', '#26252b', 'acc-hornbrille-braun--schwarz.webp'],
+    ['Rot', '#a8202f', 'acc-hornbrille-braun--rot.webp'],
+    ['Blau', '#2f57a4', 'acc-hornbrille-braun--blau.webp']
+  ],
+  'acc-skibrille-weiss.webp': [
+    ['Weiß', '#f39b89', 'acc-skibrille-weiss.webp']
+  ],
+  'acc-eckbrille-rosa.webp': [
+    ['Rosa', '#d9a0a4', 'acc-eckbrille-rosa.webp'],
+    ['Blau', '#8fa2c1', 'acc-eckbrille-rosa--blau.webp'],
+    ['Violett', '#b494c3', 'acc-eckbrille-rosa--violett.webp']
+  ],
+  'acc-medaillon-gold.webp': [
+    ['Gold', '#e8ca55', 'acc-medaillon-gold.webp'],
+    ['Silber', '#b9bec8', 'acc-medaillon-gold--silber.webp'],
+    ['Roségold', '#dd9f90', 'acc-medaillon-gold--rosegold.webp']
+  ],
+  'acc-fliege-rot.webp': [
+    ['Rot', '#b2241d', 'acc-fliege-rot.webp'],
+    ['Schwarz', '#2b2a30', 'acc-fliege-rot--schwarz.webp'],
+    ['Nachtblau', '#2b3f84', 'acc-fliege-rot--nachtblau.webp'],
+    ['Rosa', '#ea92b2', 'acc-fliege-rot--rosa.webp'],
+    ['Weiß', '#eeebe8', 'acc-fliege-rot--weiss.webp']
+  ],
+  'acc-herzkette-rot.webp': [
+    ['Rot', '#b01c2a', 'acc-herzkette-rot.webp'],
+    ['Pink', '#e4609a', 'acc-herzkette-rot--pink.webp'],
+    ['Saphir', '#2856b4', 'acc-herzkette-rot--saphir.webp'],
+    ['Violett', '#7238a6', 'acc-herzkette-rot--violett.webp']
+  ],
+  'acc-goldkragen.webp': [
+    ['Türkis', '#2fa39c', 'acc-goldkragen.webp']
+  ],
+  'acc-herzohrringe-rot.webp': [
+    ['Rot', '#c0202c', 'acc-herzohrringe-rot.webp'],
+    ['Pink', '#e4609a', 'acc-herzohrringe-rot--pink.webp'],
+    ['Saphir', '#2856b4', 'acc-herzohrringe-rot--saphir.webp'],
+    ['Violett', '#7238a6', 'acc-herzohrringe-rot--violett.webp']
+  ],
+  'acc-federohrringe-blau.webp': [
+    ['Blau', '#2456b8', 'acc-federohrringe-blau.webp'],
+    ['Pink', '#e0609a', 'acc-federohrringe-blau--pink.webp'],
+    ['Violett', '#7440a6', 'acc-federohrringe-blau--violett.webp'],
+    ['Türkis', '#2ea3a8', 'acc-federohrringe-blau--tuerkis.webp']
+  ],
+  'acc-kristallohrringe.webp': [
+    ['Silber', '#cfbec4', 'acc-kristallohrringe.webp']
+  ],
+  'acc-herztasche-rosa.webp': [
+    ['Rosa', '#ee9db8', 'acc-herztasche-rosa.webp'],
+    ['Rot', '#b8202f', 'acc-herztasche-rosa--rot.webp'],
+    ['Violett', '#7a4bb4', 'acc-herztasche-rosa--violett.webp'],
+    ['Weiß', '#eeebea', 'acc-herztasche-rosa--weiss.webp'],
+    ['Schwarz', '#2d2b32', 'acc-herztasche-rosa--schwarz.webp']
+  ],
+  'acc-schirm-blau.webp': [
+    ['Nachtblau', '#26365f', 'acc-schirm-blau.webp'],
+    ['Rot', '#b3202e', 'acc-schirm-blau--rot.webp'],
+    ['Gelb', '#edc03c', 'acc-schirm-blau--gelb.webp'],
+    ['Pink', '#e0609a', 'acc-schirm-blau--pink.webp']
+  ],
+  'acc-korbtasche-beige.webp': [
+    ['Beige', '#d7ad7f', 'acc-korbtasche-beige.webp']
+  ],
+  'acc-feenfluegel-bunt.webp': [
+    ['Bunt', '#d7ced2', 'acc-feenfluegel-bunt.webp']
+  ],
+  'acc-sternenumhang-blau.webp': [
+    ['Nachtblau', '#1a2436', 'acc-sternenumhang-blau.webp'],
+    ['Weinrot', '#7c1c36', 'acc-sternenumhang-blau--weinrot.webp'],
+    ['Violett', '#5b318f', 'acc-sternenumhang-blau--violett.webp'],
+    ['Schwarz', '#2b2a32', 'acc-sternenumhang-blau--schwarz.webp']
+  ],
+  'kleid-sternennacht-blau.webp': [
+    ['Nachtblau', '#223663', 'kleid-sternennacht-blau.webp'],
+    ['Violett', '#613a94', 'kleid-sternennacht-blau--violett.webp'],
+    ['Weinrot', '#82263f', 'kleid-sternennacht-blau--weinrot.webp'],
+    ['Schwarz', '#34343b', 'kleid-sternennacht-blau--schwarz.webp']
+  ],
+  'kleid-kimono-rot.webp': [
+    ['Rot', '#9e2f29', 'kleid-kimono-rot.webp'],
+    ['Nachtblau', '#2a3e7e', 'kleid-kimono-rot--nachtblau.webp'],
+    ['Violett', '#6c3f8d', 'kleid-kimono-rot--violett.webp'],
+    ['Petrol', '#317985', 'kleid-kimono-rot--petrol.webp']
+  ],
+  'kleid-blumen-weiss.webp': [
+    ['Weiß', '#e7e6da', 'kleid-blumen-weiss.webp']
+  ],
+  'kleid-meer-perlmutt.webp': [
+    ['Flieder', '#b79ad0', 'kleid-meer-perlmutt.webp'],
+    ['Türkis', '#6fc3c4', 'kleid-meer-perlmutt--tuerkis.webp'],
+    ['Rosa', '#e3a5c0', 'kleid-meer-perlmutt--rosa.webp'],
+    ['Blau', '#7f9fd6', 'kleid-meer-perlmutt--blau.webp']
+  ],
+  'oberteil-blazer-rosa.webp': [
+    ['Rosa', '#edc6c1', 'oberteil-blazer-rosa.webp'],
+    ['Nachtblau', '#636f99', 'oberteil-blazer-rosa--nachtblau.webp'],
+    ['Weinrot', '#924455', 'oberteil-blazer-rosa--weinrot.webp'],
+    ['Schwarz', '#4e4d52', 'oberteil-blazer-rosa--schwarz.webp'],
+    ['Senfgelb', '#dfb869', 'oberteil-blazer-rosa--senfgelb.webp']
+  ],
+  'oberteil-ringelpulli-blau.webp': [
+    ['Marine', '#2b3550', 'oberteil-ringelpulli-blau.webp'],
+    ['Rot', '#a82f3c', 'oberteil-ringelpulli-blau--rot.webp'],
+    ['Rosa', '#e39ab4', 'oberteil-ringelpulli-blau--rosa.webp'],
+    ['Schwarz', '#27262d', 'oberteil-ringelpulli-blau--schwarz.webp', true]
+  ],
+  'oberteil-collegejacke-weinrot.webp': [
+    ['Weinrot', '#6e272f', 'oberteil-collegejacke-weinrot.webp'],
+    ['Nachtblau', '#2a396e', 'oberteil-collegejacke-weinrot--nachtblau.webp'],
+    ['Violett', '#5e3f73', 'oberteil-collegejacke-weinrot--violett.webp'],
+    ['Petrol', '#2e626e', 'oberteil-collegejacke-weinrot--petrol.webp']
   ]
 };

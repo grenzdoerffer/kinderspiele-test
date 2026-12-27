@@ -17,6 +17,13 @@
   const DREHZEIT = { salto: 0.8, schraube: 0.55, beides: 0.95 };
   const ARTEN = ['salto', 'schraube', 'beides'];
   const ENTPRELL = 0.025;              // so lange müssen Pfeile gleich liegen, bevor ein Kunststück beginnt (Links+Hoch nie ganz gleichzeitig)
+  // Gegen versehentliche Kunststücke:
+  const ABSPRUNG_RUHE = 0.15;         // so lange nach dem Absprung zählt noch nichts (letzte Lenktipps aus dem Wasser)
+  const WIEDER = 0.045;               // beim Absprung gedrückte Pfeile müssen so lange los sein (Finger kurz weggerutscht)
+  // So lange muss gedrückt werden. Dreht ein Tipp gleich eine ganze Runde, braucht es einen deutlichen Druck;
+  // beim freien Salto reicht ein kurzer, weil er sanft anfängt (Tippen = wenig neigen, Halten = Salto).
+  const DRUCK = { salto: 0.12, beides: 0.1, schraube: 0.06, frei: 0.03 };
+  const SANFT = { tempo: 0.3, bis: 0.09, voll: 0.2 };   // freier Salto: Anteil am vollen Tempo, Sekunden
   const DREHEN_WASSER = 3.5;          // Wasser: Drehtempo (rad/s) bei langsamer Fahrt
   const LAUF_DAUER = 1.7;
 
@@ -75,8 +82,8 @@
       schraube: 0, schrauben: 0, beides: 0,
       trick: null, naechste: null,
       mued: {}, arten: {}, nordlicht: false,
-      sperre: {}, art: null, kand: null, kandZeit: 0, k: {}, rollSinn: 1,
-      omega: 0, dreht: null, summe: {}, rollRest: 0, anschub: {}, schuettel: 0, perfekt: 0,
+      sperre: {}, los: {}, art: null, kand: null, kandZeit: 0, k: {}, rollSinn: 1,
+      omega: 0, dreht: null, summe: {}, rollRest: 0, schuettel: 0, perfekt: 0,
       luftZeit: 0, gipfel: 0,
       lauf: 0, laufBereit: 0, flach: 0,
       punkte: 0, serie: 0, hoechster: 0, bestes: null,
@@ -154,13 +161,14 @@
     const r = st.vx >= 0 ? 1 : -1;
     st.vx = r * Math.max(Math.abs(st.vx), 2.6);       // nie ganz senkrecht, sonst kippt die Richtung ruckartig
     st.versatz = wickeln(st.winkel - Math.atan2(st.vy, st.vx));
-    st.omega = 0; st.dreht = null; st.summe = {}; st.rollRest = 0; st.anschub = {}; st.schuettel = 0;
+    st.omega = 0; st.dreht = null; st.summe = {}; st.rollRest = 0; st.schuettel = 0;
     st.versatzTempo = 0; st.salti = 0; st.saltoRichtung = 0;
     st.schraube = 0; st.schrauben = 0; st.beides = 0;
     st.trick = null;
     st.naechste = null;
     // Was beim Absprung schon gedrückt ist, zählt erst nach dem Loslassen und neuem Drücken.
     st.sperre = { links: !!st.k.links, rechts: !!st.k.rechts, hoch: !!st.k.hoch, runter: !!st.k.runter };
+    st.los = {};
     st.art = null; st.kand = null; st.kandZeit = 0;
     st.arten = {}; st.nordlicht = false;
     st.luftZeit = 0; st.gipfel = 0;
@@ -207,10 +215,9 @@
     }
   }
 
-  // Ganze Drehung (Schraube und alles auf Leicht) oder kurzer Anstoß zum Drehen
+  // Ganze Drehungen vormerken: Schraube und alles auf Sehr leicht. Der freie Salto dreht nur, solange gehalten wird.
   function vormerken(st, art) {
     if (st.stufe.auto || art === 'schraube') st.naechste = art;
-    else st.anschub[art] = 0.1;
   }
 
   const richtungVon = function (st, e) {             // Pfeil gegen die Flugrichtung: rückwärts
@@ -249,16 +256,24 @@
   // Mittel und Schwer: dreht, solange gehalten wird, und schwingt nach dem Loslassen kurz aus.
   function freiesDrehen(st, e, dt, halten) {
     if (st.stufe.auto) return;
-    const an = ['beides', 'salto'].filter(function (a) { return halten[a] || st.anschub[a] > 0; })[0];
-    for (const a in st.anschub) st.anschub[a] -= dt;
+    const an = ['beides', 'salto'].filter(function (a) { return halten[a]; })[0];
     if (an && st.y > 0) {
       if (!st.dreht || st.dreht.art !== an) {
         const r = richtungVon(st, e);
-        st.dreht = { art: an, vor: r.vor, sinn: r.sinn };
+        st.dreht = { art: an, vor: r.vor, sinn: r.sinn, zeit: st.dreht ? st.dreht.zeit : 0 };
       }
-      st.omega = nah(st.omega, st.dreht.sinn * DREHEN, 14, dt);
-      if (an === 'beides' && st.rollRest <= 0) { st.rollRest = TAU; st.rollSinn = e.hr || 1; }
-    } else st.omega = nah(st.omega, 0, 11, dt);
+      st.dreht.zeit += dt;
+      const an01 = klemmen((st.dreht.zeit - SANFT.bis) / (SANFT.voll - SANFT.bis), 0, 1);
+      st.omega = nah(st.omega, st.dreht.sinn * DREHEN * (SANFT.tempo + (1 - SANFT.tempo) * an01), 14, dt);
+      // Eine weitere Schraube beginnt nur, wenn sie vor dem Wasser noch fertig wird.
+      if (an === 'beides' && st.rollRest <= 0 && (!st.dreht.rollen || zeitBisWasser(st) > DREHZEIT.beides)) {
+        st.dreht.rollen = (st.dreht.rollen || 0) + 1;
+        st.rollRest = TAU; st.rollSinn = e.hr || 1;
+      }
+    } else {
+      if (st.dreht) st.dreht.zeit = 0;
+      st.omega = nah(st.omega, 0, 16, dt);
+    }
 
     if (st.rollRest > 0) {                            // die Schraube in "Beides" dreht ihre Runde fertig
       const d = Math.min(st.rollRest, TAU / DREHZEIT.beides * dt);
@@ -346,7 +361,7 @@
     // Eine fast fertige Drehung zählt bei sauberem Eintauchen mit.
     if (sprung && sauber && st.trick && st.trick.p > 0.85) zaehlen(st, st.trick);
     st.trick = null; st.naechste = null; st.versatzTempo = 0;
-    st.dreht = null; st.omega = 0; st.rollRest = 0; st.anschub = {};
+    st.dreht = null; st.omega = 0; st.rollRest = 0;
     const wucht = Math.hypot(st.vx, st.vy);
     st.ort = 'wasser';
     st.y = -0.01;
@@ -401,16 +416,23 @@
   }
 
   // Pfeile in der Luft: Links/Rechts = Salto, Hoch/Runter = Schraube, beides zusammen = Schraubensalto.
-  // Pfeile, die schon beim Absprung gedrückt waren, zählen erst nach neuem Drücken. Kurz entprellt,
+  // Pfeile, die schon beim Absprung gedrückt waren, zählen erst nach neuem Drücken,
+  // gleich nach dem Absprung zählt noch nichts. Kurz entprellt,
   // damit Links+Hoch, nicht ganz gleichzeitig gedrückt, nicht erst als Salto oder Schraube zählt.
   function wandeln(st, k, dt) {
     const t = { links: !!k.links, rechts: !!k.rechts, hoch: !!k.hoch, runter: !!k.runter };
-    for (const n in t) { if (!t[n]) st.sperre[n] = false; else if (st.sperre[n]) t[n] = false; }
+    for (const n in t) {
+      if (!st.sperre[n]) continue;
+      st.los[n] = t[n] ? 0 : (st.los[n] || 0) + dt;
+      if (st.los[n] >= WIEDER) st.sperre[n] = false;
+      t[n] = false;
+    }
     const lr = (t.rechts ? 1 : 0) - (t.links ? 1 : 0), hr = (t.hoch ? 1 : 0) - (t.runter ? 1 : 0);
     const art = lr && hr ? 'beides' : lr ? 'salto' : hr ? 'schraube' : null;
-    if (art !== st.kand) { st.kand = art; st.kandZeit = 0; } else st.kandZeit += dt;
+    if (art !== st.kand) { st.kand = art; st.kandZeit = 0; } else if (st.luftZeit > ABSPRUNG_RUHE) st.kandZeit += dt;
+    const noetig = !st.kand ? ENTPRELL : st.kand === 'salto' && !st.stufe.auto ? DRUCK.frei : DRUCK[st.kand];
     const tipp = [];
-    if (st.kandZeit >= ENTPRELL && st.kand !== st.art) { st.art = st.kand; if (st.art) tipp.push(st.art); }
+    if (st.kandZeit >= noetig && st.kand !== st.art) { st.art = st.kand; if (st.art) tipp.push(st.art); }
     const halten = {};
     if (st.art) halten[st.art] = true;
     return { lx: lr, hr: hr, tipp: tipp, halten: halten };
@@ -462,7 +484,7 @@
   }
 
   const Orca = {
-    DT: DT, DAUER: DAUER, GRUND: GRUND, VMAX: V_VOLL, schwungMax: schwungMax, G: G, DREHZEIT: DREHZEIT, PERFEKT: PERFEKT, STUFEN: STUFEN,
+    DT: DT, DAUER: DAUER, GRUND: GRUND, VMAX: V_VOLL, schwungMax: schwungMax, G: G, DREHZEIT: DREHZEIT, ABSPRUNG_RUHE: ABSPRUNG_RUHE, WIEDER: WIEDER, PERFEKT: PERFEKT, STUFEN: STUFEN,
     neu: neu, schritt: schritt, ring: ring, tasten: tasten, faktor: faktor, wickeln: wickeln
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Orca;

@@ -1,6 +1,25 @@
 // Prüft Regeln und Bewegung von "Orca-Sprung" (Steuerung nur mit vier Pfeilen) und lässt Test-Spieler jede Stufe spielen.
 // Aufruf:  node werkzeuge/orca-pruefen.js     -> muss "GESAMT: OK" melden
+// Ohne Angabe laufen alle Teile gleichzeitig; einzeln: node werkzeuge/orca-pruefen.js regeln | landungen | runde-<stufe>
 'use strict';
+const TEILE = ['regeln', 'landungen', 'runde-leicht', 'runde-mittel', 'runde-schwer', 'runde-meister'];
+const TEIL = process.argv[2];
+if (TEIL && TEILE.indexOf(TEIL) < 0) { console.log('Unbekannter Teil. Möglich: ' + TEILE.join(', ')); process.exit(2); }
+if (!TEIL) {
+  const { execFile } = require('child_process');
+  Promise.all(TEILE.map(function (t) {
+    return new Promise(function (fertig) {
+      execFile(process.execPath, [__filename, t], { maxBuffer: 1e8 }, function (f, aus, err) {
+        fertig({ ok: !f && /^TEIL: OK$/m.test(aus), text: '===== ' + t + ' =====\n' + aus + err });
+      });
+    });
+  })).then(function (e) {
+    e.forEach(function (x) { console.log(x.text); });
+    const gut = e.every(function (x) { return x.ok; });
+    console.log(gut ? 'GESAMT: OK' : 'GESAMT: FEHLER');
+    process.exitCode = gut ? 0 : 1;
+  });
+} else {
 const O = require('../spiele/orca/logik.js');
 const PI = Math.PI, TAU = 2 * PI;
 let fehler = 0;
@@ -8,7 +27,9 @@ function pruefe(name, ok, mehr) { if (!ok) fehler++; console.log((ok ? 'ok    ' 
 
 const RUHE = {};
 const K = function () { const o = {}; Array.prototype.forEach.call(arguments, function (n) { o[n] = true; }); return o; };
-const STUFEN = Object.keys(O.STUFEN);
+const STUFEN = Object.keys(O.STUFEN).filter(function (id) { return TEIL.indexOf('runde-') || TEIL === 'runde-' + id; });
+const LOS = Math.ceil(O.WIEDER / O.DT) + 1;              // so viele Schritte sind beim Absprung gedrückte Pfeile erst los
+const RUHIG = Math.ceil(O.ABSPRUNG_RUHE / O.DT) + 1;
 const gleich = function (a, b, d) { return Math.abs(a - b) <= (d || 1e-9); };
 
 function laufen(st, sekunden, fn) {
@@ -20,6 +41,7 @@ function sprung(stufe, tempo, richtung) {
   const k = richtung < 0 ? PI - 1.25 : 1.25;
   Object.assign(st, { x: -500, y: -0.3, kurs: k, winkel: k, tempo: tempo || 19 });
   for (let i = 0; i < 60 && st.ort !== 'luft'; i++) O.schritt(st, RUHE);
+  for (let i = 0; i < RUHIG; i++) O.schritt(st, RUHE);     // gleich nach dem Absprung zählt noch nichts
   return st;
 }
 function bisWasser(st, fn) { let i = 0; while (st.ort === 'luft' && i < 3000) { O.schritt(st, fn ? fn(st, i) : RUHE); i++; } return i < 3000; }
@@ -31,8 +53,8 @@ const vorTaste = function (st) { return st.vx >= 0 ? 'rechts' : 'links'; };     
 const rueckTaste = function (st) { return st.vx >= 0 ? 'links' : 'rechts'; };
 const kopie = function (st) { return structuredClone(st); };
 // n Schritte lang diese Tasten halten, danach nichts mehr
-// (zwei Schritte vorher los, damit beim Absprung gedrückte Pfeile freigegeben sind)
-const halten = function (n, tasten) { return function (s, i) { return i >= 2 && i < n + 2 ? tasten : RUHE; }; };
+// (vorher kurz los, damit beim Absprung gedrückte Pfeile freigegeben sind)
+const halten = function (n, tasten) { return function (s, i) { return i >= LOS && i < n + LOS ? tasten : RUHE; }; };
 
 // Ein geübter Spieler probiert im Kopf aus, wie lange er halten muss: Vorlauf mit einer Kopie.
 function vorlauf(st, fn) { const c = kopie(st); bisWasser(c, fn); return c; }
@@ -47,6 +69,7 @@ function besterHalt(st, tasten, von, bis, ok) {
   return erste < 0 ? -1 : Math.round((erste + bis) / 2);
 }
 
+if (TEIL === 'regeln') {
 console.log('--- Unter Wasser: Links, Rechts, Hoch, Runter ---');
 for (const id of STUFEN) {
   let st = O.neu(id, 1);
@@ -140,7 +163,7 @@ for (const id of STUFEN) {
   pruefe(id + ': Runter + Links/Rechts zählt auch als Schraubensalto', st.beidesGesamt >= 1 && st.schraubenGesamt === 0, namen(st).join(', '));
   // nicht ganz gleichzeitig gedrückt: kein zusätzlicher Salto oder Schraube
   st = sprung(id);
-  bisWasser(st, function (s, i) { return i < 2 ? K('hoch') : i < 100 ? K('hoch', vorTaste(s)) : RUHE; });
+  bisWasser(st, function (s, i) { return i < 2 ? K('hoch') : i < 130 ? K('hoch', vorTaste(s)) : RUHE; });
   pruefe(id + ': Hoch und Rechts um ein Haar versetzt = nur Schraubensalto', st.schraubenGesamt === 0 && st.saltiGesamt === 0 && st.beidesGesamt >= 1, 'Schrauben ' + st.schraubenGesamt + ', Saltos ' + st.saltiGesamt + ', Schraubensaltos ' + st.beidesGesamt);
 
   // Loslassen stoppt weich nach kurzem Ausschwingen
@@ -155,7 +178,7 @@ for (const id of STUFEN) {
   } else {
     pruefe(id + ': Loslassen stoppt weich mitten im Salto', Math.abs(st.omega) < 0.3 && aus > 0.05 && aus < 1.3 && st.saltiGesamt === 0, 'Ausschwingen ' + (aus * 180 / PI).toFixed(0) + ' Grad');
     // mit Pause dazwischen zählt die volle Drehung trotzdem
-    laufen(st, 0.5, function () { return K(vorTaste(st)); });
+    laufen(st, 0.9, function () { return K(vorTaste(st)); });
     laufen(st, 0.3);
     pruefe(id + ': Salto mit Unterbrechung zählt', st.saltiGesamt === 1, 'Salti ' + st.saltiGesamt);
   }
@@ -392,6 +415,37 @@ for (const id of STUFEN) {
   pruefe(id + ': 40 s bei 60 und 120 Bildern gleich', a.every(function (v, i) { return Math.abs(v - b[i]) < 0.001; }), '60: x ' + a[0].toFixed(2) + ', Punkte ' + a[2] + ' / 120: x ' + b[0].toFixed(2) + ', Punkte ' + b[2]);
 }
 
+console.log('--- Nichts löst aus Versehen aus ---');
+for (const id of STUFEN) {
+  const tricks = function (s) { return s.saltiGesamt + s.schraubenGesamt + s.beidesGesamt; };
+  const neigung = function (ms) {                       // so weit neigt ein einzelner Druck den Orca
+    const a = sprung(id), b = sprung(id);
+    for (let i = 0; i < 100; i++) { O.schritt(a, i * O.DT * 1000 < ms ? K('rechts') : RUHE); O.schritt(b, RUHE); }
+    return { grad: Math.abs(O.wickeln(a.winkel - b.winkel)) * 180 / PI, salti: a.saltiGesamt, trick: !!a.trick };
+  };
+  const kurz = neigung(80), lang = neigung(250);
+  pruefe(id + ': kurzer Tipp (80 ms) neigt höchstens 15 Grad und macht keinen Salto', kurz.grad <= 15 && !kurz.salti && !kurz.trick, kurz.grad.toFixed(0) + ' Grad');
+  pruefe(id + ': deutlicher Druck (250 ms) dreht', lang.salti > 0 || lang.trick || lang.grad > 30, lang.grad.toFixed(0) + ' Grad');
+  const ab = function (taste, fn) {                     // aus dem Wasser springen, fn(ms seit Absprung) sagt, ob die Taste liegt
+    const s = O.neu(id, 1);
+    Object.assign(s, { x: -500, y: -0.6, kurs: 1.15, winkel: 1.15, tempo: 16 });
+    let ms = -1, max = 0;
+    for (let i = 0; i < 400 && ms < 900; i++) {
+      if (s.ort === 'luft') ms = ms < 0 ? 0 : ms + O.DT * 1000;
+      O.schritt(s, fn(ms) ? K(taste) : RUHE);
+      max = Math.max(max, Math.abs(s.omega));
+    }
+    return { ort: s.ort, ruhig: tricks(s) === 0 && !s.trick && max < 0.5 };
+  };
+  for (const taste of ['links', 'rechts', 'hoch', 'runter']) {
+    const tipp = ab(taste, function (ms) { return ms >= 20 && ms < 120; });
+    const rutsch = ab(taste, function (ms) { return ms < 200 || (ms >= 240 && ms < 700); });
+    pruefe(id + ': ' + taste + ' kurz nach dem Absprung oder kurz weggerutscht löst nichts aus', tipp.ort === 'luft' && tipp.ruhig && rutsch.ruhig);
+  }
+}
+}
+
+if (TEIL === 'landungen') {
 console.log('--- Landungen: viele verschiedene Sprünge ---');
 // Absprung mit zufälligem Tempo (12 bis 22) und Winkel (35 bis 80 Grad), nach links und rechts.
 function viele(id, art, anzahl) {
@@ -473,6 +527,9 @@ for (const id of STUFEN) {
 pruefe('meister ist mindestens so streng wie schwer', q('zulang meister') >= q('zulang schwer') && O.STUFEN.meister.ring < O.STUFEN.schwer.ring);
 pruefe('zu langes Drehen: auf Leicht selten, auf Mittel und Schwer häufiger', q('zulang leicht') < 0.25 && q('zulang leicht') < q('zulang mittel') && q('zulang mittel') <= q('zulang schwer') + 0.02, 'Leicht ' + Math.round(100 * q('zulang leicht')) + ' %, Mittel ' + Math.round(100 * q('zulang mittel')) + ' %, Schwer ' + Math.round(100 * q('zulang schwer')) + ' %');
 
+}
+
+if (TEIL.indexOf('runde-') === 0) {
 console.log('--- Ganze Runde ---');
 // Steuert mit Links/Rechts auf einen Kurswinkel zu, Hoch bleibt gedrückt.
 const lenke = function (st, ziel, mehr) { const ab = O.wickeln(ziel - st.kurs); return Object.assign({}, ab > 0.12 ? { links: true } : ab < -0.12 ? { rechts: true } : {}, mehr); };
@@ -500,10 +557,10 @@ for (const art of ['einfach', 'gut', 'gleich', 'abwechselnd']) {
             const fl = flugzeit(st);
             const tasten = art === 'einfach' || art === 'gleich' ? K(vorTaste(st)) : art === 'abwechselnd' ? K.apply(null, [[vorTaste(st)], [rueckTaste(st)], [vorTaste(st), 'hoch']][zaehler % 3]) : K.apply(null, zaehler % 3 === 0 ? [vorTaste(st), 'hoch'] : zaehler % 3 === 1 ? [vorTaste(st)] : ['hoch']);
             const bis = Math.min(Math.floor(fl / O.DT) - 12, 320);
-            const n = art === 'einfach' ? Math.round(0.82 / O.DT) : besterHalt(st, tasten, 20, Math.max(20, bis), function (c) { return c.klatscher === basis.k && c.saltiGesamt + c.beidesGesamt + c.schraubenGesamt > basis.t; });
+            const n = art === 'einfach' ? Math.round((O.ABSPRUNG_RUHE + 0.95) / O.DT) : besterHalt(st, tasten, 20, Math.max(20, bis), function (c) { return c.klatscher === basis.k && c.saltiGesamt + c.beidesGesamt + c.schraubenGesamt > basis.t; });
             plan = { n: n, tasten: tasten, i: 0 };
           }
-          if (plan && plan.n > 0 && plan.i++ < plan.n + 2 && plan.i > 2) e = plan.tasten;
+          if (plan && plan.n > 0 && plan.i++ < plan.n + LOS && plan.i > LOS) e = plan.tasten;
         }
         vorher = st.ort;
         O.schritt(st, e);
@@ -531,5 +588,8 @@ for (const id of STUFEN) {
   pruefe(id + ': wer abwechselt, holt deutlich mehr Punkte als wer immer dasselbe macht', a > g * 1.25, 'immer Salto vorwärts ' + Math.round(g) + ' Punkte, abwechselnd ' + Math.round(a) + ' Punkte (+' + Math.round(100 * (a / g - 1)) + ' %)');
 }
 
-console.log(fehler ? 'GESAMT: FEHLER (' + fehler + ')' : 'GESAMT: OK');
-process.exit(fehler ? 1 : 0);
+}
+
+console.log(fehler ? 'TEIL: FEHLER (' + fehler + ')' : 'TEIL: OK');
+process.exitCode = fehler ? 1 : 0;
+}

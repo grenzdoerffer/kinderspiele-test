@@ -124,6 +124,7 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 ## Bilder der Rennwelt "Bergpass" (spiele/rennen/bilder/bergpass/)
 
 - Rallyewagen (rallye-*.webp), Felswand (felswand-fein.webp), Steinmauer (steinmauer-fein.webp), Bergpanorama (panorama-weit.webp), Talblick (tal.webp) und Kachelbild: selbst erzeugt mit Z-Image-Turbo (lokale KI, Apache 2.0), Dezember 2026; freigestellt und bearbeitet. Eigene Entwuerfe ohne Vorbild; keine echten Automarken.
+- Autorennen, Wüstentunnel (`tunnel-fels.webp`, `tunnel-grabkammer.webp`, `tunnel-saeule.webp`): selbst erzeugt mit lokaler KI, danach nachbearbeitet.
 - Verkehr und Hindernisse (heuwagen, bergbus, lkw-vorn, gelb-vorn, camper-vorn, steinschlag, felsbrocken, absperrung .webp) und Salto-Bilder (salto-rallye-*.webp): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0, lokale KI), Dezember 2026; freigestellt. Eigene Entwuerfe ohne Vorbild.
 
 ## Bilder der Rennwelt "Wueste am Abend" (spiele/rennen/bilder/wueste/)
@@ -159,6 +160,7 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 ## Modenschau (spiele/modenschau/)
 
 - Acht Hintergründe (filmpremiere, maskenball, unterwasser, dschungel, jazzclub, kirschbluete, piratenschiff, geisterschloss) und 28 Accessoires (Kronen, Hüte, Masken, Brillen, Ketten, Schals, Ohrringe, Flügel, Umhang, Laterne, Korb, Taschen): selbst erzeugt mit der lokalen Bild-KI Z-Image-Turbo (KI-generiert), Dezember 2026, danach selbst ausgeschnitten und umgefärbt.
+- Erweiterung ab Version 2.3 (14 Oberteile, 13 Unterteile, 10 Kleider, 6 Paar Schuhe, 3 Frisuren und 21 Accessoires): selbst erzeugt mit der lokalen Bild-KI Z-Image-Turbo (KI-generiert) direkt auf der eigenen Figur, Dezember 2026, danach selbst ausgeschnitten und umgefärbt. Eigene Entwürfe ohne Marken.
 - Die übrigen Laufsteg-Hintergründe (bilder/laufsteg/): mit dem KI-Bildgenerator von Canva aus eigenen Prompts erzeugt (keine fertigen Canva-Grafiken), Dezember 2026.
 - Musik, Geräusche und die Zeichnungen der Jury: selbst erzeugt im Spiel (Web Audio und SVG).
 

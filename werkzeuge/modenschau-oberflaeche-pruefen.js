@@ -64,6 +64,11 @@ const ANZIEHEN = `window.anziehen = z => {
     if (!z[g]) return;
     const T = L.teilVon[z[g]];
     knopf('#reiter button', REITER[g]).click();
+    if (REITER[g] === 'Extras') {
+      const m = (TEILE.find(t => t[1] === T.name && t[0] === g)[3] || {}).sorte, n = { brille: m, kette: m }[g] || g;
+      const e = document.querySelector('[data-klappe=' + n + ']');
+      if (e.getAttribute('aria-expanded') !== 'true') e.click();
+    } else document.querySelector('#sorten button').click();
     const k = [...document.querySelectorAll('.teil[data-gruppe=' + g + ']')].find(k => k.textContent === T.name);
     if (k.getAttribute('aria-pressed') !== 'true') k.click();
     const f = knopf('#farbreihe .farbe', L.farbe[z[g]]);

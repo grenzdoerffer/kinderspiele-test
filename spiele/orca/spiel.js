@@ -3,7 +3,7 @@
   'use strict';
   const O = window.Orca, Bild = window.Bild, Ton = window.Ton;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../geschicklichkeit/index.html?v=202612271639';
+  const MENUE = '../../geschicklichkeit/index.html?v=202612271656';
   const STUFE_KEY = 'kinderspiele.orca.stufe';
   const REKORD_KEY = 'kinderspiele.orca.rekord5.';   // neue Schlüssel, seit Schwung, Abwechslung und Punkte neu abgestimmt sind
 
@@ -135,18 +135,20 @@
 
   // ---------- Pfeilknöpfe (Touch) und Tasten (PC) ----------
   const pfeile = Array.prototype.slice.call(document.querySelectorAll('.pfeil'));
-  const finger = new Set();                            // Berührungen, die gerade einen Pfeilknopf führen
+  const finger = new Map();                            // Berührungen, die gerade einen Pfeilknopf führen
   function allesLos() { tasten.alleLos(); finger.clear(); }
   function touchZeigen() { document.body.classList.add('touch'); }
   if ((window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches) || navigator.maxTouchPoints > 0) touchZeigen();
 
   // Welcher Pfeilknopf liegt unter dem Finger? (auch beim Wischen von einem Knopf zum anderen)
-  function treffer(x, y) {
+  // bisher: der Knopf, den dieser Finger schon hält. Er bleibt es, bis der Finger deutlich weiter weg ist,
+  // sonst löst ein leicht verrutschter Finger in der Luft ein Kunststück aus.
+  function treffer(x, y, bisher) {
     let best = null, abstand = 1e9;
     pfeile.forEach(function (b) {
-      const k = b.getBoundingClientRect(), m = 6;
+      const k = b.getBoundingClientRect(), dieser = b.dataset.pfeil === bisher, m = dieser ? 26 : 6;
       if (x < k.left - m || x > k.right + m || y < k.top - m || y > k.bottom + m) return;
-      const d = Math.hypot(x - (k.left + k.right) / 2, y - (k.top + k.bottom) / 2);
+      const d = Math.hypot(x - (k.left + k.right) / 2, y - (k.top + k.bottom) / 2) - (dieser ? 14 : 0);
       if (d < abstand) { abstand = d; best = b.dataset.pfeil; }
     });
     return best;
@@ -159,15 +161,19 @@
       Ton.wecken();
       if (e.pointerType !== 'mouse') touchZeigen();
       if (phase !== 'spiel' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      finger.add(e.pointerId);
-      tasten.druecken('p' + e.pointerId, treffer(e.clientX, e.clientY) || b.dataset.pfeil);
+      const n = treffer(e.clientX, e.clientY) || b.dataset.pfeil;
+      finger.set(e.pointerId, n);
+      tasten.druecken('p' + e.pointerId, n);
       try { b.setPointerCapture(e.pointerId); } catch (x) { /* ältere Browser */ }
     });
     b.addEventListener('lostpointercapture', function (e) { loslassen(e.pointerId); });
   });
   canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); Ton.wecken(); });
   window.addEventListener('pointermove', function (e) {
-    if (finger.has(e.pointerId)) tasten.druecken('p' + e.pointerId, treffer(e.clientX, e.clientY));
+    if (!finger.has(e.pointerId)) return;
+    const n = treffer(e.clientX, e.clientY, finger.get(e.pointerId));
+    finger.set(e.pointerId, n);
+    tasten.druecken('p' + e.pointerId, n);
   }, true);
   // Loslassen zählt überall, egal wo der Finger gerade ist.
   window.addEventListener('pointerup', function (e) { loslassen(e.pointerId); }, true);

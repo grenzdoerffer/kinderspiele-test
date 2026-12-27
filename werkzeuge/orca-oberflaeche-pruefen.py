@@ -2,7 +2,7 @@
 # nur mit nachgestellten Berührungen (vier Pfeilknöpfe, mehrere Finger), dazu Start, Zurück, Leertaste, Esc,
 # hängende Tasten, Knopfgrößen bei drei Fenstergrößen und ob der Orca je hinter einem Knopf liegt.
 # Aufruf:  python werkzeuge/orca-oberflaeche-pruefen.py        -> muss "GESAMT: OK" melden
-import html, os, pathlib, re, shutil, subprocess, sys, tempfile
+import concurrent.futures, html, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 wurzel = pathlib.Path(__file__).resolve().parent.parent
 browser = next((p for p in [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
@@ -42,9 +42,9 @@ const setze=(n,v)=>{ if(!!an[n]!==v){ an[n]=v; (art==='tasten'?tk:bt)(n,v);} };
 const alleAus=()=>['links','rechts','hoch','runter'].forEach(n=>setze(n,false));
 const Ob=window.Orca;
 const probe=(basis,tasten,n)=>{const c=structuredClone(basis); let i=0; const k0=c.klatscher, t0=c.saltiGesamt+c.beidesGesamt+c.schraubenGesamt;
-  while(c.ort==='luft'&&i<3000){ const k={}; if(i>=2&&i<n+2) tasten.forEach(x=>k[x]=true); Ob.schritt(c,k); i++; }
+  while(c.ort==='luft'&&i<3000){ const k={}; if(i>=8&&i<n+8) tasten.forEach(x=>k[x]=true); Ob.schritt(c,k); i++; }
   return c.klatscher===k0 && c.saltiGesamt+c.beidesGesamt+c.schraubenGesamt>t0; };
-const suche=(basis,tasten)=>{ let erste=-1; for(let n=10;n<=260;n+=2){ const g=probe(basis,tasten,n); if(g&&erste<0) erste=n; if(!g&&erste>=0) return Math.round((erste+n-2)/2); } return erste<0?-1:erste; };
+const suche=(basis,tasten)=>{ let erste=-1; for(let n=10;n<=260;n+=2){ const g=probe(basis,tasten,n); if(g&&erste<0) erste=n; if(!g&&erste>=0) return Math.round((erste+n-2)/2); } return erste<0?-1:erste+12; };
 const rects=()=>[...document.querySelectorAll('.pfeil')].map(b=>b.getBoundingClientRect());
 for(let f=0; (T().phase()==='spiel' || (T().phase()==='aus'&&f<60*140)) && f<60*140; f++){
   const dt=1/60; seit+=dt;
@@ -61,7 +61,7 @@ for(let f=0; (T().phase()==='spiel' || (T().phase()==='aus'&&f<60*140)) && f<60*
       const wahl=[mod===0?[vor,'hoch']:mod===1?[vor]:['hoch'], [vor]]; plan=null;
       for(const w of wahl){ const n=suche(s,w); if(n>=0){ plan={n:n,tasten:w,frame:0}; break; } }
     }
-    if(plan){ plan.frame++; const an2=plan.frame>=1 && plan.frame<=Math.round(plan.n/2)+0;
+    if(plan){ plan.frame++; const an2=plan.frame>=4 && plan.frame<=Math.round(plan.n/2)+3;
       ['links','rechts','hoch','runter'].forEach(n=>setze(n, an2 && plan.tasten.includes(n)));
       if(an2 && plan.tasten.length===2) gleichLenken++; }
   } else alleAus();
@@ -122,6 +122,8 @@ const m=mitte('rechts'); zeiger('pointermove',PID.links,m[0],m[1]); bild(1);
 sag('Wischen von Links auf Rechts wechselt die Taste', halten().rechts && !halten().links && halten().hoch);
 zeiger('pointermove',PID.links,W/2,H/2); bild(1);
 sag('vom Knopf weggerutscht: Taste los', !halten().rechts && halten().hoch);
+bt('hoch',true); { const k=knopf('hoch').getBoundingClientRect(); zeiger('pointermove',PID.hoch,k.right+15,k.top+k.height/2); bild(1);
+sag('leicht verrutschter Finger hält den Knopf weiter', halten().hoch); }
 const mr=mitte('runter'); zeiger('pointermove',PID.hoch,mr[0],mr[1]); bild(1);
 sag('Wischen von Hoch auf Runter', halten().runter && !halten().hoch);
 zeiger('pointercancel',PID.hoch,mr[0],mr[1]); bild(1);
@@ -194,11 +196,12 @@ if __name__ == '__main__':
             for h in ('start', 'spiel-touch'):
                 foto(h, g, ziel / ('orca-%s-%s.png' % (h, g.replace(',', 'x'))))
         print('Fotos in', ziel); sys.exit(0)
-    ausgaben = [lauf(EXTRA, 'extra', g) for g in GROESSEN]
-    for stufe in ('leicht', 'mittel', 'schwer', 'meister'):
-        for art in ('tasten', 'beruehrung'):
-            ausgaben.append(lauf(BOT, stufe + '-' + art))
-    ausgaben.append(lauf(BOT, 'mittel-beruehrung', '868,482'))
+    # Jeder Lauf hat sein eigenes Browser-Profil, deshalb laufen acht gleichzeitig.
+    laeufe = [(EXTRA, 'extra', g) for g in GROESSEN]
+    laeufe += [(BOT, stufe + '-' + art) for stufe in ('leicht', 'mittel', 'schwer', 'meister') for art in ('tasten', 'beruehrung')]
+    laeufe.append((BOT, 'mittel-beruehrung', '868,482'))
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        ausgaben = list(pool.map(lambda a: lauf(*a), laeufe))
     # Esc im Startbild führt zur Auswahl Geschicklichkeit
     with tempfile.TemporaryDirectory(prefix='orcatest-', ignore_cleanup_errors=True) as ordner:
         t = (wurzel / 'spiele/orca/index.html').read_text(encoding='utf-8')

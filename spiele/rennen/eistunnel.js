@@ -71,6 +71,7 @@ Rennen.Eistunnel = {
       if (D.motive) stapel = [];                         // wenige Bilder: in jedem Tunnel von vorn, so steht keines doppelt
       var arten, out = tu.szenen = [], i, s, seite = E.zahl(tu.von, 501) < 0.5 ? -1 : 1;
       for (i = 0, s = D.szeneErste || E.SZENE_ERSTE; s <= tu.laenge - E.SZENE_ENDE; s += alle, i++) {
+        if (D.gemalt && Math.abs(s - tu.laenge / 2) < Rennen.Tunnelwand.RAUM + 12) continue;      // im grossen Raum sind die Waende selbst bemalt
         if (!stapel.length) {
           arten = E.motive(D).map(function (x, j) { return j; });
           while (arten.length) stapel.push(arten.splice(Math.floor(E.zahl(tu.von + out.length, 510 + arten.length) * arten.length), 1)[0]);
@@ -217,7 +218,7 @@ Rennen.Eistunnel = {
       if (k < 1 || k >= E.FERN) continue;
       var t = v.teil(k), p = t.p1.kamera;
       if (p.z <= T.NAH) continue;
-      var bild = E.imEis(Z, sz.art);
+      var gemalt = Z.daten.tunnel.gemalt, bild = gemalt ? Rennen.Bilder.holen(E.pfad(Z.daten.tunnel, sz.art)) : E.imEis(Z, sz.art);
       if (!bild) continue;
       var R = T.punkt(Z, p, p, 0, v.tiefe), h = o.h * R.w, w = h * bild.width / bild.height;
       var x = o.flug ? R.x + sz.seite * 0.3 * R.w - w / 2 : R.x + sz.seite * (Math.min(E.INNEN, Z.daten.tunnel.halb) * R.w + w / 2) - w / 2;
@@ -252,6 +253,7 @@ Rennen.Eistunnel = {
       for (j = q.length - 1; j >= 0; j--) ctx.lineTo(Q.x + q[j][0] * Q.w, Q.y - q[j][1] * Q.w);
       ctx.closePath(); ctx.clip();
       ctx.globalAlpha = o.alpha;
+      if (D.gemalt) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = o.alpha * 0.9; }      // wie auf den Fels gemalt
       if (o.spiegel) { ctx.translate(2 * o.x + o.w, 0); ctx.scale(-1, 1); }
       ctx.drawImage(o.bild, o.x, o.y, o.w, o.h);
       ctx.restore();                                     // setzt auch Deckung und Spiegelung zurueck
@@ -343,6 +345,7 @@ Rennen.Eistunnel = {
 
     // Boden: Schnee, Piste mit Kanten und Spuren; im Dunkel weniger stark als die Waende (Hindernisse bleiben klar)
     var sf = Z.daten.farben, piste = Z.daten.piste, hell = 0.45 + 0.55 * nebel;
+    if (D.gemalt) hell *= 0.62 + 0.38 * Rennen.Tunnelwand.licht(t.tunnel, index - t.tunnel.von);     // Schatten zwischen den Lampen
     var rand = piste && !piste.steine ? piste.kante : t.hell ? sf.randstein.hell : sf.randstein.dunkel;
     function band(u1, u2) {                                    // Streifen laengs in den laufenden Pfad
       ctx.moveTo(P.x + u1 * P.w, P.y); ctx.lineTo(P.x + u2 * P.w, P.y);
@@ -352,7 +355,7 @@ Rennen.Eistunnel = {
     function streifen(u1, u2, farbe) { ctx.fillStyle = farbe; ctx.beginPath(); band(u1, u2); ctx.fill(); }
     var breit = D.halb + E.RAUH;
     ctx.fillStyle = f(F.boden, hell); ctx.beginPath(); band(-breit, -1.07); band(1.07, breit); ctx.fill();
-    if (F.wasser) {                                       // alte Wasserleitung: links und rechts eine Rinne, in der Wasser fliesst
+    if (F.wasser && !D.gemalt) {                                       // alte Wasserleitung: links und rechts eine Rinne, in der Wasser fliesst
       streifen(-breit, -1.22, f(F.wasser, hell)); streifen(1.22, breit, f(F.wasser, hell));
       if ((index + 3000 - Math.floor((Z.zeitBild || 0) * 14)) % 11 < 3) { streifen(-1.62, -1.40, f(F.glanz, hell)); streifen(1.34, 1.52, f(F.glanz, hell)); }
       streifen(-1.24, -1.17, f(F.kante, hell)); streifen(1.17, 1.24, f(F.kante, hell));
@@ -369,6 +372,14 @@ Rennen.Eistunnel = {
       ctx.fillStyle = f(piste.rille, hell); ctx.beginPath();
       for (i = 0; i < piste.rillen.length; i++) band(piste.rillen[i] - piste.rillenBreite, piste.rillen[i] + piste.rillenBreite);
       ctx.fill();
+    }
+
+    if (D.gemalt) {                                       // gemalte Waende (tunnelwand.js)
+      var pq = Rennen.Tunnelwand.zeichne(Z, v, a, b, P, Q, nebel);
+      if (a < E.FERN) E.szenen(Z, v, a, b, pq[0], pq[1], P, Q);
+      for (k = b - 1; k >= a; k--) Rennen.Tunnelwand.schmuck(Z, v, k);
+      ctx.globalAlpha = 1;
+      return;
     }
 
     // Eisplatten: jede Flaeche wechselt ihre Farbe versetzt, so entsteht ein unregelmaessiges Muster

@@ -986,6 +986,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     ctx.save(); ctx.setTransform(this.funkenLage); Rennen.Wand.funken(ctx, z); ctx.restore();
     this.funkenLage = null;
   }
+  if (this.daten.tunnel && this.daten.tunnel.gemalt) Rennen.Tunnelwand.blende(this, autoTeil.index);
   if (z.turboAnteil > 0.03) this.zeichneTurboRand(z);
   if (this.daten.schnee) {
     // im Tunnel schneit es nicht; nach der Ausfahrt setzt der Schnee weich wieder ein
