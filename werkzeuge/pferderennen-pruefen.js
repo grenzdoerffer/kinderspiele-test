@@ -2,7 +2,7 @@
 // Aufruf:  node werkzeuge/pferderennen-pruefen.js        -> muss "GESAMT: OK" melden
 'use strict';
 const R = require('../spiele/pferdesport/renn-logik.js');
-const W = R.WERTE, ANZAHL = 300;
+const W = R.WERTE, ANZAHL = 300, BAHN = process.argv[2];     // mit Kennung (z. B. huegel): die vielen Rennen auf dieser echten Bahn
 let alles = true;
 const sag = (n, ok, mehr) => { alles = alles && ok; console.log((ok ? 'ok    ' : 'FEHLER') + ' ' + n + (mehr ? '  (' + mehr + ')' : '')); };
 
@@ -10,7 +10,7 @@ let engste = 99, offen = 0, hindurch = 0, raus = 0, sprung = 0, breiteste = 0, u
 // Reitweisen: nie, immer, wild (planlos drücken), einteilen, profi (einteilen und Windschatten suchen)
 const { lenker } = require('./pferderennen-reiter.js');
 function rennen(art, stufe, saat) {
-  const st = R.neu(stufe, saat), B = st.strecke, r = R.zufall(saat * 7919 + 13), ich = st.pferde[0], lenke = lenker(R, st, ich, art);
+  const st = R.neu(stufe, saat, 1, 0, false, BAHN), B = st.strecke, r = R.zufall(saat * 7919 + 13), ich = st.pferde[0], lenke = lenker(R, st, ich, art);
   let an = false, wart = 0, windZeit = 0, vorher = null, wechsel = 0;
   while (!st.ende) {
     const rest = B.laenge - ich.x, dt = W.schritt;

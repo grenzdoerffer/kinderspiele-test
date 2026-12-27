@@ -15,6 +15,7 @@
 - Springreiten aus der Reitersicht (`ritt-*.webp`: Pferdekopf mit Zügeln, Landschaften, Böden, Pflanzen, Hecke, Mauer, Blumen): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0) auf dem eigenen PC, Dezember 2026. Die Melodie zum Galopp ist selbst geschrieben und wird im Code erzeugt.
 
 - Zuschauer im Pferderennen (`spiele/pferdesport/klang/*.mp3`): selbst berechnet mit `werkzeuge/pferdesport-jubel.py`, keine Aufnahme, keine fremden Klänge.
+- Verlauf der Hügelbahn (`spiele/pferdesport/renn-bahnen.js`): Zahlen abgeleitet aus OpenStreetMap, © OpenStreetMap-Mitwirkende, https://www.openstreetmap.org/copyright. Diese eine Datei steht unter der Open Database License (ODbL 1.0). Die Angabe steht im Rennen unter der kleinen Karte. Keine Namen, Logos oder Pläne von Rennbahnen.
 - Galopprennen (`renn-*.webp`: Pferde mit Reiterin, Trikots, Pferde von hinten, Landschaften und Böden für die Sicht aus dem Sattel, Hürden und springende Pferde vom Hindernisrennen): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0) auf dem eigenen PC, Dezember 2026. Die Töne werden im Code erzeugt.
 
 ## Orca-Sprung (spiele/orca/bilder/)
@@ -246,3 +247,7 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - Autorennen, Hochstadt (`flugtaxi`, `gleiter-heck`, `gleiter-front`, `zeppelin`) und Bergpass (`ballon-rot`, `ballon-blau`, `gleitschirm`, `gondel`, `tunnel-fels`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Versunkene Stadt (`tempel-podest`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Versunkene Stadt (`tunnel-mauerwerk`, `tunnel-glaskuppel`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
+
+## Brückenlauf (spiele/brueckenlauf/)
+
+- Brett, Figuren, Würfel, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder oder Klänge.

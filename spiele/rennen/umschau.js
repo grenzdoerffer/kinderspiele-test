@@ -293,6 +293,7 @@ Rennen.Umschau = (function () {
     S.kz = Math.max(0.5, Math.min(ende - 0.5, S.kz));
     S.stand = Math.max(S.bilder[0].z, Math.min(S.bilder[S.bilder.length - 1].z, S.kz + S.rollt * 0.5));
     S.schmuck = D.gemalt ? lampen(strecke, tu) : schmuck(ende);
+    if (D.ausleger) S.bilder.forEach(function (o) { S.schmuck.push({ bild: szenenPfad(o.art), x: o.seite * 1.7, y: 0.12, z: o.z, h: 0.85, unten: true, seite: 1 }); });      // Leuchtschilder stehen frei
     an = true;
     wurzel.hidden = false;
     document.getElementById('zurueck').style.visibility = 'hidden';      // je Bildschirm genau ein Zurueck-Knopf
@@ -393,7 +394,7 @@ Rennen.Umschau = (function () {
     for (i = 0; i < PLAETZE; i++) {
       var o = nah[i];
       lage.push(o ? o.z : 0, o ? o.b : 1, o ? o.h : 1, o ? o.fuss : 0);
-      art.push(o && tex[i] ? o.seite : 0, o && o.spiegel ? 1 : 0, o ? 1 - weich(8, 12, Math.abs(o.z - S.kz)) : 0, 0);
+      art.push(o && tex[i] && !D.ausleger ? o.seite : 0, o && o.spiegel ? 1 : 0, o ? 1 - weich(8, 12, Math.abs(o.z - S.kz)) : 0, 0);
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[i] || tex[0]);
       gl.uniform1i(u('b' + i), i);

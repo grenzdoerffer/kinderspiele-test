@@ -55,6 +55,7 @@
     klatscher: function () { wasser(6000, 200, 1.3, 0.7); ton(140, 40, 0.45, 0.45, 0, 'triangle'); for (let i = 0; i < 6; i++) ton(i % 2 ? 260 : 330, i % 2 ? 230 : 300, 0.08, 0.1, 0.45 + i * 0.09, 'triangle'); },
     kunststueck: function () { [660, 880, 1175].forEach(function (f, i) { ton(f, f, 0.28, 0.12, i * 0.07); }); },
     ring: function () { ton(1320, 1320, 0.5, 0.15); ton(1760, 1760, 0.6, 0.1, 0.08); },
+    aufgabe: function () { [784, 988, 1175, 1568, 1976].forEach(function (f, i) { ton(f, f, 0.55, 0.13, 0.25 + i * 0.09, 'triangle'); }); },
     lauf: function () { for (let i = 0; i < 9; i++) ton(300 + i * 40, 480 + i * 40, 0.1, 0.08, i * 0.15, 'triangle'); },
     ende: function () { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, f, 0.4, 0.14, i * 0.14); }); }
   };

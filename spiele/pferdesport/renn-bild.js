@@ -13,15 +13,22 @@
   const VON = -120, BIS = R.FLACH.laenge + 160;
 
   // ---------- Verlauf der Bahn in der Welt, je Meter: Ort (x, y) und Richtung a ----------
-  const wx = [], wy = [], wa = [];
-  (function () {
-    let x = 0, y = 0, a = 0;
-    for (let s = VON; s <= BIS; s++) {
-      wx.push(x); wy.push(y); wa.push(a);
-      const k = R.kruemmung({ richtung: 1, strecke: R.FLACH }, s + 0.5), m = a + k / 2;
-      x += Math.cos(m); y += Math.sin(m); a += k;
+  let wx = [], wy = [], wa = [], marke = '';
+  const verlaeufe = {};
+  function verlauf(st) {                                    // echte Bahnen haben ihre feste Richtung, die anderen werden gespiegelt (ri)
+    const B = st.strecke, id = B.id || 'flach';
+    ri = B.k ? 1 : st.richtung; marke = id + ri;
+    if (!verlaeufe[id]) {
+      const v = verlaeufe[id] = { x: [], y: [], a: [] };
+      let x = 0, y = 0, a = 0;
+      for (let s = VON; s <= BIS; s++) {
+        v.x.push(x); v.y.push(y); v.a.push(a);
+        const k = R.kruemmung({ richtung: 1, strecke: B }, s + 0.5), m = a + k / 2;
+        x += Math.cos(m); y += Math.sin(m); a += k;
+      }
     }
-  })();
+    wx = verlaeufe[id].x; wy = verlaeufe[id].y; wa = verlaeufe[id].a;
+  }
   let ri = 1, PX = 0, PY = 0, PA = 0;                       // Richtung der Bögen; Ergebnis von punkt()
   function punkt(quer, s) {
     const q = Math.max(0, Math.min(wx.length - 1.001, s - VON)), i = Math.floor(q), t = q - i;
@@ -32,7 +39,7 @@
   // Bäume und Blumen neben der Bahn, nirgends auf einem anderen Stück der Bahn
   const pflanzen = {};
   function gaerten() {
-    if (pflanzen[ri]) return pflanzen[ri];
+    if (pflanzen[marke]) return pflanzen[marke];
     const alle = [];
     const setze = function (quer, s, art, hoch) {
       punkt(quer, s); const x = PX, y = PY;
@@ -48,7 +55,7 @@
       if (i % 3 === 0) setze(RECHTS + 42 + (i * 5 % 6) * 5, s + 7, 'baum0', 8.5);
     }
     for (let s = VON + 10; s < BIS - 10; s += 9) { setze(LINKS - 3.6, s, 'busch', 1.9); setze(RECHTS + 3.6, s + 4, 'busch', 1.9); }
-    return (pflanzen[ri] = alle);
+    return (pflanzen[marke] = alle);
   }
 
   // Maße für eine Fenstergröße: F = Brennweite, s = Punkte je Meter beim eigenen Pferd (für die Bildgröße der Pferde)
@@ -153,6 +160,23 @@
   }
 
   const lage = R.lage;
+  // Kleine Karte links oben: der ganze Verlauf mit allen Pferden, nur bei echten Bahnen
+  function karte(c, M, st, xs, boegen) {
+    const n = st.strecke.laenge - VON, x0 = Math.min.apply(null, wx.slice(-VON, n + 1)), x1 = Math.max.apply(null, wx.slice(-VON, n + 1)), y0 = Math.min.apply(null, wy.slice(-VON, n + 1)), y1 = Math.max.apply(null, wy.slice(-VON, n + 1));
+    const m = Math.min(M.W * 0.2, 210) / (x1 - x0), ox = 26 - x0 * m, oy = 112 - y0 * m, i = function (x) { return Math.max(0, Math.min(wx.length - 1, Math.round(x - VON))); };
+    c.fillStyle = 'rgba(20,52,34,0.62)'; c.beginPath(); c.rect(12, 98, (x1 - x0) * m + 28, (y1 - y0) * m + 28); c.fill();
+    c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#f4f1dc'; c.lineWidth = 6; c.beginPath();
+    for (let s = -VON; s <= n; s += 6) c.lineTo(ox + wx[s] * m, oy + wy[s] * m);
+    c.stroke(); c.lineCap = 'butt';
+    c.fillStyle = '#d2263c'; c.fillRect(ox + wx[n] * m - 3, oy + wy[n] * m - 9, 6, 18);
+    c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(20,52,34,0.8)'; c.lineWidth = 3;
+    c.strokeText('© OpenStreetMap-Mitwirkende', 14, (y1 - y0) * m + 131); c.fillText('© OpenStreetMap-Mitwirkende', 14, (y1 - y0) * m + 131);
+    st.pferde.slice().reverse().forEach(function (p) {
+      const j = i(xs[p.nr]), ich = p.nr === st.ich;
+      c.beginPath(); c.arc(ox + wx[j] * m, oy + wy[j] * m, ich ? 7 : 4.5, 0, 7);
+      c.fillStyle = 'rgb(' + boegen[p.nr].trikot.farbe.join(',') + ')'; c.fill(); c.strokeStyle = ich ? '#ffc828' : '#fff'; c.lineWidth = ich ? 3 : 1.5; c.stroke();
+    });
+  }
   function bildNr(nr, x) {
     if (x <= 0) return STAND;
     return Math.floor(rund(STAND / D.bilder + x / SPRUNGWEITE + VERSATZ[nr] * Math.min(1, x / 8), 1) * D.bilder) % D.bilder;
@@ -183,7 +207,7 @@
   function zeichnen(c, M, L, st, rest, uhr, versatz) {
     const laenge = st.strecke.laenge, U = B.umgebung(), W = M.W, H = M.H;
     const xs = st.pferde.map(function (p) { return p.x + p.v * (p.zeit === null ? R.bogenFaktor(st, p) : 1) * rest + (versatz ? versatz[p.nr].x : 0); });
-    ri = st.richtung;
+    verlauf(st);
     const querVon = function (p) { return lage(p) + (versatz ? versatz[p.nr].l : 0); };
     const a = kameraSetzen(M, xs[st.ich], querVon(st.pferde[st.ich]));
     c.imageSmoothingQuality = 'medium';
@@ -288,6 +312,7 @@
     if (st.wind && ich) streifen(c, ich.s, ich.nx + 0.3 * ich.s, ich.g, uhr);
     if (anderes) pfeil(c, anderes, uhr, '#4fb4ff', '#123a5c');
     if (ich) pfeil(c, ich, uhr, '#ffc828', '#5a3c14');
+    if (st.strecke.k && boegen) karte(c, M, st, xs, boegen);
     return { ich: ich, anderes: anderes, feld: feld, dreht: a, landschaft: { x: fx, breite: fb }, boden: gl && !glAus ? 'webgl' : 'einfach' };
   }
   function freigeben() { if (glCv) glCv.width = glCv.height = 1; }

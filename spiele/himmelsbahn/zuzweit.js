@@ -225,6 +225,7 @@
       const j = jetzt();
       if (phase === 'rennen' && zuZweit() && Date.now() - gesendet >= SENDEN_MS) { gesendet = Date.now(); v.senden({ a: 'p', id: runde, d: w.Gegner.paket(z, j) }); }
       const q = fern && (phase === 'rennen' || phase === 'ziel') ? fern.schritt(j, dt) : null;
+      z.fremd = q; if (q) w.Fahrt.aufWippe(z, q);
       if (q && phase === 'rennen' && zuZweit() && !pause && gerechnet > 0) schubsen(z, q, j, dt);
       return q;
     }
@@ -280,7 +281,7 @@
     function zurueckSchirm() {
       if (schirm === 'zz-warten' || schirm === 'zz-gleich') zurueck();
       else if (schirm !== 'zz-start') oeffnen();
-      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612272016';
+      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612272034';
       else { zeige(''); spiel.startbild(); }
     }
     function zeigeEingabe() {

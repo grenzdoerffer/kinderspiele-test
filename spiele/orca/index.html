@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Orca-Sprung</title>
-<link rel="manifest" href="../../manifest.json?v=202612272016">
+<link rel="manifest" href="../../manifest.json?v=202612272034">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Orca-Sprung">
-<link rel="apple-touch-icon" href="../../icon-180.png?v=202612272016">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612272034">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="../../css/leiste.css?v=202612272016">
-<link rel="stylesheet" href="../../css/zurueck.css?v=202612272016">
-<link rel="stylesheet" href="../../css/pause.css?v=202612272016">
-<link rel="stylesheet" href="orca.css?v=202612272016">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612272034">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612272034">
+<link rel="stylesheet" href="../../css/pause.css?v=202612272034">
+<link rel="stylesheet" href="orca.css?v=202612272034">
 </head>
 <body>
 <div class="ios-leiste" aria-hidden="true" style="background-color: #d7ecff"></div>
@@ -21,7 +21,7 @@
   <canvas id="buehne"></canvas>
   <div id="leiste" hidden>
     <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
-    <div class="mitte"><div id="zeit">2:00</div><div id="serie"></div></div>
+    <div class="mitte"><div id="zeit">2:00</div><div id="aufgabe"><b></b><small></small></div><div id="serie"></div></div>
     <div class="tafel"><b id="punkte">0</b> Punkte</div>
   </div>
 
@@ -42,9 +42,10 @@
       <li><span class="pfz"><svg class="pf" viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9 L13 24 L31 39 Z"/></svg><svg class="pf" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9 L35 24 L17 39 Z"/></svg></span> In der Luft halten: Salto. <span class="pfz"><svg class="pf" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 31 L24 13 L39 31 Z"/></svg><svg class="pf" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 17 L24 35 L39 17 Z"/></svg></span> Schraube.</li>
       <li><b>Nase voran eintauchen!</b></li>
     </ul>
+    <div id="tier-wahl" role="group" aria-label="Tier wählen"></div>
     <div class="pc-hinweis">Leertaste: Start und Pause · Esc: Zurück</div>
     <div id="stufe-wahl"></div>
-    <div class="version">Version 8.0</div>
+    <div class="version">Version 9.0</div>
   </div>
 
   <div id="ergebnis-schirm" class="schirm" hidden>
@@ -53,6 +54,7 @@
     <div class="werte"><b id="e-punkte">0</b> Punkte</div>
     <div class="zeile">Höchster Sprung: <strong id="e-hoehe"></strong></div>
     <div class="zeile">Bestes Kunststück: <strong id="e-bestes"></strong></div>
+    <div class="zeile" id="e-aufgaben"></div>
     <div id="e-rekord"></div>
     <div class="knoepfe">
       <button id="nochmal-knopf" class="gross">Nochmal</button>
@@ -62,11 +64,12 @@
   <div id="quer-hinweis" hidden>Bitte das Gerät quer halten.</div>
 </div>
 
-<script src="../../js/pause.js?v=202612272016"></script>
-<script src="logik.js?v=202612272016"></script>
-<script src="figur.js?v=202612272016"></script>
-<script src="bild.js?v=202612272016"></script>
-<script src="ton.js?v=202612272016"></script>
-<script src="spiel.js?v=202612272016"></script>
+<script src="../../js/pause.js?v=202612272034"></script>
+<script src="aufgaben.js?v=202612272034"></script>
+<script src="logik.js?v=202612272034"></script>
+<script src="figur.js?v=202612272034"></script>
+<script src="bild.js?v=202612272034"></script>
+<script src="ton.js?v=202612272034"></script>
+<script src="spiel.js?v=202612272034"></script>
 </body>
 </html>

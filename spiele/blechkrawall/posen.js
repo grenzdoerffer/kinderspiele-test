@@ -62,6 +62,31 @@
     return P(mitte - S * 0.5 + S * weich(v), R.fuss * 0.5 + sin(Math.PI * v) * S * (0.32 + 0.14 * R.wucht));
   }
 
+  // Sprungtritt: Knie an den Bauch, dann fliegt das gestreckte Bein voran, der Oberkörper lehnt zurück, das andere Bein ist angezogen.
+  // Tritt aus dem Ducken: Er bleibt unten, stützt sich hinten ab und streckt das Bein flach über den Boden.
+  function trittPose(R, f, p, ziel, holen, raus, zurueck) {
+    const vor = raus * (1 - zurueck), arm = R.oberarm + R.unterarm, tief = f.y <= 0, boden = R.fuss * 0.5;
+    const von = p.vF;
+    if (tief) {
+      p.neigung += -0.1 * holen - 0.3 * vor; p.hx += -R.fuss * 0.5 * holen + R.fuss * 0.9 * vor;
+      const holX = R.beinAbstand * 0.7, x = misch(misch(von.x, holX, holen), ziel.x - R.fuss, raus);
+      p.vF = P(misch(x, von.x, zurueck), misch(misch(boden, ziel.y, raus), boden, zurueck));
+      const s = schulter(R, p);
+      p.hH = P(misch(p.hH.x, s.x - arm * 0.55, holen * (1 - zurueck)), Math.max(R.hand, misch(p.hH.y, R.hand, holen * (1 - zurueck))));
+      p.vH = P(misch(p.vH.x, s.x + arm * 0.45, vor), Math.max(R.hand, misch(p.vH.y, s.y + arm * 0.1, vor)));
+      return p;
+    }
+    p.neigung += 0.18 * holen * (1 - raus) - 0.62 * vor; p.kopfKipp += 0.4 * vor;
+    const holX = R.beinAbstand * 1.3, holY = p.hy - R.oberschenkel * 0.25;
+    p.vF = P(misch(misch(von.x, holX, holen), ziel.x - R.fuss, raus), misch(misch(von.y, holY, holen), ziel.y, raus));
+    p.vF = P(misch(p.vF.x, von.x, zurueck), misch(p.vF.y, von.y, zurueck));
+    p.hF = P(misch(p.hF.x, -R.beinAbstand * 0.5, holen), misch(p.hF.y, p.hy - R.unterschenkel * 0.75, holen));
+    const s = schulter(R, p);
+    p.vH = P(misch(p.vH.x, s.x + arm * 0.35, vor), misch(p.vH.y, s.y + arm * 0.55, vor));
+    p.hH = P(misch(p.hH.x, s.x - arm * 0.85 * R.hinterArm, vor), misch(p.hH.y, s.y + arm * 0.05, vor));
+    return p;
+  }
+
   function angriffPose(R, f, p, ziel) {
     const W = BK.WERTE, a = f.aktion, t = f.t, tHit = f.tHit;
     const auszug = tHit - W.strecken;            // bis hier wird ausgeholt
@@ -70,6 +95,7 @@
     const zurueck = weich(klemm((t - tHit - W.halten) / Math.max(0.05, f.tEnde - tHit - W.halten), 0, 1));
     const vor = raus * (1 - zurueck), aus = holen * (1 - raus);
     const s0 = schulter(R, p);
+    if (a === 'tritt' && (f.y > 0 || f.tief)) return trittPose(R, f, p, ziel, holen, raus, f.y > 0 ? klemm((zurueck - 0.5) * 2, 0, 1) : zurueck);
     if (a === 'schlag') {
       // Wucht (Kralle): deutlich sichtbar ausholen, Arm hoch hinter den Kopf, Oberkörper zurück
       const holX = s0.x - R.oberarm * (0.55 + 0.2 * R.wucht), holY = s0.y - R.oberarm * 0.1 + R.oberarm * 0.75 * R.wucht;

@@ -42,6 +42,11 @@
   // brauchen mehr). ruhe: so lange vorher kein Angriff, sonst würde blindes Hämmern reichen. Nur Menschen wehren so ab.
   BK.KONTER = { fenster: { leicht: 0.36, mittel: 0.32, schwer: 0.23, meister: 0.16, duell: 0.23 }, ruhe: 0.25, weg: 110, hoch: 300, benommen: 0.42 };
 
+  // Der Computer wehrt Sprungangriffe eines Menschen ab: so oft (Anteil je Sprung, einmal entschieden). Auf Leicht nie.
+  BK.STUFEN_KONTER = { schwer: 0.45, meister: 0.75 };
+  // Tritt aus dem Ducken: bleibt unten, trifft die Beine, wer springt, wird nicht getroffen
+  BK.TIEF = { schaden: 0.85 };
+
   // Arenen: Hintergrundbild (bilder/<bild>.webp) und Gefahr. Reihenfolge = Reihenfolge auf dem Startbild.
   BK.ARENEN = {
     dock:    { name: 'Trockendock', beschreibung: 'Spring über die Welle', bild: 'dock', gefahr: 'welle' },

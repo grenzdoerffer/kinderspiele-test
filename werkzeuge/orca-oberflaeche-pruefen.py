@@ -30,6 +30,8 @@ const stufe=location.hash.slice(1).split('-')[0], art=location.hash.slice(1).spl
 try{
 if(art==='beruehrung') document.body.classList.add('touch');
 bild(3);
+const tier=location.hash.slice(1).split('-')[2]||'orca';
+document.querySelector('.tier-knopf[data-tier="'+tier+'"]').click();
 [...document.querySelectorAll('.stufe-knopf')].filter(k=>k.textContent.startsWith({mittel:'Leicht',meister:'Schwer'}[stufe]))[0].click();
 sag('Tipp auf die Stufe startet sofort', T().phase()==='spiel' && T().zustand().id===stufe);
 document.getElementById('ende-knopf').click(); sag('Zurück zum Startbild', T().phase()==='start');
@@ -77,6 +79,7 @@ sag(stufe+' '+art+': Ergebnis erscheint', !$('ergebnis-schirm').hidden && T().ph
 sag(stufe+' '+art+': im Endbild schwimmt er ruhig weiter', s.schuettel===0 && Math.max(...w)<0.02 && s.ort==='wasser', 'größte Drehung je Bild '+Math.max(...w).toFixed(4)); }
 sag(stufe+' '+art+': Rekord gespeichert (neuer Schlüssel)', parseInt(localStorage.getItem('kinderspiele.orca.rekord5.'+stufe),10)>0 && localStorage.getItem('kinderspiele.orca.rekord4.'+stufe)===null);
 if(art==='beruehrung') sag(stufe+' '+art+': der Orca liegt nie hinter einem Knopf', hinter===0, hinter+' Bilder');
+sag(stufe+' '+art+' '+tier+': richtiges Tier, Aufgaben geschafft und gespeichert', s.tierId===tier && s.aufgabenZahl>0 && Object.keys(JSON.parse(localStorage.getItem('kinderspiele.orca.aufgaben.'+stufe)).fertig).length===s.aufgabenZahl && $('e-aufgaben').textContent.includes(s.aufgabenZahl+' von 30'), s.aufgabenZahl+' Aufgaben');
 alleAus(); bild(1);
 sag(stufe+' '+art+': nach der Runde hängt nichts', !halten().links&&!halten().rechts&&!halten().hoch&&!halten().runter);
 const e2=taste('keydown','Enter','Enter'); sag(stufe+' '+art+': Eingabetaste = Nochmal', T().phase()==='spiel' && e2.defaultPrevented);
@@ -91,6 +94,10 @@ try{
 bild(3);
 sag(B+': genau zwei Stufen, Leicht und Schwer', [...document.querySelectorAll('.stufe-knopf')].map(k=>k.firstChild.textContent).join()==='Leicht,Schwer');
 sag(B+': gemerkte frühere Stufe landet auf Leicht, ihr Rekord bleibt', document.querySelector('.stufe-knopf.gewaehlt').dataset.id==='mittel' && localStorage.getItem('kinderspiele.orca.rekord5.schwer')==='123');
+{ const tk3=[...document.querySelectorAll('.tier-knopf')], im=[...document.querySelectorAll('#start-schirm > *')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());
+sag(B+': drei Tiere zur Wahl, Orca vorgewählt, groß genug', tk3.map(k=>k.dataset.tier).join()==='orca,delfin,rochen' && tk3[0].classList.contains('gewaehlt') && tk3.every(k=>k.getBoundingClientRect().height>=48));
+sag(B+': Startbild passt ganz ins Bild', im.every(k=>k.top>=0&&k.bottom<=innerHeight+0.5&&k.left>=0&&k.right<=innerWidth+0.5) && tk3.every(k=>k.scrollWidth<=k.clientWidth+1), 'von '+Math.min(...im.map(k=>k.top)).toFixed(0)+' bis '+Math.max(...im.map(k=>k.bottom)).toFixed(0));
+tk3[2].click(); sag(B+': Tier wird gemerkt', localStorage.getItem('kinderspiele.orca.tier')==='rochen' && document.querySelector('.tier-knopf.gewaehlt').dataset.tier==='rochen'); document.querySelector('.tier-knopf[data-tier=orca]').click(); }
 sag(B+': Startbild erklärt in höchstens drei Zeilen', document.querySelectorAll('#hilfe li').length<=3 && document.querySelectorAll('#hilfe li').length>=2);
 sag(B+': Startbild zeigt Pfeilsymbole', document.querySelectorAll('#hilfe svg.pf').length>=6);
 sag(B+': am PC ohne Touch: Hinweis Leertaste/Esc sichtbar', getComputedStyle(document.querySelector('.pc-hinweis')).display!=='none');
@@ -101,6 +108,10 @@ for(const k of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']){ const e=taste(
 const e4=taste('keydown','Space',' '); sag('Leertaste im Spiel scrollt nicht und startet nichts neu', e4.defaultPrevented && T().phase()==='spiel' && !document.getElementById('pause').hidden);
 taste('keyup','Space',' '); taste('keydown','Space',' '); taste('keyup','Space',' '); sag('Leertaste noch einmal: weiter', document.getElementById('pause').hidden);
 const s=T().zustand(), k0=s.kurs;
+{ const af=$('aufgabe'), nr=[$('ende-knopf'),document.querySelector('.tafel'),...document.querySelectorAll('#leiste button')].map(e=>e.getBoundingClientRect()); let schlecht=[];
+  Aufgaben.LISTE.concat([1,3,5,7,9].map(Aufgaben.meister)).forEach(a=>{ af.firstChild.textContent=a.nr+'. '+a.text; af.lastChild.textContent=a.tipp; const k=af.getBoundingClientRect(); if(k.height>innerHeight*0.24||nr.some(n=>k.left<n.right&&k.right>n.left&&k.top<n.bottom&&k.bottom>n.top)) schlecht.push(a.nr); });
+  sag(B+': jeder Aufgabentext passt neben Knöpfe und Punkte', !schlecht.length, schlecht.join());
+  af.firstChild.textContent='1. Sauber eintauchen'; }
 tk('links',true); tk('hoch',true); bild(30);
 sag('zwei Pfeiltasten zugleich (Links+Hoch) werden gelesen', halten().links && halten().hoch && !halten().rechts && s.kurs>k0+0.3);
 tk('hoch',false); bild(2); sag('Hoch losgelassen, Links bleibt', halten().links && !halten().hoch);
@@ -203,7 +214,8 @@ if __name__ == '__main__':
     # Jeder Lauf hat sein eigenes Browser-Profil, deshalb laufen acht gleichzeitig.
     laeufe = [(EXTRA, 'extra', g) for g in GROESSEN]
     laeufe += [(BOT, stufe + '-' + art) for stufe in ('mittel', 'meister') for art in ('tasten', 'beruehrung')]
-    laeufe.append((BOT, 'mittel-beruehrung', '868,482'))
+    laeufe[-1] = (BOT, 'meister-beruehrung-rochen')
+    laeufe.append((BOT, 'mittel-beruehrung-delfin', '868,482'))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         ausgaben = list(pool.map(lambda a: lauf(*a), laeufe))
     # Esc im Startbild führt zur Auswahl Geschicklichkeit

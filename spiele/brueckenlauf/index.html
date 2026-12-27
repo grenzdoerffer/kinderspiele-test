@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Brückenlauf</title>
+<link rel="manifest" href="../../manifest.json?v=202612272034">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brückenlauf">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612272034">
+<meta name="theme-color" content="#1d3a2a">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612272034">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612272034">
+<link rel="stylesheet" href="stil.css?v=202612272034">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #1d3a2a"></div>
+<div id="flaeche"><img id="bild" src="brett.webp?v=202612272034" alt="" draggable="false"><canvas id="oben"></canvas></div>
+<button type="button" id="zurueck" class="zurueck-knopf">Zurück</button>
+<p id="leiste" role="status"></p>
+
+<section id="start" class="schirm">
+  <div class="karte">
+    <h1>Brückenlauf</h1>
+    <p class="satz">Würfle deine Figuren um das ganze Brett. Wer alle zuerst im Ziel hat, gewinnt.</p>
+    <button type="button" id="weiterspielen" class="gross hell" hidden>Weiterspielen</button>
+    <div class="paar">
+      <button type="button" id="ein" class="gross"><b>Ein iPad</b><span>allein oder zu zweit</span></button>
+      <button type="button" id="zwei" class="gross"><b>Zwei iPads</b><span>zu dritt oder zu viert</span></button>
+    </div>
+    <button type="button" id="regeln-knopf" class="klein">Regeln</button>
+  </div>
+</section>
+
+<section id="regeln" class="schirm" hidden>
+  <div class="karte breit">
+    <h2>So geht es</h2>
+    <ol>
+      <li><b>Zwei Würfel.</b> Jeder Würfel zieht eine Figur. Es darf auch zweimal dieselbe sein.</li>
+      <li><b>Im Uhrzeigersinn.</b> Deine Figuren laufen vom Lager einmal herum bis ins Ziel. Ins Ziel darfst du auch mit mehr Augen.</li>
+      <li><b>Schlagen.</b> Steht auf dem Feld eine einzelne fremde Figur, muss sie zurück in ihr Lager.</li>
+      <li><b>Zu zweit sicher.</b> Zwei eigene Figuren auf einem Feld kann niemand schlagen.</li>
+      <li><b>Hängebrücke.</b> Bleibst du genau auf dem Pfeil in der Mitte stehen, darfst du von dort die Abkürzung nehmen.</li>
+      <li><b>Pasch.</b> Zwei gleiche Würfel: Du darfst danach noch einmal würfeln.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="koppeln" class="schirm" hidden>
+  <div class="karte breit">
+    <h2>Zwei iPads nebeneinander</h2>
+    <div id="lage" aria-hidden="true"><i></i><i></i></div>
+    <p class="satz">Legt beide hochkant direkt nebeneinander.</p>
+    <div class="paar" id="seiten">
+      <button type="button" id="links" class="gross"><b>Ich liege links</b><span>Code zeigen</span></button>
+      <button type="button" id="rechts" class="gross"><b>Ich liege rechts</b><span>Code eintippen</span></button>
+    </div>
+    <div id="code-zeigen" hidden><p class="satz">Tippe diesen Code auf dem rechten iPad ein:</p><p id="code">····</p></div>
+    <div id="code-tippen" hidden><p id="eingabe">····</p><div id="ziffern"></div></div>
+    <p id="koppel-meldung" role="status"></p>
+  </div>
+</section>
+
+<section id="aufstellung" class="schirm" hidden>
+  <div class="karte breit">
+    <h2>Wer spielt mit?</h2>
+    <div id="tafel"></div>
+    <div class="reihe"><span>Figuren</span><div id="figuren" class="wahl"></div></div>
+    <div class="reihe" id="stufen-reihe"><span>Computer</span><div id="stufe" class="wahl"></div></div>
+    <button type="button" id="los" class="gross hell">Start</button>
+  </div>
+</section>
+
+<section id="warten" class="schirm" hidden><div class="karte"><h2>Verbunden</h2><p class="satz">Auf dem linken iPad wird gerade ausgewählt, wer mitspielt.</p></div></section>
+<section id="ergebnis" class="schirm durch" hidden><div class="karte"><h2 id="sieger"></h2><p class="satz" id="sieger-satz"></p><button type="button" id="nochmal" class="gross hell">Nochmal</button></div></section>
+<div class="version">Version 1.0</div>
+
+<script src="logik.js?v=202612272034"></script>
+<script src="brett.js?v=202612272034"></script>
+<script src="klang.js?v=202612272034"></script>
+<script src="verbindung.js?v=202612272034"></script>
+<script src="leitung.js?v=202612272034"></script>
+<script src="malen.js?v=202612272034"></script>
+<script src="spiel.js?v=202612272034"></script>
+</body>
+</html>

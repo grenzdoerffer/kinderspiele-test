@@ -123,12 +123,32 @@
     else z.s = Math.max(2, z.s + (Math.sign(b.ds) || 1) * b.ps * 0.5 * Math.min(1, 10 * dt));
   }
 
+  // ---------- Wippe und Zielwand ----------
+  // Höhe des Bretts über der Bahn an der Stelle s. a: Neigung, anfangs liegt das vordere Ende unten
+  const brettHoehe = (w, a, s) => Math.tan(w.neigung) * w.l / 2 + Math.tan(a) * (s - w.s - w.l / 2);
+  const brettBei = (bahn, s) => { for (let i = 0; i < bahn.wippen.length; i++) if (s >= bahn.wippen[i].s && s <= bahn.wippen[i].s + bahn.wippen[i].l) return i; return -1; };
+  // Neigt den Querschnitt mit dem Brett, der Ort des Wagens bleibt gleich
+  function kippen(f, a, h) {
+    const c = Math.cos(a), q = Math.sin(a);
+    for (let k = 0; k < 3; k++) { const t = f.t[k], u = f.u[k]; f.t[k] = t * c + u * q; f.u[k] = u * c - t * q; f.p[k] += (u - f.u[k]) * h; }
+  }
+  // Das andere Fahrzeug steht auf demselben Brett wie im eigenen Bild
+  function aufWippe(z, q) {
+    if (q.modus !== 'bahn') return;
+    const i = brettBei(z.bahn, q.s); if (i < 0) return;
+    const w = z.bahn.wippen[i], a = z.wippen[i].a, h = brettHoehe(w, a, q.s);
+    for (let k = 0; k < 3; k++) q.P[k] += q.f.u[k] * (h - q.h);
+    q.h = h; kippen(q.f, a, h);
+  }
+  // Mitte der Zielwand zur Zeit t
+  const wandOrt = (q, t) => q.weite * Math.sin(q.tempo * t + q.phase);
+
   function neu(bahn, art) {
     const W = WAGEN[art], R = bahn.regeln, f = S.neuerRahmen(), G = bahn.g || G0, haft = W.haft * (bahn.haft || 1);
     const z = {
       modus: 'bahn', s: bahn.start, x: 0, h: 0, vs: 0, vx: 0, psi: 0, lenk: 0, tempo: 0, quer: 0, turbo: 0,
       P: [0, 0, 0], V: [0, 0, 0], zeit: 0, uhr: 0, kaputt: {}, punkt: -1, fallzeit: 0, ruhe: 0, sterne: bahn.sterne.map(() => false),
-      gesammelt: 0, stuerze: 0, fertig: false, rutsch: 0, schutz: 0, drueber: false, luftzeit: 0, frei: false, ab: 0, hAlt: 0, blick: 0, rampe: null, f: f, art: art, bahn: bahn, ereignisse: []
+      gesammelt: 0, stuerze: 0, fertig: false, rutsch: 0, schutz: 0, drueber: false, luftzeit: 0, frei: false, ab: 0, hAlt: 0, wippen: bahn.wippen.map(w => ({ a: w.neigung, v: 0 })), brett: -1, fremd: null, blick: 0, rampe: null, f: f, art: art, bahn: bahn, ereignisse: []
     };
     const melde = (n, wert) => z.ereignisse.push({ n: n, wert: wert });
 
@@ -141,7 +161,7 @@
     function abheben(hoch) {
       inWelt();
       for (let k = 0; k < 3; k++) z.V[k] += f.u[k] * hoch;
-      z.modus = 'luft'; z.luftzeit = 0; z.frei = false; z.ab = z.s; z.hAlt = z.h; z.blick = 0; z.rampe = null;
+      z.modus = 'luft'; z.brett = -1; z.luftzeit = 0; z.frei = false; z.ab = z.s; z.hAlt = z.h; z.blick = 0; z.rampe = null;
     }
     // Neben der Straße: Liegt eine andere darunter, fliegt der Wagen weiter, sonst ist es ein Sturz
     function verfehlt(grund) {
@@ -161,7 +181,7 @@
     }
     function fallen(grund) {
       if (z.modus === 'bahn') inWelt();
-      z.modus = 'fall'; z.fallzeit = 0; z.frei = false; z.rampe = null; z.stuerze++;
+      z.modus = 'fall'; z.brett = -1; z.fallzeit = 0; z.frei = false; z.rampe = null; z.stuerze++;
       melde('sturz', grund);
     }
     function zurueckAufDieBahn() {
@@ -228,6 +248,19 @@
       if (q0 && !z.rampe) { z.h = q0.hoch * grenze((z.s - q0.s) / q0.l, 0, 1); return abheben(0); }
       const halb = f.breite / 2;
       if (bahn.rand[f.i]) { anschlag(halb); if (z.modus !== 'bahn') return; }
+      const i = brettBei(bahn, z.s), alt = z.brett;
+      if (i >= 0) {
+        const w = bahn.wippen[i], q = z.wippen[i], h = brettHoehe(w, q.a, z.s);
+        if (Math.abs(z.x) > w.b / 2 + 0.25) { z.h = h; return abheben(0); }
+        if (alt < 0) { z.brett = i; z.brettH = 0; if (h > 0.8) q.v = Math.max(q.v, 4); }      // steht das vordere Ende noch oben, drückt der Wagen es hinunter
+        z.brettH = Math.abs(h - z.brettH) > 0.8 ? z.brettH + (h - z.brettH) * Math.min(1, 14 * dt) : h;
+        z.h = z.brettH; kippen(f, q.a, z.h); return;
+      }
+      if (alt >= 0) {                                // vom Ende des Bretts: liegt es noch oben, geht es in die Luft
+        const w = bahn.wippen[alt], q = z.wippen[alt], hinten = z.s > w.s + w.l / 2, h = brettHoehe(w, q.a, hinten ? w.s + w.l : w.s);
+        z.brett = -1;
+        if (h > 0.35) { z.h = h; kippen(f, q.a, h); return abheben(q.v * w.l / 2 * (hinten ? 1 : -1)); }
+      }
       if (bahn.luecke[f.i]) return abheben(0);
       if (Math.abs(z.x) > halb + 0.25) return verfehlt('rand');
       const druck = G * f.u[1] + f.kn * z.vs * z.vs;
@@ -291,6 +324,13 @@
         for (let k = 0; k < 3; k++) z.V[k] += f.u[k] * v;
         z.h = h;
       }
+      const i = brettBei(bahn, z.s);
+      if (i >= 0) {
+        const w = bahn.wippen[i], q = z.wippen[i], h = brettHoehe(w, q.a, z.s);
+        if (z.h <= h && z.h > h - 1.8 && Math.abs(z.x) < w.b / 2 + 0.3) {
+          melde('landung', Math.min(12, Math.max(3, -mal(z.V, f.u)))); z.modus = 'bahn'; z.brett = i; z.h = z.brettH = h; z.drueber = false; kippen(f, q.a, h); return;
+        }
+      }
       if (bahn.luecke[f.i]) { if (z.h < -9) verfehlt('luecke'); return; }
       if (z.h > 0) return;
       const hinab = mal(z.V, f.u);
@@ -300,6 +340,35 @@
       } else verfehlt(Math.abs(z.x) > halb ? 'rand' : 'luecke');
     }
 
+    // Die Bretter kippen dorthin, wo das Gewicht steht. Ohne Fahrzeug legt sich das vordere Ende wieder hin.
+    function wippen(dt) {
+      for (let i = 0; i < bahn.wippen.length; i++) {
+        const w = bahn.wippen[i], q = z.wippen[i]; let last = 0, da = false;
+        if (Math.abs(z.s - w.s) > 400) { q.a = w.neigung; q.v = 0; continue; }
+        for (const e of [z, z.fremd]) if (e && e.modus === 'bahn' && e.s >= w.s && e.s <= w.s + w.l) { const d = (e.s - w.s) / w.l * 2 - 1; da = true; last += d + Math.sign(d) * 0.3; }
+        q.v += (da ? -last * 5.5 : 1.8) * dt; q.a += q.v * dt;
+        if (Math.abs(q.a) > w.neigung) {
+          q.a = Math.sign(q.a) * w.neigung;
+          if (q.v * q.a > 0) { if (Math.abs(q.v) > 0.35 && z.brett === i) melde('wippe', Math.abs(q.v)); q.v *= -0.15; }
+        }
+      }
+    }
+    // Wand mit Loch: hindurch gibt es Schub, daneben geht es zurück zum Kontrollpunkt. Am Lochrand rutscht man noch hinein.
+    function zielwand(vorher) {
+      for (const q of bahn.ziele) {
+        if (vorher >= q.s || z.s < q.s || z.modus === 'fall' || z.frei) continue;
+        const dx = z.x - q.x - wandOrt(q, z.uhr), dh = z.h + 0.8 - q.h, e = Math.hypot(dx, dh / 1.15);
+        if (e < q.r + (R.nach || 0)) {
+          if (e > q.r - 0.9) { const m = (e - q.r + 0.9) / e; for (let k = 0; k < 3; k++) { z.P[k] -= f.r[k] * dx * m; z.V[k] = z.V[k] * 0.85 - f.r[k] * Math.sign(dx) * 2; } melde('rand', 4); }
+          const mehr = Math.max(0, 32 - z.vs); for (let k = 0; k < 3; k++) z.V[k] += f.t[k] * mehr;      // Schub: Wer trifft, kommt auch drüben an
+          z.V[1] = Math.max(z.V[1], -1); z.turbo = 1.1; melde('treffer');
+        } else {
+          for (let k = 0; k < 3; k++) { z.P[k] -= f.t[k] * 1.6; z.V[k] -= f.t[k] * z.vs * 1.25; }
+          z.V[1] = Math.max(2, z.V[1]); melde('hammer', 8); fallen('ziel');
+        }
+        return;
+      }
+    }
     function hindernisse() {
       if (z.ruhe > 0) return;
       for (let i = 0; i < bahn.hammer.length; i++) {
@@ -348,12 +417,14 @@
       if (z.ruhe > 0) z.ruhe -= dt;
       if (z.rutsch > 0) z.rutsch -= dt;
       if (z.schutz > 0) z.schutz -= dt;
+      wippen(dt); const vorher = z.s;
       if (z.modus === 'fall') {
         z.fallzeit += dt;
         z.V[1] -= G * 1.2 * dt;
         for (let k = 0; k < 3; k++) z.P[k] += z.V[k] * dt;
         if (z.fallzeit > 0.85) zurueckAufDieBahn();
       } else if (z.modus === 'bahn') { aufDerBahn(dt, e); if (z.modus === 'bahn') inWelt(); } else inDerLuft(dt, e);
+      if (bahn.ziele.length) zielwand(vorher);
       if (z.fertig) return;
       z.zeit += dt;
       if (z.modus === 'fall') return;
@@ -387,5 +458,5 @@
     return z;
   }
 
-  w.Fahrt = { neu: neu, koepfe: koepfe, flugziel: flugziel, beruehrung: beruehrung, aufprall: aufprall, trennen: trennen, WAGEN: WAGEN };
+  w.Fahrt = { neu: neu, koepfe: koepfe, flugziel: flugziel, beruehrung: beruehrung, aufprall: aufprall, trennen: trennen, aufWippe: aufWippe, brettHoehe: brettHoehe, wandOrt: wandOrt, WAGEN: WAGEN };
 })(typeof window === 'undefined' ? globalThis : window);

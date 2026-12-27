@@ -77,14 +77,14 @@
       const f = z.f;
       hinstellen(fahrzeug, z, dt, kamNeu);
       // Schatten liegt auf der Bahn
-      const drueber = !z.frei && !bahn.luecke[f.i] && z.modus !== 'fall' && Math.abs(z.x) < f.breite / 2;
+      const drueber = !z.frei && (z.brett >= 0 || !bahn.luecke[f.i]) && z.modus !== 'fall' && Math.abs(z.x) < f.breite / 2;
       schatten.visible = drueber;
       if (drueber) {
-        schatten.position.set(...[0, 1, 2].map(k => f.p[k] + f.r[k] * z.x + f.u[k] * 0.09));
+        schatten.position.set(...[0, 1, 2].map(k => f.p[k] + f.r[k] * z.x + f.u[k] * (z.brett >= 0 ? z.h + 0.09 : 0.09)));
         schatten.quaternion.setFromRotationMatrix(mat4.makeBasis(vR, vT, vU));
         const a = Math.max(0.35, 1 - z.h / 14); schatten.scale.setScalar(a); schatten.material.opacity = 0.62 * a;
       }
-      strahl.visible = drueber && bahn.name !== 'wolken' && !bahn.loop[f.i] && z.modus === 'bahn' && !bahn.luecke[Math.min(bahn.n - 1, f.i + 32)];
+      strahl.visible = drueber && bahn.name !== 'wolken' && !bahn.loop[f.i] && z.modus === 'bahn' && z.brett < 0 && !bahn.luecke[Math.min(bahn.n - 1, f.i + 32)];
       if (strahl.visible) {
         S.rahmen(bahn, z.s + 9, kRahmen); const q = z.x + Math.tan(z.psi) * 9;
         strahl.position.set(...[0, 1, 2].map(k => kRahmen.p[k] + kRahmen.r[k] * q + kRahmen.u[k] * 0.1));

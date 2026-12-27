@@ -19,7 +19,7 @@
   function zurueck(k) {
     k.ruhe = 0.5; k.denk = 0; k.gehen = 0; k.folge = 0; k.art = 'schlag'; k.gesehen = -1; k.bestraft = -1;
     k.gefahrNr = -1; k.meidet = false; k.spezial = null; k.gesehenSp = -1; k.deckeSp = false;
-    k.abwehr = null; k.abwehrBis = 0; k.weg = 0; k.ducken = 0; k.sprungRichtung = 0;
+    k.abwehr = null; k.abwehrBis = 0; k.sprungDa = false; k.wehrt = false; k.weg = 0; k.ducken = 0; k.sprungRichtung = 0;
   }
 
   function zufall(s) {
@@ -83,6 +83,21 @@
         if (!passt) { e[hin] = true; if (k.spezial < -1.5) return e; }
       }
     } else k.spezial = null;
+
+    // Das Gegenüber springt heran (Mensch, ab Mittel): einmal je Sprung entscheiden, ob er in den Sprung hineinschlägt
+    const oft = !s.ki[1 - i] && !s.duell && BK.STUFEN_KONTER[s.stufe] || 0;
+    if (oft) {
+      if (g.y <= 0) { if (k.sprungDa && k.landet !== g.nr) k.wehrt = false; k.sprungDa = false; }
+      else if (!k.sprungDa) { k.sprungDa = true; k.landet = g.nr; k.wehrt = zufall(s) < oft; }
+      if (k.wehrt && !f.decken && f.aktion !== 'getroffen') e.wehrt = true;
+      if (k.wehrt && k.sprungDa && frei && boden) {
+        k.folge = 0; k.abwehr = null;
+        // Er weiß nur, wie es vor seiner Reaktionszeit aussah, und rechnet die Strecke bis jetzt dazu
+        if (abstand - Q.tempo * p.reaktion < Math.max(R.schlag.reichweite, Q.tritt.reichweite * 0.8) + Q.breite * 0.5) e.drueck.push('schlag');
+        return e;
+      }
+      if (k.wehrt && f.aktion === 'schlag') return e;
+    }
 
     const angreift = g.aktion === 'schlag' || g.aktion === 'tritt';
     const droht = angreift && !g.getroffen && g.t < g.tHit + BK.WERTE.aktiv;

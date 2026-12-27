@@ -136,7 +136,8 @@
     { bild: 'eis', h: 1.8, fuss: 0.3, name: 'Eiswaffel', text: 'Die Waffel wird warm gerollt und wird erst beim Abkühlen knusprig.' },
     { bild: 'goldfisch', h: 1.5, fuss: 0.45, name: 'Goldfisch', text: 'Goldfische können viele Jahre alt werden.' },
     { bild: 'schirm', h: 1.7, fuss: 0.35, name: 'Regenschirm', text: 'Auf nassen Straßen spiegeln sich die Lichter der Stadt.' }
-  ], { klar: 0.45, sternePruefen: true, sockel: true, szeneAlle: 48,
+  ], { klar: 0.45, sternePruefen: true, sockel: true, szeneErste: 20, szeneAlle: 30,
+    ausleger: { aussen: 1.53, unten: 0.86, hoch: 0.68 },            // Leuchtschilder ragen quer in den Tunnel, statt flach an der gewoelbten Wand zu liegen
     gemalt: { wand: 'bilder/hochstadt/tunnel-kacheln.webp', kammer: 'bilder/hochstadt/tunnel-ubahn.webp', saeule: 'bilder/hochstadt/tunnel-saeule.webp', laenge: 71, kammerLaenge: 118, versatz: 0.25, saeuleQuer: 2.45, grund: ['#4d7f7c', '#2c5a5c'], licht: 0.45, glatt: true },
     einfahrt: { bild: 'bilder/hochstadt/tunnel-kachelportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.3588 } });
 

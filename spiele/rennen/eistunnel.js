@@ -382,7 +382,7 @@ Rennen.Eistunnel = {
 
     if (D.gemalt) {                                       // gemalte Waende (tunnelwand.js)
       var pq = Rennen.Tunnelwand.zeichne(Z, v, a, b, P, Q, nebel);
-      if (a < E.FERN) E.szenen(Z, v, a, b, pq[0], pq[1], P, Q);
+      if (a < E.FERN && !D.ausleger) E.szenen(Z, v, a, b, pq[0], pq[1], P, Q);
       for (k = b - 1; k >= a; k--) Rennen.Tunnelwand.schmuck(Z, v, k);
       ctx.globalAlpha = 1;
       return;

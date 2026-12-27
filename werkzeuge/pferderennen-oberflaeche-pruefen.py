@@ -48,7 +48,7 @@ const vorher=JSON.stringify(Object.entries(localStorage).filter(e=>!e[0].include
 $('sport-galopp').click(); bild(2);
 sag('Stufen über den Orten: Leicht, Mittel, Schwer', [...$('stufen').children].map(b=>b.dataset.id+' '+b.textContent).join()==='mittel Leicht,schwer Mittel,meister Schwer'&&$('stufen').querySelector('.gewaehlt').dataset.id==='mittel');
 { const l=[$('ort-zurueck'),$('ort-titel'),$('aussehen-knopf'),...$('stufen').children,...$('orte').children,$('tipp')], n=e=>e.id||e.textContent;
-sag('Orte passen ins Fenster, nichts überlappt', $('orte').children.length===5&&l.every(drin)&&!alleFrei(l).length, l.filter(e=>!drin(e)).map(n).join(',')+' '+alleFrei(l).join(' ')); const k=[...$('orte').children,...$('stufen').children].filter(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().height<43.5||b.querySelector('span').scrollWidth>b.clientWidth+1); sag('Text passt in Orte und Stufen', !k.length, k.map(n).join(',')); }
+sag('Orte passen ins Fenster, nichts überlappt', $('orte').children.length===6&&l.every(drin)&&!alleFrei(l).length, l.filter(e=>!drin(e)).map(n).join(',')+' '+alleFrei(l).join(' ')); const k=[...$('orte').children,...$('stufen').children].filter(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().height<43.5||b.querySelector('span').scrollWidth>b.clientWidth+1); sag('Text passt in Orte und Stufen', !k.length, k.map(n).join(',')); }
 sag('Voreinstellung: aus dem Sattel auf der Rennbahn', $('orte').querySelector('.gewaehlt').dataset.id==='park');
 $('aussehen-knopf').click(); bild(2);
 sag('Galopprennen wird gemerkt', localStorage.getItem('kinderspiele.pferdesport.sportart')==='galopp'&&$('start-schirm').hidden&&!$('renn-start').hidden);
@@ -223,6 +223,19 @@ L.push(__err.length?'FEHLER Seite: '+__err.join('; '):'ok    keine Fehlermeldung
 const p=document.createElement('pre'); p.id='aus'; p.textContent=L.join('\n'); document.body.appendChild(p);
 })();
 """
+HUEGEL = GEMEINSAM + r"""
+(async()=>{try{ bild(3); stufe('mittel'); await start(null,'huegel'); const k='kinderspiele.pferdesport.galopp.rekord2.', gesagt=new Set(); let ruck=0,vor=null,dv=null,schritte=0;
+sag('Hügelbahn: Ansicht von oben mit echtem Verlauf, läuft links herum', !T().sattel()&&Z().strecke.id==='huegel'&&Z().richtung===-1&&$('strecke').querySelectorAll('u').length===2);
+bild(170); let a0=T().lage().dreht;
+for(let i=0;i<9000&&T().phase()!=='ergebnis';i++){if(T().phase()==='lauf')reiten();bild(1);const d=T().lage().dreht;if(vor!==null){const e=d-vor;if(dv!==null)ruck=Math.max(ruck,Math.abs(e-dv));dv=e;}vor=d;if(!$('hinweis').hidden)gesagt.add($('hinweis').textContent);}
+sag('Kamera dreht sich ruhig mit', ruck<0.002&&Math.abs(vor-a0)>2.5, (ruck*57.3).toFixed(3)+' Grad je Bild, zusammen '+((vor-a0)*57.3).toFixed(0)+' Grad');
+sag('Bögen werden angesagt, erst rechts, dann links', [...gesagt].some(t=>t.startsWith('Rechtsbogen'))&&gesagt.has('Linksbogen!'), [...gesagt].join(' | '));
+sag('ganzes Rennen mit eigenem Rekord', T().phase()==='ergebnis'&&!!localStorage.getItem(k+'huegel.mittel')&&localStorage.getItem(k+'mittel')===null, $('re-platz').textContent+' '+$('re-zeit').textContent);
+}catch(x){L.push('FEHLER '+x.stack)}
+L.push(__err.length?'FEHLER Seite: '+__err.join('; '):'ok    keine Fehlermeldungen');
+const p=document.createElement('pre'); p.id='aus'; p.textContent=L.join('\n'); document.body.appendChild(p);
+})();
+"""
 ZIELJUBEL = GEMEINSAM + r"""
 (async()=>{try{ bild(3); const wann=[]; const alt=Ton.siegerjubel; Ton.siegerjubel=()=>{wann.push([Z().t,Math.min(...Z().pferde.map(p=>p.zeit===null?999:p.zeit)),Z().pferde[0].zeit===null]);alt();};
 for(const [st,gas] of [['mittel',false],['mittel',true]]){ wann.length=0; stufe(st); await start(null,'park'); bild(170); an=false;
@@ -266,8 +279,8 @@ with tempfile.TemporaryDirectory(prefix='renntest-', ignore_cleanup_errors=True)
     groessen = [('Tablet quer', (1180, 820)), ('Handy quer', (844, 390))]
     if '--nur-bilder' not in sys.argv:
         klein = ('kleines Handy quer', (667, 375))
-        plan = [('Oberfläche', PROBE, *g) for g in groessen + [klein, ('PC', (1920, 1000))]] + [('Aus dem Sattel', SATTEL, *g) for g in groessen] + [('Hindernisrennen', HINDERNIS, *g) for g in groessen + [klein]] + [('Zieljubel', ZIELJUBEL, *klein)]
-        if '--nur' in sys.argv:                    # nur ein Teil, z. B. --nur Zieljubel
+        plan = [('Oberfläche', PROBE, *g) for g in groessen + [klein, ('PC', (1920, 1000))]] + [('Aus dem Sattel', SATTEL, *g) for g in groessen] + [('Hindernisrennen', HINDERNIS, *g) for g in groessen + [klein]] + [('Hügelbahn', HUEGEL, *g) for g in groessen] + [('Zieljubel', ZIELJUBEL, *klein)]
+        if '--nur' in sys.argv:                    # nur ein Teil, z. B. --nur Hügelbahn
             plan = [p for p in plan if p[0] == sys.argv[sys.argv.index('--nur') + 1]]
 
         def einer(p):                              # jeder Durchgang mit eigenem Ordner, drei gleichzeitig

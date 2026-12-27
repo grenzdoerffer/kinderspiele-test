@@ -219,6 +219,44 @@ for (const a of ARTEN) {
   sag('Spezial geht beim schnellen Weitertippen nicht verloren (' + faelle + ' Fälle)', !schlecht.length, schlecht.slice(0, 5).join(', '));
 }
 
+// ---- 5b3. Tritt aus dem Ducken: bleibt unten, trifft Stehende, geht unter Springenden durch ----
+{
+  const schlecht = []; let faelle = 0;
+  for (const a of Object.keys(BK.ROBOTER)) for (const b of Object.keys(BK.ROBOTER)) for (const w of [0, 1]) for (const luft of [false, true]) {
+    const s = L.neuDuell(w ? b : a, w ? a : b, 7, null); s.phase = 'kampf'; s.gefahr = null; faelle++;
+    const f = s.kaempfer[w], g = s.kaempfer[1 - w], d = (rob(a).breite + rob(b).breite) / 2 + 6; f.x = w ? d : -d; g.x = -f.x;
+    let unten = true, getroffen = false;
+    for (let n = 0; n < 1.8 / dt; n++) {
+      const e = { links: false, rechts: false, hoch: false, runter: true, drueck: n === 5 ? ['tritt'] : [] }, leer = { links: false, rechts: false, hoch: false, runter: false, drueck: [] };
+      if (luft) { g.y = 120; g.vy = 0; }
+      L.schritt(s, w ? leer : e, w ? e : leer);
+      if (f.aktion === 'tritt' && !f.duckt) unten = false;
+      if (s.ereignisse.some(q => q.typ === 'treffer' && q.wer === w)) getroffen = true;
+      s.ereignisse.length = 0;
+    }
+    if (!unten || getroffen === luft || !f.duckt || f.aktion !== 'frei') schlecht.push([a, b, w, luft ? 'Luft' : 'Boden', unten, getroffen, f.duckt].join(' '));
+  }
+  sag('Tritt aus dem Ducken: bleibt unten, trifft Stehende, nicht Springende (' + faelle + ' Fälle)', !schlecht.length, schlecht.slice(0, 5).join(', '));
+}
+
+// ---- 5b4. Der Computer wehrt Sprungangriffe ab: auf Leicht nie, auf Mittel manchmal, auf Schwer öfter ----
+{
+  const quote = {};
+  for (const st of ['mittel', 'schwer', 'meister']) {
+    let ko = 0, sp = 0;
+    for (const a of Object.keys(BK.ROBOTER)) for (const b of Object.keys(BK.ROBOTER)) {
+      const s = L.neuKampf(a, st, 77 + a.length * 31 + b.length, null, 'dock', b); s.ki[0] = null; let n = 0;
+      for (let i = 0; i < 90 / dt && s.phase !== 'fertig'; i++) {
+        const f = s.kaempfer[0], g = s.kaempfer[1], e = { links: g.x < f.x, rechts: g.x >= f.x, hoch: true, runter: false, drueck: n++ % 22 === 0 ? ['tritt'] : [] };
+        L.schritt(s, e); for (const q of s.ereignisse) { if (q.typ === 'konter' && q.wer === 1) ko++; if (q.typ === 'sprung' && q.wer === 0) sp++; } s.ereignisse.length = 0;
+      }
+    }
+    quote[st] = ko / sp;
+  }
+  sag('Computer wehrt Sprungangriffe ab: Leicht nie, Mittel manchmal, Schwer öfter', quote.mittel === 0 && quote.schwer > 0.05 && quote.meister > quote.schwer && quote.meister < 0.6,
+    Object.keys(quote).map(k => k + ' ' + Math.round(quote[k] * 100) + ' %').join(', '));
+}
+
 // ---- 5c. Sprungangriffe abwehren ----
 // w (0 oder 1) wird von einem Sprung mit Tritt getroffen und drückt "art" so viele Sekunden vor dem Treffer (null: gar nicht)
 function ansprung(a, b, w, stufe, vor, art, tTreffer, mehr) {

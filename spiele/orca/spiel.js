@@ -3,9 +3,12 @@
   'use strict';
   const O = window.Orca, Bild = window.Bild, Ton = window.Ton;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../geschicklichkeit/index.html?v=202612272016';
+  const MENUE = '../../geschicklichkeit/index.html?v=202612272034';
   const STUFE_KEY = 'kinderspiele.orca.stufe';
   const REKORD_KEY = 'kinderspiele.orca.rekord5.';   // neue Schlüssel, seit Schwung, Abwechslung und Punkte neu abgestimmt sind
+
+  const TIER_KEY = 'kinderspiele.orca.tier';
+  const AUFGABEN_KEY = 'kinderspiele.orca.aufgaben.';  // je Stufe: geschaffte Aufgaben
 
   const canvas = $('buehne'), c = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1;
@@ -15,13 +18,20 @@
   // ihre Rekorde bleiben gespeichert, und wer eine davon gemerkt hat, landet auf Leicht.
   const WAHL = ['mittel', 'meister'];
   if (WAHL.indexOf(stufeId) < 0) stufeId = 'mittel';
+  let tierId = lesen(TIER_KEY);
+  if (!O.TIERE[tierId]) tierId = 'orca';
   const tasten = O.tasten();
   let letzte = 0, speicher = 0, endeIn = 0, hochkant = false;
-  const schau = O.neu('leicht'), schauBild = Bild.neu(schau);   // Meer hinter dem Startbild
+  let schau = O.neu('leicht', 0, { tier: tierId });
+  const schauBild = Bild.neu(schau);   // Meer hinter dem Startbild
 
   function lesen(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function merken(k, w) { try { localStorage.setItem(k, w); } catch (e) { /* ignorieren */ } }
   const rekord = function (id) { return parseInt(lesen(REKORD_KEY + id), 10) || 0; };
+
+  const A = window.Aufgaben;
+  function aufgabenStand(id) { let s = null; try { s = JSON.parse(lesen(AUFGABEN_KEY + id)); } catch (e) { /* unlesbar: von vorn */ } return A.stand(s); }
+  const aufgabenText = function (s) { return A.anzahl(s) + ' von ' + A.LISTE.length + ' Aufgaben' + (s.meister ? ' + ' + s.meister : ''); };
 
   function groesse() {
     const k = canvas.getBoundingClientRect();
@@ -37,6 +47,19 @@
     $('serie').textContent = st.serie ? 'Serie ' + st.serie + ' · ×' + String(O.faktor(st)).replace('.', ',') : '';
   }
 
+  // Die Aufgabe steht unter der Zeit. Grün: alles gelungen, jetzt nur noch richtig eintauchen.
+  let gezeigt = null;
+  function aufgabeZeigen() {
+    const a = st.aufgabe, tafel = $('aufgabe');
+    if (gezeigt !== a) {
+      gezeigt = a;
+      tafel.firstChild.textContent = a.nr + '. ' + a.text;
+      tafel.lastChild.textContent = a.tipp;
+    }
+    tafel.classList.toggle('bereit', st.ort === 'luft' && st.luftZeit > 0.1 && A.erfuellt(a, st.jetzt, true));
+    bild.oben = $('serie').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+  }
+
   const pause = window.Pause.neu({
     nach: $('ende-knopf'),
     anhalten: function () { allesLos(); },
@@ -46,7 +69,8 @@
 
   function los() {
     Ton.wecken();
-    st = O.neu(stufeId, Math.floor(Math.random() * 1000));
+    st = O.neu(stufeId, Math.floor(Math.random() * 1000), { tier: tierId, aufgaben: aufgabenStand(stufeId) });
+    gezeigt = null;
     bild = Bild.neu(st);
     allesLos(); speicher = 0; endeIn = 0;
     phase = 'spiel';
@@ -55,7 +79,7 @@
     $('leiste').hidden = false;
     $('steuer').hidden = false;
     groesse();
-    anzeigen();
+    anzeigen(); aufgabeZeigen();
     pause.spielt(true);
   }
 
@@ -72,6 +96,9 @@
   function fertig() {
     phase = 'ende';
     pause.spielt(false);
+    if (!st.aufgabenZahl) A.nichtGeschafft(st.stand, st.aufgabe);
+    merken(AUFGABEN_KEY + st.id, JSON.stringify(st.stand));
+    $('e-aufgaben').textContent = (st.aufgabenZahl ? st.aufgabenZahl + (st.aufgabenZahl > 1 ? ' neue Aufgaben' : ' neue Aufgabe') + ' geschafft · ' : '') + aufgabenText(st.stand);
     const neuerRekord = st.punkte > rekord(st.id);
     if (neuerRekord) merken(REKORD_KEY + st.id, st.punkte);
     $('e-punkte').textContent = st.punkte;
@@ -93,6 +120,7 @@
       else if (e.art === 'klatscher') Ton.klatscher();
       else if (e.art === 'ring' || e.art === 'nordlicht') Ton.ring();
       else if (e.art === 'lauf') Ton.lauf();
+      else if (e.art === 'aufgabe') { Ton.aufgabe(); merken(AUFGABEN_KEY + st.id, JSON.stringify(st.stand)); }
       else if (e.art === 'punkte' && e.name !== 'Sauber!' && e.name !== 'Perfekt!' && e.name !== 'Ring' && e.name !== 'Hoher Ring' && e.name !== 'Nordlicht!' && e.name !== 'Schwanzlauf') Ton.kunststueck();
     }
   }
@@ -119,7 +147,7 @@
         }
         Bild.zeichnen(c, W, H, st, bild, speicher / O.DT);
         steuerZeigen();
-        if (phase === 'spiel') anzeigen();
+        if (phase === 'spiel') { anzeigen(); aufgabeZeigen(); }
         if (phase === 'aus') { endeIn -= dt; if (endeIn <= 0) fertig(); }
       } else {
         speicher = 0;
@@ -228,7 +256,32 @@
       const klein = document.createElement('small');
       klein.textContent = rekord(id) ? 'Rekord ' + rekord(id) : 'noch kein Rekord';
       k.appendChild(klein);
+      const auf = document.createElement('small');
+      auf.textContent = aufgabenText(aufgabenStand(id));
+      k.appendChild(auf);
       k.addEventListener('click', function () { stufeId = id; merken(STUFE_KEY, id); los(); });
+      wahl.appendChild(k);
+    });
+  }
+
+  // Tier wählen: nur merken und im Meer dahinter zeigen, gestartet wird mit der Stufe.
+  function tiereZeigen() {
+    const wahl = $('tier-wahl');
+    wahl.textContent = '';
+    Object.keys(O.TIERE).forEach(function (id) {
+      const t = O.TIERE[id], k = document.createElement('button'), b = document.createElement('canvas'), n = document.createElement('span'), s = document.createElement('small');
+      k.className = 'tier-knopf' + (id === tierId ? ' gewaehlt' : '');
+      k.dataset.tier = id;
+      k.setAttribute('aria-pressed', id === tierId);
+      b.width = 320; b.height = 170;
+      window.Figur.zeichnen(b.getContext('2d'), { figur: id, x: 155, y: 88, mass: 62, winkel: 0.1, rolle: 0, biegung: -0.15, phase: 1, schlag: 0.25, brust: 0 });
+      n.textContent = t.name; s.textContent = t.kann;
+      k.appendChild(b); k.appendChild(n); k.appendChild(s);
+      k.addEventListener('click', function () {
+        tierId = id; merken(TIER_KEY, id);
+        const x = schau.x; schau = O.neu('leicht', 0, { tier: id }); schau.x = x;
+        tiereZeigen();
+      });
       wahl.appendChild(k);
     });
   }
@@ -248,6 +301,7 @@
   document.addEventListener('visibilitychange', function () { allesLos(); letzte = 0; });
 
   stufenZeigen();
+  tiereZeigen();
   formPruefen();
   requestAnimationFrame(takt);
   // Nur für das Prüfwerkzeug: Zustand ansehen, nichts ändern.

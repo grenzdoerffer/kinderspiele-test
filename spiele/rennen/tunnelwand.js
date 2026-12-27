@@ -88,7 +88,7 @@ Rennen.Tunnelwand = {
 
   mitte: function (a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; },
 
-  flaeche: function (Z, m, p1, p2, q1, q2, u0, u1, v0, v1) {      // Viereck p1 p2 (vorn), q1 q2 (hinten) mit dem Muster fuellen
+  flaeche: function (Z, m, p1, p2, q1, q2, u0, u1, v0, v1, rand) {      // rand: genauer Umriss, wenn mehrere Felder zusammengefasst sind. Viereck p1 p2 (vorn), q1 q2 (hinten) mit dem Muster fuellen
     var ctx = Z.ctx, B = Z.breite, H = Z.hoehe;
     if (Math.max(p1[0], p2[0], q1[0], q2[0]) < 0 || Math.min(p1[0], p2[0], q1[0], q2[0]) > B ||
         Math.max(p1[1], p2[1], q1[1], q2[1]) < 0 || Math.min(p1[1], p2[1], q1[1], q2[1]) > H) return;
@@ -99,7 +99,10 @@ Rennen.Tunnelwand = {
     if (Math.abs(ax * by - ay * bx) < 1e-7) return;
     var mx = (p1[0] + p2[0] + q1[0] + q2[0]) / 4, my = (p1[1] + p2[1] + q1[1] + q2[1]) / 4;
     var U = ((u0 + u1) / 2 % 1) * m.w, V = (1 - (v0 + v1) / 2) * m.h;
-    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q1[0], q1[1]); ctx.closePath();
+    ctx.beginPath();
+    if (rand) rand.forEach(function (c, i) { if (i) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
+    else { ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q1[0], q1[1]); }
+    ctx.closePath();
     ctx.save();
     ctx.transform(ax, ay, bx, by, mx - ax * U - bx * V, my - ay * U - by * V);
     ctx.fillStyle = m.fuellung; ctx.fill();
@@ -122,8 +125,9 @@ Rennen.Tunnelwand = {
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
     for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
     ctx.closePath(); ctx.fillStyle = (G.grund || ['#8a6038', '#6b4a2e'])[gross ? 1 : 0]; ctx.fill();       // Untergrund: keine feinen Fugen
-    if (m) for (i = 0; i < n - 1; i++) {
-      var va = hoehen[i], vb = hoehen[i + 1];
+    var je = P.w < 100 && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
+    if (m) for (i = 0; i < n - 1; i += je) {
+      var va = hoehen[i], vb = hoehen[i + je];
       if (va >= 0.999) { va = 2 - va; vb = 2 - vb; }
       var ver = i >= (n - 1) / 2 && !gross ? G.versatz || 0 : 0;               // rechts versetzt, damit die Haelften nicht gespiegelt wirken
       va = Math.min(va, 1); vb = Math.min(vb, 1);
@@ -131,7 +135,7 @@ Rennen.Tunnelwand = {
         for (var h = 0; h < 3; h++)
           W.flaeche(Z, m, W.mitte(pp[i], pp[i + 1], h / 3), W.mitte(pp[i], pp[i + 1], (h + 1) / 3), W.mitte(qq[i], qq[i + 1], h / 3), W.mitte(qq[i], qq[i + 1], (h + 1) / 3),
             u0, u1, va + (vb - va) * h / 3, va + (vb - va) * (h + 1) / 3);
-      } else W.flaeche(Z, m, pp[i], pp[i + 1], qq[i], qq[i + 1], u0 + ver, u1 + ver, va, vb);
+      } else W.flaeche(Z, m, pp[i], pp[i + je], qq[i], qq[i + je], u0 + ver, u1 + ver, va, vb, je > 1 ? pp.slice(i, i + je + 1).concat(qq.slice(i, i + je + 1).reverse()) : null);
     }
     if (boden) for (i = -1; i <= 1; i += 2) {                                         // Felsboden neben der Fahrbahn
       var rand = i < 0 ? 0 : n - 1;
@@ -208,11 +212,56 @@ Rennen.Tunnelwand = {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   },
 
+  // Leuchtschilder als Ausleger (Feld "ausleger" im Tunnel): haengen an einem Arm quer zur Fahrt, ueber der Augenhoehe, also nie vor
+  // Hindernissen. aussen: Aussenkante (halbe Strassenbreiten), unten, hoch: Lage und Hoehe des Schilds
+  schildBei: function (Z, tu) {
+    if (tu.schilder) return tu.schilder;
+    var out = tu.schilder = {};
+    Rennen.Eistunnel.szenenVon(Z.strecke, tu).forEach(function (o) { out[o.seg - tu.von] = o; });
+    return out;
+  },
+  kasten: function (Z, art) {                                  // das Motiv auf einem dunklen Kasten mit Metallrahmen, einmal gezeichnet
+    var E = Rennen.Eistunnel, merk = Z.schildKasten || (Z.schildKasten = {}), bild, c, x, w, h = 400, r = 14;
+    if (merk[art]) return merk[art];
+    bild = Rennen.Bilder.holen(E.pfad(Z.daten.tunnel, art));
+    if (!bild) return null;
+    c = document.createElement('canvas'); c.height = h; w = c.width = Math.round((h - 2 * r) * bild.naturalWidth / bild.naturalHeight) + 2 * r;
+    x = c.getContext('2d');
+    x.fillStyle = '#5d6b86'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a3247'; x.fillRect(4, 4, w - 4, h - 4);
+    x.fillStyle = '#0c1020'; x.fillRect(r - 4, r - 4, w - 2 * r + 8, h - 2 * r + 8);
+    x.drawImage(bild, r, r, w - 2 * r, h - 2 * r);
+    return (merk[art] = c);
+  },
+  ausleger: function (Z, t, o, R, tiefe, hell) {
+    var W = Rennen.Tunnelwand, T = Rennen.Tunnel, D = Z.daten.tunnel, A = D.ausleger, ctx = Z.ctx, k = o.seite, bild = W.kasten(Z, o.art), dick = 0.35;
+    if (!bild) return;
+    var H = T.punkt(Z, t.p1.kamera, t.p2.kamera, dick, tiefe), h = A.hoch * R.w, w = h * bild.width / bild.height, wq = A.hoch * bild.width / bild.height;
+    var xa = R.x + k * A.aussen * R.w, x = k > 0 ? xa - w : xa, y = R.y - (A.unten + A.hoch) * R.w;
+    if (w < 3 || x > Z.breite || x + w < 0) return;
+    ctx.globalAlpha = hell;
+    [0.16, 0.80].forEach(function (f) {                         // zwei Arme zur Wand
+      var hy = A.unten + A.hoch * (1 - f), an = R.x + k * (T.breiteBei(D, hy) + 0.02) * R.w, d = Math.max(1, 0.03 * R.w);
+      ctx.fillStyle = '#7d8aa3'; ctx.fillRect(Math.min(xa, an), R.y - hy * R.w - d / 2, Math.abs(an - xa), d);
+      ctx.fillStyle = '#39435a'; ctx.fillRect(an - (k > 0 ? 1.6 * d : 0), R.y - hy * R.w - 2 * d, 1.6 * d, 4 * d);
+    });
+    function seitenteil(q, farbe) {                             // Dicke des Kastens: die Seite, die zur Bildmitte zeigt, und die Unterseite
+      var a = R.x + k * q * R.w, b = H.x + k * q * H.w;
+      Z.polygon(a, R.y - A.unten * R.w, a, y, b, H.y - (A.unten + A.hoch) * H.w, b, H.y - A.unten * H.w, farbe);
+    }
+    seitenteil(A.aussen - wq, '#1a2136');
+    Z.polygon(x, R.y - A.unten * R.w, x + w, R.y - A.unten * R.w, H.x + (x + w - R.x) / R.w * H.w, H.y - A.unten * H.w, H.x + (x - R.x) / R.w * H.w, H.y - A.unten * H.w, '#10152a');
+    ctx.drawImage(Rennen.Zeichner.fein(bild, w), x, y, w, h);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * hell;
+    ctx.drawImage(Rennen.Eistunnel.schein(Z), x - w * 0.35, y - h * 0.35, w * 1.7, h * 1.7);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  },
+
   // Lampen und die Saeulen im grossen Raum
   schmuck: function (Z, v, k) {
     var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, T = Rennen.Tunnel, D = Z.daten.tunnel, G = D.gemalt, t = v.teil(k), tu = t.tunnel, s = t.index - tu.von;
     var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % (G.saeuleAlle || W.SAEULE_ALLE) === 0;
-    if (!lampe && !saeule) return;
+    var schild = D.ausleger && W.schildBei(Z, tu)[s];
+    if (!lampe && !saeule && !schild) return;
     var kam = t.p1.kamera;
     if (kam.z <= T.NAH) return;
     var R = T.punkt(Z, kam, kam, 0, v.tiefe), ctx = Z.ctx, i, x, hell = Math.min(1, t.nebel * 1.6);
@@ -221,6 +270,7 @@ Rennen.Tunnelwand = {
       x = R.x + i * (G.saeuleQuer || W.SAEULE_QUER) * R.w;
       E.stueck(Z, Rennen.Bilder.holen(G.saeule), x, R.y, W.SAEULE_HOCH * R.w, true, i > 0, hell);
     }
+    if (schild) W.ausleger(Z, t, schild, R, v.tiefe, hell);
     if (!lampe) return;
     var seite = lampe > 0 ? 1 : -1, wand = D.halb + W.WEITER * w, schein = E.schein(Z);
     if (Math.abs(lampe) === 1) {                                                      // kleiner Schein um die Flamme

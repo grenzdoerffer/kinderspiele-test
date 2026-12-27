@@ -7,6 +7,7 @@
 // Die Zeichnung liest nur den Zustand.
 (function (wurzel) {
   'use strict';
+  const BAHNEN = typeof module !== 'undefined' && module.exports ? require('./renn-bahnen.js') : wurzel.RennBahnen || {};
 
   // ---------- Alle Stellschrauben an einer Stelle ----------
   const WERTE = {
@@ -29,6 +30,9 @@
   // verbrauch und erholung: Kraft je Sekunde, passend zur Länge.
   const FLACH = { laenge: 1200, spurtAb: 300, verbrauch: 1 / 29, erholung: 1 / 49, stellen: [[240, 430], [590, 770]], weich: 40, radius: 90, vorteil: 0.6 };
   const HINDERNIS = { laenge: 800, spurtAb: 200, verbrauch: 1 / 20, erholung: 1 / 34, stellen: [[160, 265], [385, 490]], weich: 20, radius: 50, vorteil: 0.3 };
+
+  // Echte Rennbahnen (renn-bahnen.js): alles wie FLACH, nur der Verlauf kommt aus einer Tabelle und die Richtung steht fest.
+  Object.keys(BAHNEN).forEach(function (id) { BAHNEN[id] = Object.assign({}, FLACH, BAHNEN[id]); });
 
   // Zielzeiten der fünf Gegner je Stufe (Sekunden, ohne Behinderung). Mit dem Prüfprogramm abgestimmt.
   const STUFEN = {
@@ -95,12 +99,12 @@
   // Gleiche Stufe, Saat und Eingaben ergeben auf jedem Gerät genau dasselbe Rennen: hier nur + - * / und Vergleiche
   // benutzen, nie Math.sin, Math.pow oder Ähnliches (das rechnen Browser verschieden).
   // Aussehen (Pferd, Trikot) vergibt die Oberfläche.
-  function neu(stufe, saat, menschen, ich, mitHuerden) {
+  function neu(stufe, saat, menschen, ich, mitHuerden, bahn) {
     const L = mitHuerden ? HUERDEN : STUFEN, S = L[stufe] || L.leicht, r = zufall(saat === undefined ? 1 : saat);
     const zeiten = mischen(S.zeiten.map(function (z) { return z + (r() * 0.7 - 0.35); }), r);
     const teil = mischen(EINTEILUNG.slice(), r);
     const mittel = zeiten.reduce(function (n, z) { return n + z; }, 0) / 5;
-    const zwei = menschen === 2, B = mitHuerden ? HINDERNIS : FLACH;
+    const zwei = menschen === 2, B = mitHuerden ? HINDERNIS : BAHNEN[bahn] || FLACH;
     // Startplätze nebeneinander in der Mitte des Geläufs, die Gegner zufällig verteilt
     const plaetze = mischen(zwei ? [0, 1, 4, 5] : [0, 1, 3, 4, 5], r);
     const reiten = function (p) { return Object.assign(p, { mensch: true, kraft: 1, leer: false, gas: false, wind: false, spurt: false, lenk: 0, eng: false }); };
@@ -121,7 +125,7 @@
     }
     const huerden = mitHuerden ? S.stellen.map(function (x) { return x + (r() * 2 - 1) * SPRUNG.ZITTER; }) : [];
     if (mitHuerden) liste.forEach(function (p) { if (p.mensch) p.zahl = { perfekt: 0, gut: 0, gestreift: 0, verpasst: 0 }; });
-    return Object.assign(new Zustand(), { stufe: L[stufe] ? stufe : 'leicht', strecke: B, huerden: huerden, richtung: zufall((saat === undefined ? 1 : saat) + 777)() < 0.5 ? -1 : 1, t: 0, pferde: liste, ich: ich || 0, ende: false, ereignisse: [] });
+    return Object.assign(new Zustand(), { stufe: L[stufe] ? stufe : 'leicht', strecke: B, huerden: huerden, richtung: B.drehung || (zufall((saat === undefined ? 1 : saat) + 777)() < 0.5 ? -1 : 1), t: 0, pferde: liste, ich: ich || 0, ende: false, ereignisse: [] });
   }
 
   // Gemeldet wird nur, was das eigene Pferd betrifft.
@@ -144,6 +148,10 @@
   // Krümmung an der Stelle x in 1/m: negativ = links, positiv = rechts, 0 = gerade
   function kruemmung(st, x) {
     const B = st.strecke;
+    if (B.k) {
+      const s = (x - B.von) / B.abstand, i = Math.floor(s);
+      return i < 0 || i >= B.k.length - 1 ? 0 : (B.k[i] + (B.k[i + 1] - B.k[i]) * (s - i)) / 100000;
+    }
     for (let i = 0; i < B.stellen.length; i++) {
       const a = x - B.stellen[i][0], e = B.stellen[i][1] - x;
       if (a > 0 && e > 0) return st.richtung * Math.min(1, a / B.weich, e / B.weich) / B.radius;
@@ -154,7 +162,7 @@
   function vonInnen(st, q) { return st.richtung < 0 ? q : WERTE.breite - q; }
   // So viel schneller (innen) oder langsamer (außen) kommt ein Pferd im Bogen voran; gemessen ab 3 m vom inneren Geländer
   function bogenFaktor(st, p) {
-    const k = Math.abs(kruemmung(st, p.x));
+    const k = kruemmung(st, p.x) * st.richtung;                      // negativ: ein Gegenbogen, dort ist die andere Seite kürzer
     return k === 0 ? 1 : 1 / (1 + st.strecke.vorteil * k * (vonInnen(st, p.q) - 3));
   }
 
@@ -233,7 +241,7 @@
   const STELLEN = [0, -1.3, 1.3, -2.6, 2.6, -4, 4, -6, 6];
   function denken(st, p) {
     const B = st.strecke, wunsch = wunschTempo(st, p, 0), imBogen = B.stellen.some(function (b) { return p.x > b[0] - 170 && p.x < b[1] - 15; });
-    const gerade = B.laenge - p.x < B.laenge - B.stellen[1][1] + 10;
+    const gerade = B.laenge - p.x < B.laenge - B.stellen[B.stellen.length - 1][1] + 10;
     let beste = 1e9, ziel = p.q;
     STELLEN.forEach(function (d) {
       const q = p.q + d;
@@ -385,7 +393,7 @@
   function krone(st) { return st.huerden.length ? st.stufe === 'schwer' && platz(st) === 1 : st.stufe === (st.pferde[1].mensch ? 'schwer' : 'meister') && platz(st) === 1; }
   function besser(neuE, alt) { return !alt || neuE.platz < alt.platz || (neuE.platz === alt.platz && neuE.zeit < alt.zeit); }
 
-  const Renn = { WERTE: WERTE, STUFEN: STUFEN, HUERDEN: HUERDEN, SPRUNG: SPRUNG, FLACH: FLACH, HINDERNIS: HINDERNIS, vonInnen: vonInnen, kruemmung: kruemmung, bogenFaktor: bogenFaktor, springen: springen, naechste: naechste, hoehe: hoehe, ALLEIN: ALLEIN, ZU_ZWEIT: ZU_ZWEIT, neu: neu, schritt: schritt, weiter: weiter, gas: gas, lenken: lenken,
+  const Renn = { WERTE: WERTE, STUFEN: STUFEN, HUERDEN: HUERDEN, SPRUNG: SPRUNG, FLACH: FLACH, BAHNEN: BAHNEN, HINDERNIS: HINDERNIS, vonInnen: vonInnen, kruemmung: kruemmung, bogenFaktor: bogenFaktor, springen: springen, naechste: naechste, hoehe: hoehe, ALLEIN: ALLEIN, ZU_ZWEIT: ZU_ZWEIT, neu: neu, schritt: schritt, weiter: weiter, gas: gas, lenken: lenken,
     platz: platz, rangliste: rangliste, sterne: sterne, krone: krone, besser: besser, frei: frei, zufall: zufall, kopie: kopie, lage: lage };
   if (typeof module !== 'undefined' && module.exports) module.exports = Renn;
   else wurzel.Renn = Renn;

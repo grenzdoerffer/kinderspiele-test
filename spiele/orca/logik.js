@@ -2,6 +2,7 @@
 // Welt in Metern: x beliebig weit (kein Rand), y = Höhe (Wasserfläche 0, nach oben positiv).
 (function (wurzel) {
   'use strict';
+  const Aufgaben = typeof module !== 'undefined' && module.exports ? require('./aufgaben.js') : wurzel.Aufgaben;
 
   const PI = Math.PI, TAU = 2 * PI;
   const DT = 1 / 120;                 // feste Rechenschritte: gleiches Tempo bei 60 und 120 Bildern
@@ -43,6 +44,14 @@
     schwer: { name: 'Mittel', folge: 0, tol: 0.7, rolle: 0.8, auto: false, eile: 1, rett: 0, genau: 0, ring: 1.35 },
     meister: { name: 'Schwer', folge: 0, tol: 0.61, rolle: 0.68, auto: false, eile: 1, rett: 0, genau: 0, ring: 1.1 }
   };
+  // Die Tiere. schwung: Anteil am Höchsttempo, dreh: so viel schneller in der Luft, lenken: im Wasser,
+  // segeln: um diesen Anteil ist die Schwerkraft ganz oben kleiner, nase: Nasenspitze vor der Körpermitte.
+  const TIERE = {
+    orca: { name: 'Orca', kann: 'springt kräftig', schwung: 1, dreh: 1, lenken: 1, segeln: 0, nase: NASE },
+    delfin: { name: 'Delfin', kann: 'dreht schnell', schwung: 0.96, dreh: 1.25, lenken: 1.2, segeln: 0, nase: 1.6 },
+    rochen: { name: 'Leuchtrochen', kann: 'segelt oben', schwung: 0.93, dreh: 0.92, lenken: 1, segeln: 0.6, nase: 1.2 }
+  };
+  const SEGEL_V = 4.5;                // segeln: nur solange er so langsam steigt oder fällt
   const PERFEKT = 0.2;                // Nase so genau voran (Bogenmaß)
   const DREHEN = TAU / 0.8;           // gehaltener Salto
 
@@ -67,9 +76,13 @@
     };
   }
 
-  function neu(stufeId, saat) {
-    const id = STUFEN[stufeId] ? stufeId : 'leicht';
+  // wahl = { tier: Kennung, aufgaben: Stand aus Aufgaben.stand() }; ohne Angabe Orca und keine Aufgaben
+  function neu(stufeId, saat, wahl) {
+    const id = STUFEN[stufeId] ? stufeId : 'leicht', w = wahl || {}, tierId = TIERE[w.tier] ? w.tier : 'orca';
     return {
+      tierId: tierId, tier: TIERE[tierId],
+      stand: w.aufgaben || null, aufgabe: w.aufgaben ? Aufgaben.naechste(w.aufgaben) : null, aufgabenZahl: 0,
+      jetzt: leererSprung(),
       id: id, stufe: STUFEN[id], saat: saat || 0,
       t: 0, rest: DAUER, ende: false,
       ort: 'wasser',                  // wasser | luft | lauf
@@ -94,6 +107,20 @@
       sprunge: 0, sauber: 0, klatscher: 0, ringe: 0, hoheRinge: 0, saltiGesamt: 0, schraubenGesamt: 0, beidesGesamt: 0, laeufe: 0,
       genommen: {}, ereignisse: []
     };
+  }
+
+  // Was im laufenden Sprung schon gelungen ist (für die Aufgaben)
+  function leererSprung() { return { vor: 0, rueck: 0, schraube: 0, beides: 0, ring: 0, hoherRing: 0, hoehe: 0, perfekt: false }; }
+
+  // Ein Sprung ist sauber zu Ende: Ist die Aufgabe geschafft, kommt gleich die nächste.
+  function aufgabePruefen(st) {
+    const a = st.aufgabe;
+    if (!a || !Aufgaben.erfuellt(a, st.jetzt)) return;
+    Aufgaben.abhaken(st.stand, a);
+    st.punkte += a.punkte;
+    st.aufgabenZahl++;
+    st.aufgabe = Aufgaben.naechste(st.stand);
+    st.ereignisse.push({ art: 'aufgabe', punkte: a.punkte, alle: !a.meister && Aufgaben.anzahl(st.stand) === Aufgaben.LISTE.length });
   }
 
   const faktor = function (st) { return 1 + Math.min(st.serie, 4) * 0.5; };
@@ -121,7 +148,7 @@
     const gas = (e.hoch ? 1 : 0) - (e.runter ? 1 : 0);
     const tief = klemmen((GRUND + 4 - st.y) / 4, 0, 1);
     const nachRechts = Math.cos(st.kurs) >= 0;
-    let drehSoll = dir * Math.max(1.8, DREHEN_WASSER - st.tempo * 0.05) * lenken;
+    let drehSoll = dir * Math.max(1.8, DREHEN_WASSER - st.tempo * 0.05) * lenken * st.tier.lenken;
     // Nahe am Grund biegt er von selbst nach oben, an der Oberfläche (zu langsam zum Springen) flach.
     if (tief > 0 && Math.sin(st.kurs) < 0) drehSoll += (nachRechts ? 1 : -1) * 4.5 * tief;
     if (st.y >= -0.02 && Math.sin(st.kurs) > 0) drehSoll += (nachRechts ? -1 : 1) * 3;
@@ -130,7 +157,7 @@
     st.kurs = wickeln(st.kurs + st.dreh * dt);
 
     // Schwung baut sich nach und nach auf; ohne Taste gleitet er und wird langsam langsamer.
-    const vm = schwungMax(st.serie);
+    const vm = schwungMax(st.serie) * st.tier.schwung;
     const soll = gas > 0 ? vm : gas < 0 ? 0.8 : VRUHE;
     const rate = gas > 0 ? 5.5 * vm / 22 : gas < 0 ? 12 : 1.6;
     st.tempo += klemmen(soll - st.tempo, -rate * dt, rate * dt);
@@ -172,7 +199,7 @@
   // Kommt die Nase für einen Sprung aus dem Wasser?
   function auftauchen(st, k, dt) {
     const s = Math.sin(st.kurs);
-    if (!(s > 0.3 && st.tempo * s > 4.5 && st.y + NASE * s > 0)) { st.auf = 0; return; }
+    if (!(s > 0.3 && st.tempo * s > 4.5 && st.y + st.tier.nase * s > 0)) { st.auf = 0; return; }
     if (!st.auf) tastenMerken(st);
     st.auf += dt;
     wandeln(st, k, dt);
@@ -190,14 +217,26 @@
     st.naechste = null;
     if (!st.auf) tastenMerken(st);                    // sonst schon geschehen, als die Nase herauskam
     st.auf = 0;
-    st.arten = {}; st.nordlicht = false;
+    st.arten = {}; st.nordlicht = false; st.jetzt = leererSprung();
     st.luftZeit = 0; st.gipfel = 0;
     st.seite = st.seiteZiel = Math.cos(st.winkel) >= 0 ? 0 : PI;
     st.ereignisse.push({ art: 'absprung', tempo: st.tempo });
   }
 
   // ---------- Luft ----------
+  // Leuchtrochen: ganz oben trägt ihn die Luft, weich ein- und ausgeblendet.
+  function schwere(st, vy) {
+    if (!st.tier.segeln) return G;
+    const q = vy / SEGEL_V;
+    return G * (1 - st.tier.segeln * Math.max(0, 1 - q * q));
+  }
+
   function zeitBisWasser(st) {
+    if (st.tier.segeln && st.vy > -SEGEL_V) {
+      let y = Math.max(0, st.y), v = st.vy, t = 0;
+      while (t < 8 && (y > 0 || v > 0)) { v -= schwere(st, v) / 60; y += v / 60; t += 1 / 60; }
+      return t;
+    }
     const w = st.vy * st.vy + 2 * G * Math.max(0, st.y);
     return (st.vy + Math.sqrt(w)) / G;
   }
@@ -216,11 +255,12 @@
       st.saltoRichtung = t.vor;
       st.saltiGesamt++;
       n = st.salti; name = saltoName(n, t.vor);
+      st.jetzt[t.vor > 0 ? 'vor' : 'rueck']++;
     } else if (t.art === 'schraube') {
-      st.schrauben++; st.schraubenGesamt++;
+      st.schrauben++; st.schraubenGesamt++; st.jetzt.schraube++;
       n = st.schrauben; name = mitVor(VIELFACH(n), 'Schraube');
     } else {
-      st.beides++; st.beidesGesamt++;
+      st.beides++; st.beidesGesamt++; st.jetzt.beides++;
       n = st.beides; name = mitVor(VIELFACH(n), 'Schraubensalto');
     }
     const art = t.art + (t.art === 'schraube' ? (t.roll || 1) : t.vor);
@@ -262,7 +302,7 @@
     }
     const t = st.trick;
     if (!t) return;
-    const dauer = DREHZEIT[t.art], fehlt = (1 - t.p) * dauer;
+    const dauer = DREHZEIT[t.art] / st.tier.dreh, fehlt = (1 - t.p) * dauer;
     const eile = klemmen(fehlt / Math.max(0.05, zeitBisWasser(st) - 0.1), 1, st.stufe.eile);
     const d = Math.min(1 - t.p, dt * eile / dauer);
     const w = weichDrehen(t.p + d) - weichDrehen(t.p);
@@ -282,15 +322,15 @@
     if (st.stufe.auto) return;
     const an = ['beides', 'salto'].filter(function (a) { return halten[a]; })[0];
     if (an && st.y > 0) {
-      if (!st.dreht || st.dreht.art !== an) {
-        const r = richtungVon(st, e);
+      const r = richtungVon(st, e);
+      if (!st.dreht || st.dreht.art !== an || st.dreht.vor !== r.vor) {     // auch der Gegenpfeil im selben Sprung
         st.dreht = { art: an, vor: r.vor, sinn: r.sinn, zeit: st.dreht ? st.dreht.zeit : 0 };
       }
       st.dreht.zeit += dt;
       const an01 = klemmen((st.dreht.zeit - SANFT.bis) / (SANFT.voll - SANFT.bis), 0, 1);
-      st.omega = nah(st.omega, st.dreht.sinn * DREHEN * (SANFT.tempo + (1 - SANFT.tempo) * an01), 14, dt);
+      st.omega = nah(st.omega, st.dreht.sinn * DREHEN * st.tier.dreh * (SANFT.tempo + (1 - SANFT.tempo) * an01), 14, dt);
       // Eine weitere Schraube beginnt nur, wenn sie vor dem Wasser noch fertig wird.
-      if (an === 'beides' && st.rollRest <= 0 && (!st.dreht.rollen || zeitBisWasser(st) > DREHZEIT.beides)) {
+      if (an === 'beides' && st.rollRest <= 0 && (!st.dreht.rollen || zeitBisWasser(st) > DREHZEIT.beides / st.tier.dreh)) {
         st.dreht.rollen = (st.dreht.rollen || 0) + 1;
         st.rollRest = TAU; st.rollSinn = e.hr || 1;
       }
@@ -300,7 +340,7 @@
     }
 
     if (st.rollRest > 0) {                            // die Schraube in "Beides" dreht ihre Runde fertig
-      const d = Math.min(st.rollRest, TAU / DREHZEIT.beides * dt);
+      const d = Math.min(st.rollRest, TAU / DREHZEIT.beides * st.tier.dreh * dt);
       st.schraube += st.rollSinn * d; st.rollRest -= d;
     }
     const t = st.dreht;
@@ -340,10 +380,10 @@
   function inDerLuft(st, e, dt) {
     st.luftZeit += dt;
     const bahnVorher = Math.atan2(st.vy, st.vx);
-    st.vy -= G * dt;
+    st.vy -= schwere(st, st.vy) * dt;
     st.x += st.vx * dt;
     st.y += st.vy * dt;
-    st.gipfel = Math.max(st.gipfel, st.y);
+    st.gipfel = st.jetzt.hoehe = Math.max(st.gipfel, st.y);
     const bahn = Math.atan2(st.vy, st.vx);
     st.winkel += st.stufe.folge * wickeln(bahn - bahnVorher);
 
@@ -359,7 +399,8 @@
       if (!st.genommen[k] && (vorher - g.x) * (st.x - g.x) <= 0 && Math.abs(st.y - g.y) < g.r) {
         st.genommen[k] = st.t;
         st.ringe++;
-        if (g.hoch) st.hoheRinge++;
+        st.jetzt.ring++;
+        if (g.hoch) { st.hoheRinge++; st.jetzt.hoherRing++; }
         werten(st, g.hoch ? 'Hoher Ring' : 'Ring', g.hoch ? 300 : 120);
         st.ereignisse.push({ art: 'ring', x: g.x, y: g.y, hoch: g.hoch });
       }
@@ -404,6 +445,8 @@
         if (perfekt) st.perfekt++;
         werten(st, perfekt ? 'Perfekt!' : 'Sauber!', 10 + Math.round(st.gipfel) * 5 + (perfekt ? 100 : 0));
         st.serie++;
+        st.jetzt.perfekt = perfekt;
+        aufgabePruefen(st);
       } else {
         st.klatscher++;
         st.serie = 0;
@@ -411,7 +454,7 @@
         st.ereignisse.push({ art: 'klatscher' });
       }
     }
-    st.tempo = klemmen(wucht * (sauber ? 0.95 : 0.35), VRUHE, schwungMax(st.serie));
+    st.tempo = klemmen(wucht * (sauber ? 0.95 : 0.35), VRUHE, schwungMax(st.serie) * st.tier.schwung);
     st.ereignisse.push({ art: 'eintauchen', note: !sprung ? 'klein' : perfekt ? 'perfekt' : sauber ? 'sauber' : 'platsch', sauber: sauber, sprung: sprung, wucht: wucht });
   }
 
@@ -524,7 +567,7 @@
   }
 
   const Orca = {
-    DT: DT, DAUER: DAUER, GRUND: GRUND, VMAX: V_VOLL, schwungMax: schwungMax, G: G, DREHZEIT: DREHZEIT, ABSPRUNG_RUHE: ABSPRUNG_RUHE, WIEDER: WIEDER, PERFEKT: PERFEKT, STUFEN: STUFEN,
+    DT: DT, DAUER: DAUER, GRUND: GRUND, VMAX: V_VOLL, schwungMax: schwungMax, G: G, DREHZEIT: DREHZEIT, ABSPRUNG_RUHE: ABSPRUNG_RUHE, WIEDER: WIEDER, PERFEKT: PERFEKT, STUFEN: STUFEN, TIERE: TIERE,
     neu: neu, schritt: schritt, ring: ring, tasten: tasten, faktor: faktor, wickeln: wickeln
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Orca;

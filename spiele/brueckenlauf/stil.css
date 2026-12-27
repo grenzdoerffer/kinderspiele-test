@@ -1,0 +1,40 @@
+/* BRÜCKENLAUF */
+:root { --tinte: #1c2a20; --papier: #f7efdc; --gruen: #1d3a2a; --akzent: #d9622b; --zk-grund: #f7efdc; --zk-farbe: #1d3a2a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--gruen); color: var(--tinte); font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+#flaeche { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+#bild { position: absolute; left: 0; top: 0; width: 1752px; height: 1060px; max-width: none; transform-origin: 0 0; pointer-events: none; }
+#oben { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#leiste { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 136px; right: 16px; height: 52px; margin: 0; display: flex; align-items: center; color: var(--papier); font-size: 1.15rem; font-weight: 600; }
+.schirm { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 78px 20px 30px; background: rgba(16, 34, 24, 0.62); touch-action: pan-y; }
+#zurueck, #leiste { z-index: 5; } #leiste { pointer-events: none; }
+.schirm.durch { background: rgba(16, 34, 24, 0.3); }
+.karte { margin: auto; width: 100%; max-width: 620px; background: var(--papier); border-radius: 22px; padding: 30px 34px; text-align: center; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.karte.breit { max-width: 700px; }
+h1 { margin: 0 0 8px; font-size: 3.3rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+h2 { margin: 0 0 14px; font-size: 2rem; line-height: 1.1; font-weight: 800; }
+.satz { margin: 0 auto 22px; max-width: 30em; font-size: 1.2rem; line-height: 1.4; }
+.paar { display: flex; gap: 14px; }
+.paar > * { flex: 1; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+.gross { display: block; width: 100%; min-height: 84px; padding: 14px 18px; border-radius: 16px; background: #27604a; color: #fff; font-size: 1.35rem; font-weight: 700; box-shadow: 0 4px 0 #143a2b; }
+.gross b, .gross span { display: block; } .gross span { margin-top: 3px; font-size: 1.05rem; font-weight: 500; }
+.gross.hell { background: var(--akzent); box-shadow: 0 4px 0 #8f3a12; margin-bottom: 16px; min-height: 68px; }
+.klein { margin-top: 18px; min-height: 52px; padding: 0 30px; border-radius: 14px; background: #e4d7b8; font-size: 1.15rem; font-weight: 700; }
+button:active { filter: brightness(0.88); }
+ol { margin: 0; padding: 0 0 0 1.5em; text-align: left; font-size: 1.16rem; line-height: 1.4; } li { margin-bottom: 11px; } li::marker { font-weight: 800; color: var(--akzent); }
+#lage { display: flex; justify-content: center; margin: 6px 0 16px; }
+#lage i { width: 92px; height: 128px; border: 7px solid #20261f; border-radius: 13px; background: url(brett.webp) 0 0 / 164px 114px no-repeat; } #lage i + i { background-position: 100% 0; }
+#code, #eingabe { margin: 0 0 14px; font-size: 4.2rem; line-height: 1; font-weight: 800; letter-spacing: 0.16em; text-indent: 0.16em; font-variant-numeric: tabular-nums; }
+#ziffern { display: grid; grid-template-columns: repeat(3, 92px); gap: 10px; justify-content: center; } #ziffern button { height: 62px; border-radius: 14px; background: #e4d7b8; font-size: 1.6rem; font-weight: 700; }
+#koppel-meldung { min-height: 1.4em; margin: 16px 0 0; font-size: 1.12rem; font-weight: 600; }
+#tafel { position: relative; aspect-ratio: 1752 / 1060; height: auto; width: 100%; max-width: 560px; margin: 0 auto 18px; border-radius: 14px; background: url(brett.webp) center / 100% 100%; overflow: hidden; }
+#tafel button { position: absolute; width: 37%; height: 74px; border-radius: 14px; color: #fff; font-size: 1.15rem; font-weight: 600; line-height: 1.25; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); border: 3px solid #fff; }
+#tafel button b { display: block; font-size: 1.25rem; } #tafel button.frei { background: #ece4d0 !important; color: #54584c !important; border-color: #b9b19c; }
+.reihe { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: 1.15rem; font-weight: 700; } .reihe > span { width: 100px; text-align: left; }
+.wahl { flex: 1; display: flex; gap: 8px; } .wahl button { flex: 1; min-height: 54px; border-radius: 13px; background: #e4d7b8; font-size: 1.12rem; font-weight: 700; } .wahl button.an { background: #27604a; color: #fff; }
+#los { margin: 4px 0 0; }
+.version { position: fixed; right: 12px; bottom: 6px; color: rgba(247, 239, 220, 0.7); font-size: 0.8rem; pointer-events: none; }
+body.spielt .version { display: none; }
+@media (max-width: 560px), (max-height: 640px) { .karte { padding: 20px 18px; } h1 { font-size: 2.4rem; } .satz { font-size: 1.05rem; margin-bottom: 14px; } .paar { gap: 10px; } .gross { font-size: 1.15rem; padding: 10px; } .reihe { flex-wrap: wrap; gap: 6px; } .reihe > span { width: 100%; } .wahl { flex: 1 0 100%; } }

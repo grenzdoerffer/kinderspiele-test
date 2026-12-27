@@ -171,7 +171,7 @@
   document.querySelectorAll('[data-wagen]').forEach(b => b.addEventListener('click', () => { if (!welt) return; merk.wagen = b.dataset.wagen; sichern(); K.wecken(); K.spiel('tipp'); if (lage === 'zz') wagenZeigen(); else wahlbild(); }));
 
   // ---------- Ereignisse der Fahrt ----------
-  const STURZ = { loop: 'Mehr Tempo!', luecke: 'Mehr Tempo!', rand: 'Abgestürzt' };
+  const STURZ = { loop: 'Mehr Tempo!', luecke: 'Mehr Tempo!', rand: 'Abgestürzt', ziel: 'Daneben!' };
   const SPLITTER = { grusel: ['#e0671a', '#ffc02e', '#8a3408'], wueste: ['#7a5230', '#a8794a', '#e0b070'], dschungel: ['#7a5230', '#a8794a', '#5a9440'], eis: ['#c9f0fc', '#8fd6ea', '#ffffff'], stahlwerk: ['#b8401c', '#ff8a2a', '#c3cbd6'] };
   // Was aus dem Boden oder vom Himmel kommt: Wort und Farben je Welt
   const SCHLAG = { tiefsee: ['Geysir!', '#2ad0e8'], vulkan: ['Heiß!', '#ff5a14'], stahlwerk: ['Heiß!', '#ff8a2a'], kristall: ['Autsch!', '#ff5fb8'], gewitter: ['Blitz!', '#a8d0ff'], weltraum: ['Plasma!', '#4d9dff'] };
@@ -183,6 +183,8 @@
     else if (e.n === 'punkt') { welt.tor(e.wert); ruf('Kontrollpunkt'); }
     else if (e.n === 'hammer') { welt.stoss(6, 0.3); welt.splitter(z.P, 12, 13, ['#ffb347', '#fff2cf', '#ff6a1a']); }
     else if (e.n === 'absprung') ruf('Flieg!');
+    else if (e.n === 'treffer') { ruf('Volltreffer!'); welt.splitter([0, 1, 2].map(k => z.P[k] + z.f.t[k] * 8), 26, 16); }
+    else if (e.n === 'wippe') welt.stoss(3, 0.1);
     else if (e.n === 'abkuerzung') { bahn.punkte.forEach((q, i) => { if (q.s < z.s) welt.tor(i); }); ruf('Abkürzung! ' + Math.round(e.wert / 10) * 10 + ' m'); welt.splitter(z.P, 24, 15); }
     else if (e.n === 'zapp') { ruf('Laser!'); welt.stoss(2, 0.35); welt.splitter(z.P, 14, 12, ['#ff2a5e', '#ffffff']); }
     else if (e.n === 'schlag') { const q = SCHLAG[bahn.name] || ['Erwischt!', '#ffffff']; ruf(q[0]); welt.stoss(4, 0.35); welt.splitter(z.P, 16, 13, [q[1], '#ffffff']); }

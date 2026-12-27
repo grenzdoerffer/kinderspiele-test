@@ -11,7 +11,7 @@ Rennen.Hang = {
 
   NAH: 250,              // naeher an der Kamera wird abgeschnitten (Welteinheiten)
   ZURUECK: 6,            // so viele Teilstuecke hinter der Kamera werden noch betrachtet
-  STREIFEN: 24,          // breitester Texturstreifen in Bildpunkten (nahe Waende)
+  STREIFEN: 32,          // breitester Texturstreifen in Bildpunkten (nahe Waende)
   STUFE: 2,            // so viele Bildpunkte duerfen Steinreihen am Streifenrand hoechstens versetzt sein
 
   // Die Kamera folgt dem Auto quer nur bis kurz vor den Rand (sonst klebt sie an der Wand: grob und unscharf)
@@ -424,9 +424,10 @@ Rennen.Hang = {
       // Neigung der Ober- und Unterkante; laufen sie stark auseinander, wird jeder Streifen in Baender geteilt,
       // jedes mit eigener Neigung (sonst wuerden die Steinreihen am Streifenrand treppenfoermig)
       var mOben = (R.yo - L.yo) / breit, mUnten = (R.yu - L.yu) / breit, spanne = Math.abs(mUnten - mOben);
-      var baender = Math.max(1, Math.min(3, Math.ceil(spanne * G.STREIFEN / (2 * G.STUFE))));
-      var schrittMax = Math.min(G.STREIFEN, Math.max(3, 2 * G.STUFE * baender / Math.max(spanne, 1e-3)));
-      var streifen = Math.max(1, Math.min(Math.ceil((x1 - x0) / schrittMax), 120));
+      var fein = Math.max(1, B / 1180), STREIFEN = G.STREIFEN * fein, STUFE = G.STUFE * fein;      // auf feinen Bildschirmen gleich grosse Streifen, nicht doppelt so viele
+      var baender = Math.max(1, Math.min(3, Math.ceil(spanne * STREIFEN / (2 * STUFE))));
+      var schrittMax = Math.min(STREIFEN, Math.max(6 * fein, 2 * STUFE * baender / Math.max(spanne, 1e-3)));
+      var streifen = Math.max(1, Math.min(Math.ceil((x1 - x0) / schrittMax), 80));
       var schritt = (x1 - x0) / streifen, i, j;
       var zl = 1 / L.z, zr = 1 / R.z;
       for (i = 0; i < streifen; i++) {
@@ -576,7 +577,7 @@ Rennen.Hang = {
     } else if (ding.art === 'gegner') {
       var g = ding.auto, p = ort(ding.j, ding.f, g.x * T.strassenBreite);
       if (p[2] < Rennen.Hang.NAH + 100) return;
-      var s = bild(p), punkt = { schirm: { x: s.x, y: s.y, scale: s.s } };
+      var s = bild(p), punkt = { schirm: { x: s.x, y: s.y, gx: s.x, gy: s.y, scale: s.s } };
       var ohne = Object.create(g); ohne.x = 0; ohne.zeichenAnteil = 0;
       zeichner.zeichneGegner(ohne, { p1: punkt, p2: punkt, nebel: nebel, hinten: H * 2 }, tiefe);
     } else if (ding.art === 'stern') {

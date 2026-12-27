@@ -4,22 +4,25 @@
   'use strict';
   const R = window.Renn, D = window.RennDaten, Seite = window.RennBild, Sattel = window.RennSattel, B = window.RennBilder, Ton = window.Ton, Sport = window.Sport, Duell = window.RennDuell;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612272016';
+  const MENUE = '../../index.html?v=202612272034';
   const VOR = 'kinderspiele.pferdesport.galopp.', HVOR = 'kinderspiele.pferdesport.hindernis.';
 
   function lesen(k) { try { return localStorage.getItem(VOR + k); } catch (e) { return null; } }
   function hlesen(k) { try { return localStorage.getItem(HVOR + k); } catch (e) { return null; } }
   function merken(k, w, hindernis) { try { localStorage.setItem((hindernis ? HVOR : VOR) + k, w); } catch (e) { /* ignorieren */ } }
   const finde = function (liste, id) { return liste.filter(function (e) { return e.id === id; })[0] || liste[0]; };
+  const vonOben = function (id) { return id === 'seite' || !!finde(D.ORTE, id).bahn; };      // Ansicht schräg von oben
   const wahl = { pferd: finde(D.PFERDE, lesen('pferd')), trikot: finde(D.TRIKOTS, lesen('trikot')), ort: finde(D.ORTE, lesen('ort')), stufe: 'mittel', duoStufe: 'leicht', duoArt: lesen('zuzweit.art') === 'hindernis' ? 'hindernis' : 'galopp',
-    hOrt: finde(D.ORTE.filter(function (o) { return o.id !== 'seite'; }), hlesen('ort')), hStufe: R.HUERDEN[hlesen('stufe')] ? hlesen('stufe') : 'leicht' };
+    hOrt: finde(D.ORTE.filter(function (o) { return !vonOben(o.id); }), hlesen('ort')), hStufe: R.HUERDEN[hlesen('stufe')] ? hlesen('stufe') : 'leicht' };
   const hin = function () { return duo && duo.an() ? duo.hindernis() : Sport.hindernis(); }, ortId = function () { return hin() ? wahl.hOrt.id : wahl.ort.id; };
   const kennt = function (stufen, id) { return stufen.some(function (s) { return s[0] === id; }); };
   if (kennt(R.ALLEIN, lesen('stufe'))) wahl.stufe = lesen('stufe');
   if (kennt(R.ZU_ZWEIT, lesen('zuzweit.stufe'))) wahl.duoStufe = lesen('zuzweit.stufe');
   // rekord2: seit die Pferde frei laufen und die Bahn länger und breiter ist. Die alten Werte unter "rekord." bleiben liegen, zählen aber nicht mit.
+  const bahn = function () { return hin() ? undefined : wahl.ort.bahn; };           // echte Bahnen haben eigene Rekorde
+  const rekordName = function (stufe, hindernis) { return 'rekord2.' + (!hindernis && bahn() ? bahn() + '.' : '') + stufe; };
   function rekord(stufe, hindernis) {
-    try { const r = JSON.parse((hindernis ? hlesen : lesen)('rekord2.' + stufe)); return r && typeof r.platz === 'number' && typeof r.zeit === 'number' ? r : null; } catch (e) { return null; }
+    try { const r = JSON.parse((hindernis ? hlesen : lesen)(rekordName(stufe, hindernis))); return r && typeof r.platz === 'number' && typeof r.zeit === 'number' ? r : null; } catch (e) { return null; }
   }
   function zeitText(s) {
     const z = Math.round(s * 100);
@@ -75,7 +78,7 @@
     if (phase === 'lauf') st.strecke.stellen.forEach(function (b, i) {            // kurz vor jedem Bogen, beim ersten mit Erklärung
       if (gemeldet['bogen' + i] || ich.x < b[0] - 32 || ich.x > b[1]) return;
       gemeldet['bogen' + i] = true;
-      hinweis((st.richtung < 0 ? 'Linksbogen' : 'Rechtsbogen') + (i ? '!' : ': Innen ist der Weg kürzer!'), i ? 1300 : 2400);
+      hinweis(((b[2] || st.richtung) < 0 ? 'Linksbogen' : 'Rechtsbogen') + (i ? '!' : ': Innen ist der Weg kürzer!'), i ? 1300 : 2400);
     });
     st.pferde.forEach(function (p, i) { punkte[i].style.left = (Math.max(0, Math.min(1, p.x / st.strecke.laenge)) * 100).toFixed(2) + '%'; });
   }
@@ -129,7 +132,7 @@
 
   // Ansicht nach der Ortswahl; die Bilder der anderen Ansicht werden freigegeben. Im Sattel lenkt man mit links und rechts, von oben mit hoch und runter.
   function ansichtSetzen() {
-    Bild = ortId() === 'seite' ? Seite : Sattel;
+    Bild = vonOben(ortId()) ? Seite : Sattel;
     if (imSattel()) { B.freigeben(); Seite.freigeben(); } else Sattel.freigeben();
     $('spiel').classList.toggle('sattel', imSattel());
     $('spiel').classList.toggle('hindernis', hin());
@@ -139,7 +142,7 @@
   // neuesDuell: nur zu zweit
   function starten(neuesDuell) {
     duell = neuesDuell || null;
-    st = duell ? duell.schau() : hin() ? R.neu(wahl.hStufe, Math.floor(Math.random() * 1e9), 1, 0, true) : R.neu(wahl.stufe, Math.floor(Math.random() * 1e9));
+    st = duell ? duell.schau() : hin() ? R.neu(wahl.hStufe, Math.floor(Math.random() * 1e9), 1, 0, true) : R.neu(wahl.stufe, Math.floor(Math.random() * 1e9), 1, 0, false, bahn());
     $('renn-lade').hidden = true;
     gemeldet = {}; zaehlStand = -1; vorlauf = 0; angehalten = false;
     Sport.pauseText(''); Sport.pause.spielt(true);
@@ -185,7 +188,7 @@
     phase = 'ergebnis'; knoepfeZeigen(false); Sport.pause.spielt(false);
     const ich = st.pferde[st.ich], platz = R.platz(st), sterne = R.sterne(platz), krone = R.krone(st);
     const erg = { platz: platz, zeit: ich.zeit }, huerden = st.huerden.length > 0, alt = rekord(st.stufe, huerden), raus = !!ich.raus, neuer = !duell && !raus && R.besser(erg, alt);
-    if (neuer) merken('rekord2.' + st.stufe, JSON.stringify(erg), huerden);
+    if (neuer) merken(rekordName(st.stufe, huerden), JSON.stringify(erg), huerden);
     $('re-sterne').innerHTML = [0, 1, 2].map(function (i) { return i < sterne ? '<span>★</span>' : '<span class="leer">★</span>'; }).join('');
     $('re-sterne').setAttribute('aria-label', sterne + ' von 3 Sternen');
     $('re-krone').hidden = !krone;
@@ -504,7 +507,7 @@
       b.classList.toggle('gewaehlt', gew);
       b.setAttribute('aria-pressed', gew ? 'true' : 'false');
       const nr = art === 'pferd' ? D.PFERDE.indexOf(finde(D.PFERDE, b.dataset.id)) : art === 'trikot' ? D.TRIKOTS.indexOf(finde(D.TRIKOTS, b.dataset.id)) : -1;
-      b.hidden = art === 'ort' && hin() && b.dataset.id === 'seite';      // Hürden gibt es nur aus dem Sattel
+      b.hidden = art === 'ort' && (hin() ? vonOben(b.dataset.id) : !!finde(D.ORTE, b.dataset.id).bahn);      // Hürden gibt es nur aus dem Sattel
       b.disabled = !gew && duo.belegt(art, nr);                      // hat schon das andere Gerät
       if (art === 'pferd') B.vorschau(b.querySelector('canvas'), b.dataset.id, wahl.trikot).catch(function () {});
     });
@@ -536,13 +539,13 @@
     waehleStufe: function (id) { wahl.stufe = id; merken('stufe', id); },
     rekord: function () { const r = rekord(wahl.stufe); return r ? 'Rekord: Platz ' + r.platz + ' in ' + zeitText(r.zeit) : 'noch kein Rekord'; },
     tipp: function () { return R.ALLEIN.some(function (s) { return !!rekord(s[0]); }) ? '' : 'Halte „Schneller“, aber teile dir die Kraft ein. Halte einen Pfeil, um nach innen oder außen zu lenken. '; },
-    get tasten() { return (wahl.ort.id === 'seite' ? 'Pfeil rechts ist schneller, Pfeil hoch und runter lenken' : 'Pfeil hoch ist schneller, Pfeil links und rechts lenken') + ', Leertaste macht Pause.'; },
+    get tasten() { return (vonOben(wahl.ort.id) ? 'Pfeil rechts ist schneller, Pfeil hoch und runter lenken' : 'Pfeil hoch ist schneller, Pfeil links und rechts lenken') + ', Leertaste macht Pause.'; },
     los: los
   });
   Sport.menue('hindernis', {
     titel: 'Hindernisrennen',
     stufen: Object.keys(R.HUERDEN).map(function (k) { return { id: k, name: R.HUERDEN[k].name }; }),
-    orte: D.ORTE.filter(function (o) { return o.id !== 'seite'; }).map(function (o) { return { id: o.id, name: o.name, url: B.url(o.bild) }; }),
+    orte: D.ORTE.filter(function (o) { return !vonOben(o.id); }).map(function (o) { return { id: o.id, name: o.name, url: B.url(o.bild) }; }),
     ort: function () { return wahl.hOrt.id; }, stufe: function () { return wahl.hStufe; },
     waehleOrt: function (id) { wahl.hOrt = finde(D.ORTE, id); merken('ort', id, true); startZeigen(); },
     waehleStufe: function (id) { wahl.hStufe = id; merken('stufe', id, true); },

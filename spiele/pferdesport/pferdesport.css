@@ -71,7 +71,7 @@ h1 { margin: 0; font-size: min(3.2rem, 10vh); color: var(--gruen); font-family: 
 .sportkarte span { font-size: min(2.1rem, 6vh, 2.5vw); }
 /* Fantasiepferde: eigene Seite, Bild füllt die Karte */
 a.sportkarte { display: block; color: inherit; font-weight: 700; text-align: center; text-decoration: none; }
-.ortkarte span { font-size: min(1.6rem, 6.5vh, 2.6vw); }
+.ortkarte span { font-size: min(1.6rem, 6.5vh, 2.6vw, 13vw / var(--n)); }
 .sportkarte img, .sportkarte canvas { position: absolute; left: 3%; width: 94%; top: 6%; height: calc(94% - min(3.4rem, 13vh)); object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 6px rgba(40,30,10,0.45)); pointer-events: none; }
 .sportkarte.foto img { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 12%; filter: none; }
 .sportkarte:active, .ortkarte:active { transform: translateY(3px); }

@@ -21,6 +21,11 @@ button { border: none; font-family: inherit; font-weight: 700; cursor: pointer; 
 .tafel { background: rgba(255,255,255,0.8); border-radius: 1rem; padding: 0.3rem 1rem; font-weight: 700; min-width: 130px; text-align: center; margin-left: auto; }
 .tafel b { font-size: 1.7rem; }
 
+#aufgabe { display: block; width: fit-content; max-width: calc(100% - 340px); margin: 0.3rem auto 0; padding: 0.25rem 1rem 0.35rem; border-radius: 0.9rem; background: rgba(24,62,122,0.82); color: #fff; line-height: 1.2; }
+#aufgabe b { display: block; font-size: 1.2rem; }
+#aufgabe small { display: block; font-size: 0.95rem; font-weight: 600; opacity: 0.9; }
+#aufgabe.bereit { background: rgba(11,122,85,0.94); }
+
 /* Vier Pfeilknöpfe nur auf Touch-Geräten: Links und Rechts unten links, Hoch über Runter unten rechts */
 #pfeile { --p: clamp(72px, 14vh, 104px); position: absolute; inset: 0; pointer-events: none; }
 .pfeil { display: none; position: absolute; width: var(--p); height: var(--p); padding: 0; border-radius: 28%; pointer-events: auto; background: #2f8fd6; border: 3px solid #fff; opacity: 0.8; box-shadow: 0 4px 0 rgba(10,30,70,0.3); align-items: center; justify-content: center; }
@@ -42,13 +47,19 @@ body.touch .pfeil { display: flex; }
 body.touch .pc-hinweis { display: none; }
 #stufe-wahl, .knoepfe { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
 #stufe-wahl { flex-wrap: nowrap; width: 100%; }
-.stufe-knopf { flex: 1 1 0; min-width: 0; max-width: 250px; min-height: min(180px, 26vh); padding: 0.4rem 0.8rem; border-radius: 1.6rem; background: #fff; border: 6px solid #fff; font-size: 2.2rem; box-shadow: 0 6px 0 rgba(40,60,110,0.22); }
+.stufe-knopf { flex: 1 1 0; min-width: 0; max-width: 250px; min-height: min(150px, 22vh); padding: 0.4rem 0.8rem; border-radius: 1.6rem; background: #fff; border: 6px solid #fff; font-size: 2.2rem; box-shadow: 0 6px 0 rgba(40,60,110,0.22); }
 .stufe-knopf[data-id="leicht"] { background: #c3e6ff; }
 .stufe-knopf[data-id="mittel"] { background: #a5e3bf; }
 .stufe-knopf[data-id="schwer"] { background: #fbd98a; }
 .stufe-knopf[data-id="meister"] { background: #f9b3a0; }
 .stufe-knopf small { display: block; margin-top: 0.2rem; font-size: 1.1rem; font-weight: 600; }
 .stufe-knopf.gewaehlt { border-color: #2b5c9e; box-shadow: 0 0 0 4px rgba(43,92,158,0.3); }
+#tier-wahl { display: flex; gap: 0.8rem; justify-content: center; width: 100%; }
+.tier-knopf { flex: 1 1 0; min-width: 0; max-width: 215px; padding: 0.2rem 0.4rem 0.5rem; border-radius: 1.3rem; background: linear-gradient(#8fd6f3, #3f9bd0); border: 5px solid #fff; color: #0c2c56; box-shadow: 0 5px 0 rgba(40,60,110,0.22); }
+.tier-knopf canvas { display: block; width: 100%; max-width: 160px; margin: 0 auto; height: auto; }
+.tier-knopf span { display: block; font-size: 1.3rem; }
+.tier-knopf small { display: block; font-size: 1rem; font-weight: 600; }
+.tier-knopf.gewaehlt { border-color: #2b5c9e; box-shadow: 0 0 0 4px rgba(43,92,158,0.3); }
 .gross { min-width: 190px; min-height: 72px; padding: 0.5rem 1.6rem; border-radius: 1.2rem; font-size: 1.8rem; background: #EE6C4D; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
 .gross.leise { background: #fff; color: #3D5A80; }
 .gross:active, .stufe-knopf:active { transform: translateY(3px); }
@@ -66,6 +77,12 @@ body.touch .pc-hinweis { display: none; }
   #pfeile { --p: clamp(56px, 17vh, 72px); }
   .stufe-knopf { max-width: 180px; padding: 0.3rem 0.3rem; font-size: 1.5rem; }
   .stufe-knopf small { font-size: 0.9rem; }
+  #tier-wahl { gap: 0.5rem; }
+  .tier-knopf { max-width: 190px; min-height: 48px; padding: 0.1rem 0.4rem; border-width: 4px; display: grid; grid-template-columns: 62px 1fr; align-items: center; text-align: left; }
+  .tier-knopf canvas { grid-row: span 2; }
+  .tier-knopf span { font-size: 0.95rem; align-self: end; } .tier-knopf small { font-size: 0.8rem; align-self: start; }
+  #aufgabe { padding: 0.1rem 0.7rem 0.2rem; margin-top: 0.2rem; } #aufgabe b { font-size: 1rem; } #aufgabe small { font-size: 0.8rem; }
+  #zeit { font-size: 1.1rem; padding: 0.15rem 0.8rem; } #serie { font-size: 1rem; margin-top: 0.1rem; }
   .gross { min-width: 160px; min-height: 52px; font-size: 1.4rem; }
   .werte { font-size: 1.2rem; }
   .werte b { font-size: 2rem; }

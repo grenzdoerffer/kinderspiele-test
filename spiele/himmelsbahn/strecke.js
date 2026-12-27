@@ -7,9 +7,9 @@
 
   // Je Stufe: Breite der Bahn, Geländer, Tempo der Hämmer, Lenkhilfe (wie stark der Wagen Kurven von selbst folgt)
   const STUFEN = {
-    leicht: { breite: 13, rand: true, hammer: 0.75, folge: 0.75, stoss: 7 },
-    mittel: { breite: 11, rand: false, hammer: 1, folge: 0.6, stoss: 7 },
-    schwer: { breite: 8.5, rand: false, hammer: 1.25, folge: 0.45, stoss: 8 }
+    leicht: { breite: 13, rand: true, hammer: 0.75, folge: 0.75, stoss: 7, nach: 1.2 },
+    mittel: { breite: 11, rand: false, hammer: 1, folge: 0.6, stoss: 7, nach: 0.7 },
+    schwer: { breite: 8.5, rand: false, hammer: 1.25, folge: 0.45, stoss: 8, nach: 0.3 }
   };
 
   // Absprungstellen: Ende der Rampe und Seite (1 rechts), wie schräg die Rampe nach außen zeigt. Gesucht mit pruefung/abkuerzung.js
@@ -19,7 +19,7 @@
     name = name || 'wolken';
     const st = STUFEN[stufe];
     const p = [], t = [], u = [], r = [], breite = [], luecke = [], rand = [], loop = [], farbe = [];
-    const punkte = [], absprung = [], schub = [], hammer = [], sterne = [], ballons = [], tunnels = [], zonen = [], schnecken = [];
+    const punkte = [], absprung = [], schub = [], hammer = [], sterne = [], ballons = [], tunnels = [], zonen = [], schnecken = [], wippen = [], ziele = [];
     let x = 0, y = 0, z = 0, gier = 0, nick = 0, roll = 0, b = st.breite, f = 0;
     const hier = () => p.length / 3 * DS;
 
@@ -93,6 +93,23 @@
       stueck(18, { steig: 18 }); stern(5, 0, 2.6); stern(weit / 2, 0, 3.2);
       stueck(weit, { steig: -(tief || 19), luecke: 1 });
       stueck(44, { steig: 0, breite: 1.35 });
+    }
+    // Wippe: ein Brett auf einem Bock. Hinauf, über die Mitte, dann kippt es. Wer schnell ist, fliegt vom Ende ab.
+    function wippe(l) {
+      const wb = { leicht: 0.68, mittel: 0.66, schwer: 0.7 }[stufe];
+      gerade(24, wb); reihe(2, l / 2, 0, 0);
+      wippen.push({ s: hier(), l: l, b: st.breite * wb, neigung: 0.19 });
+      stueck(l, { steig: 0, luecke: 1, breite: wb }); gerade(36, 1.3);
+    }
+    // Zielsprung: In der Lücke steht eine Wand mit Loch. x Lage des Lochs (-1 bis 1), weite: so weit wandert die Wand hin und her
+    function zielsprung(x, weite, tempo) {
+      const weit = 28, br = 1.5, h = st.breite * br / 2, r = { leicht: 4.6, mittel: 4, schwer: 3.4 }[stufe];
+      gerade(12, br); turbo(0, x * h * 0.5 | 0); gerade(20, br);
+      stueck(18, { steig: 18, breite: br });
+      const q = { s: hier() + weit * 0.55, x: x * (h - 1.5), h: 1.2, r: r, weite: (weite || 0) * (h - 2), tempo: (tempo || 1) * st.hammer, phase: ziele.length * 1.3, halb: h + 5 + (weite || 0) * h };
+      if (!weite) { stern(4, q.x * 0.9 / st.breite, 2.4); stern(weit * 0.55, q.x / st.breite, 2.6); }
+      ziele.push(q);
+      stueck(weit, { steig: -19, luecke: 1, breite: br }); stueck(46, { steig: 0, breite: 1.5 });
     }
     function bruecke(teile, brett, loch) {     // kaputte Brücke: kurze Löcher, über die man mit Schwung hinwegkommt
       for (let i = 0; i < teile; i++) { stueck(brett, { steig: 0 }); stueck(loch, { steig: 0, luecke: 1 }); }
@@ -255,7 +272,7 @@
     };
     const zusatz = w.Plaene && w.Plaene.WERTE[name] || {};
     const auslauf = PLAN[name] ? PLAN[name]() : w.Plaene.bauen(name, { B: B, stufe: stufe, st: st, hier: hier, stueck: stueck, kurve: kurve, gerade: gerade, punkt: punkt, turbo: turbo, stern: stern, reihe: reihe,
-      sprung: sprung, bruecke: bruecke, schleife: schleife, schraube: schraube, looping: looping, dazu: dazu, tunnels: tunnels, zonen: zonen, schnecken: schnecken, hammer: hammer, punkte: punkte, fertig: n => { zusatz.boegen = n; } });
+      sprung: sprung, bruecke: bruecke, schleife: schleife, schraube: schraube, looping: looping, dazu: dazu, tunnels: tunnels, zonen: zonen, schnecken: schnecken, hammer: hammer, punkte: punkte, wippe: wippe, zielsprung: zielsprung, fertig: n => { zusatz.boegen = n; } });
     const ziel = hier();
     stueck(auslauf, { steig: 0, breite: 1.5, farbe: 2 });
     // Abkürzungen: Rampe am Kurvenrand, von der man auf die Straße darunter springt. Kristalle zeigen den Weg.
@@ -279,7 +296,7 @@
     return {
       stufe: stufe, name: name, regeln: st, tunnels: tunnels, DS: DS, n: n, laenge: n * DS, ziel: ziel, start: 8,
       p: p, t: t, u: u, r: r, breite: breite, luecke: luecke, rand: rand, loop: loop, farbe: farbe, kn: kn, kg: kg,
-      g: 22 * (zusatz.schwere || 1), haft: zusatz.haft || 1, zonen: zonen, schnecken: schnecken, punkte: punkte, absprung: absprung, schub: schub, hammer: hammer, sterne: sterne, ballons: ballons
+      g: 22 * (zusatz.schwere || 1), haft: zusatz.haft || 1, zonen: zonen, schnecken: schnecken, punkte: punkte, absprung: absprung, schub: schub, hammer: hammer, sterne: sterne, ballons: ballons, wippen: wippen, ziele: ziele
     };
   }
 

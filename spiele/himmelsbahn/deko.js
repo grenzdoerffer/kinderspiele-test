@@ -199,7 +199,7 @@
     for (let s = 20; s < b.laenge - 10; s += 46) { const i = s * 2; if (b.luecke[i] || b.loop[i] || b.u[3 * i + 1] < 0.9) continue; const p = S.ort(b, s, 0, -2.4); if (!nahAn(p[0], p[2], s, b.breite[i] + 4)) pfeiler.push(matrix(p[0], p[1], p[2], Math.atan2(-b.t[3 * i], -b.t[3 * i + 2]))); }
     const pf = new Bau(); pf.kasten(W.stahl, 6.6, 0.7, 1.4, [0, -0.3, 0]); [-1, 1].forEach(s => { pf.strebe(W.stahl, 0.32, [s * 2.8, -0.5, 0], [s * 1.1, -9, 0]); }); pf.kasten(W.stahl, 2.6, 1, 1.6, [0, -9, 0]).rohr(W.stahl, 0.9, 1.5, 90, [0, -54, 0], null, 8); pf.licht(W.kante2, 0.5, 0.12, 0.1, [-2.6, -0.3, 0.72]).licht(W.kante, 0.5, 0.12, 0.1, [2.6, -0.3, 0.72]);
     if (!W.schwebt) viele(pf.fertig(), pfeiler, METALL);
-    const hindernisNah = s => b.hammer.some(h => Math.abs(h.s - s) < 9) || b.tunnels.some(t => s > t.von - 8 && s < t.bis + 8);
+    const hindernisNah = s => b.hammer.some(h => Math.abs(h.s - s) < 9) || b.tunnels.some(t => s > t.von - 8 && s < t.bis + 8) || b.wippen.some(q => s > q.s - 12 && s < q.s + q.l + 12) || b.ziele.some(q => Math.abs(s - q.s) < 34);
     for (let s = 12, k = 0; s < b.laenge - 6; s += 32, k++) { const i = s * 2; if (b.luecke[i] || b.loop[i] || hindernisNah(s)) continue; const seite = k % 2 ? 1 : -1, h = b.breite[i] / 2 + 0.75; const m = matrixBahn(s, seite * h, 0); if (seite > 0) m.multiply(new T.Matrix4().makeRotationY(Math.PI)); masten.push(m); hof.push([...S.ort(b, s, seite * (h - 1.75), 6.5), name === 'grusel' ? '#ffb45a' : W.kante2]); }
     const mast = new Bau();
     if (name === 'grusel') { mast.rohr('#1c1e20', 0.08, 0.16, 7, [0, 3.3, 0]).strebe('#1c1e20', 0.07, [0, 6.7, 0], [1.75, 7.2, 0]).strebe('#1c1e20', 0.05, [0, 5.8, 0], [1.1, 7, 0]).form('#1c1e20', new T.ConeGeometry(0.4, 0.4, 6), [1.75, 7.05, 0]).kasten('#1c1e20', 0.5, 0.08, 0.5, [1.75, 6.15, 0]).leucht('#ffb45a', new T.CylinderGeometry(0.2, 0.15, 0.65, 6), [1.75, 6.5, 0]); }
@@ -254,7 +254,51 @@
       netz(bogen, RAUH); netz(L, leit); if (glanz.length) { anmelden(hoefe(glanz, 5)); viele(new Bau().rohr('#2a2118', 0.09, 0.05, 1, [0, -0.6, 0]).leucht('#ffc266', new T.ConeGeometry(0.17, 0.55, 6), [0, 0.1, 0]).fertig(), glanz.map(q => matrix(q[0], q[1], q[2]))); }
     });
 
-    hindernisse(); kristalle();
+    hindernisse(); kristalle(); wippen(); zielwaende();
+
+    // ---------- Wippen: Brett auf einem Bock, die Neigung kommt aus der Fahrt ----------
+    function wippen() {
+      const holz = name === 'dschungel';
+      b.wippen.forEach((q, i) => {
+        const g = new T.Group(), hoch = Math.tan(q.neigung) * q.l / 2, h = q.b / 2, st = new Bau(), br = new Bau(), n = Math.round(q.l / 1.15), t = q.l / n;
+        // Bock mit Achse und Stützen
+        [-1, 1].forEach(e => { [-1, 1].forEach(v => st.strebe(holz ? '#6b4526' : W.stahl, 0.42, [e * (h + 0.6), hoch - 0.7, 0], [e * (h + 1.3), -26, v * 4.5])); st.rohr(holz ? '#8a8b78' : '#8d96a3', 0.95, 0.95, 0.5, [e * (h + 0.75), hoch - 0.7, 0], [0, 0, Math.PI / 2], 14); });
+        st.rohr(holz ? '#5d4a2c' : '#4a515c', 0.5, 0.5, 2 * h + 1.6, [0, hoch - 0.7, 0], [0, 0, Math.PI / 2], 12);
+        for (let k = 0; k < n; k++) br.kasten(holz ? ['#a87a48', '#96693a', '#b58a56'][k % 3] : k % 2 ? '#4d5561' : '#5a6370', q.b, 0.22, t - 0.06, [0, -0.11, q.l / 2 - (k + 0.5) * t]);
+        [-0.6, 0.6].forEach(e => br.kasten(holz ? '#6b4526' : W.stahl, 0.5, 0.5, q.l - 0.4, [e * h, -0.45, 0]));
+        [-1, 1].forEach(e => {
+          br.licht(e > 0 ? W.kante : W.kante2, 0.2, 0.14, q.l, [e * (h - 0.05), 0.05, 0]);
+          if (b.regeln.rand) { for (let k = 0; k < 6; k++) br.kasten('#6b4526', 0.2, 1.1, 0.2, [e * (h + 0.1), 0.5, q.l / 2 - 0.4 - k * (q.l - 0.8) / 5]); br.kasten(holz ? '#8a6238' : '#9aa3ae', 0.16, 0.3, q.l, [e * (h + 0.1), 0.95, 0]); }
+        });
+        // Leuchtbalken am Ende, damit man sieht, ob das Brett oben steht
+        [-1, 1].forEach(e => br.licht(W.kristall, q.b - 0.6, 0.1, 0.35, [0, 0.03, e * (q.l / 2 - 0.4)]));
+        const d = gruppe(br.fertig(), holz ? RAUH : METALL); d.position.y = hoch; g.add(gruppe(st.fertig(), holz ? RAUH : METALL), d);
+        aufBahn(g, q.s + q.l / 2, 0, 0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: 30 });
+        lebendig.push((uhr, z) => { if (g.visible) d.rotation.x = z && z.wippen && z.wippen[i] ? z.wippen[i].a : q.neigung; });
+      });
+    }
+    // ---------- Zielwand mit Loch, im Dschungel ein steinernes Gesicht mit offenem Maul ----------
+    function zielwaende() {
+      const stoff = b.ziele.length && (wandStoff(name) || RAUH);
+      b.ziele.forEach(q => {
+        const g = new T.Group(), d = new T.Group(), H = 13, U = -8, form = new T.Shape(), loch = new T.Path(), hoch = q.r * 1.15;
+        form.moveTo(-q.halb, U); form.lineTo(q.halb, U); form.lineTo(q.halb, H - 3); form.lineTo(q.halb * 0.6, H - 3); form.lineTo(q.halb * 0.6, H); form.lineTo(-q.halb * 0.6, H); form.lineTo(-q.halb * 0.6, H - 3); form.lineTo(-q.halb, H - 3); form.closePath();
+        loch.absellipse(q.x, q.h, q.r, hoch, 0, Math.PI * 2, true); form.holes.push(loch);
+        const geo = new T.ExtrudeGeometry(form, { depth: 1.8, bevelEnabled: false, curveSegments: 20 }), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 14, uv.getY(i) / 9.3);
+        geo.translate(0, 0, -0.9); d.add(new T.Mesh(geo, stoff));
+        const st = new Bau(), o = q.h + hoch;
+        st.leucht(W.kristall, new T.TorusGeometry(1, 0.05, 8, 48), [q.x, q.h, 1.0], null, [q.r + 0.1, hoch + 0.1, 3]);
+        [-1, 1].forEach(e => {                        // Augen und Brauen
+          st.leucht('#ffc83a', new T.SphereGeometry(0.75, 14, 10), [q.x + e * 2.5, o + 2.1, 0.9], null, [1.15, 0.8, 0.5]).kasten('#3d3f35', 2.5, 0.55, 0.9, [q.x + e * 2.6, o + 3.1, 1.1], [0, 0, e * 0.22]);
+          for (let k = 0; k < 2; k++) st.form('#d8d6c0', new T.ConeGeometry(0.4, 1, 4), [q.x + e * (0.75 + k * 1.3), q.h + hoch * Math.sqrt(1 - ((0.75 + k * 1.3) / q.r) ** 2) - 0.3, 0.6], [Math.PI, 0.78, 0]);
+        });
+        st.kasten('#5b5d50', 1.5, 1.7, 1.1, [q.x, o + 1.2, 1.1]);
+        d.add(gruppe(st.fertig(), RAUH)); g.add(d);
+        const fuss = new Bau(); [-1, 1].forEach(e => fuss.kasten('#66685a', 3, 60, 2.4, [e * q.halb * 0.72, U - 30, 0])); if (q.weite) fuss.kasten('#5b5d50', 2 * (q.halb + q.weite), 1, 3, [0, U - 0.4, 0]); g.add(gruppe(fuss.fertig(), RAUH));
+        aufBahn(g, q.s, 0, 0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: 45 });
+        if (q.weite) lebendig.push(uhr => { if (g.visible) d.position.x = F.wandOrt(q, uhr); });
+      });
+    }
 
     // ---------- Hindernisse ----------
     function hindernisse() {

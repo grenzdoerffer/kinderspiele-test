@@ -55,6 +55,9 @@
       b.worte.push({ text: (art === 'perfekt' ? '★ ' : '') + e.name + ' +' + e.punkte + (art === 'perfekt' ? ' ★' : ''), art: art, t: 0, dy: 0 });
     } else if (e.art === 'klatscher') {
       b.worte.push({ text: 'Platsch!', art: 'platsch', t: 0, dy: 0 });
+    } else if (e.art === 'aufgabe') {
+      b.worte.forEach(function (w) { w.dy += 1; });
+      b.worte.push({ text: (e.alle ? 'Alle Aufgaben geschafft! +' : 'Aufgabe geschafft! +') + e.punkte, art: 'aufgabe', t: -0.8, dy: 0 });
     } else if (e.art === 'nordlicht') {
       for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; teil(b, 'stern', e.x, e.y, Math.cos(a) * 9, Math.sin(a) * 9, 1.2, i % 2 ? 0.25 : 0.45); }
     } else if (e.art === 'ring') {
@@ -104,6 +107,10 @@
     const schwung = klemmen(st.serie / 6, 0, 1);
     if (st.ort === 'wasser' && st.tempo > 8 && Math.random() < dt * st.tempo * (1.2 + 4.5 * schwung)) {
       teil(b, 'blase', st.x - Math.cos(st.kurs) * 2.4 + (Math.random() - 0.5) * (0.5 + schwung), Math.min(-0.2, st.y - Math.sin(st.kurs) * 2.4 + (Math.random() - 0.5) * (0.5 + schwung)), 0, 0.4, 1.1 + 1.5 * schwung, (0.04 + Math.random() * 0.09) * (1 + 0.9 * schwung));
+    }
+    // der Leuchtrochen zieht beim Segeln einen leuchtenden Schweif
+    if (st.ort === 'luft' && st.tier.segeln && Math.abs(st.vy) < 6 && Math.random() < dt * 70) {
+      teil(b, 'leucht', st.x - st.vx * 0.12 + (Math.random() - 0.5) * 2.4, st.y + (Math.random() - 0.5) * 0.8, -st.vx * 0.05, -0.8, 0.9, 0.05 + Math.random() * 0.08);
     }
     // mit Serie glitzert es auch hinter ihm in der Luft
     if (st.ort === 'luft' && schwung >= 0.3 && Math.random() < dt * 90 * schwung) {
@@ -335,7 +342,7 @@
         c.strokeStyle = 'rgba(255,255,255,' + (0.8 * rest) + ')'; c.lineWidth = 3;
         c.beginPath(); c.ellipse(x, y, (0.8 + p.t * 6) * v.m * (0.5 + p.r * 0.2), (0.12 + p.t * 0.5) * v.m, 0, 0, TAU); c.stroke();
       } else {
-        c.fillStyle = p.art === 'funke' ? 'rgba(255,215,70,' + rest + ')' : 'rgba(225,248,255,' + Math.min(1, rest * 1.6) + ')';
+        c.fillStyle = p.art === 'funke' ? 'rgba(255,215,70,' + rest + ')' : p.art === 'leucht' ? 'rgba(120,255,230,' + rest + ')' : 'rgba(225,248,255,' + Math.min(1, rest * 1.6) + ')';
         c.beginPath(); c.arc(x, y, p.r * v.m, 0, TAU); c.fill();
       }
     });
@@ -358,6 +365,7 @@
       winkel: zwischen(b.alt.winkel, st.winkel, k) + Math.sin(b.t * 34) * 0.3 * Math.min(1, st.schuettel || 0)
         + (st.ort === 'wasser' ? Math.sin(kp.phase - 0.8) * kp.schlag * 0.08 : 0),    // der ganze Körper wiegt mit dem Schlag
       rolle: zwischen(b.alt.rolle, st.rolle, k),
+      figur: st.tierId, segelt: st.ort === 'luft' && st.tier.segeln ? klemmen(1 - Math.abs(st.vy) / 7, 0, 1) : 0,
       biegung: kp.biegung, phase: kp.phase, schlag: kp.schlag, brust: kp.brust
     });
     ringe(c, v, st, b, true);
@@ -370,9 +378,9 @@
     c.font = '900 ' + gr + 'px ui-rounded, system-ui, sans-serif';
     c.textAlign = 'center'; c.lineJoin = 'round';
     const worte = b.worte.slice(-2);
-    const oben = gr + Math.min(104, H * 0.21);          // unter Zeit und Serie
+    const oben = gr * 1.1 + (b.oben || Math.min(104, H * 0.21));   // unter Zeit, Aufgabe und Serie
     const platz = v.py(y) - v.m * 2.4 > oben + gr * 1.5;
-    const FARBEN = { perfekt: ['#ffd21f', '#7a4300', 1.5], sauber: ['#c9ffe0', '#0d5c46', 1.2], platsch: ['#ffffff', '#c22f2f', 1.8] };
+    const FARBEN = { perfekt: ['#ffd21f', '#7a4300', 1.5], sauber: ['#c9ffe0', '#0d5c46', 1.2], platsch: ['#ffffff', '#c22f2f', 1.8], aufgabe: ['#ffffff', '#0b7a55', 1.35] };
     let ty = platz ? oben : H - 14;
     (platz ? worte : worte.slice().reverse()).forEach(function (w) {
       const f = FARBEN[w.art] || ['#ffe45c', 'rgba(20,40,90,0.85)', 1];

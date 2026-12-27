@@ -4,12 +4,12 @@
   'use strict';
   // schwere: Anziehung (1 wie sonst), haft: Grip der Fahrbahn, absprung: Rampen für Abkürzungen (gesucht mit pruefung/wege.js)
   const WERTE = {
-    wueste: { weg: '++l-r-l+--+-', absprung: [[1814, -1, 0.3]] }, dschungel: { weg: '+r++llll++r-++-', absprung: [[1810, 1, 0.3]] }, eis: { weg: '++--rr+-----+', absprung: [[1631, -1, 0.45]], haft: 0.62 }, tiefsee: { weg: '+-+-r+---+--+r+++-', absprung: [[1590, -1, 0.3]], schwere: 0.8 }, vulkan: { weg: '++l-r-l+--+-++l+', absprung: [[1976, 1, 0.15]] },
+    wueste: { weg: '++l-r-l+--+-', absprung: [[1814, -1, 0.3]] }, dschungel: { weg: '+r++llll++r-++' }, eis: { weg: '++--rr+-----+', absprung: [[1631, -1, 0.45]], haft: 0.62 }, tiefsee: { weg: '+-+-r+---+--+r+++-', absprung: [[1590, -1, 0.3]], schwere: 0.8 }, vulkan: { weg: '++l-r-l+--+-++l+', absprung: [[1976, 1, 0.15]] },
     stahlwerk: { weg: '+r++llll++r-+', absprung: [[1587, -1, 0.3]] }, kristall: { weg: '+r-rll--l++-++-lrr+-', absprung: [[1130, 1, 0.15], [2937, 1, 0.3]] }, gewitter: { weg: '+r-rll--l++-++-lrr', absprung: [[2144, 1, 0.3]] }, flipper: { weg: '+-+-r+---+--+r', absprung: [[2219, -1, 0.45]] }, weltraum: { weg: '+r-rll--l++-++-lrr+-', absprung: [[2247, 1, 0.15]], schwere: 0.6 }
   };
 
   function bauen(name, k) {
-    const { B, stueck, kurve, gerade, punkt, turbo, stern, reihe, sprung, bruecke, schleife, schraube, looping, dazu, zonen, schnecken, hier } = k;
+    const { B, stueck, kurve, gerade, punkt, turbo, stern, reihe, sprung, bruecke, schleife, schraube, looping, dazu, zonen, schnecken, wippe, zielsprung, hier } = k;
     const weg = WERTE[name].weg; let nr = 0;
     // + rechts, - links; r und l ebenso, nur steiler hinab
     let steil = false;
@@ -54,14 +54,15 @@
         punkt(); schleife(9.5, 1); bogen(90, 100); feld(104, 1.5, h => { rollen(h, 3, 16); quer(2, 20, 1.4, 60); }); treppe(3); bogen(95, 100);
         punkt(); gerade(20); turbo(0, 0); gerade(16); reihe(6, 14, 0, 0); bruecke(8, 9, 5); bogen(85, 80); wellen(3); punkt(); sprung(28, 20); return 60;
       },
-      // Tempel im Dschungel: rollende Steinkugeln, schwingende Stämme, Klapptore
+      // Tempel im Dschungel: Wippen und Sprünge durch steinerne Mäuler, dazu Steinkugeln, schwingende Stämme, Klapptore
       dschungel() {
-        start(65); feld(84, 1.35, () => pendel(4, 16)); bogen(85, 85); punkt(); gerade(18); turbo(0, 0); gerade(16); reihe(5, 14, 0, 0); bruecke(6, 9, 5); bogen(80, 80);
-        feld(104, 1.45, h => rollen(h, 5, 12)); wendel([60, 80, 75]); feld(92, 1.4, h => klappen(h, 5, 15)); bogen(90, 90); punkt(); sprung(26);
-        feld(96, 1.4, h => pressen(h, [[16, -0.5], [30, 0.5], [46, 0], [62, -0.5], [62, 0.5], [78, 0]])); bogen(85, 80);
-        roehre(150); punkt(); schleife(9, 1); bogen(90, 95); schnecke(-340); feld(96, 1.5, h => { rollen(h, 3, 14, 40); steine(h, 3, 24, 20); }); bogen(80, 75);
-        treppe(4); bogen(90, 90); feld(100, 1.4, h => { pendel(3, 18); klappen(h, 3, 14, 62); }); bogen(85, 80); punkt(); gerade(20); turbo(0, 0); gerade(16); reihe(8, 14, 0, 0); bruecke(9, 8, 5.5);
-        bogen(80, 70); kisten(12); gerade(84, 1.4); punkt(); sprung(27, 20); return 60;
+        start(65); feld(84, 1.35, () => pendel(4, 16)); bogen(85, 85); punkt(); wippe(28); bogen(85, 80); punkt(); zielsprung(0.2, 0.65, 0.75);
+        feld(104, 1.45, h => rollen(h, 5, 12)); bogen(90, 90); feld(92, 1.4, h => klappen(h, 5, 15)); bogen(80, 75);
+        punkt(); wippe(26); wippe(30); bogen(85, 85); punkt(); zielsprung(-0.2, 0.7, 1); punkt(); gerade(18); turbo(0, 0); gerade(16); reihe(5, 14, 0, 0); bruecke(6, 9, 5); bogen(85, 80);
+        feld(96, 1.4, h => pressen(h, [[16, -0.5], [30, 0.5], [46, 0], [62, -0.5], [62, 0.5], [78, 0]])); bogen(85, 80); punkt(); zielsprung(0.22, 0.7, 1.1); bogen(80, 75);
+        roehre(130); punkt(); gerade(14); turbo(0, 0); wippe(30); bogen(90, 95); feld(96, 1.5, h => { rollen(h, 3, 14, 40); steine(h, 3, 24, 20); }); bogen(85, 85);
+        punkt(); zielsprung(-0.25, 0.7, 1); zielsprung(0.25, 0.7, 1.1); bogen(90, 90); feld(100, 1.4, h => { pendel(3, 18); klappen(h, 3, 14, 62); }); bogen(80, 75);
+        punkt(); wippe(28); punkt(); zielsprung(0, 0.75, 1.15); return 60;
       },
       // Eisbahn: rutschig, Eiszapfen von oben, Eisblöcke, Schraube durchs Nordlicht
       eis() {
