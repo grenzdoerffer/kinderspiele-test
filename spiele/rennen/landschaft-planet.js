@@ -171,20 +171,20 @@ Rennen.Landschaften.planet = {
   // "mischen": Gegner und Verkehr nehmen reihum die fuenf farbigen Schiffe.
   fahrzeuge: {
     // Salto-Bilder: 12 Ansichten (6 x 2), Bild 0 = von hinten, Reihenfolge = Salto rueckwaerts (kunstbild.js)
-    salto: { grau: 'bilder/planet/salto-schiff-grau.webp', maske: 'bilder/planet/salto-schiff-maske.webp', zelle: [380, 436], breiteRuhe: 358, spalten: 6, bilder: 12 },
+    salto: { grau: 'bilder/planet/salto-schiff-grau.webp', maske: 'bilder/planet/salto-schiff-maske.webp', zelle: [440, 536], breiteRuhe: 400, spalten: 6, bilder: 12 },
     grau: 'bilder/planet/schiff-grau.webp',
     maske: 'bilder/planet/schiff-maske.webp',
     farbig: ['bilder/planet/schiff-rot.webp', 'bilder/planet/schiff-blau.webp', 'bilder/planet/schiff-gelb.webp', 'bilder/planet/schiff-orange.webp', 'bilder/planet/schiff-weiss.webp'],
     verkehr: ['bilder/planet/schiff-rot.webp', 'bilder/planet/schiff-blau.webp', 'bilder/planet/schiff-gelb.webp', 'bilder/planet/schiff-orange.webp', 'bilder/planet/schiff-weiss.webp'],
     mischen: true,
     // Lage der Lampen als Anteil von Fahrzeugbreite (von der Mitte) und -hoehe (von oben)
-    bremse: [[-0.16, 0.89, 9], [0.16, 0.89, 9]],
+    bremse: [[-0.178, 0.885, 9], [0.178, 0.885, 9]],
     blinker: { x: 0.40, y: 0.70 },
     stauchen: 0.9,
     schweben: 9,                              // Hoehe ueber der Fahrbahn (Zeicheneinheiten)
     leuchtfleck: 'rgba(90,230,255,0.60)',
     neigen: 0.11,                             // Schraeglage beim Lenken (Bogenmass)
-    flammen: { x: 16, y: -20 },
+    flammen: { x: 18, y: -19 },
     kachel: true                              // Schiff auch auf der Welten-Kachel
   },
 

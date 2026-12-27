@@ -523,10 +523,10 @@
   // Das Kart aus dem Sommerwald in der Farbe. Fehlt sein Bild, das gezeichnete Auto (immer dieselbe Form).
   function kartMalen(leinwand, farbe) {
     var c = leinwand.getContext('2d'), B = leinwand.width, H = leinwand.height;
-    var bild = Rennen.Fahrzeuge.mobil(Rennen.Landschaften.sommerwald, farbe, false, true) ||
-      Rennen.Objekte.autoBild(A.FARBEN[farbe], false, A.ERSATZ_FORM);
-    var k = Math.min(B / bild.width, H / bild.height), w = bild.width * k, h = bild.height * k;
+    var bild = Rennen.Fahrzeuge.mobil(Rennen.Landschaften.sommerwald, farbe, false, true);
     c.clearRect(0, 0, B, H);
+    if (!bild) return;                 // noch nicht geladen: leer statt einer einfachen Ersatzzeichnung
+    var k = Math.min(B / bild.width, H / bild.height), w = bild.width * k, h = bild.height * k;
     c.drawImage(bild, (B - w) / 2, (H - h) / 2, w, h);
   }
 
@@ -951,7 +951,7 @@
   // Jede Kachel zeigt ihr Bild, sobald es da ist
   weltListe.forEach(function (w) {
     var L = Rennen.Landschaften[w];
-    if (L && L.kachelbild) Rennen.Bilder.laden(Rennen.Bilder.kachelPfade(L), null, function () { Rennen.Vorschau.welt(weltBilder[w], L, Rennen.Garage.platz(platzNr).farbe); });
+    if (L && L.kachelbild) Rennen.Bilder.laden(Rennen.Bilder.kachelPfade(L), null, function () { Rennen.Vorschau.welt(weltBilder[w], L, Rennen.Garage.platz(platzNr).farbe); if (w === 'sommerwald') garageZeigen(); });
   });
   // Nur die Bilder fuer die Kacheln vorladen; danach neu malen. Die Welten laden ihre Bilder erst beim Start (weltLaden).
   Rennen.Bilder.laden(Rennen.Bilder.vorschauPfade(Rennen.Landschaften), null, function () {

@@ -176,14 +176,14 @@ Rennen.Landschaften.wueste = {
   // Eigene Fahrzeuge dieser Welt. Der graue Buggy bekommt die gewaehlte Farbe (Maske = lackierte Stellen).
   fahrzeuge: {
     // Salto-Bilder: 12 Ansichten (6 x 2), Bild 0 = von hinten, Reihenfolge = Salto rueckwaerts (kunstbild.js)
-    salto: { grau: 'bilder/wueste/salto-buggy-grau.webp', maske: 'bilder/wueste/salto-buggy-maske.webp', zelle: [388, 414], breiteRuhe: 359, spalten: 6, bilder: 12 },
+    salto: { grau: 'bilder/wueste/salto-buggy-grau.webp', maske: 'bilder/wueste/salto-buggy-maske.webp', zelle: [414, 530], breiteRuhe: 400, spalten: 6, bilder: 12 },
     kachel: true,     // auch auf der Kachel steht der Buggy
     grau: 'bilder/wueste/buggy-grau.webp',
     maske: 'bilder/wueste/buggy-maske.webp',
     farbig: ['bilder/wueste/buggy-rot.webp', 'bilder/wueste/buggy-blau.webp', 'bilder/wueste/buggy-gelb.webp'],     // Rot, Blau, Gelb (Gegner)
     verkehr: ['bilder/wueste/laster-sand.webp', 'bilder/wueste/laster-rost.webp'],
     // Lage der Lampen als Anteil von Fahrzeugbreite (von der Mitte) und -hoehe (von oben)
-    bremse: [[-0.30, 0.43, 7], [0.30, 0.43, 7]],
+    bremse: [[-0.31, 0.43, 7], [0.31, 0.43, 7]],
     flammen: { x: 14, y: -28 },
     blinker: { x: 0.41, y: 0.43 },
     stauchen: 0.9

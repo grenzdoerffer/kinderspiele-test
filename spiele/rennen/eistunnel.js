@@ -218,7 +218,7 @@ Rennen.Eistunnel = {
       if (k < 1 || k >= E.FERN) continue;
       var t = v.teil(k), p = t.p1.kamera;
       if (p.z <= T.NAH) continue;
-      var gemalt = Z.daten.tunnel.gemalt, bild = gemalt ? Rennen.Bilder.holen(E.pfad(Z.daten.tunnel, sz.art)) : E.imEis(Z, sz.art);
+      var gemalt = Z.daten.tunnel.gemalt && Z.daten.tunnel.gemalt.malerei, bild = gemalt ? Rennen.Bilder.holen(E.pfad(Z.daten.tunnel, sz.art)) : E.imEis(Z, sz.art);
       if (!bild) continue;
       var R = T.punkt(Z, p, p, 0, v.tiefe), h = o.h * R.w, w = h * bild.width / bild.height;
       var x = o.flug ? R.x + sz.seite * 0.3 * R.w - w / 2 : R.x + sz.seite * (Math.min(E.INNEN, Z.daten.tunnel.halb) * R.w + w / 2) - w / 2;
@@ -253,7 +253,7 @@ Rennen.Eistunnel = {
       for (j = q.length - 1; j >= 0; j--) ctx.lineTo(Q.x + q[j][0] * Q.w, Q.y - q[j][1] * Q.w);
       ctx.closePath(); ctx.clip();
       ctx.globalAlpha = o.alpha;
-      if (D.gemalt) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = o.alpha * 0.9; }      // wie auf den Fels gemalt
+      if (D.gemalt && D.gemalt.malerei) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = o.alpha * 0.9; }      // wie auf den Fels gemalt
       if (o.spiegel) { ctx.translate(2 * o.x + o.w, 0); ctx.scale(-1, 1); }
       ctx.drawImage(o.bild, o.x, o.y, o.w, o.h);
       ctx.restore();                                     // setzt auch Deckung und Spiegelung zurueck

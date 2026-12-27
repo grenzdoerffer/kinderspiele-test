@@ -77,10 +77,10 @@ Rennen.Tunnelwand = {
     return out;
   },
 
-  licht: function (tu, s) {
+  licht: function (tu, s, D) {
     var W = Rennen.Tunnelwand, n = tu.von + s, d = ((n % W.LAMPE) + W.LAMPE) % W.LAMPE;
     if (d > W.LAMPE / 2) d -= W.LAMPE;
-    var l = W.GRUND + 0.55 * Math.exp(-d * d / 50) + 0.35 * W.raum(tu, s);
+    var l = (D && D.gemalt.licht || W.GRUND) + 0.55 * Math.exp(-d * d / 50) + 0.35 * W.raum(tu, s);
     return Math.min(1, l + 0.6 * Math.max(0, 1 - s / 14) + 0.7 * Math.max(0, 1 - (tu.laenge - s) / 22));
   },
 
@@ -90,6 +90,7 @@ Rennen.Tunnelwand = {
     var ctx = Z.ctx, B = Z.breite, H = Z.hoehe;
     if (Math.max(p1[0], p2[0], q1[0], q2[0]) < 0 || Math.min(p1[0], p2[0], q1[0], q2[0]) > B ||
         Math.max(p1[1], p2[1], q1[1], q2[1]) < 0 || Math.min(p1[1], p2[1], q1[1], q2[1]) > H) return;
+    v0 = 0.004 + 0.992 * v0; v1 = 0.004 + 0.992 * v1;            // nie ueber den Bildrand hinaus (dort beginnt das Muster von vorn)
     var du = (u1 - u0) * m.w, dv = (v0 - v1) * m.h;               // im Bild steht der Boden unten
     var ax = (q1[0] - p1[0] + q2[0] - p2[0]) / 2 / du, ay = (q1[1] - p1[1] + q2[1] - p2[1]) / 2 / du;
     var bx = (p2[0] - p1[0] + q2[0] - q1[0]) / 2 / dv, by = (p2[1] - p1[1] + q2[1] - q1[1]) / 2 / dv;
@@ -118,16 +119,17 @@ Rennen.Tunnelwand = {
     ctx.beginPath();
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
     for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
-    ctx.closePath(); ctx.fillStyle = gross ? '#6b4a2e' : '#8a6038'; ctx.fill();       // Untergrund: keine feinen Fugen
+    ctx.closePath(); ctx.fillStyle = (G.grund || ['#8a6038', '#6b4a2e'])[gross ? 1 : 0]; ctx.fill();       // Untergrund: keine feinen Fugen
     if (m) for (i = 0; i < n - 1; i++) {
       var va = hoehen[i], vb = hoehen[i + 1];
       if (va >= 0.999) { va = 2 - va; vb = 2 - vb; }
+      var ver = i >= (n - 1) / 2 && !gross ? G.versatz || 0 : 0;               // rechts versetzt, damit die Haelften nicht gespiegelt wirken
       va = Math.min(va, 1); vb = Math.min(vb, 1);
       if (gross && P.w > 90) {                                   // gerade Baender im Raum: feiner geteilt, sonst entstehen Stufen
         for (var h = 0; h < 3; h++)
           W.flaeche(Z, m, W.mitte(pp[i], pp[i + 1], h / 3), W.mitte(pp[i], pp[i + 1], (h + 1) / 3), W.mitte(qq[i], qq[i + 1], h / 3), W.mitte(qq[i], qq[i + 1], (h + 1) / 3),
             u0, u1, va + (vb - va) * h / 3, va + (vb - va) * (h + 1) / 3);
-      } else W.flaeche(Z, m, pp[i], pp[i + 1], qq[i], qq[i + 1], u0, u1, va, vb);
+      } else W.flaeche(Z, m, pp[i], pp[i + 1], qq[i], qq[i + 1], u0 + ver, u1 + ver, va, vb);
     }
     if (boden) for (i = -1; i <= 1; i += 2) {                                         // Felsboden neben der Fahrbahn
       var rand = i < 0 ? 0 : n - 1;
@@ -147,7 +149,7 @@ Rennen.Tunnelwand = {
   // Schatten und Lichtkreise einer Scheibe. Wo sich die Helligkeit aendert, wird sie in feine Streifen geteilt (weicher Verlauf).
   // Zwischenstellen: auf dem Bildschirm ist alles linear in 1/z, also in der Breite w.
   schatten: function (Z, tu, s0, s1, P, Q, pp, qq, klar, dunkel) {
-    var W = Rennen.Tunnelwand, n = pp.length, h0 = W.licht(tu, s0), h1 = W.licht(tu, s1), hm = W.licht(tu, (s0 + s1) / 2);
+    var W = Rennen.Tunnelwand, n = pp.length, D = Z.daten.tunnel, h0 = W.licht(tu, s0, D), h1 = W.licht(tu, s1, D), hm = W.licht(tu, (s0 + s1) / 2, D);
     var teile = Math.max(1, Math.min(5, Math.ceil((Math.abs(h0 - hm) + Math.abs(h1 - hm)) / 0.04))), k, i, t, f, vorn, hinten, l;
     if (P.w < 40) teile = Math.min(teile, 2);
     function schnitt(t) {
@@ -158,7 +160,7 @@ Rennen.Tunnelwand = {
     vorn = schnitt(0);
     for (k = 0; k < teile; k++) {
       hinten = schnitt((k + 1) / teile);
-      t = s0 + (s1 - s0) * (k + 0.5) / teile; l = W.licht(tu, t);
+      t = s0 + (s1 - s0) * (k + 0.5) / teile; l = W.licht(tu, t, D);
       W.streifen(Z, vorn, hinten, l, klar, dunkel);
       W.lichtkreis(Z, tu, t, vorn, hinten, Math.min(1, klar * 1.3));
       vorn = hinten;
@@ -207,14 +209,14 @@ Rennen.Tunnelwand = {
   // Lampen und die Saeulen im grossen Raum
   schmuck: function (Z, v, k) {
     var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, T = Rennen.Tunnel, D = Z.daten.tunnel, G = D.gemalt, t = v.teil(k), tu = t.tunnel, s = t.index - tu.von;
-    var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % W.SAEULE_ALLE === 0;
+    var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % (G.saeuleAlle || W.SAEULE_ALLE) === 0;
     if (!lampe && !saeule) return;
     var kam = t.p1.kamera;
     if (kam.z <= T.NAH) return;
     var R = T.punkt(Z, kam, kam, 0, v.tiefe), ctx = Z.ctx, i, x, hell = Math.min(1, t.nebel * 1.6);
     if (R.w > Z.breite * 3) return;
     if (saeule) for (i = -1; i <= 1; i += 2) {
-      x = R.x + i * W.SAEULE_QUER * R.w;
+      x = R.x + i * (G.saeuleQuer || W.SAEULE_QUER) * R.w;
       E.stueck(Z, Rennen.Bilder.holen(G.saeule), x, R.y, W.SAEULE_HOCH * R.w, true, i > 0, hell);
     }
     if (!lampe) return;

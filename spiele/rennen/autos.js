@@ -12,7 +12,7 @@ Rennen.Autos = {
 
   // [oben, unten, Dach]
   FARBEN: [
-    { name: 'Rot',     oben: '#f0494f', unten: '#c42a31', dach: '#d3323a' },
+    { name: 'Rot',     oben: '#dc1c24', unten: '#a50f16', dach: '#b8141c' },
     { name: 'Blau',    oben: '#4a9bf0', unten: '#2563b8', dach: '#2f78d3' },
     { name: 'Gelb',    oben: '#ffd23c', unten: '#e0a60f', dach: '#f0bb1c' },
     { name: 'Grün',    oben: '#4fcf6d', unten: '#2a9645', dach: '#37b556' },

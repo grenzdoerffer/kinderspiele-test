@@ -78,13 +78,13 @@ Rennen.Landschaften.bergpass = {
   fahrzeuge: {
     kachel: true,
     breite: 100,
-    bremse: [[-0.32, 0.6, 7], [0.32, 0.6, 7]],
-    flammen: { x: 24, y: -14 },
+    bremse: [[-0.35, 0.6, 7], [0.35, 0.6, 7]],
+    flammen: { x: 26, y: -14 },
     grau: 'bilder/bergpass/rallye-grau.webp',
     maske: 'bilder/bergpass/rallye-maske.webp',
     farbig: ['bilder/bergpass/rallye-rot.webp', 'bilder/bergpass/rallye-blau.webp', 'bilder/bergpass/rallye-gelb.webp'],
     verkehr: [],
-    salto: { grau: 'bilder/bergpass/salto-rallye-grau.webp', maske: 'bilder/bergpass/salto-rallye-maske.webp', zelle: [396, 576], breiteRuhe: 359, spalten: 6, bilder: 12 }
+    salto: { grau: 'bilder/bergpass/salto-rallye-grau.webp', maske: 'bilder/bergpass/salto-rallye-maske.webp', zelle: [430, 698], breiteRuhe: 400, spalten: 6, bilder: 12 }
   },
 
   // Fahrzeuge und Hindernisse (bergverkehr.js), Namen = Dateinamen

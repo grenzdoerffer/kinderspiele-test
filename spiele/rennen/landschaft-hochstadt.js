@@ -152,7 +152,7 @@ Rennen.Landschaften.hochstadt = (function () {
     // Sportwagen: der graue bekommt die gewaehlte Farbe (Maske = lackierte Stellen). Gegner rot, blau, gelb; Verkehr Bus und Lieferwagen.
     fahrzeuge: {
       // Salto-Bilder: 12 Ansichten (6 x 2), Bild 0 = von hinten, Reihenfolge = Salto rueckwaerts (kunstbild.js)
-      salto: { grau: bild('salto-auto-grau'), maske: bild('salto-auto-maske'), zelle: [382, 488], breiteRuhe: 359, spalten: 6, bilder: 12 },
+      salto: { grau: bild('salto-auto-grau'), maske: bild('salto-auto-maske'), zelle: [418, 650], breiteRuhe: 400, spalten: 6, bilder: 12 },
       grau: bild('auto-grau'),
       maske: bild('auto-maske'),
       farbig: [bild('auto-rot'), bild('auto-blau'), bild('auto-gelb')],
@@ -161,7 +161,7 @@ Rennen.Landschaften.hochstadt = (function () {
       stauchen: 0.9,
       // Lage der Lampen als Anteil von Fahrzeugbreite (von der Mitte) und -hoehe (von oben)
       bremse: [[-0.30, 0.45, 7], [0.30, 0.45, 7]],
-      blinker: { x: 0.41, y: 0.52 },
+      blinker: [{ x: 0.38, y: 0.60 }, { x: 0.38, y: 0.53 }],
       neigen: 0.045,
       flammen: { x: 9, y: -10 },
       kachel: true

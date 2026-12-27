@@ -160,7 +160,7 @@ Rennen.Landschaften.sommerwald = {
   // Maske = lackierte Stellen), Traktoren als Verkehr. bremse/blinker: Lage als Anteil von Breite und Hoehe.
   fahrzeuge: {
     // Salto-Bilder: 12 Ansichten (6 x 2), Bild 0 = von hinten, Reihenfolge = Salto rueckwaerts (kunstbild.js)
-    salto: { grau: 'bilder/sommerwald/salto-kart-grau.webp', maske: 'bilder/sommerwald/salto-kart-maske.webp', zelle: [384, 442], breiteRuhe: 359, spalten: 6, bilder: 12 },
+    salto: { grau: 'bilder/sommerwald/salto-kart-grau.webp', maske: 'bilder/sommerwald/salto-kart-maske.webp', zelle: [428, 554], breiteRuhe: 400, spalten: 6, bilder: 12 },
     kachel: true,     // auch auf der Kachel steht das Gokart
     grau: 'bilder/sommerwald/kart-grau.webp',
     maske: 'bilder/sommerwald/kart-maske.webp',

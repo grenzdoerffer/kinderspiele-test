@@ -49,7 +49,7 @@
     { bild: 'fenneks', h: 1.6, fuss: 0.15, name: 'Wüstenfüchse', text: 'Mit ihren riesigen Ohren hören sie sogar Käfer im Sand.' },
     { bild: 'karawane', h: 1.8, fuss: 0.15, name: 'Kamele', text: 'Kamele können viele Tage ohne Wasser laufen.' }
   ], { klar: 0.45, freiDavor: 45,
-    gemalt: { wand: 'bilder/wueste/tunnel-fels.webp', kammer: 'bilder/wueste/tunnel-grabkammer.webp', saeule: 'bilder/wueste/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118 },
+    gemalt: { wand: 'bilder/wueste/tunnel-fels.webp', kammer: 'bilder/wueste/tunnel-grabkammer.webp', saeule: 'bilder/wueste/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118, malerei: true },
     einschnitt: { wand: 'bilder/wueste/felswand.webp', farbe: '#b8703a' },
     einfahrt: { bild: 'bilder/wueste/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 
@@ -77,7 +77,10 @@
     { bild: 'leuchtwald', h: 1.9, fuss: 0.1, name: 'Leuchtwald', text: 'Diese Pflanzen sind erfunden. Sie leuchten im Dunkeln.' },
     { bild: 'raumanzug', h: 1.9, fuss: 0.15, name: 'Im Raumanzug', text: 'Im Anzug ist Luft zum Atmen. Im Weltraum gibt es keine.' },
     { bild: 'ufo', h: 1.8, fuss: 0.15, name: 'Geparktes Raumschiff', text: 'Auch das ist erfunden. Wem gehört es wohl?' }
-  ]);
+  ], { klar: 0.45, freiDavor: 45, sternePruefen: true,
+    gemalt: { wand: 'bilder/planet/tunnel-fels.webp', kammer: 'bilder/planet/tunnel-raum.webp', saeule: 'bilder/planet/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#7a4240', '#5a2c30'] },
+    einschnitt: { wand: 'bilder/planet/felswand.webp', farbe: '#7a3f2c' },
+    einfahrt: { bild: 'bilder/planet/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 
   hoehle('versunkenestadt', 'versunkene-stadt', ['algen1'], ['bilder/versunkene-stadt/leuchtpflanze.webp', 'bilder/versunkene-stadt/tonkruege.webp'], {
     dunkel: '#071a24', fassade: '#3d5a60', ausfahrt: '#c8fff4', schein: '255,215,130', fleck: 'rgba(150,255,235,0.08)',
@@ -108,7 +111,10 @@
     { bild: 'perle', h: 1.8, fuss: 0.1, name: 'Muschel mit Perle', text: 'Eine Perle wächst ganz langsam in der Muschel.' },
     { bild: 'einsiedler', h: 1.6, fuss: 0.12, name: 'Einsiedlerkrebse', text: 'Wird das Schneckenhaus zu klein, sucht der Krebs sich ein größeres.' },
     { bild: 'feuerfisch', h: 1.8, fuss: 0.3, name: 'Feuerfisch', text: 'Schön, aber giftig: Seine Stacheln fasst man nicht an.' }
-  ]);
+  ], { klar: 0.45, freiDavor: 45, sternePruefen: true,
+    gemalt: { wand: 'bilder/korallenriff/tunnel-fels.webp', kammer: 'bilder/korallenriff/tunnel-raum.webp', saeule: 'bilder/korallenriff/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.6, saeuleAlle: 22, grund: ['#86928e', '#2f7fae'], licht: 0.48 },
+    einschnitt: { wand: 'bilder/korallenriff/felswand.webp', farbe: '#6f7a78', schatten: 'rgba(0,40,60,0.22)' },
+    einfahrt: { bild: 'bilder/korallenriff/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 
   // Bergpass: schmaler Strassentunnel, gezeichnet ueber hangtunnel.js; die Wand steht dort, wo auch die Mauer steht (1,07)
   hoehle('bergpass', 'bergpass', [], [], {

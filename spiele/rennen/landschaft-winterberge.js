@@ -171,7 +171,7 @@ Rennen.Landschaften.winterberge = {
   // Eigene Fahrzeuge dieser Welt. Das graue Schneemobil bekommt die gewaehlte Farbe (Maske = lackierte Stellen).
   fahrzeuge: {
     // Salto-Bilder: 12 Ansichten (6 x 2), Bild 0 = von hinten, Reihenfolge = Salto rueckwaerts (kunstbild.js)
-    salto: { grau: 'bilder/winterberge/salto-mobil-grau.webp', maske: 'bilder/winterberge/salto-mobil-maske.webp', zelle: [328, 462], breiteRuhe: 264, spalten: 6, bilder: 12 },
+    salto: { grau: 'bilder/winterberge/salto-mobil-grau.webp', maske: 'bilder/winterberge/salto-mobil-maske.webp', zelle: [574, 772], breiteRuhe: 400, spalten: 6, bilder: 12 },
     kachel: true,     // auch auf der Kachel steht das Schneemobil
     breite: 83,       // das Bild mit Fahrer ist hoeher: etwas schmaler gezeichnet, damit es nicht hoeher wird als frueher
     bremse: [[0, 0.80, 11]],

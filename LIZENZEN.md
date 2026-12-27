@@ -125,6 +125,7 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 
 - Rallyewagen (rallye-*.webp), Felswand (felswand-fein.webp), Steinmauer (steinmauer-fein.webp), Bergpanorama (panorama-weit.webp), Talblick (tal.webp) und Kachelbild: selbst erzeugt mit Z-Image-Turbo (lokale KI, Apache 2.0), Dezember 2026; freigestellt und bearbeitet. Eigene Entwuerfe ohne Vorbild; keine echten Automarken.
 - Autorennen, Wüstentunnel (`tunnel-fels.webp`, `tunnel-grabkammer.webp`, `tunnel-saeule.webp`): selbst erzeugt mit lokaler KI, danach nachbearbeitet.
+- Autorennen, Tunnel in Roter Planet und Korallenriff (`tunnel-fels`, `tunnel-raum`, `tunnel-saeule`, `tunnel-felsportal`, `felswand`): selbst erzeugt mit lokaler KI, danach nachbearbeitet.
 - Autorennen, Vorschaubilder der Welten (`spiele/rennen/bilder/*/kachel.webp`): Bilder aus dem eigenen Spiel.
 - Verkehr und Hindernisse (heuwagen, bergbus, lkw-vorn, gelb-vorn, camper-vorn, steinschlag, felsbrocken, absperrung .webp) und Salto-Bilder (salto-rallye-*.webp): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0, lokale KI), Dezember 2026; freigestellt. Eigene Entwuerfe ohne Vorbild.
 

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var ANHANG = '?v=202612271720';
+  var ANHANG = '?v=202612271738';
   var SPEICHER = 'kinderspiele.modenschau.looks';
   var HOECHSTENS = 30;
   var REITER = [['frisur', 'Frisur'], ['kopfschmuck', 'Kopf'], ['oberteil', 'Oberteil'], ['unterteil', 'Unterteil'], ['kleid', 'Kleid'],
