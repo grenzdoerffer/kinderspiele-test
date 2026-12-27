@@ -3,7 +3,7 @@
   'use strict';
   const O = window.Orca, Bild = window.Bild, Ton = window.Ton;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../geschicklichkeit/index.html?v=202612271656';
+  const MENUE = '../../geschicklichkeit/index.html?v=202612271720';
   const STUFE_KEY = 'kinderspiele.orca.stufe';
   const REKORD_KEY = 'kinderspiele.orca.rekord5.';   // neue Schlüssel, seit Schwung, Abwechslung und Punkte neu abgestimmt sind
 
@@ -11,7 +11,9 @@
   let W = 0, H = 0, dpr = 1;
   let st = null, bild = null, phase = 'start';         // start | spiel | ende
   let stufeId = lesen(STUFE_KEY);
-  const WAHL = ['leicht', 'mittel', 'schwer', 'meister'];   // im Spiel: Sehr leicht, Leicht, Mittel, Schwer
+  // Zwei Stufen, im Spiel Leicht und Schwer. Die früheren (leicht = Sehr leicht, schwer = Mittel) sind nur nicht mehr wählbar;
+  // ihre Rekorde bleiben gespeichert, und wer eine davon gemerkt hat, landet auf Leicht.
+  const WAHL = ['mittel', 'meister'];
   if (WAHL.indexOf(stufeId) < 0) stufeId = 'mittel';
   const tasten = O.tasten();
   let letzte = 0, speicher = 0, endeIn = 0, hochkant = false;
@@ -109,16 +111,13 @@
         speicher += dt;
         while (speicher >= O.DT) {
           speicher -= O.DT;
-          if (phase === 'spiel') {
-            Bild.merken(bild, st);
-            O.schritt(st, tasten.lesen());
-            ereignisse();
-            if (st.ende) endeIn = 1.0;
-            if (st.ende) phase = 'aus';
-          }
+          Bild.merken(bild, st);
+          O.schritt(st, tasten.lesen());               // nach dem Ende schwimmt er von selbst ruhig weiter
+          ereignisse();
+          if (st.ende && phase === 'spiel') { endeIn = 1.0; phase = 'aus'; }
           Bild.weiter(bild, st, O.DT);
         }
-        Bild.zeichnen(c, W, H, st, bild, phase === 'spiel' ? speicher / O.DT : 1);
+        Bild.zeichnen(c, W, H, st, bild, speicher / O.DT);
         steuerZeigen();
         if (phase === 'spiel') anzeigen();
         if (phase === 'aus') { endeIn -= dt; if (endeIn <= 0) fertig(); }

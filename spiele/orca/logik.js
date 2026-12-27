@@ -18,7 +18,11 @@
   const ARTEN = ['salto', 'schraube', 'beides'];
   const ENTPRELL = 0.025;              // so lange müssen Pfeile gleich liegen, bevor ein Kunststück beginnt (Links+Hoch nie ganz gleichzeitig)
   // Gegen versehentliche Kunststücke:
-  const ABSPRUNG_RUHE = 0.15;         // so lange nach dem Absprung zählt noch nichts (letzte Lenktipps aus dem Wasser)
+  const NASE = 1.85;                  // Nasenspitze vor der Körpermitte (Meter)
+  // Sobald die Nase aus dem Wasser kommt, gelten die Pfeile den Kunststücken: Was jetzt gedrückt wird, beginnt
+  // gleich mit dem Absprung. Links/Rechts, die da schon vom Lenken liegen, zählen, wenn sie so lange weiter gehalten werden.
+  const UEBERNAHME = 0.13;
+  const ABSPRUNG_RUHE = 0.15;         // bis so lange nach dem Absprung braucht jedes Kunststück einen deutlichen Druck (letzte Lenktipps)
   const WIEDER = 0.045;               // beim Absprung gedrückte Pfeile müssen so lange los sein (Finger kurz weggerutscht)
   // So lange muss gedrückt werden. Dreht ein Tipp gleich eine ganze Runde, braucht es einen deutlichen Druck;
   // beim freien Salto reicht ein kurzer, weil er sanft anfängt (Tippen = wenig neigen, Halten = Salto).
@@ -37,7 +41,7 @@
     leicht: { name: 'Sehr leicht', folge: 0.8, tol: 1.0, rolle: 1.4, auto: true, eile: 1.25, rett: 1.5, genau: 0.6, ring: 2.3 },
     mittel: { name: 'Leicht', folge: 0.35, tol: 1.25, rolle: 1.1, auto: false, eile: 1.1, rett: 0, genau: 0, ring: 1.8 },
     schwer: { name: 'Mittel', folge: 0, tol: 0.7, rolle: 0.8, auto: false, eile: 1, rett: 0, genau: 0, ring: 1.35 },
-    meister: { name: 'Schwer', folge: 0, tol: 0.5, rolle: 0.55, auto: false, eile: 1, rett: 0, genau: 0, ring: 1.1 }
+    meister: { name: 'Schwer', folge: 0, tol: 0.61, rolle: 0.68, auto: false, eile: 1, rett: 0, genau: 0, ring: 1.1 }
   };
   const PERFEKT = 0.2;                // Nase so genau voran (Bogenmaß)
   const DREHEN = TAU / 0.8;           // gehaltener Salto
@@ -82,7 +86,7 @@
       schraube: 0, schrauben: 0, beides: 0,
       trick: null, naechste: null,
       mued: {}, arten: {}, nordlicht: false,
-      sperre: {}, los: {}, art: null, kand: null, kandZeit: 0, k: {}, rollSinn: 1,
+      sperre: {}, los: {}, halt: {}, auf: 0, frueh: false, art: null, kand: null, kandZeit: 0, k: {}, rollSinn: 1,
       omega: 0, dreht: null, summe: {}, rollRest: 0, schuettel: 0, perfekt: 0,
       luftZeit: 0, gipfel: 0,
       lauf: 0, laufBereit: 0, flach: 0,
@@ -121,6 +125,7 @@
     // Nahe am Grund biegt er von selbst nach oben, an der Oberfläche (zu langsam zum Springen) flach.
     if (tief > 0 && Math.sin(st.kurs) < 0) drehSoll += (nachRechts ? 1 : -1) * 4.5 * tief;
     if (st.y >= -0.02 && Math.sin(st.kurs) > 0) drehSoll += (nachRechts ? -1 : 1) * 3;
+    drehSoll *= klemmen(1 - st.auf / 0.08, 0, 1);     // die Nase ist draußen: das Lenken klingt weich aus
     st.dreh = nah(st.dreh, drehSoll, 10, dt);
     st.kurs = wickeln(st.kurs + st.dreh * dt);
 
@@ -156,6 +161,23 @@
     if (c > 0.3) st.seiteZiel = 0; else if (c < -0.3) st.seiteZiel = PI;
   }
 
+  // Hoch und Runter, die jetzt schon gedrückt sind (Schwung holen, bremsen), zählen erst nach neuem Drücken,
+  // Links und Rechts auch, wenn sie weiter gehalten werden.
+  function tastenMerken(st) {
+    st.sperre = { links: !!st.k.links, rechts: !!st.k.rechts, hoch: !!st.k.hoch, runter: !!st.k.runter };
+    st.los = {}; st.halt = {};
+    st.art = null; st.kand = null; st.kandZeit = 0;
+  }
+
+  // Kommt die Nase für einen Sprung aus dem Wasser?
+  function auftauchen(st, k, dt) {
+    const s = Math.sin(st.kurs);
+    if (!(s > 0.3 && st.tempo * s > 4.5 && st.y + NASE * s > 0)) { st.auf = 0; return; }
+    if (!st.auf) tastenMerken(st);
+    st.auf += dt;
+    wandeln(st, k, dt);
+  }
+
   function abheben(st) {
     st.ort = 'luft';
     const r = st.vx >= 0 ? 1 : -1;
@@ -166,10 +188,8 @@
     st.schraube = 0; st.schrauben = 0; st.beides = 0;
     st.trick = null;
     st.naechste = null;
-    // Was beim Absprung schon gedrückt ist, zählt erst nach dem Loslassen und neuem Drücken.
-    st.sperre = { links: !!st.k.links, rechts: !!st.k.rechts, hoch: !!st.k.hoch, runter: !!st.k.runter };
-    st.los = {};
-    st.art = null; st.kand = null; st.kandZeit = 0;
+    if (!st.auf) tastenMerken(st);                    // sonst schon geschehen, als die Nase herauskam
+    st.auf = 0;
     st.arten = {}; st.nordlicht = false;
     st.luftZeit = 0; st.gipfel = 0;
     st.seite = st.seiteZiel = Math.cos(st.winkel) >= 0 ? 0 : PI;
@@ -416,39 +436,55 @@
   }
 
   // Pfeile in der Luft: Links/Rechts = Salto, Hoch/Runter = Schraube, beides zusammen = Schraubensalto.
-  // Pfeile, die schon beim Absprung gedrückt waren, zählen erst nach neuem Drücken,
-  // gleich nach dem Absprung zählt noch nichts. Kurz entprellt,
+  // Läuft schon, wenn die Nase herauskommt; ausgelöst wird erst in der Luft. Kurz entprellt,
   // damit Links+Hoch, nicht ganz gleichzeitig gedrückt, nicht erst als Salto oder Schraube zählt.
   function wandeln(st, k, dt) {
     const t = { links: !!k.links, rechts: !!k.rechts, hoch: !!k.hoch, runter: !!k.runter };
     for (const n in t) {
       if (!st.sperre[n]) continue;
       st.los[n] = t[n] ? 0 : (st.los[n] || 0) + dt;
-      if (st.los[n] >= WIEDER) st.sperre[n] = false;
+      if (t[n] && (n === 'links' || n === 'rechts')) st.halt[n] = (st.halt[n] || 0) + dt;
+      if (st.los[n] >= WIEDER || st.halt[n] >= UEBERNAHME) st.sperre[n] = false;
       t[n] = false;
     }
     const lr = (t.rechts ? 1 : 0) - (t.links ? 1 : 0), hr = (t.hoch ? 1 : 0) - (t.runter ? 1 : 0);
     const art = lr && hr ? 'beides' : lr ? 'salto' : hr ? 'schraube' : null;
-    if (art !== st.kand) { st.kand = art; st.kandZeit = 0; } else if (st.luftZeit > ABSPRUNG_RUHE) st.kandZeit += dt;
-    const noetig = !st.kand ? ENTPRELL : st.kand === 'salto' && !st.stufe.auto ? DRUCK.frei : DRUCK[st.kand];
+    if (art !== st.kand) { st.kand = art; st.kandZeit = 0; st.frueh = st.ort !== 'luft' || st.luftZeit < ABSPRUNG_RUHE; } else st.kandZeit += dt;
+    const noetig = !st.kand ? ENTPRELL : st.frueh ? DRUCK.salto : st.kand === 'salto' && !st.stufe.auto ? DRUCK.frei : DRUCK[st.kand];
     const tipp = [];
-    if (st.kandZeit >= noetig && st.kand !== st.art) { st.art = st.kand; if (st.art) tipp.push(st.art); }
+    if (st.ort === 'luft' && st.kandZeit >= noetig && st.kand !== st.art) { st.art = st.kand; if (st.art) tipp.push(st.art); }
     const halten = {};
     if (st.art) halten[st.art] = true;
     return { lx: lr, hr: hr, tipp: tipp, halten: halten };
   }
 
+  // Nach dem Ende der Runde: Er taucht ruhig zu Ende ein, pendelt sich ein und schwimmt gemächlich weiter.
+  // Keine Tasten, keine Punkte, keine Ereignisse.
+  function ausklingen(st, dt) {
+    const rechts = Math.cos(st.kurs) >= 0, neigung = klemmen((-4 - st.y) * 0.25, -0.5, 0.5);
+    const ab = wickeln((rechts ? neigung : PI - neigung) - st.kurs);
+    st.dreh = nah(st.dreh, klemmen(ab * 2, -1.5, 1.5), 5, dt);
+    st.kurs = wickeln(st.kurs + st.dreh * dt);
+    st.tempo = nah(st.tempo, VRUHE, 1.2, dt);
+    st.vx = Math.cos(st.kurs) * st.tempo; st.vy = Math.sin(st.kurs) * st.tempo;
+    st.x += st.vx * dt;
+    st.y = klemmen(st.y + st.vy * dt, GRUND, 0);
+    st.seiteZiel = rechts ? 0 : PI;
+  }
+
   // Ein Rechenschritt. k = { links, rechts, hoch, runter }: welche Pfeile gerade gedrückt sind.
   function schritt(st, k) {
-    if (st.ende) return;
     const dt = DT;
-    st.t += dt;
-    st.rest = Math.max(0, st.rest - dt);
-    if (st.ort === 'wasser' && st.rest <= 0) { st.ende = true; return; }
+    if (!st.ende) {
+      st.t += dt;
+      st.rest = Math.max(0, st.rest - dt);
+      if (st.ort === 'wasser' && st.rest <= 0) st.ende = true;
+    }
 
-    k = k || {};
+    k = st.ende ? {} : k || {};
     st.k = k;
-    if (st.ort === 'wasser') imWasser(st, k, dt);
+    if (st.ende) ausklingen(st, dt);
+    else if (st.ort === 'wasser') { auftauchen(st, k, dt); imWasser(st, k, dt); }
     else if (st.ort === 'luft') inDerLuft(st, wandeln(st, k, dt), dt);
     else aufDemSchwanz(st, k, dt);
 

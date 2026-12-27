@@ -948,6 +948,11 @@
   garageZeigen();
   weltenMalen();
   neuesRennen();
+  // Jede Kachel zeigt ihr Bild, sobald es da ist
+  weltListe.forEach(function (w) {
+    var L = Rennen.Landschaften[w];
+    if (L && L.kachelbild) Rennen.Bilder.laden(Rennen.Bilder.kachelPfade(L), null, function () { Rennen.Vorschau.welt(weltBilder[w], L, Rennen.Garage.platz(platzNr).farbe); });
+  });
   // Nur die Bilder fuer die Kacheln vorladen; danach neu malen. Die Welten laden ihre Bilder erst beim Start (weltLaden).
   Rennen.Bilder.laden(Rennen.Bilder.vorschauPfade(Rennen.Landschaften), null, function () {
     weltenMalen();

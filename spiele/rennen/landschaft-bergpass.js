@@ -47,6 +47,7 @@ Rennen.Landschaften.bergpass = {
   // "weich" Teilstuecken; der Blick folgt der Steigung zur Haelfte; bergauf etwas langsamer, bergab schneller
   hang: { dreh: 200, steigung: 0.2, weich: 40, blick: 0.5, blickWeit: 40, hoehenZug: 1.6, etage: 4200, tempo: 0.06 },
   vorschaubild: 'bilder/bergpass/vorschau.webp',
+  kachelbild: 'bilder/bergpass/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#a9c4de"/><path d="M2 36L20 12l9 12 8-10 21 22z" fill="#6c7f95"/><path d="M20 12l-6 8 5-2 3 4 4-2z" fill="#fff"/><path d="M1 49V20l18 29zM59 49V20L41 49z" fill="#8a7a60"/><path d="M22 49l6-18h4l6 18z" fill="#56555a"/>',
 
   hindernisse: { arten: {}, ereignisse: [], regeln: { maxKurve: 2.2, kurveUmkreis: 10, sichtVorher: 60, freiNachStart: 40, freiVorStart: 24 } },

@@ -25,6 +25,7 @@ Rennen.Landschaften.hochstadt = (function () {
 
     panorama: bild('panorama'),
     vorschaubild: bild('vorschau'),
+    kachelbild: bild('kachel'),       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
     tiefe: bild('tiefe'),
 
     hochstrasse: {

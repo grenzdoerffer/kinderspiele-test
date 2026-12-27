@@ -10,7 +10,7 @@ browser = next((p for p in [r'C:\Program Files (x86)\Microsoft\Edge\Application\
 if not browser:
     sys.exit('GESAMT: FEHLER (weder Edge noch Chrome gefunden)')
 
-VOR = """<script>window.__f=null;window.requestAnimationFrame=f=>{window.__f=f};window.__err=[];onerror=(m,a,l)=>{__err.push(m+' '+l)};localStorage.clear();</script>"""
+VOR = """<script>window.__f=null;window.requestAnimationFrame=f=>{window.__f=f};window.__err=[];onerror=(m,a,l)=>{__err.push(m+' '+l)};localStorage.clear();if(location.hash==='#extra'){localStorage.setItem('kinderspiele.orca.stufe','schwer');localStorage.setItem('kinderspiele.orca.rekord5.schwer','123');}</script>"""
 GEMEINSAM = r"""
 const $=i=>document.getElementById(i), T=()=>OrcaTest, L=[]; let jetzt=0; const sag=(n,ok,mehr)=>L.push((ok?'ok    ':'FEHLER')+' '+n+(mehr?'  ('+mehr+')':''));
 function bild(n){for(let i=0;i<n;i++){jetzt+=1000/60;__f(jetzt);}}
@@ -30,7 +30,7 @@ const stufe=location.hash.slice(1).split('-')[0], art=location.hash.slice(1).spl
 try{
 if(art==='beruehrung') document.body.classList.add('touch');
 bild(3);
-[...document.querySelectorAll('.stufe-knopf')].filter(k=>k.textContent.startsWith({leicht:'Sehr leicht',mittel:'Leicht',schwer:'Mittel',meister:'Schwer'}[stufe]))[0].click();
+[...document.querySelectorAll('.stufe-knopf')].filter(k=>k.textContent.startsWith({mittel:'Leicht',meister:'Schwer'}[stufe]))[0].click();
 sag('Tipp auf die Stufe startet sofort', T().phase()==='spiel' && T().zustand().id===stufe);
 document.getElementById('ende-knopf').click(); sag('Zurück zum Startbild', T().phase()==='start');
 const e1=taste('keydown','Space',' '); sag('Leertaste startet das Spiel', T().phase()==='spiel' && e1.defaultPrevented);
@@ -73,6 +73,8 @@ for(let f=0; (T().phase()==='spiel' || (T().phase()==='aus'&&f<60*140)) && f<60*
 sag(stufe+' nur '+(art==='tasten'?'mit Pfeiltasten':'mit Berührungen')+': ganze Runde, Sprünge und Kunststücke', tricks()>=3 && s.sprunge>=3, s.sprunge+' Sprünge, '+tricks()+' Kunststücke, '+s.hoechster.toFixed(1)+' m, '+s.punkte+' Punkte');
 sag(stufe+' '+art+': Lenken und Kunststück gleichzeitig (z. B. Rechts+Hoch)', gleichLenken>60, gleichLenken+' Bilder');
 sag(stufe+' '+art+': Ergebnis erscheint', !$('ergebnis-schirm').hidden && T().phase()==='ende');
+{ const w=[]; let v=null; for(let i=0;i<360;i++){ bild(1); const x=s.winkel+s.rolle; if(v!==null&&i>240) w.push(Math.abs(wickeln(x-v))); v=x; }
+sag(stufe+' '+art+': im Endbild schwimmt er ruhig weiter', s.schuettel===0 && Math.max(...w)<0.02 && s.ort==='wasser', 'größte Drehung je Bild '+Math.max(...w).toFixed(4)); }
 sag(stufe+' '+art+': Rekord gespeichert (neuer Schlüssel)', parseInt(localStorage.getItem('kinderspiele.orca.rekord5.'+stufe),10)>0 && localStorage.getItem('kinderspiele.orca.rekord4.'+stufe)===null);
 if(art==='beruehrung') sag(stufe+' '+art+': der Orca liegt nie hinter einem Knopf', hinter===0, hinter+' Bilder');
 alleAus(); bild(1);
@@ -87,6 +89,8 @@ EXTRA = GEMEINSAM + r"""
 const B=innerWidth+'x'+innerHeight;
 try{
 bild(3);
+sag(B+': genau zwei Stufen, Leicht und Schwer', [...document.querySelectorAll('.stufe-knopf')].map(k=>k.firstChild.textContent).join()==='Leicht,Schwer');
+sag(B+': gemerkte frühere Stufe landet auf Leicht, ihr Rekord bleibt', document.querySelector('.stufe-knopf.gewaehlt').dataset.id==='mittel' && localStorage.getItem('kinderspiele.orca.rekord5.schwer')==='123');
 sag(B+': Startbild erklärt in höchstens drei Zeilen', document.querySelectorAll('#hilfe li').length<=3 && document.querySelectorAll('#hilfe li').length>=2);
 sag(B+': Startbild zeigt Pfeilsymbole', document.querySelectorAll('#hilfe svg.pf').length>=6);
 sag(B+': am PC ohne Touch: Hinweis Leertaste/Esc sichtbar', getComputedStyle(document.querySelector('.pc-hinweis')).display!=='none');
@@ -198,7 +202,7 @@ if __name__ == '__main__':
         print('Fotos in', ziel); sys.exit(0)
     # Jeder Lauf hat sein eigenes Browser-Profil, deshalb laufen acht gleichzeitig.
     laeufe = [(EXTRA, 'extra', g) for g in GROESSEN]
-    laeufe += [(BOT, stufe + '-' + art) for stufe in ('leicht', 'mittel', 'schwer', 'meister') for art in ('tasten', 'beruehrung')]
+    laeufe += [(BOT, stufe + '-' + art) for stufe in ('mittel', 'meister') for art in ('tasten', 'beruehrung')]
     laeufe.append((BOT, 'mittel-beruehrung', '868,482'))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         ausgaben = list(pool.map(lambda a: lauf(*a), laeufe))
@@ -216,6 +220,6 @@ if __name__ == '__main__':
         ok = '<title>Geschicklichkeit</title>' in r.stdout.decode('utf-8', 'replace')
         ausgaben.append(('ok    ' if ok else 'FEHLER') + ' Esc im Startbild geht zur Auswahl Geschicklichkeit')
     text = '\n'.join(ausgaben)
-    gut = 'FEHLER' not in text and text.count('ok   ') >= 60
+    gut = 'FEHLER' not in text and text.count('ok   ') >= 50
     print(text); print('GESAMT: OK' if gut else 'GESAMT: FEHLER')
     sys.exit(0 if gut else 1)

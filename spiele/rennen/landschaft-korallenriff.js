@@ -13,6 +13,7 @@ Rennen.Landschaften.korallenriff = {
 
   panorama: 'bilder/korallenriff/panorama.webp',
   vorschaubild: 'bilder/korallenriff/vorschau.webp',
+  kachelbild: 'bilder/korallenriff/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#2fb4d0"/><path d="M10 1h8l-7 30H3zM34 1h7l-9 34h-5z" fill="#d8fbff" opacity="0.45"/><rect x="1" y="36" width="58" height="13" rx="5" fill="#f4d9a4"/><path d="M14 40c-3-8 0-12-3-18m3 18c1-6 5-8 5-14" stroke="#ff6f7a" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M44 40c-2-9 3-12 0-20" stroke="#3fae6a" stroke-width="3.6" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="20" rx="8" ry="5" fill="#ffc928"/><path d="M37 20l6-5v10z" fill="#ffc928"/>',
 

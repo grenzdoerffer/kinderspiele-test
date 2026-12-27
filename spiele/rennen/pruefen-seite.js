@@ -44,7 +44,8 @@ exports.start = async function () {
     let daten;
     try { daten = fs.readFileSync(path.join(wurzel, p)); } catch (e) { a.writeHead(404); return a.end(); }
     a.writeHead(200, { 'Content-Type': TYP[p.split('.').pop()] || 'application/octet-stream' });
-    a.end(daten);
+    const spaet = p.endsWith('.webp') ? +process.env.LANGSAM || 0 : 0;      // LANGSAM=3000: Bilder kommen erst nach 3 Sekunden
+    if (spaet) setTimeout(() => a.end(daten), spaet); else a.end(daten);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-profil-')), port = 9300 + Math.floor(Math.random() * 500);

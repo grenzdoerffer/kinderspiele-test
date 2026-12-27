@@ -54,20 +54,56 @@
 
   // ---------- Wasser ----------
   // nur in den Lücken zwischen den Ufern, halb durchsichtig: Bootsrümpfe und Steine schimmern unten durch
+  // Ufer: So weit weicht die Erde in dieser Tiefe hinter die Graskante zurück. Oben hängt das Gras über, darunter ist der Rand
+  // unregelmäßig. Nur fürs Auge, die Trittfläche bleibt gleich.
+  function einzug(d, seite, tief) {
+    const n = d.x * 0.013 + seite * 2.7, voll = Math.min(1, tief / 34);
+    return Math.max(1, voll * (13 + 5 * Math.sin(tief / 31 + n) + 3.5 * Math.sin(tief / 13 + n * 3.1) + 2 * Math.sin(tief / 6.1 + n * 1.7)));
+  }
+  function uferLinie(c, d, seite, von, bis, erste) {
+    const n = Math.max(1, Math.ceil(Math.abs(bis - von) / 5));
+    for (let i = 0; i <= n; i++) {
+      const y = von + (bis - von) * i / n, e = einzug(d, seite, Math.max(0, y - d.y - 12)), x = seite ? d.x + d.b - e : d.x + e;
+      if (erste && !i) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+  }
+  function uferForm(c, d, oben, unten) {
+    const u = Math.max(oben + 1, unten);
+    c.beginPath(); uferLinie(c, d, 0, oben, u, true); uferLinie(c, d, 1, u, oben); c.closePath();
+  }
+  // Die Erde wird nach unten und zu den Rändern hin dunkler, dicht unter dem Gras liegt dessen Schatten
+  function uferSchatten(c, d, x0, x1, oben, unten) {
+    if (unten <= oben) return;
+    let g = c.createLinearGradient(0, oben, 0, oben + 300);
+    g.addColorStop(0, 'rgba(12,10,16,.55)'); g.addColorStop(0.14, 'rgba(12,10,16,.06)'); g.addColorStop(1, 'rgba(12,10,16,.5)');
+    c.fillStyle = g; c.fillRect(x0, oben, x1 - x0, unten - oben);
+    for (const seite of [0, 1]) {
+      const a = seite ? d.x + d.b : d.x, e = seite ? a - 64 : a + 64;
+      g = c.createLinearGradient(a, 0, e, 0); g.addColorStop(0.15, 'rgba(12,10,16,.6)'); g.addColorStop(1, 'rgba(12,10,16,0)');
+      c.fillStyle = g; c.fillRect(Math.min(a, e), oben, 64, unten - oben);
+    }
+  }
+
   function wasser(c, s, links, rechts, unten, zeit, m) {
     const wy = s.wasser;
     const g = c.createLinearGradient(0, wy, 0, wy + 260);
     g.addColorStop(0, mische([44, 78, 128], [142, 178, 196], m)); g.addColorStop(1, mische([18, 32, 68], [52, 96, 130], m));
-    let x = links;
+    let x = links, vor = null;
     const luecken = [];
     for (const d of s.daecher) {
       if (d.art !== 'ufer' || d.x + d.b <= links || d.x >= rechts) continue;
-      if (d.x > x) luecken.push([x, d.x]);
-      x = Math.max(x, d.x + d.b);
+      if (d.x > x) luecken.push([x, d.x, vor, d]);
+      x = Math.max(x, d.x + d.b); vor = d;
     }
-    if (x < rechts) luecken.push([x, rechts]);
-    for (const [a, b] of luecken) {
-      c.globalAlpha = 0.86; c.fillStyle = g; c.fillRect(a, wy, b - a, unten - wy); c.globalAlpha = 1;
+    if (x < rechts) luecken.push([x, rechts, vor, null]);
+    if (unten <= wy) return;
+    for (const [a0, b0, von, bis] of luecken) {
+      // das Wasser schmiegt sich an die unregelmäßigen Ufer
+      const a = von ? a0 - einzug(von, 1, Math.max(0, wy - von.y - 12)) : a0, b = bis ? b0 + einzug(bis, 0, Math.max(0, wy - bis.y - 12)) : b0;
+      c.globalAlpha = 0.86; c.fillStyle = g; c.beginPath();
+      if (von) uferLinie(c, von, 1, wy, unten, true); else { c.moveTo(a, wy); c.lineTo(a, unten); }
+      if (bis) uferLinie(c, bis, 0, unten, wy); else { c.lineTo(b, unten); c.lineTo(b, wy); }
+      c.closePath(); c.fill(); c.globalAlpha = 1;
       // Oberfläche und drei Reihen kleiner Wellen
       c.strokeStyle = 'rgba(220,235,255,0.55)'; c.lineWidth = 2.5; c.beginPath();
       for (let u = a; ; u += 22) {
@@ -183,5 +219,5 @@
     c.fillStyle = gold; c.fillRect(0, 0, b, h);
   }
 
-  ziel.KatzeFluss = { male: male, himmel: himmel, wasser: wasser, teil: teil, schilf: schilf, pfuetzen: pfuetzen, spuren: spuren, spritzer: spritzer, strudel: strudel, muehlrad: muehlrad, radLage: radLage, sonne: sonne, wahl: wahl };
+  ziel.KatzeFluss = { male: male, himmel: himmel, wasser: wasser, teil: teil, schilf: schilf, pfuetzen: pfuetzen, spuren: spuren, spritzer: spritzer, strudel: strudel, muehlrad: muehlrad, radLage: radLage, sonne: sonne, uferForm: uferForm, uferSchatten: uferSchatten, wahl: wahl };
 })(window);

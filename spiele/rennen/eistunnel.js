@@ -345,7 +345,6 @@ Rennen.Eistunnel = {
 
     // Boden: Schnee, Piste mit Kanten und Spuren; im Dunkel weniger stark als die Waende (Hindernisse bleiben klar)
     var sf = Z.daten.farben, piste = Z.daten.piste, hell = 0.45 + 0.55 * nebel;
-    if (D.gemalt) hell *= 0.62 + 0.38 * Rennen.Tunnelwand.licht(t.tunnel, index - t.tunnel.von);     // Schatten zwischen den Lampen
     var rand = piste && !piste.steine ? piste.kante : t.hell ? sf.randstein.hell : sf.randstein.dunkel;
     function band(u1, u2) {                                    // Streifen laengs in den laufenden Pfad
       ctx.moveTo(P.x + u1 * P.w, P.y); ctx.lineTo(P.x + u2 * P.w, P.y);

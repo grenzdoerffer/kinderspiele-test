@@ -71,10 +71,14 @@ Rennen.Bilder = (function () {
     },
 
     // nur die Bilder, die auf den Kacheln zu sehen sind (vorschau.js: Hintergrund und die ersten sechs Randobjekte)
+    kachelPfade: function (L) {
+      return ohneDoppelte([L.kachelbild, L.fahrzeuge && L.fahrzeuge.grau, L.fahrzeuge && L.fahrzeuge.maske]);
+    },
     vorschauPfade: function (landschaften) {
       var liste = [], k, L;
       for (k in landschaften) {
         L = landschaften[k];
+        if (L.kachelbild) { liste = liste.concat(B.kachelPfade(L)); continue; }
         liste.push(L.vorschaubild);
         if (L.stadt) liste.push(L.tiefe, L.objekte.turmDreh.bild, L.objekte.turmGlas.bild, L.objekte.turmRing.bild, L.objekte.turmStufen.bild);
         if (L.fahrzeuge && L.fahrzeuge.kachel) liste.push(L.fahrzeuge.grau, L.fahrzeuge.maske);

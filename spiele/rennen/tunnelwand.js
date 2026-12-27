@@ -133,16 +133,7 @@ Rennen.Tunnelwand = {
       var rand = i < 0 ? 0 : n - 1;
       W.flaeche(Z, boden, [P.x + i * 1.06 * P.w, P.y], pp[rand], [Q.x + i * 1.06 * Q.w, Q.y], qq[rand], u0 + 0.3, u0 + 0.3 + (s1 - s0) / G.laenge, 0.62, 0.38);
     }
-    // Schatten ueber die ganze Scheibe samt Boden neben der Fahrbahn, am Fuss der Wand etwas dunkler
-    var dunkel = 1 - W.licht(tu, (s0 + s1) / 2) * Math.min(1, nebel * 1.25);
-    if (dunkel > 0.02) {
-      ctx.globalAlpha = Math.min(0.94, dunkel); ctx.fillStyle = D.farben.dunkel;
-      ctx.beginPath(); ctx.moveTo(P.x - 1.06 * P.w, P.y);
-      for (i = 0; i < n; i++) ctx.lineTo(pp[i][0], pp[i][1]);
-      ctx.lineTo(P.x + 1.06 * P.w, P.y); ctx.lineTo(Q.x + 1.06 * Q.w, Q.y);
-      for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
-      ctx.lineTo(Q.x - 1.06 * Q.w, Q.y); ctx.closePath(); ctx.fill();
-    }
+    W.schatten(Z, tu, s0, s1, P, Q, pp, qq, Math.min(1, nebel * 1.25), D.farben.dunkel);
     ctx.globalAlpha = 0.28; ctx.fillStyle = D.farben.dunkel; ctx.beginPath();
     for (i = -1; i <= 1; i += 2) {
       var e = i < 0 ? 0 : n - 1, pf = p[e][0], qf = q[e][0];
@@ -150,28 +141,66 @@ Rennen.Tunnelwand = {
       ctx.lineTo(Q.x + qf * Q.w, Q.y - 0.14 * Q.w); ctx.lineTo(Q.x + (qf - i * 0.28) * Q.w, Q.y); ctx.closePath();
     }
     ctx.fill(); ctx.globalAlpha = 1;
-    W.lichtkreis(Z, tu, (s0 + s1) / 2, P, Q, pp, qq, Math.min(1, nebel * 1.6));
     return [p, q];
   },
 
-  // Lichtkreis der naechsten Lampe auf Wand und Strasse, Scheibe fuer Scheibe (so gibt es keine Schnittkanten)
-  KREIS: [0.55, 0.9, 1, 0.8, 0.55, 0.32, 0.15],
-  lichtkreis: function (Z, tu, s, P, Q, pp, qq, hell) {
-    var W = Rennen.Tunnelwand, lampen = W.lampen(Z, tu), n = tu.von + s, d = ((n % W.LAMPE) + W.LAMPE) % W.LAMPE, ctx = Z.ctx, i, j, k, staerke;
+  // Schatten und Lichtkreise einer Scheibe. Wo sich die Helligkeit aendert, wird sie in feine Streifen geteilt (weicher Verlauf).
+  // Zwischenstellen: auf dem Bildschirm ist alles linear in 1/z, also in der Breite w.
+  schatten: function (Z, tu, s0, s1, P, Q, pp, qq, klar, dunkel) {
+    var W = Rennen.Tunnelwand, n = pp.length, h0 = W.licht(tu, s0), h1 = W.licht(tu, s1), hm = W.licht(tu, (s0 + s1) / 2);
+    var teile = Math.max(1, Math.min(5, Math.ceil((Math.abs(h0 - hm) + Math.abs(h1 - hm)) / 0.04))), k, i, t, f, vorn, hinten, l;
+    if (P.w < 40) teile = Math.min(teile, 2);
+    function schnitt(t) {
+      var w = 1 / ((1 - t) / P.w + t / Q.w), f = P.w === Q.w ? 0 : (P.w - w) / (P.w - Q.w), out = [];
+      for (i = 0; i < n; i++) out.push([pp[i][0] + (qq[i][0] - pp[i][0]) * f, pp[i][1] + (qq[i][1] - pp[i][1]) * f]);
+      return { w: w, x: P.x + (Q.x - P.x) * f, y: P.y + (Q.y - P.y) * f, r: out };
+    }
+    vorn = schnitt(0);
+    for (k = 0; k < teile; k++) {
+      hinten = schnitt((k + 1) / teile);
+      t = s0 + (s1 - s0) * (k + 0.5) / teile; l = W.licht(tu, t);
+      W.streifen(Z, vorn, hinten, l, klar, dunkel);
+      W.lichtkreis(Z, tu, t, vorn, hinten, Math.min(1, klar * 1.3));
+      vorn = hinten;
+    }
+  },
+
+  streifen: function (Z, A, B, l, klar, dunkel) {
+    var ctx = Z.ctx, n = A.r.length, i, d = 1 - l * klar;
+    ctx.fillStyle = dunkel;
+    if (d > 0.01) {                                              // Waende, Decke und Boden neben der Fahrbahn
+      ctx.globalAlpha = Math.min(0.94, d);
+      ctx.beginPath(); ctx.moveTo(A.x - 1.06 * A.w, A.y);
+      for (i = 0; i < n; i++) ctx.lineTo(A.r[i][0], A.r[i][1]);
+      ctx.lineTo(A.x + 1.06 * A.w, A.y); ctx.lineTo(B.x + 1.06 * B.w, B.y);
+      for (i = n - 1; i >= 0; i--) ctx.lineTo(B.r[i][0], B.r[i][1]);
+      ctx.lineTo(B.x - 1.06 * B.w, B.y); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 0.36 * (1 - l);                            // Fahrbahn: nur wenig dunkler, Hindernisse bleiben klar
+    if (ctx.globalAlpha > 0.01) {
+      ctx.beginPath(); ctx.moveTo(A.x - 1.06 * A.w, A.y); ctx.lineTo(A.x + 1.06 * A.w, A.y); ctx.lineTo(B.x + 1.06 * B.w, B.y); ctx.lineTo(B.x - 1.06 * B.w, B.y); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  },
+
+  // Lichtkreis der naechsten Lampe auf Wand und Strasse, Streifen fuer Streifen (so gibt es keine Schnittkanten)
+  KREIS: [0.55, 0.9, 1, 0.85, 0.65, 0.45, 0.28, 0.14, 0.05],
+  lichtkreis: function (Z, tu, s, A, B, hell) {
+    var W = Rennen.Tunnelwand, lampen = W.lampen(Z, tu), n = tu.von + s, d = ((n % W.LAMPE) + W.LAMPE) % W.LAMPE, ctx = Z.ctx, i, j, k, staerke, m = A.r.length;
     if (d > W.LAMPE / 2) d -= W.LAMPE;
     var lampe = lampen[Math.round(s - d)];
     staerke = Math.exp(-d * d / 26) * hell;
-    if (!lampe || staerke < 0.05) return;
-    var seite = lampe > 0 ? 1 : -1, h = P.y - Q.y;
+    if (!lampe || staerke < 0.06) return;
+    var seite = lampe > 0 ? 1 : -1, h = A.y - B.y;
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgb(' + Z.daten.tunnel.farben.schein + ')';
     for (k = 0; k < W.KREIS.length; k++) {
-      i = seite < 0 ? k : pp.length - 1 - k; j = seite < 0 ? k + 1 : i - 1;
+      i = seite < 0 ? k : m - 1 - k; j = seite < 0 ? k + 1 : i - 1;
       ctx.globalAlpha = 0.30 * staerke * W.KREIS[k];
-      ctx.beginPath(); ctx.moveTo(pp[i][0], pp[i][1]); ctx.lineTo(pp[j][0], pp[j][1]); ctx.lineTo(qq[j][0], qq[j][1]); ctx.lineTo(qq[i][0], qq[i][1]); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(A.r[i][0], A.r[i][1]); ctx.lineTo(A.r[j][0], A.r[j][1]); ctx.lineTo(B.r[j][0], B.r[j][1]); ctx.lineTo(B.r[i][0], B.r[i][1]); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 0.55 * staerke;
-    if (h > 0) ctx.drawImage(Rennen.Eistunnel.schein(Z), 0, 30, 64, 4, P.x + (seite * 1.1 - 1.7) * P.w, Q.y, 3.4 * P.w, h);
+    if (h > 0) ctx.drawImage(Rennen.Eistunnel.schein(Z), 0, 30, 64, 4, A.x + (seite * 1.1 - 1.7) * A.w, B.y, 3.4 * A.w, h);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   },
 

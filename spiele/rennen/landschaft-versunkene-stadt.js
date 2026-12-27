@@ -16,6 +16,7 @@ Rennen.Landschaften.versunkenestadt = {
 
   panorama: 'bilder/versunkene-stadt/panorama-stadt.webp',
   vorschaubild: 'bilder/versunkene-stadt/vorschau-stadt.webp',
+  kachelbild: 'bilder/versunkene-stadt/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
   // Kleines Ersatzbild (Innenteil einer SVG, Flaeche 60 x 50)
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#0d3a52"/><path d="M10 38V22h5v6h5V16h6v22zM34 38l3-12h4l2 6 6-2 3 8z" fill="#06202f"/><rect x="1" y="38" width="58" height="11" rx="5" fill="#26383f"/>',

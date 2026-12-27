@@ -7,8 +7,8 @@ window.Rennen = Rennen;
 
 Rennen.Vorschau = {
 
-  BREITE: 480,
-  HOEHE: 300,
+  BREITE: 640,
+  HOEHE: 400,
 
   // Himmel (Verlauf), Sterne, Himmelskoerper, Sonne, Lichtstrahlen
   himmel: function (c, L, B, hz) {
@@ -128,7 +128,7 @@ Rennen.Vorschau = {
   auto: function (c, B, H, farbe, L) {
     var F = L && L.fahrzeuge;
     var bild = F && F.kachel && Rennen.Fahrzeuge.mobil(L, farbe, false, true) ||
-      Rennen.Objekte.autoBild(Rennen.Autos.FARBEN[farbe], false, Rennen.Autos.ERSATZ_FORM), w = B * 0.30, h = w * bild.height / bild.width;
+      Rennen.Objekte.autoBild(Rennen.Autos.FARBEN[farbe], false, Rennen.Autos.ERSATZ_FORM), w = B * (L && L.kachelbild ? 0.25 : 0.30), h = w * bild.height / bild.width;
     if (F && F.kachel && F.weicherSchatten) Rennen.Fahrzeuge.schatten(c, B / 2, H - H * 0.02 - w * 0.04, w * 0.44, w * 0.07);
     c.drawImage(bild, (B - w) / 2, H - h - H * 0.02, w, h);
   },
@@ -137,6 +137,7 @@ Rennen.Vorschau = {
   welt: function (leinwand, L, farbe) {
     var B = leinwand.width, H = leinwand.height, c = leinwand.getContext('2d'), hz = Math.round(H * 0.48);
     c.clearRect(0, 0, B, H);
+    if (L.kachelbild) { this.spielbild(c, L, B, H, farbe); return; }
     var foto = Rennen.Bilder && Rennen.Bilder.holen(L.vorschaubild);
     if (foto) {   // verkleinertes Panorama, unten buendig am Horizont
       var bh = Math.max(hz + 4, B * foto.naturalHeight / foto.naturalWidth), bb = bh * foto.naturalWidth / foto.naturalHeight;
@@ -148,6 +149,19 @@ Rennen.Vorschau = {
     if (L.hochstrasse) this.hochstrasse(c, L, B, H, hz);
     else { this.boden(c, L, B, H, hz); this.rand(c, L, B, H, hz); if (L.wand) this.waende(c, B, H, hz); }
     this.auto(c, B, H, farbe, L);
+  },
+
+  // Echtes Spielbild mit dem Fahrzeug in der gewaehlten Farbe. Bis es geladen ist: nur eine ruhige Flaeche in den Farben der Welt.
+  spielbild: function (c, L, B, H, farbe) {
+    var foto = Rennen.Bilder.holen(L.kachelbild), f = L.farben, g;
+    if (foto) {
+      c.drawImage(foto, 0, 0, B, H);
+      if (Rennen.Fahrzeuge.mobil(L, farbe, false, true)) this.auto(c, B, H, farbe, L);
+      return;
+    }
+    g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, f.himmelOben); g.addColorStop(0.5, f.himmelUnten); g.addColorStop(0.62, f.gras.hell); g.addColorStop(1, f.gras.dunkel);
+    c.fillStyle = g; c.fillRect(0, 0, B, H);
   },
 
   // Waende zu beiden Seiten der Strasse (Bergpass): links Fels, rechts Mauer

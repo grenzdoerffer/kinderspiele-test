@@ -44,7 +44,7 @@
     kante: '#5e3d24', boden: '#cfa066', bogen: ['#5e3d24', '#dcb780']
   }, [
     { bild: 'katze', h: 2, fuss: 0.15, name: 'Steinkatzen', text: 'Im alten Ägypten waren Katzen sehr beliebt.' },
-    { bild: 'kaefer', h: 1.6, fuss: 0.3, name: 'Goldkäfer', text: 'Solche Käfer waren im alten Ägypten Glücksbringer.' },
+    { bild: 'kaefer', h: 1.45, fuss: 0.35, name: 'Goldkäfer', text: 'Solche Käfer waren im alten Ägypten Glücksbringer.' },
     { bild: 'kruege', h: 1.7, fuss: 0.15, name: 'Alte Krüge', text: 'In Krügen aus Ton bleibt Wasser schön kühl.' },
     { bild: 'fenneks', h: 1.6, fuss: 0.15, name: 'Wüstenfüchse', text: 'Mit ihren riesigen Ohren hören sie sogar Käfer im Sand.' },
     { bild: 'karawane', h: 1.8, fuss: 0.15, name: 'Kamele', text: 'Kamele können viele Tage ohne Wasser laufen.' }

@@ -18,6 +18,7 @@ Rennen.Landschaften.sommerwald = {
   // die einfache Form "art" beziehungsweise das Auto.
   panorama: 'bilder/sommerwald/panorama.webp',
   vorschaubild: 'bilder/sommerwald/vorschau.webp',
+  kachelbild: 'bilder/sommerwald/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
   // Kleines Bild fuer den Knopf auf dem Startbild (Innenteil einer SVG, Flaeche 60 x 50)
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#9fd6ff"/><rect x="1" y="36" width="58" height="13" rx="6" fill="#4caf50"/><rect x="27" y="28" width="6" height="14" fill="#7a4a21"/><path d="M30 6L15 26h30z" fill="#2e8b3a"/><path d="M30 14L12 36h36z" fill="#37a047"/>',
 

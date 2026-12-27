@@ -104,6 +104,20 @@ for (const id of STUFEN) {
   pruefe(id + ': im Kreis schwimmen bleibt in der Welt', minY >= O.GRUND && Number.isFinite(st.x), 'tiefster ' + minY.toFixed(1) + ' m, höchster ' + maxY.toFixed(1) + ' m');
 }
 
+// Lenkt schon unter Wasser (Rechts liegt, bevor die Nase herauskommt) und lässt bis ms nach dem Auftauchen los
+function auftauchLenkend(id, bis) {
+  const s = O.neu(id, 1);
+  Object.assign(s, { x: -500, y: -2.4, kurs: 1.3, winkel: 1.3, tempo: 16 });
+  let nase = -1, luft = -1, start = null;
+  for (let i = 0; i < 600 && luft < 700; i++) {
+    if (nase >= 0 || s.y + 1.85 * Math.sin(s.kurs) > 0) nase = nase < 0 ? 0 : nase + O.DT * 1000;
+    if (s.ort === 'luft') luft = luft < 0 ? 0 : luft + O.DT * 1000;
+    O.schritt(s, nase < bis ? K('hoch', 'rechts') : K('hoch'));
+    if (start === null && s.ort === 'luft' && (s.trick || Math.abs(s.omega) > 0.5)) start = luft;
+  }
+  return { s: s, start: start };
+}
+
 console.log('--- Kunststücke ---');
 for (const id of STUFEN) {
   let st = sprung(id);
@@ -183,16 +197,28 @@ for (const id of STUFEN) {
     pruefe(id + ': Salto mit Unterbrechung zählt', st.saltiGesamt === 1, 'Salti ' + st.saltiGesamt);
   }
 
-  // Was beim Absprung schon gedrückt ist, löst nichts aus
-  st = O.neu(id, 1);
-  Object.assign(st, { x: -500, y: -1.5, kurs: 1.25, winkel: 1.25, tempo: 19 });
-  laufen(st, 0.6, function () { return K('hoch', 'rechts'); });
-  const inLuft = st.ort === 'luft';
-  laufen(st, 0.3, function () { return K('hoch', 'rechts'); });
-  pruefe(id + ': beim Absprung gedrückte Pfeile lösen nichts aus', inLuft && st.saltiGesamt === 0 && st.schraubenGesamt === 0 && st.beidesGesamt === 0 && !st.trick && Math.abs(st.omega) < 0.01);
-  laufen(st, 0.1);
-  laufen(st, 0.3, function () { return K('rechts'); });
-  pruefe(id + ': nach Loslassen und neuem Drücken dreht er', Math.abs(st.omega) > 1 || !!st.trick);
+  // Umstellen, sobald die Nase aus dem Wasser kommt. fn(ms seit die Nase draußen ist, ms seit dem Absprung) -> Tasten
+  const auftauch = function (fn) {
+    const s = O.neu(id, 1);
+    Object.assign(s, { x: -500, y: -4, kurs: 1.15, winkel: 1.15, tempo: 16 });
+    let nase = -1, luft = -1, start = null, kurs0 = null, kurs1 = null;
+    for (let i = 0; i < 600 && luft < 700; i++) {
+      if (s.y + 1.85 * Math.sin(s.kurs) > 0 || nase >= 0) { nase = nase < 0 ? 0 : nase + O.DT * 1000; if (kurs0 === null) kurs0 = s.kurs; }
+      if (s.ort === 'luft') { luft = luft < 0 ? 0 : luft + O.DT * 1000; if (kurs1 === null) kurs1 = s.kurs; }
+      O.schritt(s, fn(nase, luft));
+      if (start === null && s.ort === 'luft' && (s.trick || Math.abs(s.omega) > 0.5)) start = luft;
+    }
+    return { s: s, start: start, gelenkt: Math.abs(O.wickeln(kurs1 - kurs0)) };
+  };
+  let au = auftauch(function (n) { return n >= 10 ? K('hoch', 'rechts') : K('hoch'); });
+  pruefe(id + ': gedrückt, sobald die Nase draußen ist: Salto beginnt gleich mit dem Absprung', au.start !== null && au.start <= 60 && !(au.s.trick && au.s.trick.art !== 'salto') && au.s.beidesGesamt === 0, au.start === null ? 'gar nicht' : au.start.toFixed(0) + ' ms nach dem Absprung');
+  pruefe(id + ': dann wird nicht mehr im Wasser gelenkt', au.gelenkt < 0.12, (au.gelenkt * 180 / PI).toFixed(0) + ' Grad');
+  au = auftauchLenkend(id, 1e9);
+  pruefe(id + ': vom Lenken gehaltene Taste weiter halten = Salto kurz nach dem Absprung', au.start !== null && au.start <= 200, au.start === null ? 'gar nicht' : au.start.toFixed(0) + ' ms nach dem Absprung');
+  au = auftauchLenkend(id, 200);
+  pruefe(id + ': Lenken bis kurz nach dem Auftauchen (200 ms) löst nichts aus', au.start === null, au.start === null ? 'ruhig' : 'nach ' + au.start.toFixed(0) + ' ms');
+  au = auftauch(function () { return K('hoch'); });
+  pruefe(id + ': Hoch vom Schwungholen gehalten löst nichts aus', au.start === null && au.s.schraubenGesamt === 0);
 
   // kleiner Hüpfer schadet nie
   st = O.neu(id, 1);
@@ -230,6 +256,34 @@ for (const id of STUFEN) {
     st.stufe = Object.assign({}, st.stufe, { folge: 0, rett: 0 });
     O.schritt(st, RUHE);
     pruefe(id + ': schief ' + w.toFixed(2) + ' -> ' + soll, note(st) === soll && (soll === 'platsch' ? st.serie === 0 && st.tempo < 8 && st.schuettel > 0 : st.serie === 3), note(st));
+  }
+}
+
+console.log('--- Zeitende: ruhig zu Ende, egal wo er gerade ist ---');
+for (const id of STUFEN) {
+  const faelle = {
+    'im Sprung': function (s) { Object.assign(s, { ort: 'luft', y: 6, vx: 6, vy: 3, winkel: 0.4, gipfel: 6 }); },
+    'im Salto': function (s) { Object.assign(s, { ort: 'luft', y: 6, vx: -6, vy: 3, winkel: 0.4, gipfel: 6, k: { links: true } }); },
+    'beim Bauchklatscher': function (s) { Object.assign(s, { ort: 'luft', y: 0.02, vx: 6, vy: -12, winkel: 2, gipfel: 6 }); },
+    'beim sauberen Eintauchen': function (s) { Object.assign(s, { ort: 'luft', y: 0.02, vx: 6, vy: -12, winkel: -1.1, gipfel: 6 }); },
+    'kurz nach dem Aufprall': function (s) { Object.assign(s, { y: -0.3, kurs: -1.1, tempo: 6, nachdreh: 2, schuettel: 0.8 }); },
+    'unter Wasser am Grund': function (s) { Object.assign(s, { y: O.GRUND + 0.5, kurs: -1.4, tempo: 16 }); },
+    'beim Auftauchen': function (s) { Object.assign(s, { y: -1, kurs: 1.3, tempo: 16 }); },
+    'im Schwanzlauf': function (s) { Object.assign(s, { ort: 'lauf', y: -0.3, kurs: 0, tempo: 16, lauf: 0.2 }); }
+  };
+  for (const name in faelle) {
+    const s = O.neu(id, 1); s.rest = 0.001; faelle[name](s);
+    const taste = name === 'im Salto' ? K('links') : K('hoch', 'rechts');
+    let i = 0; while (!s.ende && i++ < 1200) O.schritt(s, taste);
+    const punkte = s.punkte; s.ereignisse.length = 0;
+    let ruck = 0, spaet = 0, w = s.winkel + s.rolle;
+    for (let j = 0; j < 720; j++) {
+      O.schritt(s, taste);
+      const d = Math.abs(O.wickeln(s.winkel + s.rolle - w)); w = s.winkel + s.rolle;
+      ruck = Math.max(ruck, d); if (j > 480) spaet = Math.max(spaet, d);
+    }
+    pruefe(id + ': Zeitende ' + name + ': taucht zu Ende und schwimmt dann ruhig', s.ende && s.ort === 'wasser' && s.schuettel === 0 && Math.abs(s.nachdreh) < 0.01 && ruck < 0.3 && spaet < 0.01 && s.y < -1 && s.y > -10 && Math.abs(Math.sin(s.kurs)) < 0.5 && s.punkte === punkte && s.ereignisse.length === 0,
+      'größter Schritt ' + ruck.toFixed(3) + ', am Schluss ' + spaet.toFixed(4) + ', Tiefe ' + s.y.toFixed(1) + ' m');
   }
 }
 
@@ -439,6 +493,7 @@ for (const id of STUFEN) {
   };
   for (const taste of ['links', 'rechts', 'hoch', 'runter']) {
     const tipp = ab(taste, function (ms) { return ms >= 20 && ms < 120; });
+    if (taste === 'links' || taste === 'rechts') { pruefe(id + ': ' + taste + ' kurz nach dem Absprung löst nichts aus', tipp.ort === 'luft' && tipp.ruhig); continue; }
     const rutsch = ab(taste, function (ms) { return ms < 200 || (ms >= 240 && ms < 700); });
     pruefe(id + ': ' + taste + ' kurz nach dem Absprung oder kurz weggerutscht löst nichts aus', tipp.ort === 'luft' && tipp.ruhig && rutsch.ruhig);
   }

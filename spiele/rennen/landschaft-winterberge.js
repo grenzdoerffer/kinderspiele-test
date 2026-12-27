@@ -14,6 +14,7 @@ Rennen.Landschaften.winterberge = {
 
   panorama: 'bilder/winterberge/panorama.webp',
   vorschaubild: 'bilder/winterberge/vorschau.webp',
+  kachelbild: 'bilder/winterberge/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
   // Kleines Bild fuer den Knopf auf dem Startbild (Innenteil einer SVG, Flaeche 60 x 50)
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#cfe6f7"/><path d="M3 44L22 12l11 16 8-9 16 25z" fill="#6f87a3"/><path d="M22 12l-7 11 5-3 4 4 4-3z" fill="#fff"/><path d="M41 19l-5 9 4-2 3 3 3-3z" fill="#fff"/><rect x="1" y="42" width="58" height="7" rx="4" fill="#fff"/>',
 

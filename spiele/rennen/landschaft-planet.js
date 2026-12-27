@@ -20,6 +20,7 @@ Rennen.Landschaften.planet = {
 
   panorama: 'bilder/planet/panorama.webp',
   vorschaubild: 'bilder/planet/vorschau.webp',
+  kachelbild: 'bilder/planet/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
   hindernisse: {
     arten: {

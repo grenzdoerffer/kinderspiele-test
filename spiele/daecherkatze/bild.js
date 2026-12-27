@@ -259,8 +259,10 @@
 
   function hausBild(c, o, d, nr, wandName, links, rechts, unten) {
     const s = o.strecke, k = B().MASSE[s.welt.kante], kante = bi(s.welt.kante), wand = bi(wandName), licht = bi(wandName + '-licht');
-    const x0 = Math.max(d.x, links), x1 = Math.min(d.x + d.b, rechts), oben = d.y + 36;
+    const ufer = s.wasser !== null;                // Erde reicht bis unter das Gras und hat unregelmäßige Ränder
+    const x0 = Math.max(d.x, links), x1 = Math.min(d.x + d.b, rechts), oben = d.y + (ufer ? 12 : 36);
     if (x1 <= x0) return;
+    if (ufer) { c.save(); F().uferForm(c, d, oben, unten); c.clip(); }
     const f = wand.width / 270, ux = d.x + (d.b % 90) / 2 - 90;
     for (let i = Math.floor((x0 - ux) / 270); ux + i * 270 < x1; i++)
       for (let j = 0; oben + j * 300 < unten; j++) stueck(c, wand, f, 0, 0, ux + i * 270, oben + j * 300, 270, 300, x0, oben, x1, unten);
@@ -275,6 +277,7 @@
         }
       }
     }
+    if (ufer) { F().uferSchatten(c, d, x0, x1, oben, unten); c.restore(); }
     const fk = kante.width / k.b, ky = d.y - k.ueber;
     const an = s.welt.kanteAn && bi(s.welt.kanteAn);
     for (let i = Math.floor((x0 - d.x) / k.b); d.x + i * k.b < x1; i++) {
@@ -344,6 +347,20 @@
     c.beginPath(); c.moveTo(-10, 0); c.lineTo(17, 0); c.stroke();
     c.restore();
   }
+  // Leuchtende Luft mit weichen Seiten, einmal gemalt und dann gestreckt: oben hell, nach unten verlaufend
+  let saeule = null;
+  function saeulenBild() {
+    if (saeule) return saeule;
+    saeule = document.createElement('canvas'); saeule.width = saeule.height = 96;
+    const g = saeule.getContext('2d'), d = g.createImageData(96, 96);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+      const v = y / 95, s = Math.min(1, Math.min(x, 95 - x) / 20), w = s * s * (3 - 2 * s), i = (y * 96 + x) * 4;
+      const stark = v < 0.35 ? 0.66 - 0.24 * v / 0.35 : 0.42 * (1 - (v - 0.35) / 0.65), warm = Math.max(0, 1 - v / 0.35);
+      d.data[i] = 225 + 30 * warm; d.data[i + 1] = 240 + 10 * warm; d.data[i + 2] = 255 - 30 * warm; d.data[i + 3] = 255 * stark * w;
+    }
+    g.putImageData(d, 0, 0);
+    return saeule;
+  }
   function aufwind(c, f, t, zeit, unten, haelt) {
     const w = haelt ? { hoch: 1, kraft: 1 } : window.Katze.windSaeule(f, t), fuss = Math.min(unten, f.y + 260), ganz = fuss - f.oben;
     c.save();
@@ -356,9 +373,17 @@
       c.restore(); return;
     }
     const oben = fuss - ganz * w.hoch, k = w.kraft;
-    const g = c.createLinearGradient(0, oben, 0, fuss);
-    g.addColorStop(0, 'rgba(255,250,225,' + 0.62 * k + ')'); g.addColorStop(0.35, 'rgba(225,240,255,' + 0.38 * k + ')'); g.addColorStop(1, 'rgba(225,240,255,0.04)');
-    c.fillStyle = g; c.fillRect(f.x, oben, f.b, fuss - oben);
+    c.globalAlpha = k; c.drawImage(saeulenBild(), f.x, oben, f.b, fuss - oben);
+    // helle Luftfäden ziehen in Schlangenlinien nach oben
+    c.strokeStyle = '#fffbe8'; c.lineCap = 'round';
+    const faeden = Math.max(3, Math.round(f.b / 55));
+    for (let i = 0; i < faeden; i++) {
+      const a = (zeit * (0.55 + wahl(i + 41) * 0.3) + wahl(i + 47)) % 1, y0 = fuss - a * (ganz + 70), x = f.x + f.b * (0.12 + 0.76 * (i + 0.5) / faeden);
+      c.globalAlpha = 0.5 * Math.sin(Math.PI * a) * k; c.lineWidth = 2 + wahl(i + 53) * 2;
+      c.beginPath();
+      for (let j = 0; j <= 7; j++) { const y = Math.max(oben + 4, Math.min(fuss, y0 + j * 10)), u = x + Math.sin(y / 26 + i * 2) * 7; if (j) c.lineTo(u, y); else c.moveTo(u, y); }
+      c.stroke();
+    }
     // aufsteigende Blätter, liegend
     const n = Math.round(f.b / 30);
     for (let i = 0; i < n; i++) {
@@ -369,7 +394,9 @@
     }
     // Polster an der Oberkante
     c.globalAlpha = k;
-    c.fillStyle = 'rgba(255,253,240,.95)'; c.fillRect(f.x, oben - 2, f.b, 5);
+    const rand = c.createLinearGradient(f.x, 0, f.x + f.b, 0);
+    rand.addColorStop(0, 'rgba(255,253,240,0)'); rand.addColorStop(0.12, 'rgba(255,253,240,.95)'); rand.addColorStop(0.88, 'rgba(255,253,240,.95)'); rand.addColorStop(1, 'rgba(255,253,240,0)');
+    c.fillStyle = rand; c.fillRect(f.x, oben - 2, f.b, 5);
     const m = Math.max(3, Math.round(f.b / 34));
     for (let i = 0; i < m; i++) blatt(c, f.x + (i + 0.5) * f.b / m, oben + 2 + Math.sin(zeit * 6 + i * 1.7) * 3, 1.05, Math.sin(zeit * 5 + i) * 0.1, BLATT[i % 4]);
     c.restore();
