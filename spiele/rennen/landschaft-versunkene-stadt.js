@@ -90,6 +90,14 @@ Rennen.Landschaften.versunkenestadt = {
     tor: { objekt: 'stadttor', schritt: [230, 340] }
   },
 
+  // Treppe hinauf zu einer Terrasse und im Bogen um den Tempel herum (tempelberg.js)
+  tempelberg: {
+    tempel: 'bilder/versunkene-stadt/tempel-kuppel.webp', breite: 6.8,
+    saeule: 'bilder/versunkene-stadt/tempel-saeule.webp', schale: 'bilder/versunkene-stadt/tempel-schale.webp',
+    farben: { stufe: '#b9d3c6', stufeB: '#aecabd', stirn: '#6f9a92', kante: '#e6f3e4', platte: '#b3cfc1', platteB: '#8fb3a8', bahn: '#7fa19c', bahnB: '#769893',
+      fuge: '#58807b', gold: '#d9b45a', balken: '#c4dccf', balkenUnten: '#6d948c' }
+  },
+
   // Rueckfall ohne Panorama: Lichtstrahlen und Riffe wie in "Unterwasser"
   strahlen: [
     { x: 0.12, breite: 0.07, schraeg: 0.10 }, { x: 0.52, breite: 0.09, schraeg: 0.12 }, { x: 0.90, breite: 0.07, schraeg: 0.11 }

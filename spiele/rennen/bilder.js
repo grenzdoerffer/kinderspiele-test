@@ -64,6 +64,7 @@ Rennen.Bilder = (function () {
       if (L.wand) liste = liste.concat([L.wand.bilder.fels, L.wand.bilder.mauer]);
       if (L.tal) liste.push(L.tal);
       if (L.bergBilder) liste = liste.concat(L.bergBilder);
+      if (L.tempelberg) liste.push(L.tempelberg.tempel, L.tempelberg.saeule, L.tempelberg.schale);
       if (L.tunnel) liste = liste.concat([L.tunnel.einfahrt.bild, L.tunnel.einschnitt && L.tunnel.einschnitt.wand].concat(L.tunnel.gemalt ? [L.tunnel.gemalt.wand, L.tunnel.gemalt.kammer, L.tunnel.gemalt.saeule] : []), L.tunnel.zapfen || [], L.tunnel.kristalle || [], L.tunnel.szenen || []);
       var F = L.fahrzeuge;
       if (F) liste = liste.concat([F.grau, F.maske], F.farbig, F.verkehr, F.salto ? [F.salto.grau, F.salto.maske] : []);

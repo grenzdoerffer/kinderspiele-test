@@ -785,6 +785,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     this.zeitBild = z.zeitGesamt;
     this.zeichneHintergrund(z);
     if (this.daten.stadt) this.zeichneStadt(basis, tiefe);
+    if (S.tempel) Rennen.Tempelberg.tempel(this, basis, basisAnteil, autoY, tiefe);
     if (frei) ctx.restore();
     if (tv) TN.sockel(this, tv);
     if (rahmen) ctx.restore();
@@ -792,6 +793,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
       t = spaeter[i];
       // beim Gletscher laeuft der Schnee von draussen gesehen hinter und neben der Einfahrt weiter (kein Loch)
       if (!t.tunnel || (tv && !tv.innen && this.daten.tunnel.form === 'bogen')) this.teilstueck(t.p1.schirm.x, t.p1.schirm.y, t.p1.schirm.w, t.p2.schirm.x, t.p2.schirm.y, t.p2.schirm.w, t);
+      if (t.berg) Rennen.Tempelberg.boden(this, t);
     }
   }
 
@@ -853,9 +855,10 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
       if (n === tv.von && !tv.innen) TN.einfahrt(this, tv);
     }
     if (t.grab && !t.tunnel && t.p2.kamera.z > tiefe) Rennen.Einschnitt.zeichne(this, t, n, tiefe);      // Felswaende am Tunnel
+    if (t.berg) Rennen.Tempelberg.schmuck(this, t, tiefe);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
-      for (i = 0; !t.tunnel && !t.frei && i < t.objekte.length; i++) {
+      for (i = 0; !t.tunnel && !t.frei && !t.berg && i < t.objekte.length; i++) {
         o = t.objekte[i];
         // welche Objekte ausgeduennt werden, folgt fest aus ihrer Lage (keine Zufallszahl, kein Flackern)
         grenze = duenn && !this.daten.objekte[o.name].gross && (Math.abs(o.versatz) * 97.13) % 1 < duenn.anteil ? duenn.ab : sicht;

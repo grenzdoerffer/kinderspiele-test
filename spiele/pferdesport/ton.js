@@ -52,7 +52,7 @@
   }
   // Zuschauer: zwei Klänge aus werkzeuge/pferdesport-jubel.py (12 s, ohne Naht wiederholbar). Erst Stimmengewirr mit gemeinsamem
   // Klatschen, zum Ziel hin kommt der laute Jubel dazu. Geladen wird vor dem Rennen; fehlt eine Datei, bleibt es still.
-  const DATEIEN = ['klang/publikum.mp3?v=202612271754', 'klang/jubel.mp3?v=202612271754'];
+  const DATEIEN = ['klang/publikum.mp3?v=202612271803', 'klang/jubel.mp3?v=202612271803'];
   let klang = [], jubel = null;
   function publikumLaden() {
     if (!audio) return;
