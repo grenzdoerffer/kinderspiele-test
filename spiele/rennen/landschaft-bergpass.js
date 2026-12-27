@@ -71,6 +71,21 @@ Rennen.Landschaften.bergpass = {
   horizont: [{ farbe: '#8da3bc', hoehe: 0.12, tempo: 0.0006, form: 'berge', wellen: [[2, 0.55, 0.15], [5, 0.35, 0.6]] }],
   wolkenTempo: 0.0003,
 
+  // Leben am Himmel (himmelsleben.js)
+  himmel: [
+    { bild: 'bilder/bergpass/gondel.webp', art: 'seilbahn', von: [0.385, 0.078], bis: [0.545, 0.380], gross: 0.058, anzahl: 4, tempo: 0.022 },
+    { bild: 'bilder/bergpass/gondel.webp', art: 'seilbahn', von: [0.930, 0.060], bis: [0.835, 0.350], gross: 0.050, anzahl: 4, tempo: 0.026 },
+    { bild: 'bilder/bergpass/ballon-blau.webp', art: 'ballon', ort: 0.44, hoch: 0.30, gross: 0.100, tempo: 0.0006, hub: 0.030 },
+    { bild: 'bilder/bergpass/ballon-rot.webp', art: 'ballon', ort: 0.62, hoch: 0.20, gross: 0.165, tempo: 0.0009, hub: 0.035 },
+    { bild: 'bilder/bergpass/ballon-rot.webp', art: 'ballon', ort: 0.12, hoch: 0.33, gross: 0.085, tempo: 0.0006, hub: 0.020 },
+    { bild: 'bilder/bergpass/ballon-blau.webp', art: 'ballon', ort: 0.90, hoch: 0.23, gross: 0.150, tempo: 0.0008, hub: 0.030 },
+    { bild: 'bilder/bergpass/gleitschirm.webp', art: 'gleiter', ort: 0.30, hoch: 0.24, gross: 0.105, tempo: 0.0005, hub: 0.05 },
+    { bild: 'bilder/bergpass/gleitschirm.webp', art: 'gleiter', ort: 0.74, hoch: 0.31, gross: 0.080, tempo: -0.0004, hub: 0.04 },
+    { bild: 'bilder/winterberge/adler-bewegt.webp', art: 'kreisen', ort: 0.52, hoch: 0.40, gross: 0.045, weit: 0.045, links: true, blatt: { spalten: 4, bilder: 16, tempo: 11 } },
+    { bild: 'bilder/winterberge/adler-bewegt.webp', art: 'kreisen', ort: 0.20, hoch: 0.39, gross: 0.038, weit: 0.035, links: true, blatt: { spalten: 4, bilder: 16, tempo: 11 } },
+    { bild: 'bilder/winterberge/adler-bewegt.webp', art: 'kreisen', ort: 0.80, hoch: 0.38, gross: 0.042, weit: 0.040, links: true, blatt: { spalten: 4, bilder: 16, tempo: 11 } }
+  ],
+
   objekte: {},
   rand: [],
 

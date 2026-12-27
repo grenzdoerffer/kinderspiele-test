@@ -59,7 +59,7 @@
 
   // Innere Zeichenbreite (die Hoehe folgt dem Bildschirm): so fein wie der Bildschirm, hoechstens 2048. Wird das Bild im
   // Rennen zu langsam, geht es von selbst eine Stufe herunter und bleibt dort (auch beim naechsten Mal, nur auf diesem Geraet).
-  var BREITEN = [2048, 1600, 1280, 1024], BREITE_SCHLUESSEL = 'kinderspiele.rennen.bildbreite';
+  var BREITEN = [2048, 1600, 1280, 1024], BREITE_SCHLUESSEL = 'kinderspiele.rennen.bildbreite.2';
   var BILDBREITE = (function () {
     var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0, merk = 0;
     try { merk = parseInt(localStorage.getItem(BREITE_SCHLUESSEL), 10) || 0; } catch (e) {}
@@ -632,6 +632,7 @@
     var meine = ++ladeNummer, da = false;
     ladeText('Welt wird geladen');
     var pfade = Rennen.Bilder.pfade(Rennen.LandschaftWahl.fuer(nummer));
+    Rennen.Bilder.nurBehalten(pfade.concat(Rennen.Bilder.vorschauPfade(Rennen.Landschaften)));
     Rennen.Bilder.laden(pfade, function (n, gesamt) {
       if (meine !== ladeNummer) return;
       elLadeZahl.textContent = 'Bild ' + n + ' von ' + gesamt;
@@ -674,6 +675,7 @@
     elStatus.textContent = '';
     laeuft = true;
     anzeigeAendern();
+    zeichner.probefahrt(lauf);
     letzteZeit = null;
     if (hinweis) zeigeMeldung(hinweis, 5, true);
     if (modus !== 'tasten') {
@@ -833,6 +835,7 @@
       startet = false;
       streckeZeigen(nummer);
       neuesRennen();
+      zeichner.probefahrt(lauf);
       letzteZeit = null;
       Rennen.Eingabe.loslassen();
       Rennen.Rennlauf.starten(lauf);
@@ -879,6 +882,7 @@
       laeuft = false;
       streckeZeigen(nummer);
       neuesRennen({ nummern: nummern, ich: ich, samen: nummer + id * 17, fuehrt: ich === 1 });
+      zeichner.probefahrt(lauf);
       for (var k = 0; k < Rennen.Autos.WAHL_FARBEN; k++) zeichner.fernBild(k, false);      // jetzt faerben, nicht im Rennen
       return Rennen.Fern.abdruck(strecke);
     },

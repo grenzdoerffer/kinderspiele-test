@@ -9,7 +9,7 @@ window.Rennen = Rennen;
 
 Rennen.Zeichner = function (leinwand, strecke) {
   this.leinwand = leinwand;
-  this.ctx = leinwand.getContext('2d');
+  this.ctx = Rennen.Zeichner.begrenzt(leinwand.getContext('2d'), leinwand);
   this.strecke = strecke;
   this.daten = strecke.daten;
   this.objekteBauen();
@@ -23,6 +23,55 @@ Rennen.Zeichner = function (leinwand, strecke) {
   this.ebenen = [];
   this.himmelBild = null;
   this.wolkenBild = null;
+};
+
+// Was kurz vor der Kamera liegt, waere rechnerisch viele tausend Bildpunkte breit. Der Browser rechnet dann (auf dem iPad)
+// das ganze Riesenbild aus, und das Spiel steht. Darum wird von sehr grossen Bildern nur der sichtbare Ausschnitt gezeichnet.
+// Gilt fuer alles, was auf die Leinwand kommt. getTransform: Safari ab 11.1.
+Rennen.Zeichner.begrenzt = function (ctx, leinwand) {
+  var malen = ctx.drawImage;
+  // Abschnitt [a, e] einer Achse: Ausschnitt der Quelle und Ziel, je einen Quellpunkt groesser als sichtbar (weicher Rand)
+  function achse(q, ql, z, zl, massstab, versatz, ende) {
+    var p = -versatz / massstab, r = (ende - versatz) / massstab, je = ql / zl, a, b;
+    a = (Math.min(p, r) - z) * je - 1; b = (Math.max(p, r) - z) * je + 1;
+    a = Math.max(0, Math.floor(a)); b = Math.min(ql, Math.ceil(b));
+    return b <= a ? null : [q + a, b - a, z + a / je, (b - a) / je];
+  }
+  ctx.drawImage = function (bild, a, b, c, d, e, f, g, h) {
+    var n = arguments.length, t, w, k, x, y;
+    if (n === 3) { malen.call(ctx, bild, a, b); return; }
+    if (n === 5) { e = a; f = b; g = c; h = d; a = b = 0; c = bild.naturalWidth || bild.width; d = bild.naturalHeight || bild.height; }
+    if (g > leinwand.width || h > leinwand.height) {
+      t = ctx.getTransform();
+      if (!t.b && !t.c && t.a && t.d) {
+        x = achse(a, c, e, g, t.a, t.e, leinwand.width); y = achse(b, d, f, h, t.d, t.f, leinwand.height);
+        if (!x || !y) return;
+        a = x[0]; c = x[1]; e = x[2]; g = x[3]; b = y[0]; d = y[1]; f = y[2]; h = y[3];
+      }
+    }
+    malen.call(ctx, bild, a, b, c, d, e, f, g, h);
+  };
+  return ctx;
+};
+
+// Zwischenspeicher der alten Welt freigeben (Safari gibt grosse Zeichenflaechen sonst erst spaet her)
+Rennen.Zeichner.prototype.aufraeumen = function () {
+  [this.wandMuster, this.belagStufen].forEach(function (merk) {
+    for (var k in merk || {}) if (merk[k] && merk[k].bild.getContext) merk[k].bild.width = merk[k].bild.height = 0;
+  });
+  this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = null;
+};
+
+// Vor dem Countdown einmal unsichtbar durch alle Tunnel fahren: So sind Waende, Wandbilder und Belag schon fertig,
+// und beim Einfahren ruckelt nichts.
+Rennen.Zeichner.prototype.probefahrt = function (lauf) {
+  var L = Rennen.Technik.segmentLaenge, sp = Object.create(lauf.spieler), Z = this, stellen = [], a, b;
+  if (!this.breite) return;
+  (this.strecke.tunnel || []).forEach(function (tu) {
+    for (var s = -12; s < tu.laenge; s += 24) stellen.push(tu.von + s);
+  });
+  stellen.forEach(function (s) { sp.position = Math.max(0, s) * L + 7; Z.zeichne(sp, lauf); });
+  if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
 };
 
 // Bilder der Randobjekte, Hindernisse und Sterne der Landschaft (aus den Daten der Landschaft)
@@ -71,6 +120,7 @@ Rennen.Zeichner.prototype.streckeSetzen = function (strecke) {
   var alt = this.daten && this.daten.landschaftName;
   this.strecke = strecke;
   this.daten = strecke.daten;
+  if (this.daten.landschaftName !== alt) this.aufraeumen();
   if (this.daten.landschaftName !== alt || this.bildStand !== this.stand()) {
     this.objekteBauen();
     if (this.breite) this.baueHintergrund();
@@ -359,6 +409,7 @@ Rennen.Zeichner.prototype.zeichneHintergrund = function (z) {
     }
     if (this.daten.polarlicht) Rennen.Winterleben.polarlicht(this, z.zeitGesamt, off, P);
     if (this.daten.horizontLeben) Rennen.Bewegung.horizont(this, z, off, P);
+    if (this.daten.himmel) Rennen.Himmelsleben.horizont(this, z.zeitGesamt, off, P);
     if (this.daten.siedlung) Rennen.Planetleben.horizont(this, z.zeitGesamt, off, P);
     return;
   }
@@ -864,6 +915,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     if (t.grab && !t.tunnel && t.p2.kamera.z > tiefe) Rennen.Einschnitt.zeichne(this, t, n, tiefe);      // Felswaende am Tunnel
     if (t.berg) Rennen.Tempelberg.schmuck(this, t, tiefe);
     if (t.bahn) Rennen.Planetleben.bahn(this, t, tiefe, zeit);
+    if (this.daten.luftverkehr) Rennen.Himmelsleben.spur(this, t, tiefe, zeit);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
       for (i = 0; !t.tunnel && !t.frei && !t.berg && i < t.objekte.length; i++) {

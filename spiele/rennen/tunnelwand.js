@@ -54,6 +54,8 @@ Rennen.Tunnelwand = {
     if (m) return m;
     var bild = Rennen.Bilder.holen(pfad);
     if (!bild) return null;
+    if (!a && !b && bild.naturalWidth === 2048 && bild.naturalHeight === 768)            // das Bild selbst, ohne zweite Fassung im Speicher
+      return (merk[key] = { bild: bild, w: 2048, h: 768, fuellung: Z.ctx.createPattern(bild, 'repeat') });
     var c = document.createElement('canvas'), x, quelle = bild, o;
     if (a > 0) { o = Rennen.Tunnelwand.muster(Z, pfad, a - 1, b); quelle = o.bild; }
     else if (b > 0) { o = Rennen.Tunnelwand.muster(Z, pfad, a, b - 1); quelle = o.bild; }

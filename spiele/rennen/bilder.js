@@ -64,6 +64,7 @@ Rennen.Bilder = (function () {
       if (L.wand) liste = liste.concat([L.wand.bilder.fels, L.wand.bilder.mauer]);
       if (L.tal) liste.push(L.tal);
       if (L.belag) liste.push(L.belag.bild);
+      if (Rennen.Himmelsleben) liste = liste.concat(Rennen.Himmelsleben.pfade(L));
       if (L.polarlicht) liste.push(L.polarlicht.bild);
       for (var o in L.objekte) if (L.objekte[o].fluegel) liste.push(L.objekte[o].fluegel.bild);
       if (L.bergBilder) liste = liste.concat(L.bergBilder);
@@ -89,6 +90,11 @@ Rennen.Bilder = (function () {
         L.rand.slice(0, 6).forEach(function (r) { liste.push(L.objekte[r.objekt] && L.objekte[r.objekt].bild); });
       }
       return ohneDoppelte(liste);
+    },
+
+    // Bilder anderer Welten vergessen, damit der Speicher nicht mit jeder gespielten Welt voller wird
+    nurBehalten: function (pfade) {
+      for (var p in geladen) if (pfade.indexOf(p) < 0) delete geladen[p];
     },
 
     // fortschritt(fertige, gesamt) wahlweise; fertig() kommt genau einmal, spaetestens nach GRENZE.

@@ -106,6 +106,20 @@ Rennen.Landschaften.hochstadt = (function () {
     horizont: [{ farbe: '#2a3054', hoehe: 0.02, tempo: 0.0006, wellen: [[2, 0.5, 0.1]] }],
     wolkenTempo: 0.0003,
 
+    // Leben am Himmel (himmelsleben.js): Luftschiffe am Horizont, Gleiter ueber der Strasse, Taxis kreuzen
+    himmel: [
+      { bild: 'bilder/hochstadt/zeppelin.webp', ort: 0.18, hoch: 0.36, gross: 0.050, tempo: -0.0040, hub: 0.008, links: true },
+      { bild: 'bilder/hochstadt/zeppelin.webp', ort: 0.70, hoch: 0.27, gross: 0.026, tempo: 0.0028, hub: 0.005, links: true }
+    ],
+    luftverkehr: {
+      querAlle: 150,
+      spuren: [
+        { bild: 'bilder/hochstadt/gleiter-heck.webp', versatz: 1.25, hoch: 1.75, breite: 0.46, tempo: 104, folge: 71 },
+        { bild: 'bilder/hochstadt/gleiter-front.webp', versatz: -1.25, hoch: 1.95, breite: 0.44, tempo: -46, folge: 83 }
+      ],
+      quer: [{ bild: 'bilder/hochstadt/flugtaxi.webp', breite: 0.62, hoch: 2.5, schnell: 2.6 }, { bild: 'bilder/hochstadt/flugtaxi.webp', breite: 0.62, hoch: 1.7, schnell: 1.9 }]
+    },
+
     // Die Stadt neben der Hochstrasse (strecke.js, stadtSetzen). Abstaende in halben Strassenbreiten ab der Mitte (Innenkante).
     stadt: {
       tiefe: 1.8,      // so weit unter der Fahrbahn beginnen die Haeuser (die Eingaenge sind abgeschnitten)

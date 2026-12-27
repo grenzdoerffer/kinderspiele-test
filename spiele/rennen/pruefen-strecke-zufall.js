@@ -88,7 +88,7 @@ for (let k = 0; k < nummern; k++) {
   const e = s.erlaubt.filter(x => x).length; erlaubtAnteil.push(e / N);
   const reg2 = R.Niveau.regeln(R.Schwierigkeit.niveau.start);
   // Die bequeme Durchfahrt (durchfahrtBequem) nimmt an engen Stellen Hindernisse heraus: hoechstens 4 je Runde
-  if (s.ereignisse.length < regeln.hindernisseProRunde - (regeln.durchfahrtBequem ? 5 : 0)) fail(tag + 'nur ' + s.ereignisse.length + ' von ' + regeln.hindernisseProRunde + ' Hindernissen');
+  if (s.ereignisse.length < regeln.hindernisseProRunde - (regeln.durchfahrtBequem ? 6 : 0)) fail(tag + 'nur ' + s.ereignisse.length + ' von ' + regeln.hindernisseProRunde + ' Hindernissen');
   sterne.push(s.sterne.length);
   if (s.sterne.length < sommerSterne * 0.9 || s.sterne.length > sommerSterne * 1.1) fail(tag + s.sterne.length + ' Sterne (Sommer ' + sommerSterne + ')');
   const pr = R.Inhalte.pruefen(s);

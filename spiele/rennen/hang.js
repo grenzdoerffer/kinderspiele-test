@@ -123,6 +123,7 @@ Rennen.Hang = {
     }
     if (C.pan) streifen(C.pan, hy - C.pan.height + 2);
     if (C.tal) streifen(C.tal, hy);
+    if (C.pan && zeichner.daten.himmel) Rennen.Himmelsleben.horizont(zeichner, z.zeitGesamt || 0, ((dreh * C.pan.width) % C.pan.width + C.pan.width) % C.pan.width, C.pan.width, hy);      // Ballons, Seilbahn, Voegel
   },
 
   // Wandtexturen, einmal gross und einmal halb so gross (fuer ferne Flaechen: ruhiger)
