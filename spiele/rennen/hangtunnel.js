@@ -67,8 +67,7 @@ Rennen.Hangtunnel = {
       // von innen: draussen ist nur durch die Ausfahrt zu sehen
       v = drin.v;
       if (v.ausfahrt) {
-        ctx.save(); ctx.beginPath();
-        T.umriss(ctx, G.punkt(Z, P, v.bis, H.tiefe), false, Z.daten.tunnel); ctx.closePath(); ctx.clip();
+        ctx.save(); G.rahmen(Z, G.punkt(Z, P, v.bis, H.tiefe));        // die Ecken um den Bogen deckt danach die dunkle Flaeche in innen() ab
         H.hintergrund();
         liste.forEach(function (gr) { if (!gr.von) gruppe(gr); });
         ctx.restore();
@@ -86,6 +85,12 @@ Rennen.Hangtunnel = {
       v.fertig = true;
       G.aussen(H, v, dinge);
     }
+  },
+
+  // Zuschnitt auf ein gerades Rechteck um die Oeffnung: viel billiger als auf den Bogen
+  rahmen: function (Z, R) {
+    var D = Z.daten.tunnel, x1 = Math.max(0, Math.floor(R.x - D.halb * R.w)), x2 = Math.min(Z.breite, Math.ceil(R.x + D.halb * R.w)), y1 = Math.max(0, Math.floor(R.y - D.hoch * R.w)), y2 = Math.min(Z.hoehe, Math.ceil(R.y));
+    Z.ctx.beginPath(); Z.ctx.rect(x1, y1, Math.max(0, x2 - x1), Math.max(0, y2 - y1)); Z.ctx.clip();
   },
 
   punkt: function (Z, P, i, tiefe) { var p = { x: P.X[i], y: P.Y[i], z: P.Z[i] }; return Rennen.Tunnel.punkt(Z, p, p, 0, tiefe); },
@@ -137,8 +142,7 @@ var oa = H.punkt(gr.a, -b * G.AUSSEN, ruecken(gr.a)), ob = H.punkt(gr.b, -b * G.
         for (lage = 0; lage < tief; lage += hoch) hang.wandStueck(Z, H.tiefe, pa, pb, -Math.min(tief, lage + hoch), -Math.min(tief, lage + hoch), -lage, -lage, 'stuetze', H.tex.stuetze, i1, 2, nebel, lage > 0);
         hang.wandStueck(Z, H.tiefe, pa, pb, 0, 0, ruecken(a), ruecken(a), 'fels', H.tex.fels, i1, 2, nebel);
       });
-      ctx.save(); ctx.beginPath();
-      T.umriss(ctx, G.punkt(Z, P, a, H.tiefe), false, D); ctx.closePath(); ctx.clip();
+      ctx.save(); G.rahmen(Z, G.punkt(Z, P, a, H.tiefe));              // die Ecken deckt danach das Tor ab
       G.innen(H, t, dinge);
       ctx.restore();
       G.tor(H, a, e, true);

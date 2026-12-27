@@ -125,7 +125,7 @@ Rennen.Tunnelwand = {
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
     for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
     ctx.closePath(); ctx.fillStyle = (G.grund || ['#8a6038', '#6b4a2e'])[gross ? 1 : 0]; ctx.fill();       // Untergrund: keine feinen Fugen
-    var je = P.w < 100 && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
+    var je = P.w < 200 && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
     if (m) for (i = 0; i < n - 1; i += je) {
       var va = hoehen[i], vb = hoehen[i + je];
       if (va >= 0.999) { va = 2 - va; vb = 2 - vb; }
@@ -157,7 +157,7 @@ Rennen.Tunnelwand = {
   schatten: function (Z, tu, s0, s1, P, Q, pp, qq, klar, dunkel) {
     var W = Rennen.Tunnelwand, n = pp.length, D = Z.daten.tunnel, h0 = W.licht(tu, s0, D), h1 = W.licht(tu, s1, D), hm = W.licht(tu, (s0 + s1) / 2, D);
     var teile = Math.max(1, Math.min(5, Math.ceil((Math.abs(h0 - hm) + Math.abs(h1 - hm)) / 0.04))), k, i, t, f, vorn, hinten, l;
-    if (P.w < 40) teile = Math.min(teile, 2);
+    if (P.w < 200) teile = Math.min(teile, P.w < 60 ? 1 : 2);             // in der Ferne reicht ein grober Verlauf
     function schnitt(t) {
       var w = 1 / ((1 - t) / P.w + t / Q.w), f = P.w === Q.w ? 0 : (P.w - w) / (P.w - Q.w), out = [];
       for (i = 0; i < n; i++) out.push([pp[i][0] + (qq[i][0] - pp[i][0]) * f, pp[i][1] + (qq[i][1] - pp[i][1]) * f]);
@@ -198,7 +198,7 @@ Rennen.Tunnelwand = {
     if (d > W.LAMPE / 2) d -= W.LAMPE;
     var lampe = lampen[Math.round(s - d)];
     staerke = Math.exp(-d * d / 26) * hell;
-    if (!lampe || staerke < 0.06) return;
+    if (!lampe || staerke < (A.w < 100 ? 0.25 : 0.06)) return;
     var seite = lampe > 0 ? 1 : -1, h = A.y - B.y;
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgb(' + Z.daten.tunnel.farben.schein + ')';

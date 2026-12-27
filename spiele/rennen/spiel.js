@@ -190,7 +190,18 @@
   }
 
   // Bilder pro Sekunde (nur Testanzeige)
-  var fps = { anzahl: 0, seit: 0, laengster: 0, rechnen: 0, sichtbar: /[?&]messen\b/.test(location.search) };
+  var fps = { anzahl: 0, seit: 0, laengster: 0, rechnen: 0, sichtbar: /[?&]messen\b/.test(location.search) || /kinderspiele-test/.test(location.pathname), fehler: '', hilfe: null };
+  // Messzeile auf der Testseite: Ort und Dauer des laengsten Haengers und die letzte Fehlermeldung. Bleibt nur auf dem Geraet;
+  // sie wird laufend gemerkt, damit sie nach einem Einfrieren und Neuladen noch dasteht.
+  var MESS_SCHLUESSEL = 'kinderspiele.rennen.messung', messAlt = '';
+  if (fps.sichtbar) {
+    try { messAlt = localStorage.getItem(MESS_SCHLUESSEL) || ''; } catch (e) {}
+    window.addEventListener('error', function (ev) { fps.fehler = String(ev.message).slice(0, 90) + ' (' + String(ev.filename).split('/').pop().split('?')[0] + ':' + ev.lineno + ')'; });
+  }
+  function messOrt() {
+    var S = lauf && lauf.strecke, sp = lauf && lauf.spieler;
+    return S && sp ? Math.floor(sp.position / S.segLaenge) + (S.teile[Math.floor(sp.position / S.segLaenge) % S.teile.length].tunnel ? ' im Tunnel' : '') : '';
+  }
   if (fps.sichtbar) elFps.classList.add('messen');   // Messzeile nur zum Prüfen: …/rennen/?messen
 
   var i;
@@ -388,11 +399,15 @@
   function bildratePruefen(jetzt, dt) {
     fps.anzahl++;
     if (dt * 1000 > fps.laengster) fps.laengster = dt * 1000;
+    if (fps.sichtbar && laeuft && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
     if (jetzt - fps.seit >= 500) {
       if (fps.sichtbar) {
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
           ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
-          (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '');
+          (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '') +
+          ', Breite ' + BILDBREITE + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') +
+          (fps.fehler ? ', FEHLER ' + fps.fehler : '') + (messAlt ? ' | davor: ' + messAlt : '');
+        if (laeuft) try { localStorage.setItem(MESS_SCHLUESSEL, elFps.textContent.split(' | davor')[0]); } catch (e) {}
       }
       fps.anzahl = 0;
       fps.laengster = 0;

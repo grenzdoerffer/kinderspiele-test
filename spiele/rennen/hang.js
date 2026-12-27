@@ -88,8 +88,12 @@ Rennen.Hang = {
     if (!C || C.B !== B || C.H !== H || C.stand !== zeichner.stand()) {
       C = zeichner.hangBilder = { B: B, H: H, stand: zeichner.stand(), pan: null, tal: null, wand: {} };
       if (pan) {
-        C.pan = zeichner.neueFlaeche(pb, ph);
+        // hoechstens so gross wie die Bilddatei; erst beim Zeichnen vergroessert (spart Speicher)
+        var pk = Math.min(1, pan.naturalWidth / pb);
+        C.pan = zeichner.neueFlaeche(Math.round(pb * pk), Math.round(ph * pk));
+        C.panB = pb; C.panH = ph;
         var pc = C.pan.getContext('2d');
+        pc.scale(C.pan.width / pb, C.pan.height / ph);
         pc.drawImage(pan, 0, 0, pb, ph);
         var pg = pc.createLinearGradient(0, ph * 0.84, 0, ph);
         pg.addColorStop(0, 'rgba(180,198,214,0)');
@@ -99,8 +103,11 @@ Rennen.Hang = {
       }
       if (tal) {
         var th = Math.round(H * 0.62), tb = pb;
-        C.tal = zeichner.neueFlaeche(tb, th);
+        var tk = Math.min(1, tal.naturalWidth / tb);
+        C.tal = zeichner.neueFlaeche(Math.round(tb * tk), Math.round(th * tk));
+        C.talB = tb; C.talH = th;
         var c = C.tal.getContext('2d');
+        c.scale(C.tal.width / tb, C.tal.height / th);
         c.drawImage(tal, 0, 0, tb, th);
         var g = c.createLinearGradient(0, 0, 0, th * 0.2);
         g.addColorStop(0, f.nebel);
@@ -111,19 +118,17 @@ Rennen.Hang = {
     }
     var hy = Math.round(horizont);
     ctx.fillStyle = f.himmelOben;
-    ctx.fillRect(0, 0, B, Math.max(0, hy - (C.pan ? C.pan.height : 0)) + 1);
+    ctx.fillRect(0, 0, B, Math.max(0, hy - (C.pan ? C.panH : 0)) + 1);
     ctx.fillStyle = f.nebel;
     ctx.fillRect(0, Math.max(0, hy - 2), B, H - hy + 2);
     var dreh = z.richtung / (Math.PI * 2);
-    function streifen(bild, y) {
-      var P = bild.width, off = Math.round(((dreh * P) % P + P) % P);
-      ctx.drawImage(bild, -off, y);
-      if (P - off < B) ctx.drawImage(bild, P - off, y);
-      if (2 * P - off < B) ctx.drawImage(bild, 2 * P - off, y);
+    function streifen(bild, y, P, h) {
+      var off = Math.round(((dreh * P) % P + P) % P);
+      for (var x = -off; x < B; x += P) ctx.drawImage(bild, x, y, P, h);
     }
-    if (C.pan) streifen(C.pan, hy - C.pan.height + 2);
-    if (C.tal) streifen(C.tal, hy);
-    if (C.pan && zeichner.daten.himmel) Rennen.Himmelsleben.horizont(zeichner, z.zeitGesamt || 0, ((dreh * C.pan.width) % C.pan.width + C.pan.width) % C.pan.width, C.pan.width, hy);      // Ballons, Seilbahn, Voegel
+    if (C.pan) streifen(C.pan, hy - C.panH + 2, C.panB, C.panH);
+    if (C.tal) streifen(C.tal, hy, C.talB, C.talH);
+    if (C.pan && zeichner.daten.himmel) Rennen.Himmelsleben.horizont(zeichner, z.zeitGesamt || 0, ((dreh * C.panB) % C.panB + C.panB) % C.panB, C.panB, hy);      // Ballons, Seilbahn, Voegel
   },
 
   // Wandtexturen, einmal gross und einmal halb so gross (fuer ferne Flaechen: ruhiger)
@@ -406,14 +411,13 @@ Rennen.Hang = {
     var hMax = Math.max(L.yu - L.yo, R.yu - R.yo);
     if (hMax < 0.7) return;
 
-    ctx.save();
     ctx.beginPath();
     ctx.moveTo(L.x - 0.5, L.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yu + 0.7); ctx.lineTo(L.x - 0.5, L.yu + 0.7);
     ctx.closePath();
     var gross = hMax > 9;
     if (bild && gross) {
-      var ausschnitt = hMax > 24;
-      if (ausschnitt) ctx.clip();
+      // Kein Zuschnitt auf die Wandform (ctx.clip): hunderte schraege Zuschnitte je Bild sind auf dem iPad sehr teuer.
+      // Oberes Band mit der Neigung der Oberkante, unteres mit der der Unterkante: so stimmen die Raender auch ohne.
       // Texturlage (perspektivisch richtig) in Teilstuecken ab dem Anfang der Flaeche
       // Texturstufe nach der staerksten Verkleinerung (waagerecht bei schraegem Blick, sonst senkrecht)
       var je0 = bild[0].width / A.teile * lang * Math.abs(u1 - u0);
@@ -426,8 +430,8 @@ Rennen.Hang = {
       var mOben = (R.yo - L.yo) / breit, mUnten = (R.yu - L.yu) / breit, spanne = Math.abs(mUnten - mOben);
       var fein = Math.max(1, B / 1180), STREIFEN = G.STREIFEN * fein, STUFE = G.STUFE * fein;      // auf feinen Bildschirmen gleich grosse Streifen, nicht doppelt so viele
       var baender = Math.max(1, Math.min(3, Math.ceil(spanne * STREIFEN / (2 * STUFE))));
-      var schrittMax = Math.min(STREIFEN, Math.max(6 * fein, 2 * STUFE * baender / Math.max(spanne, 1e-3)));
-      var streifen = Math.max(1, Math.min(Math.ceil((x1 - x0) / schrittMax), 80));
+      var schrittMax = Math.min(STREIFEN, Math.max(9 * fein, 2 * STUFE * baender / Math.max(spanne, 1e-3)));
+      var streifen = Math.max(1, Math.min(Math.ceil((x1 - x0) / schrittMax), 56));
       var schritt = (x1 - x0) / streifen, i, j;
       var zl = 1 / L.z, zr = 1 / R.z;
       for (i = 0; i < streifen; i++) {
@@ -448,8 +452,9 @@ Rennen.Hang = {
         var hoehe = yu - yo, bh = hoehe / baender;
         for (j = 0; j < baender; j++) {
           var vm = (j + 0.5) / baender, m = mOben + (mUnten - mOben) * vm;
+          if (baender > 1) m = j === 0 ? mOben : j === baender - 1 ? mUnten : m;
           ctx.setTransform(1, m, 0, 1, xa, yo + hoehe * vm - m * schritt / 2);
-          var oben = -bh / 2 - 1, hDest = bh + 2, ym = yo + hoehe * vm;
+          var oben = -bh / 2 - (j ? 1 : 0.5), hDest = bh + (j ? 1 : 0.5) + (j < baender - 1 ? 1 : 0.7), ym = yo + hoehe * vm;
           var von = Math.max(oben, -40 - ym), bis = Math.min(oben + hDest, H + 40 - ym);
           if (bis <= von) continue;
           var q = sh / baender / hDest;
@@ -468,7 +473,6 @@ Rennen.Hang = {
       ctx.fillStyle = g;
       ctx.fill();
     }
-    ctx.restore();
     // Abschlusskante oben (Krone)
     if (A.krone && hMax > 2 && !unten) {
       var dl = Math.max(1, (L.yu - L.yo) * (art === 'mauer' ? 0.14 : 0.03)), dr = Math.max(1, (R.yu - R.yo) * (art === 'mauer' ? 0.14 : 0.03));
