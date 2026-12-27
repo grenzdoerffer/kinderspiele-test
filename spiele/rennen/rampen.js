@@ -41,10 +41,10 @@ Rennen.Rampen = {
   SINKEN: 0.35,         // Sekunden, in denen die Sterne auf die Strasse sinken, wenn man nicht springt
   STERNE_BEI: [0.22, 0.36, 0.5, 0.64, 0.78],   // Sterne im Bogen (Anteil der Flugweite bei Hoechsttempo)
 
-  // Flugdauer in Sekunden bei Tempoanteil k
+  // Flugdauer in Sekunden bei Tempoanteil k. In schnelleren Welten kuerzer: die Flugweite (und damit der freie Platz) bleibt gleich.
   dauer: function (k) {
     k = Math.min(k, Rennen.Rampen.FLUG_TEMPO_MAX);
-    return 0.4 + 0.6 * k;
+    return (0.4 + 0.6 * k) * 120 / Rennen.Technik.hoechstKmh;
   },
   // Flugweite in Welteinheiten
   weite: function (tempo) {

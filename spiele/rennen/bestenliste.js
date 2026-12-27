@@ -8,7 +8,11 @@ window.Rennen = Rennen;
 
 Rennen.Bestenliste = {
 
-  FASSUNG: 1,              // erhoehen, wenn sich Rekordstrecken, Fahrwerte oder Gegner aendern: dann beginnen die Listen neu
+  // Erhoehen, wenn sich Rekordstrecken, Fahrwerte oder Gegner einer Welt aendern: dann beginnt ihre Liste neu. Die alten Zeiten bleiben
+  // unter dem Schluessel mit ".alt<fassung>" gespeichert.
+  FASSUNG: 2,              // 2: Hoechsttempo 140 statt 120 (Rennen 11.8)
+  FASSUNGEN: { bergpass: 1 },      // Welten, die davon abweichen
+  fassung: function (w) { return Rennen.Bestenliste.FASSUNGEN[w] || Rennen.Bestenliste.FASSUNG; },
   NIVEAU: 5,
   SAMEN: 4711,
   PLAETZE: 10,
@@ -55,7 +59,7 @@ Rennen.Bestenliste = {
 
     function zeiten(w) {
       var l = lies(LISTE + w);
-      if (!l || l.fassung !== B.FASSUNG || !Array.isArray(l.zeiten)) return [];
+      if (!l || l.fassung !== B.fassung(w) || !Array.isArray(l.zeiten)) return [];
       return l.zeiten.filter(function (z) { return Array.isArray(z) && z[0] > 0 && gueltig(z[1], z[2]); });
     }
 
@@ -131,7 +135,9 @@ Rennen.Bestenliste = {
         if (k >= B.PLAETZE) return 'Diesmal nicht unter den besten ' + B.PLAETZE + '.';
         neueste = k;
         liste.splice(k, 0, [zeit, fahrer[0][0], fahrer[0][1]]);
-        merke(LISTE + welt, { fassung: B.FASSUNG, zeiten: liste.slice(0, B.PLAETZE) });
+        var vorher = lies(LISTE + welt);
+        if (vorher && vorher.fassung !== B.fassung(welt)) merke(LISTE + welt + '.alt' + vorher.fassung, vorher);
+        merke(LISTE + welt, { fassung: B.fassung(welt), zeiten: liste.slice(0, B.PLAETZE) });
         return k ? 'Platz ' + (k + 1) + ' in der Bestenliste!' : 'Neue Bestzeit! Platz 1 in der Bestenliste.';
       }
     };

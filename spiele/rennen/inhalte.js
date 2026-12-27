@@ -222,7 +222,7 @@ Rennen.Inhalte = {
   durchfahrbar: function (strecke, regeln, von, bis, streng) {
     var I = Rennen.Inhalte, T = Rennen.Technik, D = streng || regeln.durchfahrt;
     var teile = strecke.teile, N = teile.length;
-    var lenk = T.lenkTempo * D.lenkZuschlag / 60;                 // seitlich je Teilstueck
+    var lenk = T.lenkTempo * D.lenkZuschlag * T.segmentLaenge / T.hoechstTempo;                 // seitlich je Teilstueck
     var breit = (D.luecke - 1) * T.autoBreiteBasis;              // so breit muss der freie Streifen fuer die Mitte des Autos sein
     var anfang = von - D.umblick, ende = (bis < von ? bis + N : bis) + D.umblick;
     var cur = [[-1, 1]], s, n, k, i, j, o, sperr, frei, neu, drift, a, b, lo, hi, q, w;
@@ -257,7 +257,7 @@ Rennen.Inhalte = {
           frei = neu;
         }
       }
-      drift = T.lenkTempo * D.kurveTempo * teile[n].kurve * regeln.fliehkraft / 60;   // die Fliehkraft schiebt nach aussen
+      drift = T.lenkTempo * D.kurveTempo * teile[n].kurve * regeln.fliehkraft * T.segmentLaenge / T.hoechstTempo;   // die Fliehkraft schiebt nach aussen
       neu = [];
       for (i = 0; i < frei.length; i++) {
         if (frei[i][1] - frei[i][0] < breit) continue;            // zu schmal

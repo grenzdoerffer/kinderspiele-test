@@ -25,7 +25,7 @@ Rennen.Schwierigkeit = {
       gummiband: { innen: 230, aussen: 600, bremsen: 0.06, aufholen: 0.05 },
 
       // --- Strecke ---
-      fliehkraft: 0.33,              // Schub nach aussen in Kurven (Grenztempo = 1 / (Kurve * Fliehkraft))
+      fliehkraft: 0.43,              // Schub nach aussen in Kurven (Grenztempo = 1 / (Kurve * Fliehkraft))
       hindernisseProRunde: 30,       // Ereignisse (einzeln, doppelt, Slalom, Pfuetze) je Runde
       hindernisAbstand: 30,          // mindestens so viele Teilstuecke zwischen zwei Ereignissen
                                      // (Mit dem echten Lenktempo braucht ein Wechsel um eine Spur, 0,667, rund 18 Teilstuecke, ueber die ganze

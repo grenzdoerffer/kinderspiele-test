@@ -54,7 +54,23 @@ Rennen.Technik = (function () {
   // Eigene Fahrwerte einer Welt (Landschaft mit "fahren", bisher nur der Bergpass): Anteil der Beschleunigung, weiche
   // Lenkung, Bremse (je Sekunde vom Hoechsttempo: von "bremseStart" in "bremseAnlauf" Sekunden auf "bremseVoll").
   // Ohne Angabe gilt das hier. Die Fliehkraft einer Welt setzt inhalte.js in die Regeln (so rechnen auch die Gegner damit).
-  t.fahrenNormal = { beschleunigung: 1, lenkWeich: t.lenkWeich, bremseStart: 1, bremseVoll: 1, bremseAnlauf: 1 };
+  // rollen: wie stark das Auto ohne Gas langsamer wird (Anteil von "ausrollen"). Wenig, damit vor scharfen Kurven (>>) nur
+  // die Bremse hilft. Mit Tempo und Fliehkraft (schwierigkeit.js) zusammen berechnet: Gas wegnehmen reicht fuer ">", nicht fuer ">>".
+  // Die Bremse packt nach und nach zu (wie am Bergpass). warn...: ab wann die Tempoanzeige orange wird (siehe zuSchnell).
+  t.fahrenNormal = { beschleunigung: 1, rollen: 0.4, lenkWeich: t.lenkWeich, bremseStart: 0.35, bremseVoll: 0.7, bremseAnlauf: 0.6,
+                     warnAb: 1, warnBremse: 0.38, warnWeit: 100 };
+  // Hoechsttempo einer Welt in km/h (Landschaft mit "fahren.kmh", sonst 140). 120 km/h sind 60 Teilstuecke je Sekunde.
+  // Gas, Bremse und Ausrollen sind Anteile davon, wachsen also mit.
+  t.kmh = 140;
+  t.tempoSetzen = function (kmh) {
+    t.hoechstKmh = kmh;
+    t.hoechstTempo = t.segmentLaenge * kmh / 2;
+    t.beschleunigung = t.hoechstTempo / 5;
+    t.bremsen = -t.hoechstTempo;
+    t.ausrollen = -t.hoechstTempo / 5;
+    t.nebenStrasseMindest = t.hoechstTempo * 0.1;
+  };
+  t.tempoSetzen(t.kmh);
   t.normalBreite = t.strassenBreite;
   t.normalSpuren = t.spuren;
   t.breitenFaktor = 1;
@@ -62,6 +78,7 @@ Rennen.Technik = (function () {
     t.strassenBreite = daten && daten.strassenBreite || t.normalBreite;
     t.spuren = daten && daten.spuren || t.normalSpuren;
     t.breitenFaktor = t.normalBreite / t.strassenBreite;
+    t.tempoSetzen(daten && daten.fahren && daten.fahren.kmh || t.kmh);
     t.autoMassSetzen(t.autoMass);
   };
   // Flache Bildschirme (Handy quer): Autos kleiner zeichnen und die Trefferflaeche gleich mitnehmen. Der Zeichner setzt den
@@ -186,7 +203,7 @@ Rennen.Fahren = {
     else if (eingabe.gas)
       z.tempo += T.beschleunigung * D.beschleunigung * (z.turbo > 0 ? 2.4 : 1) * (z.nebenStrasse ? T.grasBeschleunigung : (z.grasNach > 0 ? T.grasNachFaktor : 1)) * (z.wandNach > 0 && z.tempo > hoechst * strecke.daten.wand.nachAb ? strecke.daten.wand.nachFaktor : 1) * dt;
     else
-      z.tempo += T.ausrollen * dt;
+      z.tempo += T.ausrollen * D.rollen * dt;
 
     // Neben der Strasse: je laenger, desto staerker gebremst. In der Luft zaehlt keine Zeit.
     z.nebenStrasse = !inLuft && (z.x < -T.strassenRand || z.x > T.strassenRand);
@@ -281,11 +298,11 @@ Rennen.Fahren = {
     schleift(bremse);
   },
 
-  // Zu schnell fuer die naechste scharfe Kurve? (nur Welten mit eigenen Fahrwerten; die Tempoanzeige wird dann orange.)
+  // Zu schnell fuer die naechste scharfe Kurve? (Die Tempoanzeige wird dann orange.)
   // Wahr, sobald es Zeit zum Bremsen ist, und solange man in der Kurve schneller ist, als die Lenkung halten kann.
   zuSchnell: function (z) {
-    var S = z.strecke, D = S.daten.fahren, h = Rennen.Technik.hoechstTempo, N = S.teile.length, L = S.segLaenge, n0, k, g;
-    if (!D || z.flug) return false;
+    var S = z.strecke, D = S.daten.fahren || Rennen.Technik.fahrenNormal, h = Rennen.Technik.hoechstTempo, N = S.teile.length, L = S.segLaenge, n0, k, g;
+    if (z.flug) return false;
     n0 = Math.floor(z.position / L + Rennen.Technik.autoZ / L);
     for (k = 0; k <= D.warnWeit; k++) {
       g = D.warnAb / (Math.abs(S.teile[(n0 + k) % N].kurve) * z.regeln.fliehkraft + 1e-6) * h;
@@ -294,8 +311,8 @@ Rennen.Fahren = {
     return false;
   },
 
-  // Tempoanzeige (wie bei einem Auto, Hoechsttempo ohne Turbo = 120)
+  // Tempoanzeige in km/h (120 sind 60 Teilstuecke je Sekunde)
   tempoAnzeige: function (z) {
-    return Math.round(z.tempo / Rennen.Technik.hoechstTempo * 120);
+    return Math.round(z.tempo / Rennen.Technik.segmentLaenge * 2);
   }
 };

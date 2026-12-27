@@ -10,6 +10,7 @@ window.Rennen = Rennen;
 Rennen.Schilder = {
 
   VORLAUF: 60,        // Teilstuecke vor Kurvenbeginn (rund 1 Sekunde bei Hoechsttempo)
+  VORLAUF_SCHARF: 90, // vor scharfen Kurven frueher, damit Zeit zum Bremsen bleibt (Bergpass: stattdessen ein zweites Schild)
   BREITE: 0.8,        // Schildbreite in halben Strassenbreiten; die Hoehe (mit Pfosten) ist gleich gross
   VERSATZ: 1.62,      // Mitte des Schilds neben der Strassenmitte (Innenkante 1,22: neben Randstein und Leuchtmarken)
   FREI_DAVOR: 40,     // in diesem Bereich vor dem Schild (Teilstuecke) und
@@ -25,7 +26,7 @@ Rennen.Schilder = {
     for (i = 0; i < daten.abschnitte.length; i++) {
       a = daten.abschnitte[i];
       if (a[3] !== 0) {
-        n = ((start - S.VORLAUF) % N + N) % N;
+        n = ((start - (!daten.wand && Math.abs(a[3]) >= engAb ? S.VORLAUF_SCHARF : S.VORLAUF)) % N + N) % N;
         var richtung = a[3] > 0 ? 1 : -1;              // 1 = Rechtskurve
         var schild = { seg: n, kurvenStart: start, richtung: richtung, seite: -richtung, scharf: Math.abs(a[3]) >= engAb };
         teile[n].schild = schild;

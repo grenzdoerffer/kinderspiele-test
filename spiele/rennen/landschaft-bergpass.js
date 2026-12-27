@@ -24,7 +24,7 @@ Rennen.Landschaften.bergpass = {
   // Eigene Fahrwerte (fahren.js): In den Kehren (Staerke um 7,5) haelt die Lenkung das Auto bis rund 84 km/h in der Spur,
   // darueber traegt es allmaehlich nach aussen. Sanfteres Gas, die Bremse packt nach und nach zu (in knapp 2 Sekunden zum
   // Stand). warn...: ab wann die Tempoanzeige orange wird (Grenztempo mal warnAb, Bremskraft, Vorausschau in Teilstuecken).
-  fahren: { fliehkraft: 0.19, beschleunigung: 0.7, lenkWeich: 6.5, bremseStart: 0.35, bremseVoll: 0.7, bremseAnlauf: 0.6,
+  fahren: { kmh: 120, rollen: 1, fliehkraft: 0.19, beschleunigung: 0.7, lenkWeich: 6.5, bremseStart: 0.35, bremseVoll: 0.7, bremseAnlauf: 0.6,
             warnAb: 0.95, warnBremse: 0.38, warnWeit: 100 },
 
   wand: {

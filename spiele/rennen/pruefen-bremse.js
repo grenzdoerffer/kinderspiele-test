@@ -8,7 +8,7 @@ w.window = w;
 vm.createContext(w);
 ['werkzeug', 'fahren'].forEach(d => vm.runInContext(fs.readFileSync(path.join(__dirname, d + '.js'), 'utf8'), w, { filename: d }));
 const R = w.Rennen, T = R.Technik;
-R.Rampen = { LUFT_LENKEN: 0.3, zeit() {}, nachFahrt() {}, zustandNeu() {} };   // Spruenge hier nur ueber z.flug
+R.Rampen = { LUFT_LENKEN: 0.3, zeit() {}, nachFahrt() {}, zustandNeu() {}, sterneSenken() {} };   // Spruenge hier nur ueber z.flug
 R.Strecke = { finde: () => ({ kurve: 0 }) };     // gerade Strasse, hier zaehlt nur die Fahrregel
 const strecke = { ziellinie: 0, segLaenge: T.segmentLaenge, laenge: 1e7, daten: { horizont: [], wolkenTempo: 0 } };
 const regeln = { fliehkraft: 0, rutschZeit: 1, turbo: { faktor: 1.3 } };

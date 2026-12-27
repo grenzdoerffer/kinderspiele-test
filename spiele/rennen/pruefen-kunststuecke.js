@@ -239,7 +239,7 @@ const still = E => !E.links && !E.rechts && !E.gas && !E.bremse && !E.sprung && 
     Math.round(e.vor.tempo) + ' -> ' + Math.round(direkt));
   sag('Wackler: kein Schleudern, kein Unfall', p.z.schleudern === 0 && p.z.rutschen === 0);
   w.los(1);                                                  // ohne Gas rollt das Auto nur aus
-  const ausrollen = w.R.Technik.ausrollen;
+  const ausrollen = w.R.Technik.ausrollen * w.R.Technik.fahrenNormal.rollen;
   for (let i = 0; i < 42; i++) w.R.Rennlauf.aktualisiere(p.lauf, w.E, 1 / 60);
   sag('Wackler: danach kein weiterer Abzug, nach 0,6 s vorbei', Math.abs(p.z.tempo - (direkt + ausrollen * 0.7)) < Math.abs(ausrollen) * 0.05 && p.z.wackler === 0);
   w.ab(2, 'links'); const x0 = p.z.x; for (let i = 0; i < 20; i++) w.R.Rennlauf.aktualisiere(p.lauf, w.E, 1 / 60);
@@ -265,7 +265,12 @@ const still = E => !E.links && !E.rechts && !E.gas && !E.bremse && !E.sprung && 
 
   // ohne Druecken derselbe Sprung wie vorher
   function bahn(alt, bild, tempo) {
-    const v = welt(alt), q = rennen(v, tempo), spur = [];
+    const v = welt(alt), spur = [];
+    if (!alt) {          // Fahrwerte von damals (120 km/h, seit 11.8 sind es 140), damit nur der Sprung verglichen wird
+      const T = v.R.Technik; T.kmh = 120; T.tempoSetzen(120); v.R.Schwierigkeit.stufen.mittel.fliehkraft = 0.33;
+      Object.assign(T.fahrenNormal, { rollen: 1, bremseStart: 1, bremseVoll: 1, bremseAnlauf: 1 });
+    }
+    const q = rennen(v, tempo);
     v.ab(1, 'gas'); v.ab(2, 'rechts');   // bis einschliesslich Landung
     for (let i = 0, war = false; i < 4 / bild && !(war && !q.z.flug); i++) {
       war = !!q.z.flug;
