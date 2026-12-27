@@ -116,6 +116,21 @@
     einschnitt: { wand: 'bilder/korallenriff/felswand.webp', farbe: '#6f7a78', schatten: 'rgba(0,40,60,0.22)' },
     einfahrt: { bild: 'bilder/korallenriff/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 
+  // Hochstadt: gekachelter Tunnel mit Rohren und Leuchtreklame, in der Mitte ein U-Bahnhof. Die Einfahrt steht auf der
+  // Hochstrasse, darum hat sie einen Sockel (tunnel.js) und keine Felswaende davor.
+  hoehle('hochstadt', 'hochstadt', [], ['bilder/hochstadt/tunnel-lampe.webp'], {
+    dunkel: '#0b0d18', fassade: '#2a4a5c', ausfahrt: '#8ff6ff', schein: '120,225,255', fleck: 'rgba(140,230,255,0.08)',
+    wand: ['#2f6a68', '#37736f'], decke: ['#3a3a40', '#42424a'],
+    kante: '#14202c', boden: '#2a2f42', bogen: ['#8ff6ff', '#e6fdff']
+  }, [
+    { bild: 'nudeln', h: 1.6, fuss: 0.4, name: 'Nudelsuppe', text: 'In Leuchtröhren glüht Gas, zum Beispiel Neon.' },
+    { bild: 'katze', h: 1.6, fuss: 0.4, name: 'Katzenschild', text: 'Reines Neon leuchtet orangerot. Andere Farben brauchen andere Gase.' },
+    { bild: 'rakete', h: 1.8, fuss: 0.3, name: 'Rakete', text: 'Glasröhren werden heiß gemacht und dann in Form gebogen.' },
+    { bild: 'palme', h: 1.65, fuss: 0.4, name: 'Palme', text: 'Leuchtschilder gibt es seit über hundert Jahren.' }
+  ], { klar: 0.45, sternePruefen: true, sockel: true, szeneAlle: 48,
+    gemalt: { wand: 'bilder/hochstadt/tunnel-kacheln.webp', kammer: 'bilder/hochstadt/tunnel-ubahn.webp', saeule: 'bilder/hochstadt/tunnel-saeule.webp', laenge: 71, kammerLaenge: 118, versatz: 0.25, saeuleQuer: 2.45, grund: ['#4d7f7c', '#2c5a5c'], licht: 0.45, glatt: true },
+    einfahrt: { bild: 'bilder/hochstadt/tunnel-kachelportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.3588 } });
+
   // Bergpass: schmaler Strassentunnel, gezeichnet ueber hangtunnel.js; die Wand steht dort, wo auch die Mauer steht (1,07)
   hoehle('bergpass', 'bergpass', [], [], {
     dunkel: '#1d1a20', fassade: '#77726c', ausfahrt: '#f2f8ff', schein: '255,215,140', fleck: 'rgba(255,230,180,0.07)',

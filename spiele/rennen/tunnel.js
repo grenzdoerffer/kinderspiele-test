@@ -350,7 +350,7 @@ Rennen.Tunnel = {
   sockel: function (Z, v) {
     var T = Rennen.Tunnel, ctx = Z.ctx, D = Z.daten.tunnel;
     var p = v.teil(v.von).p1.kamera;
-    if (v.innen || p.z <= T.NAH || D.form === 'bogen') return;
+    if (v.innen || p.z <= T.NAH || (D.form === 'bogen' && !D.sockel)) return;
     var P = T.punkt(Z, p, p, 0, v.tiefe), M = D.einfahrt, breit = 2 * D.halb / (M.rechts - M.links) * P.w;
     var x = P.x - (M.links + M.rechts) / 2 * breit;
     var g = ctx.createLinearGradient(0, P.y, 0, P.y + 1.8 * P.w);

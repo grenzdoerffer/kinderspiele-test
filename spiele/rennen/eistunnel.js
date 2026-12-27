@@ -363,10 +363,15 @@ Rennen.Eistunnel = {
     streifen(-1, 1, f(t.hell ? sf.strasse.hell : sf.strasse.dunkel, hell));
     if (piste && piste.linie) { ctx.fillStyle = f(piste.linie, hell); ctx.beginPath(); band(-1.04, -0.98); band(0.98, 1.04); ctx.fill(); }
     if (piste && piste.neon) Z.neonLinien(P.x, P.y, P.w, Q.x, Q.y, Q.w, t, piste.neon);
+    var hs = Z.daten.hochstrasse;                            // Hochstadt: Neonlinien laufen an Ein- und Ausfahrt ohne Sprung weiter
+    if (hs) {
+      Rennen.Hochstrasse.rand(ctx, P.x, P.y, P.w, Q.x, Q.y, Q.w, hs.neon);
+      if (t.hell && a < 90) Rennen.Hochstrasse.spuren(ctx, P.x, P.y, P.w, Q.x, Q.y, Q.w, hs.neon);
+    }
     var PL = Z.daten.platten;                                // Pflaster wie draussen, im Dunkeln dunkler
     if (PL && P.w > 9 && b - a <= 2) Z.platten(P.x, P.y, P.w, Q.x, Q.y, Q.w, index, { laenge: PL.laenge, anzahl: PL.anzahl, breite: PL.breite, quer: PL.quer,
       toene: PL.toene.map(function (h) { return f(h, hell); }), fuge: f(PL.fuge, hell) });
-    if (!piste && !PL && t.hell) for (i = 1; i < Rennen.Technik.spuren; i++) { k = -1 + 2 * i / Rennen.Technik.spuren; streifen(k - 0.03, k + 0.03, f(sf.linie, hell)); }
+    if (!piste && !PL && !hs && t.hell) for (i = 1; i < Rennen.Technik.spuren; i++) { k = -1 + 2 * i / Rennen.Technik.spuren; streifen(k - 0.03, k + 0.03, f(sf.linie, hell)); }
     if (piste && piste.rillen.length && P.w > 70) {                                            // alle Spuren in einem Zug
       ctx.fillStyle = f(piste.rille, hell); ctx.beginPath();
       for (i = 0; i < piste.rillen.length; i++) band(piste.rillen[i] - piste.rillenBreite, piste.rillen[i] + piste.rillenBreite);

@@ -30,7 +30,7 @@ Rennen.Tunnelwand = {
     f = f * f * (3 - 2 * f);
     for (i = 0; i < n + 2 * g; i++) {
       j = i < g ? i : i >= g + n ? n + 2 * g - 1 - i : -1;
-      r = tu.glatt ? 0 : (1 - w) * W.RAUH * (E.zahl(tu.von + k, i + 700) * (1 - f) + E.zahl(tu.von + k + 1, i + 700) * f);
+      r = tu.glatt || D.gemalt.glatt ? 0 : (1 - w) * W.RAUH * (E.zahl(tu.von + k, i + 700) * (1 - f) + E.zahl(tu.von + k + 1, i + 700) * f);
       if (j >= 0) { out.push([(i < g ? -1 : 1) * (H + r), W.WAND[j] * K]); continue; }
       a = W.GRAD[i - g] * Math.PI / 180;
       out.push([(H + r) * Math.cos(a), K + (oben + r) * Math.sin(a)]);

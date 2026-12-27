@@ -2,7 +2,7 @@
 // Hindernisse, Zaun und Wegmarkierung als Körper, Pflanzen als Bilder, davor der Pferdekopf (12 Bilder, eines je Galoppteil).
 // Liest nur den Stand aus logik.js, keine Regeln. Ein Ort ist: Eintrag in ORT und FW, drei Bilder-Listen in BEDARF, Pflanzen in kante().
 (function(wurzel){'use strict';
-const R=wurzel.Ritt,AUGE=2.35,V_='?v=202612271813',cv=document.getElementById('buehne');
+const R=wurzel.Ritt,AUGE=2.35,V_='?v=202612271832',cv=document.getElementById('buehne');
 const ORT={turnier:{fern:.42,zaun:[.97,.98,.96],dunst:[.72,.82,.9],dichte:.0022},strand:{fern:.4,zaun:[.62,.43,.27],dunst:[.82,.87,.88],dichte:.0022},winter:{fern:.5,zaun:[.45,.31,.22],dunst:[.86,.86,.92],dichte:.004}};
 const IMMER=['sicht','hecke','mauer','blumen'],BEDARF={turnier:['fern_turnier','boden_turnier','busch','baum0','baum1'],strand:['fern_strand','boden_strand','gras'],winter:['fern_winter','boden_winter','tanne']};
 const FELL={fuchs:[0,0,0],rappe:[.015,.34,1],schimmel:[.42,1.25,1]},JACKE={rot:[0,0,0,0],blau:[.13,.27,.62,1],gruen:[.10,.40,.24,1]};
