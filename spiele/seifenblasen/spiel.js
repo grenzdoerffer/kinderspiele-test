@@ -3,7 +3,7 @@
   'use strict';
   const B = window.Blasen, Ton = window.Ton;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../geschicklichkeit/index.html?v=202612271910';
+  const MENUE = '../../geschicklichkeit/index.html?v=202612271922';
   const STUFE_KEY = 'kinderspiele.seifenblasen.stufe';
   const REKORD_KEY = 'kinderspiele.seifenblasen.rekord.';
   const TEMPO = 48;                                    // Einheiten je Sekunde

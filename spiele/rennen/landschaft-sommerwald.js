@@ -68,6 +68,9 @@ Rennen.Landschaften.sommerwald = {
     beiHindernis: 0.2           // Anteil der Hindernisse mit einer Sternreihe in der freien Nachbarspur
   },
 
+  // Bluetenstaub im Sonnenlicht: schwebt im Raum vor der Kamera (winterleben.js)
+  schnee: { staub: '255,236,170', alpha: 0.75, groesse: 0.014, tiefe: 90, nah: 0.7, weit: 6, breit: 5, hoch: 4, fall: 0.008, fahrt: 0.045 },
+
   // GEMESSEN (tools/bilder-verarbeiten.py schreibt diesen Block, nicht von Hand aendern)
   farben: {
     himmelOben: '#3d8fc9', himmelMitte: '#8cc4ea', himmelUnten: '#d9eefb',
@@ -101,12 +104,17 @@ Rennen.Landschaften.sommerwald = {
     sonnenblumen:  { art: 'busch', bild: 'bilder/sommerwald/sonnenblumen.webp', breite: 0.45, hoehe: 0.54, farbe: '#3f9d4b', hell: '#5fc06a' },
     zaun:          { art: 'fels', bild: 'bilder/sommerwald/zaun.webp', einzeln: true, breite: 0.95, hoehe: 0.62, farbe: '#8d8f99', hell: '#b9bcc7', dunkel: '#62646f' },
     pilze:         { art: 'busch', bild: 'bilder/sommerwald/pilze.webp', breite: 0.16, hoehe: 0.17, farbe: '#3f9d4b', hell: '#5fc06a' },
-    hirsch:        { art: 'busch', bild: 'bilder/sommerwald/hirsch.webp', einzeln: true, breite: 0.22, hoehe: 0.25, farbe: '#3f9d4b', hell: '#5fc06a' },
-    reh:           { art: 'busch', bild: 'bilder/sommerwald/reh.webp', einzeln: true, breite: 0.15, hoehe: 0.19, farbe: '#3f9d4b', hell: '#5fc06a' },
-    fuchs:         { art: 'busch', bild: 'bilder/sommerwald/fuchs.webp', einzeln: true, breite: 0.13, hoehe: 0.13, farbe: '#3f9d4b', hell: '#5fc06a' },
+    hirsch:        { art: 'busch', bild: 'bilder/sommerwald/hirsch-bewegt.webp', einzeln: true, breite: 0.24, hoehe: 0.30, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 6.5 }, bewegung: { art: 'laufen', von: 1.6, bis: 4.2, schnell: 0.10 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    reh:           { art: 'busch', bild: 'bilder/sommerwald/reh-bewegt.webp', einzeln: true, breite: 0.15, hoehe: 0.17, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 7.5 }, bewegung: { art: 'laufen', von: 1.5, bis: 4.0, schnell: 0.09 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    fuchs:         { art: 'busch', bild: 'bilder/sommerwald/fuchs-bewegt.webp', einzeln: true, breite: 0.15, hoehe: 0.076, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 13 }, bewegung: { art: 'laufen', von: 1.4, bis: 3.4, schnell: 0.17 }, farbe: '#3f9d4b', hell: '#5fc06a' },
     eichhoernchen: { art: 'busch', bild: 'bilder/sommerwald/eichhoernchen.webp', einzeln: true, breite: 0.08, hoehe: 0.09, farbe: '#3f9d4b', hell: '#5fc06a' },
     hase:          { art: 'busch', bild: 'bilder/sommerwald/hase.webp', einzeln: true, breite: 0.07, hoehe: 0.10, farbe: '#3f9d4b', hell: '#5fc06a' },
-    bussard:       { art: 'busch', bild: 'bilder/sommerwald/bussard.webp', einzeln: true, schweben: 1.50, breite: 0.27, hoehe: 0.16, farbe: '#3f9d4b', hell: '#5fc06a' },
+    bussard:       { art: 'busch', bild: 'bilder/sommerwald/bussard-bewegt.webp', einzeln: true, breite: 0.30, hoehe: 0.18, blatt: { spalten: 4, bilder: 16, tempo: 14 }, bewegung: { art: 'fliegen', bis: 6.5, schnell: 0.8, hoehe: 1.8 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    hasenlauf:     { art: 'busch', bild: 'bilder/sommerwald/hase-bewegt.webp', einzeln: true, breite: 0.10, hoehe: 0.07, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 15 }, bewegung: { art: 'laufen', von: 1.35, bis: 3.0, schnell: 0.32 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    hoernchenlauf: { art: 'busch', bild: 'bilder/sommerwald/eichhorn-bewegt.webp', einzeln: true, breite: 0.08, hoehe: 0.035, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 14 }, bewegung: { art: 'laufen', von: 1.35, bis: 2.6, schnell: 0.18 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    heuwagen:      { art: 'busch', bild: 'bilder/sommerwald/wagen-bewegt.webp', einzeln: true, breite: 0.82, hoehe: 0.38, schatten: true, schattenFarbe: 'rgba(28,48,16,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 7 }, bewegung: { art: 'laufen', von: 1.95, bis: 5.0, schnell: 0.13 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    falter:        { art: 'busch', bild: 'bilder/sommerwald/falter-bewegt.webp', einzeln: true, breite: 0.055, hoehe: 0.045, blatt: { spalten: 4, bilder: 8, tempo: 13 }, bewegung: { art: 'laufen', von: 1.3, bis: 2.5, schnell: 0.12, hoehe: 0.34 }, farbe: '#3f9d4b', hell: '#5fc06a' },
+    windmuehle:    { art: 'fels', bild: 'bilder/sommerwald/windmuehle.webp', gross: true, breite: 0.74, hoehe: 1.75, fluegel: { bild: 'bilder/sommerwald/windfluegel.webp', x: 0.5, y: 0.16, weit: 1.9, tempo: 0.7 }, farbe: '#8d8f99', hell: '#b9bcc7', dunkel: '#62646f' },
     hochsitz:      { art: 'fels', bild: 'bilder/sommerwald/hochsitz.webp', gross: true, breite: 0.95, hoehe: 1.85, farbe: '#8d8f99', hell: '#b9bcc7', dunkel: '#62646f' },
     baumhaus:      { art: 'laubbaum', bild: 'bilder/sommerwald/baumhaus.webp', gross: true, breite: 2.20, hoehe: 2.20, stamm: '#7b4d2c', krone: '#2f9b47', kroneHell: '#52c065' }
   },
@@ -123,7 +131,7 @@ Rennen.Landschaften.sommerwald = {
       { schritt: [4, 6], gewicht: 5 },
       { schritt: [3, 4], gewicht: 4 }
     ],
-    gewicht: { eiche: 2, fichte: 2, birken: 2, sonnenblumen: 2 },
+    gewicht: { eiche: 2, fichte: 2, birken: 2, sonnenblumen: 2, hirsch: 2, reh: 2, heuwagen: 2, hasenlauf: 2 },
     begleiter: { anteil: 0.6, anzahl: [2, 3], groesse: [0.4, 0.7],
                  auch: ['fichte', 'birken', 'zaun'],
                  arten: ['beerenbusch', 'farn', 'pilze', 'sonnenblumen'] },
@@ -153,7 +161,12 @@ Rennen.Landschaften.sommerwald = {
     { objekt: 'hase', abstand: [1.3, 2.4] },
     { objekt: 'bussard', abstand: [1.8, 6] },
     { objekt: 'hochsitz', abstand: [1.8, 6] },
-    { objekt: 'baumhaus', abstand: [2.2, 7] }
+    { objekt: 'baumhaus', abstand: [2.2, 7] },
+    { objekt: 'heuwagen', abstand: [2.2, 5] },
+    { objekt: 'windmuehle', abstand: [2.3, 6] },
+    { objekt: 'hasenlauf', abstand: [1.4, 2.6] },
+    { objekt: 'hoernchenlauf', abstand: [1.4, 2.4] },
+    { objekt: 'falter', abstand: [1.4, 2.4] }
   ],
 
   // Eigene Fahrzeuge dieser Welt: Gokarts fuer Spieler und Gegner (das graue bekommt die gewaehlte Farbe,

@@ -33,7 +33,10 @@
     { bild: 'maeuse', h: 1.5, fuss: 0.25, name: 'Mäuse mit Vorrat', text: 'Nüsse und Körner sind der Vorrat für den Winter.' },
     { bild: 'igel', h: 1.5, fuss: 0.25, name: 'Igel', text: 'Im Winter schlafen Igel gut versteckt im Laub.' },
     { bild: 'eulen', h: 1.7, fuss: 0.3, name: 'Eulen', text: 'Eulen fliegen fast ohne Geräusch.' }
-  ]);
+  ], {
+    klar: 0.45,
+    gemalt: { wand: 'bilder/sommerwald/tunnel-erdwand.webp', kammer: 'bilder/sommerwald/tunnel-wurzelhalle.webp', saeule: 'bilder/sommerwald/tunnel-wurzelsaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#5a4028', '#3d2a1a'], licht: 0.62 }
+  });
 
   // Wueste: alte unterirdische Wasserleitung (Mauersteine, Rinne mit Wasser, Lichtschaechte in der Decke, Wurzeln)
   hoehle('wueste', 'wueste', ['wurzel1', 'wurzel2'], teile(['oellampe']), {

@@ -908,6 +908,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         } else
         this.bildAn(typ.bild, o.spiegel, 1 - clipH / dh, bx, by, dw, dh - clipH);
         if (alpha < 1) ctx.globalAlpha = 1;
+        if (typ.fluegel) Rennen.Winterleben.fluegel(this, o, typ.fluegel, alpha, sx, sy, dw, dh, clipH);
         if (typ.rauch && clipH < dh * 0.4) Rennen.Winterleben.rauch(this, o, typ.rauch, alpha, sx, sy, dw, dh);
       }
       if (this.daten.hochstrasse && !t.tunnel) this.leitplanke(t);

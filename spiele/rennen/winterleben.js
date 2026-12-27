@@ -36,7 +36,7 @@ Rennen.Winterleben = {
 
   // Die Flocken schweben in einem Raum vor der Kamera und kommen beim Fahren entgegen. Ferne sind klein, nahe groesser und weicher.
   schnee: function (Z, z, menge) {
-    var M = Rennen.Winterleben, c = Z.daten.schnee, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, bilder = M.flocken();
+    var M = Rennen.Winterleben, c = Z.daten.schnee, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, bilder = c.staub ? [M.fleck(c.staub, 0.3)] : M.flocken();
     var zeit = z.zeitGesamt || 0, weg = z.position / Rennen.Technik.segmentLaenge * c.fahrt, i, f1, f2, f3, tief, x, y, r, a, nah = c.nah, weit = c.weit, raum = weit - nah;
     var boe = Math.sin(zeit * 0.35) + 0.5 * Math.sin(zeit * 0.83 + 1.7), mitte = H * 0.5, dreh = (z.huegel ? z.huegel[0] : 0) * 14;
     for (i = 0; i < c.tiefe; i++) {
@@ -54,7 +54,7 @@ Rennen.Winterleben = {
       if (r < 0.8) { a *= r / 0.8; r = 0.8; }
       if (a < 0.03) continue;
       ctx.globalAlpha = a;
-      ctx.drawImage(bilder[i & 3], B / 2 + x * B - r, y - r, 2 * r, 2 * r);
+      ctx.drawImage(bilder[i % bilder.length], B / 2 + x * B - r, y - r, 2 * r, 2 * r);
     }
     ctx.globalAlpha = 1;
   },
@@ -75,6 +75,20 @@ Rennen.Winterleben = {
   },
 
   // Schornstein: Rauchwolken steigen auf, werden groesser und blasser und ziehen mit dem Wind. x, y: Mitte und Boden des Hauses
+  // Windmuehlenfluegel (Feld "fluegel"): drehen sich um die Nabe, bei Wind etwas schneller. oben = sichtbarer Teil des Hauses
+  fluegel: function (Z, o, F, alpha, x, y, dw, dh, clipH) {
+    var bild = Rennen.Bilder.holen(F.bild), ctx = Z.ctx, w = dw * F.weit, s = o.spiegel ? -1 : 1, zeit = Z.zeitBild || 0;
+    if (!bild || w < 4) return;
+    ctx.save();
+    if (clipH > 0) { ctx.beginPath(); ctx.rect(x - w, y - dh - w, 2 * w, dh + w - clipH); ctx.clip(); }      // hinter einer Kuppe
+    ctx.globalAlpha = alpha;
+    ctx.translate(x + s * dw * (F.x - 0.5), y - dh * (1 - F.y)); ctx.scale(s, 1);
+    ctx.rotate(zeit * F.tempo + 0.25 * Math.sin(zeit * 0.5) + Math.abs(o.versatz) * 7);
+    bild = Rennen.Zeichner.fein(bild, w);
+    ctx.drawImage(bild, -w / 2, -w / 2, w, w);
+    ctx.restore();
+  },
+
   rauch: function (Z, o, R, alpha, x, y, dw, dh) {
     if (dw < 26) return;
     var M = Rennen.Winterleben, ctx = Z.ctx, bild = M.fleck('226,232,244', 0.3), schein = M.fleck('255,190,90', 0.3), zeit = Z.zeitBild || 0, n = R.wolken, i, p, r, sx, wind, s = o.spiegel ? -1 : 1;

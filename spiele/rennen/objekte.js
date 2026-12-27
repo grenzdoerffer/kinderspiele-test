@@ -40,7 +40,7 @@ Rennen.Objekte = {
         bild.width = Math.min(Math.max(Rennen.Objekte.BILD_BREITE, Math.round(b.breite * 400)), foto.naturalWidth);
         bild.height = Math.round(bild.width * gesamt / b.breite);
         bild.getContext('2d').drawImage(foto, 0, 0, bild.width, Math.round(bild.width * hoehe / b.breite));
-        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: gesamt, verhaeltnis: gesamt / b.breite, schatten: b.schatten, rauch: b.rauch };
+        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: gesamt, verhaeltnis: gesamt / b.breite, schatten: b.schatten, rauch: b.rauch, fluegel: b.fluegel };
         continue;
       }
       zeichner = Rennen.Objekte.arten[b.art];
