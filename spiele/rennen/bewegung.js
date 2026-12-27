@@ -61,6 +61,10 @@ Rennen.Bewegung = {
       qx = (n % B.spalten) * bw; qy = Math.floor(n / B.spalten) * bh;
     }
     ctx.save();
+    if (typ.schatten && anteil > 0.98) {          // Schatten am Boden, damit nichts zu schweben scheint
+      ctx.fillStyle = 'rgba(80,38,14,0.32)';
+      ctx.beginPath(); ctx.ellipse(x, y - h * 0.01, w * 0.42, Math.max(1, w * 0.045), 0, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.translate(x, y - L.hoch * einheit);
     if (L.dreh) { ctx.translate(0, -h / 2); ctx.rotate(L.dreh); ctx.translate(0, h / 2); }
     if (L.spiegel) ctx.scale(-1, 1);

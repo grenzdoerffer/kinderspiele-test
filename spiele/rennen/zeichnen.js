@@ -839,7 +839,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         by = sy - dh;
         clipH = Math.max(0, sy - t.hinten);   // Teil, der hinter der Kuppe liegt
         if (clipH >= dh) continue;
-        alpha = Math.min(1, t.nebel * 1.8);
+        alpha = Math.min(1, t.nebel * (V.deckend || 1.8));      // "deckend": je groesser, desto spaeter wird in der Ferne etwas durchscheinend
         if (ein && d > grenze * (1 - ein)) alpha *= (grenze - d) / (grenze * ein);
         if (this.beobachter) this.beobachter(o, alpha, n);   // nur fuer Pruefungen
         if (alpha < 1) ctx.globalAlpha = alpha;

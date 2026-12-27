@@ -87,7 +87,7 @@ Rennen.Landschaften.wueste = {
   sandwind: { farbe: '#ffe6bd', anzahl: 30, tempo: 0.42, deckung: [0.16, 0.12, 0.08] },
   // Karawane und Voegel am Horizont; ort und tempo als Anteil der Panoramabreite, hoehe und tief als Anteil der Bildhoehe
   horizontLeben: {
-    karawane: { objekt: 'kamel', anzahl: 5, ort: 0.62, tempo: 0.0022, hoehe: 0.050, tief: -0.012 },
+    karawane: { objekt: 'kamel', anzahl: 5, ort: 0.62, tempo: 0.0022, hoehe: 0.040, tief: 0.003 },
     voegel: { anzahl: 6, ort: 0.45, tempo: 0.004, farbe: 'rgba(70,45,40,0.75)' }
   },
 
@@ -110,9 +110,9 @@ Rennen.Landschaften.wueste = {
     dornbusch:      { art: 'busch', bild: 'bilder/wueste/dornbusch.webp', breite: 0.65, hoehe: 0.48, bewegung: { art: 'wiegen', staerke: 0.05, tempo: 2.1 }, farbe: '#a3935a', hell: '#cdbf80' },
     trockengras:    { art: 'busch', bild: 'bilder/wueste/trockengras.webp', breite: 0.50, hoehe: 0.46, bewegung: { art: 'wiegen', staerke: 0.09, tempo: 2.6 }, farbe: '#a3935a', hell: '#cdbf80' },
     lehmmauer:      { art: 'fels', bild: 'bilder/wueste/lehmmauer.webp', gross: true, breite: 1.30, hoehe: 1.17, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
-    kamel:          { art: 'busch', bild: 'bilder/wueste/kamel-laeuft.webp', breite: 0.60, hoehe: 0.44, blatt: { spalten: 4, bilder: 12, tempo: 9 }, bewegung: { art: 'laufen', von: 1.9, bis: 5.0, schnell: 0.20 }, farbe: '#a3935a', hell: '#cdbf80' },
+    kamel:          { art: 'busch', bild: 'bilder/wueste/kamel-laeuft.webp', breite: 0.60, hoehe: 0.45, schatten: true, blatt: { spalten: 4, bilder: 12, tempo: 9 }, bewegung: { art: 'laufen', von: 1.9, bis: 5.0, schnell: 0.20 }, farbe: '#a3935a', hell: '#cdbf80' },
     falke:          { art: 'busch', bild: 'bilder/wueste/falke-fliegt.webp', einzeln: true, breite: 0.55, hoehe: 0.61, blatt: { spalten: 5, bilder: 10, tempo: 11 }, bewegung: { art: 'fliegen', bis: 6.5, schnell: 1.5, hoehe: 1.9 }, farbe: '#a3935a', hell: '#cdbf80' },
-    steppenlaeufer: { art: 'busch', bild: 'bilder/wueste/steppenlaeufer.webp', einzeln: true, breite: 0.30, hoehe: 0.30, bewegung: { art: 'rollen', von: 1.6, bis: 5.5, schnell: 0.9, dreh: 6.5, huepfen: 0.10 }, farbe: '#a3935a', hell: '#cdbf80' },
+    steppenlaeufer: { art: 'busch', bild: 'bilder/wueste/steppenlaeufer.webp', einzeln: true, breite: 0.30, hoehe: 0.30, schatten: true, bewegung: { art: 'rollen', von: 1.6, bis: 5.5, schnell: 0.9, dreh: 6.5, huepfen: 0.10 }, farbe: '#a3935a', hell: '#cdbf80' },
     fennek:         { art: 'busch', bild: 'bilder/wueste/fennek.webp', einzeln: true, breite: 0.16, hoehe: 0.18, farbe: '#a3935a', hell: '#cdbf80' },
     eidechse:       { art: 'fels', bild: 'bilder/wueste/eidechse.webp', einzeln: true, breite: 0.20, hoehe: 0.16, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
     erdmaennchen:   { art: 'busch', bild: 'bilder/wueste/erdmaennchen.webp', einzeln: true, breite: 0.17, hoehe: 0.21, farbe: '#a3935a', hell: '#cdbf80' }
@@ -137,7 +137,8 @@ Rennen.Landschaften.wueste = {
              arten: ['duene', 'duene2', 'dattelpalme2', 'duene', 'akazie'] },
     fueller: { schritt: [5, 8], abstand: [1.3, 2.2], groesse: [0.4, 0.7],
                arten: ['trockengras', 'dornbusch', 'sandfels', 'agave'] },
-    einblenden: 0.12,
+    einblenden: 0.08,
+    deckend: 6,
     ausduennen: { anteil: 0.5, ab: 90 },
     mindestBreite: 0.007
   },
