@@ -167,7 +167,7 @@ Rennen.Landschaften.korallenriff = {
     { objekt: 'faecherkoralle',   abstand: [1.4, 3] },
     { objekt: 'hirnkoralle',      abstand: [1.35, 3] },
     { objekt: 'schildkroete',     abstand: [1.5, 4] },
-    { objekt: 'seepferdchen',     abstand: [1.25, 2.0] },
+    { objekt: 'seepferdchen',     abstand: [1.3, 2.0] },
     { objekt: 'seeigel',          abstand: [1.3, 2.3] },
     { objekt: 'manta',            abstand: [1.8, 6] },
     { objekt: 'qualle',           abstand: [1.5, 5] },

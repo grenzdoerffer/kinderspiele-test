@@ -32,7 +32,7 @@ WAHL.reihenfolge.forEach(k => {
     pruefe(a[n].wirkung === 'hart' && a[n].treffer === hart[n], k + ': Hindernis ' + n + ' hat andere Trefferflaeche (' + a[n].treffer + ')');
   });
   L.hindernisse.ereignisse.forEach(e => e.objekte.forEach(o => pruefe(!!a[o], k + ': Ereignis nennt unbekanntes Hindernis ' + o)));
-  L.rand.forEach(r => { pruefe(!!L.objekte[r.objekt], k + ': Rand nennt unbekanntes Objekt ' + r.objekt); pruefe(r.abstand[0] > (k === 'sommerwald' || k === 'korallenriff' || k === 'winterberge' || k === 'wueste' || k === 'planet' || k === 'hochstadt' ? 1.25 : 1.75), k + ': Randobjekt zu nah an der Strasse'); });
+  L.rand.forEach(r => { pruefe(!!L.objekte[r.objekt], k + ': Rand nennt unbekanntes Objekt ' + r.objekt); pruefe(r.abstand[0] > (k === 'sommerwald' || k === 'versunkenestadt' || k === 'korallenriff' || k === 'winterberge' || k === 'wueste' || k === 'planet' || k === 'hochstadt' ? 1.25 : 1.75), k + ': Randobjekt zu nah an der Strasse'); });
   console.log('  ' + L.name + ': ' + Object.keys(a).join(', ') + ' | Randobjekte ' + Object.keys(L.objekte).join(', '));
 });
 

@@ -30,7 +30,7 @@ Rennen.Objekte = {
         bild.width = foto.naturalWidth; bild.height = foto.naturalHeight;
         bild.getContext('2d').drawImage(foto, 0, 0);
         var form = (foto.naturalHeight / zeilen) / (foto.naturalWidth / b.blatt.spalten);
-        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: b.breite * form, verhaeltnis: form, schatten: b.schatten,
+        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: b.breite * form, verhaeltnis: form, schatten: b.schatten, schattenFarbe: b.schattenFarbe,
                            blatt: { spalten: b.blatt.spalten, zeilen: zeilen, bilder: b.blatt.bilder, tempo: b.blatt.tempo } };
         continue;
       }
@@ -40,7 +40,7 @@ Rennen.Objekte = {
         bild.width = Math.min(Math.max(Rennen.Objekte.BILD_BREITE, Math.round(b.breite * 400)), foto.naturalWidth);
         bild.height = Math.round(bild.width * gesamt / b.breite);
         bild.getContext('2d').drawImage(foto, 0, 0, bild.width, Math.round(bild.width * hoehe / b.breite));
-        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: gesamt, verhaeltnis: gesamt / b.breite, schatten: b.schatten };
+        ergebnis[name] = { bild: bild, breite: b.breite, hoehe: gesamt, verhaeltnis: gesamt / b.breite, schatten: b.schatten, rauch: b.rauch };
         continue;
       }
       zeichner = Rennen.Objekte.arten[b.art];

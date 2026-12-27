@@ -9,7 +9,7 @@ require('./pruefen-zeitlimit.js');
 const vm = require('vm'), fs = require('fs'), path = require('path');
 globalThis.window = globalThis;
 const seite = fs.readFileSync(path.join(__dirname, ['index', 'html'].join('.')), 'utf8');
-['werkzeug', 'schwierigkeit', 'strecke-daten', ...seite.match(/landschaft-[\w-]+(?=\.js)/g), 'strecke', 'strecke-zufall', 'landschaften', 'fahren', 'inhalte', 'rampen', 'hoehlen', 'tunnel', 'hangtunnel', 'eistunnel', 'schilder', 'verkehr', 'niveau']
+['werkzeug', 'schwierigkeit', 'strecke-daten', ...seite.match(/landschaft-[\w-]+(?=\.js)/g), 'strecke', 'strecke-zufall', 'landschaften', 'fahren', 'inhalte', 'rampen', 'hoehlen', 'tunnel', 'hangtunnel', 'einschnitt', 'eistunnel', 'schilder', 'verkehr', 'niveau']
   .forEach(d => vm.runInThisContext(fs.readFileSync(path.join(__dirname, d + '.js'), 'utf8'), { filename: d }));
 const R = globalThis.Rennen, T = R.Technik, Z = R.Zufallsstrecke, WAHL = R.LandschaftWahl, TU = R.Tunnel, P = R.Rampen;
 const schritt = parseInt(process.argv[2] || '4', 10);

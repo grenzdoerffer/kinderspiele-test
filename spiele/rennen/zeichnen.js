@@ -357,6 +357,7 @@ Rennen.Zeichner.prototype.zeichneHintergrund = function (z) {
       ctx.drawImage(this.tiefenBild, -off, horizont + 2);
       if (P - off < B) ctx.drawImage(this.tiefenBild, P - off, horizont + 2);
     }
+    if (this.daten.polarlicht) Rennen.Winterleben.polarlicht(this, z.zeitGesamt, off, P);
     if (this.daten.horizontLeben) Rennen.Bewegung.horizont(this, z, off, P);
     if (this.daten.siedlung) Rennen.Planetleben.horizont(this, z.zeitGesamt, off, P);
     return;
@@ -907,6 +908,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         } else
         this.bildAn(typ.bild, o.spiegel, 1 - clipH / dh, bx, by, dw, dh - clipH);
         if (alpha < 1) ctx.globalAlpha = 1;
+        if (typ.rauch && clipH < dh * 0.4) Rennen.Winterleben.rauch(this, o, typ.rauch, alpha, sx, sy, dw, dh);
       }
       if (this.daten.hochstrasse && !t.tunnel) this.leitplanke(t);
       // Kurvenschild (nach den Randobjekten dieses Teilstuecks, damit keines davor liegt)
@@ -1003,7 +1005,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     // im Tunnel schneit es nicht; nach der Ausfahrt setzt der Schnee weich wieder ein
     // (auch schon nicht mehr, wenn das eigene Fahrzeug in der Einfahrt ist)
     this.schneeMenge = tv && tv.innen || autoTeil.tunnel ? 0 : Math.min(1, (this.schneeMenge === undefined ? 1 : this.schneeMenge) + 0.02);
-    if (this.schneeMenge > 0) this.zeichneSchnee(z, this.schneeMenge);
+    if (this.schneeMenge > 0) { if (this.daten.schnee.tiefe) Rennen.Winterleben.schnee(this, z, this.schneeMenge); else this.zeichneSchnee(z, this.schneeMenge); }
   }
   if (this.daten.sandwind) {      // im Tunnel weht nichts; danach setzt der Wind weich wieder ein
     this.windMenge = tv && tv.innen || autoTeil.tunnel ? 0 : Math.min(1, (this.windMenge === undefined ? 1 : this.windMenge) + 0.02);

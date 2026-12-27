@@ -241,3 +241,4 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - 3D-Bibliothek three.js r160 (`three.min.js`): MIT-Lizenz, Text in `three-LIZENZ.txt`. Mitgeliefert, kein Nachladen aus dem Netz.
 - Pferd, Ausstattung, Landschaft, Muster und Klänge: selbst entworfen und im Spiel berechnet. Das Kartenbild ist eine Aufnahme aus dem Spiel.
 - Autorennen, Korallenriff (`riff-*`, `riffwand-*`, `korallenturm-*`, `korallenbogen-*`, `tischkoralle`, `clownfisch-schwimmt`, `kugelfisch-schwimmt`, `seepferdchen-schwimmt`): selbst erzeugt mit lokaler KI (Z-Image-Turbo und Wan 2.2, beide Apache 2.0), danach nachbearbeitet.
+- Autorennen, Winterberge (`tunnel-eiswand`, `tunnel-eishalle`, `tunnel-eissaeule`, `blockhaus`, `rentier-bewegt`, `fuchs-bewegt`, `hase-bewegt`, `adler-bewegt`, `schlitten-bewegt`): selbst erzeugt mit lokaler KI (Z-Image-Turbo und Wan 2.2, beide Apache 2.0), danach nachbearbeitet. `polarlicht`: selbst berechnet.

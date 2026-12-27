@@ -61,7 +61,10 @@ Rennen.Landschaften.winterberge = {
 
   // Leichter Schneefall (alle Zahlen hier): anzahl Flocken, groesse und wehen als Anteil der Bildhoehe/-breite,
   // tempo = Bildhoehen pro Sekunde, hoehe = bis wohin sie fallen (Anteil der Bildhoehe).
-  schnee: { anzahl: 40, farbe: '#ffffff', alpha: 0.8, groesse: 0.006, tempo: 0.16, wehen: 0.02, hoehe: 0.62 },
+  schnee: { anzahl: 40, farbe: '#ffffff', alpha: 0.8, groesse: 0.026, tempo: 0.16, wehen: 0.02, hoehe: 0.62,
+    // Schneefall mit Tiefe (winterleben.js): so viele Flocken in einem Raum vor der Kamera, von nah bis weit; fahrt = wie schnell sie beim Fahren entgegenkommen
+    tiefe: 240, nah: 0.7, weit: 7, breit: 5.5, hoch: 5, fall: 0.05, fahrt: 0.045 },
+  polarlicht: { bild: 'bilder/winterberge/polarlicht.webp', oben: -0.04, hoch: 0.36, alpha: 0.34 },
   // GEMESSEN (tools/bilder-verarbeiten.py schreibt diesen Block, nicht von Hand aendern)
   farben: {
     himmelOben: '#46638f', himmelMitte: '#c2cfe8', himmelUnten: '#c2cfe8',
@@ -93,10 +96,12 @@ Rennen.Landschaften.winterberge = {
     schilf:        { art: 'busch', bild: 'bilder/winterberge/schilf.webp', breite: 0.60, hoehe: 0.74, farbe: '#b3c8de', hell: '#ffffff' },
     huette:        { art: 'fels', bild: 'bilder/winterberge/huette.webp', gross: true, breite: 1.45, hoehe: 1.27, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' },
     brennholz:     { art: 'fels', bild: 'bilder/winterberge/brennholz.webp', einzeln: true, breite: 0.85, hoehe: 0.68, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' },
-    rentier:       { art: 'busch', bild: 'bilder/winterberge/rentier.webp', einzeln: true, breite: 0.22, hoehe: 0.25, farbe: '#b3c8de', hell: '#ffffff' },
-    polarfuchs:    { art: 'busch', bild: 'bilder/winterberge/polarfuchs.webp', einzeln: true, breite: 0.16, hoehe: 0.12, farbe: '#b3c8de', hell: '#ffffff' },
-    schneehase:    { art: 'busch', bild: 'bilder/winterberge/schneehase.webp', einzeln: true, breite: 0.08, hoehe: 0.11, farbe: '#b3c8de', hell: '#ffffff' },
-    adler:         { art: 'busch', bild: 'bilder/winterberge/adler.webp', einzeln: true, schweben: 1.50, breite: 0.33, hoehe: 0.25, farbe: '#b3c8de', hell: '#ffffff' },
+    rentier:       { art: 'busch', bild: 'bilder/winterberge/rentier-bewegt.webp', einzeln: true, breite: 0.24, hoehe: 0.27, schatten: true, schattenFarbe: 'rgba(52,72,120,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 8 }, bewegung: { art: 'laufen', von: 1.6, bis: 4.2, schnell: 0.10 }, farbe: '#b3c8de', hell: '#ffffff' },
+    polarfuchs:    { art: 'busch', bild: 'bilder/winterberge/fuchs-bewegt.webp', einzeln: true, breite: 0.20, hoehe: 0.10, schatten: true, schattenFarbe: 'rgba(52,72,120,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 13 }, bewegung: { art: 'laufen', von: 1.4, bis: 3.4, schnell: 0.20 }, farbe: '#b3c8de', hell: '#ffffff' },
+    schneehase:    { art: 'busch', bild: 'bilder/winterberge/hase-bewegt.webp', einzeln: true, breite: 0.13, hoehe: 0.09, schatten: true, schattenFarbe: 'rgba(52,72,120,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 14 }, bewegung: { art: 'laufen', von: 1.35, bis: 3.0, schnell: 0.30 }, farbe: '#b3c8de', hell: '#ffffff' },
+    adler:         { art: 'busch', bild: 'bilder/winterberge/adler-bewegt.webp', einzeln: true, breite: 0.40, hoehe: 0.28, blatt: { spalten: 4, bilder: 16, tempo: 13 }, bewegung: { art: 'fliegen', bis: 6.5, schnell: 1.0, hoehe: 1.8 }, farbe: '#b3c8de', hell: '#ffffff' },
+    schlitten:     { art: 'busch', bild: 'bilder/winterberge/schlitten-bewegt.webp', einzeln: true, breite: 0.95, hoehe: 0.40, schatten: true, schattenFarbe: 'rgba(52,72,120,0.34)', blatt: { spalten: 5, bilder: 10, tempo: 13 }, bewegung: { art: 'laufen', von: 1.9, bis: 4.6, schnell: 0.38 }, farbe: '#b3c8de', hell: '#ffffff' },
+    blockhaus:     { art: 'fels', bild: 'bilder/winterberge/blockhaus.webp', gross: true, breite: 1.60, hoehe: 1.04, rauch: { x: 0.405, y: 0.01, wolken: 9, fenster: [[0.275, 0.68, 0.10], [0.68, 0.39, 0.09], [0.735, 0.69, 0.10]] }, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' },
     steinbock:     { art: 'fels', bild: 'bilder/winterberge/steinbock.webp', einzeln: true, breite: 0.18, hoehe: 0.20, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' },
     eisbogen:      { art: 'fels', bild: 'bilder/winterberge/eisbogen.webp', gross: true, breite: 3.00, hoehe: 2.93, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' },
     eishoehle:     { art: 'fels', bild: 'bilder/winterberge/eishoehle.webp', gross: true, breite: 1.90, hoehe: 1.91, farbe: '#8e99ab', hell: '#f4f8fc', dunkel: '#5b6578' }
@@ -105,10 +110,12 @@ Rennen.Landschaften.winterberge = {
   // Eistunnel (tunnel.js, eistunnel.js). Masse der Einfahrt aus LIESMICH.txt der Bilder; die Oeffnung ist halb so breit
   // wie hoch mal 1,6 (halb 1,75, hoch 2,18), senkrecht bis kaempfer * hoch, darueber eine halbe Ellipse.
   tunnel: {
-    form: 'bogen', halb: 1.75, hoch: 2.18, kaempfer: 0.464,
+    form: 'bogen', halb: 1.75, hoch: 2.18, kaempfer: 0.464, klar: 0.45,
     freiDavor: 90,          // so weit vor der Einfahrt keine Randobjekte (sonst staenden Baeume in der Oeffnung)
     sternePruefen: true,
     einfahrt: { bild: 'bilder/winterberge/eisberg-einfahrt.webp', links: 0.3527, rechts: 0.6664, oben: 0.7333 },
+    // Waende aus Gletschereis, in der Mitte eine Eishalle (tunnelwand.js)
+    gemalt: { wand: 'bilder/winterberge/tunnel-eiswand.webp', kammer: 'bilder/winterberge/tunnel-eishalle.webp', saeule: 'bilder/winterberge/tunnel-eissaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#4f9cc4', '#2f6f9c'], licht: 0.62 },
     zapfen: [1, 2, 3, 4, 5].map(function (n) { return 'bilder/winterberge/eiszapfen-' + n + '.webp'; }),
     kristalle: [1, 2, 3, 4, 5].map(function (n) { return 'bilder/winterberge/eiskristall-' + n + '.webp'; }),
     // Urzeittiere im Eis: unbewegte Szenen und Funde (eistunnel.js, umschau.js)
@@ -135,7 +142,7 @@ Rennen.Landschaften.winterberge = {
       { schritt: [4, 6], gewicht: 5 },
       { schritt: [3, 4], gewicht: 4 }
     ],
-    gewicht: { fichte: 3, fichtengruppe: 2 },
+    gewicht: { fichte: 3, fichtengruppe: 2, blockhaus: 2, rentier: 2 },
     begleiter: { anteil: 0.6, anzahl: [2, 3], groesse: [0.4, 0.7],
                  auch: ['fichte', 'eiskristalle', 'brennholz'],
                  arten: ['schneebusch', 'fichte', 'eiskristalle', 'schilf'] },
@@ -162,6 +169,8 @@ Rennen.Landschaften.winterberge = {
     { objekt: 'schilf', abstand: [1.3, 2.6] },
     { objekt: 'schneehase', abstand: [1.3, 2.4] },
     { objekt: 'adler', abstand: [1.8, 6] },
+    { objekt: 'schlitten', abstand: [2.2, 5] },
+    { objekt: 'blockhaus', abstand: [2.1, 4.5] },
     { objekt: 'steinbock', abstand: [1.6, 4] },
     { objekt: 'eisbogen', abstand: [2.0, 6] },
     { objekt: 'eishoehle', abstand: [2.2, 7] },
