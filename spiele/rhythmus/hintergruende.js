@@ -304,36 +304,75 @@
   const HINTERGRUENDE = { sterne: sterne, winter: winter };
 
   // ---------------------------------------------------------------------------
+  // Hintergrundbilder der Lieder (bilder/lieder/<lied-id>-hintergrund.jpeg)
+  // Die gezeichneten Hintergründe oben sind nur noch der Ersatz, falls ein Bild fehlt.
+  // ---------------------------------------------------------------------------
+  // Version aus der Adresse dieser Datei, damit auch die Bilder neu geladen werden.
+  const V = '?v=' + ((document.currentScript && document.currentScript.src.split('?v=')[1]) || '');
+  const bilder = {};   // lied-id -> { img, ok, fertig, wartende }
+
+  function bildLaden(id) {
+    if (bilder[id]) return bilder[id];
+    const e = { img: new Image(), ok: false, fertig: false, wartende: [] };
+    const melden = function (ok) {
+      e.ok = ok; e.fertig = true;
+      e.wartende.splice(0).forEach(function (f) { f(); });
+    };
+    e.img.onload = function () { melden(true); };
+    e.img.onerror = function () { melden(false); };
+    e.img.src = 'bilder/lieder/' + id + '-hintergrund.jpeg' + V;
+    bilder[id] = e;
+    return e;
+  }
+
+  // ---------------------------------------------------------------------------
   // Steuerung: eigene Fläche hinter allem, eigene Zeichenschleife
   // ---------------------------------------------------------------------------
   let flaecheEl = null, g = null, bildB = 0, bildH = 0;
   let art = 'sterne', grund = null;
+  let bild = null, gemalt = false;   // Bild des gewählten Lieds; gemalt = steht schon auf der Fläche
   let mitte = { x: 0, y: 0, breite: 0, hoehe: 0 };
   let laeuft = false, letzte = 0, modusMenue = null;
   const ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function menueOffen() {
+    return ['start-schirm', 'wahl-schirm', 'ergebnis-schirm'].some(function (id) { const s = document.getElementById(id); return !!s && !s.hidden; });
+  }
   function messen() {
     const r = flaecheEl.getBoundingClientRect();
     const d = Math.min(window.devicePixelRatio || 1, 2);
     const b = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-    const schirmAn = (function () { const a = document.getElementById('start-schirm'), e = document.getElementById('ergebnis-schirm'); return !!((a && !a.hidden) || (e && !e.hidden)); })();
-    if (b === bildB && h === bildH && grund && schirmAn === modusMenue) return;
+    const schirmAn = menueOffen();
+    if (b === bildB && h === bildH && schirmAn === modusMenue) return;
     bildB = b; bildH = h;
     flaecheEl.width = Math.round(b * d);
     flaecheEl.height = Math.round(h * d);
     g.setTransform(d, 0, 0, d, 0, 0);
     // Mitte des Spielfelds (ohne Begleiter-Spalte), damit der Sternenkreis über den Spuren sitzt
     // Beim Start und im Ergebnis liegt der Kreis um die Auswahl (ganzes Spielfeld), im Spiel über den Spuren.
-    const schirm = document.getElementById('start-schirm'), erg = document.getElementById('ergebnis-schirm');
-    const menue = (schirm && !schirm.hidden) || (erg && !erg.hidden);
-    modusMenue = !!menue;
+    const menue = menueOffen();
+    modusMenue = menue;
     const feld = document.getElementById(menue ? 'feld' : 'buehne');
     const fr = feld ? feld.getBoundingClientRect() : r;
     mitte = { x: fr.left - r.left + fr.width / 2, y: fr.top - r.top + fr.height / 2, breite: fr.width, hoehe: fr.height };
     grund = null;
+    gemalt = false;
   }
 
   function zeichne(t) {
+    if (bild && !bild.fertig) {   // lädt noch: ruhige Farbe statt kurz etwas anderes zu zeigen
+      g.fillStyle = '#142c4e';
+      g.fillRect(0, 0, bildB, bildH);
+      return;
+    }
+    if (bild && bild.ok) {   // gefüllt, rechts oben verankert; steht still, also nur einmal malen
+      if (gemalt) return;
+      const s = Math.max(bildB / bild.img.naturalWidth, bildH / bild.img.naturalHeight);
+      const bw = bild.img.naturalWidth * s, bh = bild.img.naturalHeight * s;
+      g.drawImage(bild.img, bildB - bw, 0, bw, bh);
+      gemalt = true;
+      return;
+    }
     if (!grund) grund = HINTERGRUENDE[art].bauen(bildB, bildH);
     g.drawImage(grund, 0, 0, bildB, bildH);
     HINTERGRUENDE[art].animiere(g, t, bildB, bildH, mitte);
@@ -358,10 +397,23 @@
       window.addEventListener('orientationchange', function () { setTimeout(function () { messen(); zeichne(performance.now() / 1000); }, 200); });
       if (!ruhig) { laeuft = true; requestAnimationFrame(schleife); }
     },
-    waehle: function (name) {
+    waehle: function (name, id) {
       art = HINTERGRUENDE[name] ? name : 'sterne';
       grund = null;
-      if (g) { messen(); zeichne(performance.now() / 1000); }
+      gemalt = false;
+      bild = id ? bildLaden(id) : null;
+      const neuMalen = function () { if (g) { gemalt = false; messen(); zeichne(performance.now() / 1000); } };
+      if (bild && !bild.fertig) bild.wartende.push(neuMalen);
+      neuMalen();
+    },
+    vorladen: function (ids) { ids.forEach(bildLaden); },
+    // Ruft weiter() auf, sobald das Bild des gewählten Lieds da ist (oder fehlt), spätestens nach 4 Sekunden.
+    bereit: function (weiter) {
+      if (!bild || bild.fertig) { weiter(); return; }
+      let gerufen = false;
+      const einmal = function () { if (!gerufen) { gerufen = true; weiter(); } };
+      bild.wartende.push(einmal);
+      setTimeout(einmal, 4000);
     }
   };
 })();

@@ -1,0 +1,76 @@
+:root { color-scheme: light; --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: #135e97;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0; overflow: hidden; color: #24406b;
+}
+button { border: none; font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none; color: #3D5A80; }
+#spiel, .schirm, #buehne { position: absolute; inset: 0; }
+#buehne { width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* Obere Leiste: nur der Knopf fängt Berührungen ab */
+#leiste { position: absolute; top: calc(var(--st) + 0.6rem); left: calc(var(--sl) + 0.7rem); right: calc(var(--sr) + 0.7rem); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.mitte { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-weight: 800; }
+#zeit { display: inline-block; background: rgba(255,255,255,0.8); border-radius: 1rem; padding: 0.3rem 1.1rem; font-size: 1.5rem; }
+#serie { color: #fff; font-size: 1.2rem; text-shadow: 0 2px 4px rgba(10,30,70,0.8); margin-top: 0.3rem; min-height: 1.4em; }
+.tafel { background: rgba(255,255,255,0.8); border-radius: 1rem; padding: 0.3rem 1rem; font-weight: 700; min-width: 130px; text-align: center; margin-left: auto; }
+.tafel b { font-size: 1.7rem; }
+
+/* Vier Pfeilknöpfe nur auf Touch-Geräten: Links und Rechts unten links, Hoch über Runter unten rechts */
+#pfeile { --p: clamp(72px, 14vh, 104px); position: absolute; inset: 0; pointer-events: none; }
+.pfeil { display: none; position: absolute; width: var(--p); height: var(--p); padding: 0; border-radius: 28%; pointer-events: auto; background: #2f8fd6; border: 3px solid #fff; opacity: 0.8; box-shadow: 0 4px 0 rgba(10,30,70,0.3); align-items: center; justify-content: center; }
+body.touch .pfeil { display: flex; }
+.pfeil svg { width: 52%; height: 52%; fill: #fff; }
+.pfeil[data-pfeil="links"] { left: calc(var(--sl) + 14px); bottom: calc(var(--sb) + 14px); }
+.pfeil[data-pfeil="rechts"] { left: calc(var(--sl) + 14px + var(--p) + 12px); bottom: calc(var(--sb) + 14px); }
+.pfeil[data-pfeil="hoch"] { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 14px + var(--p) + 12px); }
+.pfeil[data-pfeil="runter"] { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 14px); }
+.pfeil.gedrueckt { opacity: 1; transform: scale(0.92); background: #ee6c4d; box-shadow: 0 0 0 7px rgba(255,255,255,0.55); }
+
+.schirm { z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(1.1rem, 2.4vh); text-align: center; padding: calc(var(--st) + 0.5rem) calc(var(--sr) + 0.5rem) calc(var(--sb) + 1.4rem) calc(var(--sl) + 0.5rem); background: rgba(225,242,255,0.86); }
+.schirm h1 { margin: 0; font-size: min(3.4rem, 11vh); color: #2b5c9e; text-shadow: 0 3px 0 #fff; }
+#hilfe { list-style: none; margin: 0; padding: 0; display: grid; gap: min(0.6rem, 1.4vh); text-align: left; font-size: 1.25rem; font-weight: 600; }
+#hilfe li { display: block; }
+.pfz { display: inline-block; white-space: nowrap; background: #2f8fd6; border-radius: 0.6rem; padding: 0.1rem 0.35rem; margin: 0 0.1rem; vertical-align: middle; }
+.pf { width: 1.2em; height: 1.2em; fill: #fff; vertical-align: middle; }
+.pc-hinweis { font-size: 0.95rem; opacity: 0.7; }
+body.touch .pc-hinweis { display: none; }
+#stufe-wahl, .knoepfe { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+#stufe-wahl { flex-wrap: nowrap; width: 100%; }
+.stufe-knopf { flex: 1 1 0; min-width: 0; max-width: 250px; min-height: min(180px, 26vh); padding: 0.4rem 0.8rem; border-radius: 1.6rem; background: #fff; border: 6px solid #fff; font-size: 2.2rem; box-shadow: 0 6px 0 rgba(40,60,110,0.22); }
+.stufe-knopf[data-id="leicht"] { background: #c3e6ff; }
+.stufe-knopf[data-id="mittel"] { background: #a5e3bf; }
+.stufe-knopf[data-id="schwer"] { background: #fbd98a; }
+.stufe-knopf[data-id="meister"] { background: #f9b3a0; }
+.stufe-knopf small { display: block; margin-top: 0.2rem; font-size: 1.1rem; font-weight: 600; }
+.stufe-knopf.gewaehlt { border-color: #2b5c9e; box-shadow: 0 0 0 4px rgba(43,92,158,0.3); }
+.gross { min-width: 190px; min-height: 72px; padding: 0.5rem 1.6rem; border-radius: 1.2rem; font-size: 1.8rem; background: #EE6C4D; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+.gross.leise { background: #fff; color: #3D5A80; }
+.gross:active, .stufe-knopf:active { transform: translateY(3px); }
+.werte { font-size: 1.5rem; }
+.werte b { font-size: 2.8rem; }
+.zeile { font-size: 1.3rem; }
+#e-rekord { font-size: 1.4rem; font-weight: 700; }
+.version { position: absolute; bottom: max(4px, var(--sb)); left: 0; right: 0; font-size: 0.75rem; opacity: 0.6; }
+
+#quer-hinweis { position: absolute; inset: 0; z-index: 20; background: #3D5A80; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem; }
+
+/* Handy quer (sehr niedrig) */
+@media (max-height: 560px) {
+  #hilfe { font-size: 1rem; }
+  #pfeile { --p: clamp(56px, 17vh, 72px); }
+  .stufe-knopf { max-width: 180px; padding: 0.3rem 0.3rem; font-size: 1.5rem; }
+  .stufe-knopf small { font-size: 0.9rem; }
+  .gross { min-width: 160px; min-height: 52px; font-size: 1.4rem; }
+  .werte { font-size: 1.2rem; }
+  .werte b { font-size: 2rem; }
+  .zeile { font-size: 1.05rem; }
+}
+.zurueck-knopf { --zk-grund: rgba(255,255,255,0.92); --zk-farbe: #3D5A80; --zk-schatten: 0 4px 0 rgba(20,40,90,0.25); }
+/* Kleines Fenster mit oberem Geraeterand: Platz fuer "Zurueck" */
+@media (max-width: 700px) and (max-height: 350px) { #hilfe { font-size: 0.9rem; margin-left: 44px; } #stufe-wahl { gap: 0.6rem; } .stufe-knopf { font-size: 1.25rem; } }

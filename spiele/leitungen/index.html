@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Leitungen verbinden</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spiele">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="leitungen.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #bfe6fb"></div>
+<div id="himmel" aria-hidden="true"></div>
+
+<section id="spiel-schirm" hidden>
+  <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
+  <div id="zaehler"><b id="zuege">0</b><span id="ziel"></span></div>
+  <div id="garten"></div>
+  <div id="werkzeug">
+    <button type="button" id="hilfe-knopf">Hilfe</button>
+    <button type="button" id="vorn-knopf">Von vorn</button>
+  </div>
+</section>
+
+<section id="start-schirm" class="schirm">
+  <a id="menue-knopf" class="zurueck-knopf" href="../../denksport/index.html?v=202612271507">Zurück</a>
+  <h1>Leitungen verbinden</h1>
+  <div id="beispiel" aria-hidden="true"></div>
+  <p>Der Garten hat Durst! Tippe auf die Rohre, um sie zu drehen. Das Wasser aus dem Brunnen soll überall ankommen.</p>
+  <div id="stufen"></div>
+  <div class="version">Version 1.0</div>
+</section>
+
+<section id="ergebnis-schirm" hidden>
+  <div id="ergebnis">
+    <h1>Alles blüht!</h1>
+    <p id="e-satz"></p>
+    <p id="e-stern"></p>
+    <button type="button" id="weiter-knopf">Nächster Garten</button>
+  </div>
+</section>
+
+<script src="logik.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

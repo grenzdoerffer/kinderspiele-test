@@ -85,7 +85,8 @@ Rennen.Sim = {
     var neben = 0, gesamtZeit = 0, rang = [], k, ueberholt = 0, zuletzt = 8, platz;
     RL.starten(r);
     while (r.phase !== 'ziel' && t < 600) {
-      if (r.phase === 'rennen' && r.zeit >= naechste) { f.waehle(r, z, e); naechste = r.zeit + f.takt; }
+      // Kleine Toleranz gegen Rundungsfehler: sonst entscheidet derselbe Fahrer je nach Bildrate ein Bild spaeter (pruefen-wahl.js)
+      if (r.phase === 'rennen' && r.zeit >= naechste - 1e-6) { f.waehle(r, z, e); naechste = r.zeit + f.takt; }
       RL.aktualisiere(r, e, dt);
       t += dt;
       if (r.phase === 'rennen') {

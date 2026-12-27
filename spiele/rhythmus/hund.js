@@ -34,14 +34,15 @@ const Hund = (function () {
 
   function init(ordner) {
     box = document.getElementById('hund-box');
-    wechseln(ordner || 'hund');
+    wechseln(ordner);
   }
 
   // Begleiter wechseln: Bilder neu aufbauen (Herzen bleiben unberührt, sie sind kurzlebig).
   function wechseln(ordner) {
-    ORDNER = BASIS + ordner + '/';
     box.innerHTML = '';
-    bilder = {}; aktuell = null; clearTimeout(timer);
+    bilder = {}; hand = null; aktuell = null; clearTimeout(timer);
+    if (!ordner) return; // "Keiner": keine Bilder, keine Herzen, keine Hand
+    ORDNER = BASIS + ordner + '/';
     NAMEN.forEach(function (n) {
       const img = bildErzeugen(n, 'hund-bild');
       box.appendChild(img);
@@ -54,7 +55,7 @@ const Hund = (function () {
 
   // Weich überblenden: das neue Bild blendet über dem alten auf.
   function zeige(name, sofort) {
-    if (name === aktuell) return;
+    if (!hand || name === aktuell) return;
     const neu = bilder[name], alt = aktuell ? bilder[aktuell] : null;
     Object.keys(bilder).forEach(function (k) {
       const b = bilder[k];
@@ -82,7 +83,7 @@ const Hund = (function () {
 
   // Die Hand streicht einmal über den Kopf.
   function streicheln() {
-    if (!hand.animate) return;
+    if (!hand || !hand.animate) return;
     hand.animate([
       { opacity: 0, transform: 'translateX(-35%) rotate(-14deg)' },
       { opacity: 1, offset: 0.2 },
@@ -96,7 +97,7 @@ const Hund = (function () {
 
   // Ein kleines Herz steigt vom Kopf auf.
   function herz() {
-    if (!box.animate) return;
+    if (!hand || !box.animate) return;
     const h = document.createElement('div');
     h.className = 'hund-herz';
     h.innerHTML = HERZ;

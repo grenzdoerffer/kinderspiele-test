@@ -1,4 +1,4 @@
-/* Startmenü: fröhlich und bunt, aber aufgeräumt. Nur selbst Gezeichnetes, keine Bilddateien. */
+/* Startmenü: fröhlich und bunt, aber aufgeräumt. Jede Kachel zeigt das Bild aus dem Ordner ihres Spiels. */
 :root { color-scheme: light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -30,17 +30,17 @@ html, body {
   50%      { transform: translateY(-14px) rotate(6deg); }
 }
 
+/* Passt einmal nicht alles auf den Bildschirm, wird hier gewischt (die Seite selbst steht fest). */
 #menue {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(1.2rem, 5vmin, 3rem);
-  width: 100%; height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1.5rem calc(env(safe-area-inset-bottom, 0px) + 2.5rem);
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 0 calc(env(safe-area-inset-bottom, 0px) + 0.6rem);
 }
-
 /* Großer freundlicher Titel: bunte Buchstaben mit weißem Rand, hüpfen nacheinander leicht */
 #titel {
-  margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+  flex: none; margin: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
   font-size: clamp(3rem, 12vmin, 7rem); font-weight: 900; line-height: 1.05; letter-spacing: 0.01em;
 }
 #titel span {
@@ -66,43 +66,42 @@ html, body {
   6%            { transform: translateY(-0.12em); }
 }
 
-/* Kacheln: groß, weich, mit kleinem Symbol. Mehr Spiele ordnen sich von selbst daneben ein. */
-#kacheln { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1rem, 3vmin, 2rem); }
+/* Kacheln: Bild im Hochformat 3:4, unten ein dunkler Verlauf mit dem Namen.
+   --k ist die Breite: so groß, dass alle Spalten und Reihen auf den Bildschirm passen,
+   aber nie kleiner als 88px (dann wird lieber gewischt).
+   --spalten, --reihen: Raster; --rand: Abstand links und rechts; --platz: Höhe für alles außer den Kacheln. */
+#kacheln {
+  --spalten: 6; --reihen: 2; --rand: 2.5rem; --luecke: clamp(0.5rem, 1.6vw, 1.2rem); --platz: 300px;
+  --breite: calc((100vw - 2 * var(--rand) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - (var(--spalten) - 1) * var(--luecke)) / var(--spalten));
+  --hoehe: calc((100vh - var(--platz)) / var(--reihen) * 0.75);
+  --hoehe: calc((100dvh - var(--platz) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--reihen) * 0.75);
+  --k: clamp(88px, min(var(--breite), var(--hoehe)), 230px);
+  flex: none; margin: clamp(0.4rem, 4vmin, 2.6rem) 0 auto;
+  display: grid; grid-template-columns: repeat(var(--spalten), var(--k)); justify-content: center; gap: var(--luecke);
+}
 .kachel {
-  position: relative;
-  width: clamp(190px, 30vmin, 290px); aspect-ratio: 1 / 1;
-  border-radius: 14%;
-  background: linear-gradient(160deg, var(--f1), var(--f2));
-  box-shadow: 0 10px 0 rgba(90, 40, 110, 0.18), 0 18px 34px rgba(90, 40, 110, 0.22);
-  color: #fff; text-decoration: none;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%;
+  position: relative; display: block;
+  width: var(--k); height: calc(var(--k) * 4 / 3);
+  border-radius: 9%; background: #4a3a6b;
+  box-shadow: 0 8px 0 rgba(90, 40, 110, 0.18), 0 14px 28px rgba(90, 40, 110, 0.22);
+  color: #fff; text-decoration: none; overflow: hidden; isolation: isolate;
+  -webkit-touch-callout: none;
   transition: transform 0.1s ease, box-shadow 0.1s ease;
-  overflow: hidden;
 }
-.kachel::before {   /* weicher Glanz oben */
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 55%;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.32), rgba(255,255,255,0));
-  pointer-events: none;
+.kachel[hidden] { display: none; }
+.kachel img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.kachel::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  background: linear-gradient(to top, rgba(12, 8, 32, 0.82), rgba(12, 8, 32, 0.45) 45%, rgba(12, 8, 32, 0));
 }
-.kachel:active { transform: translateY(6px) scale(0.98); box-shadow: 0 4px 0 rgba(90, 40, 110, 0.18), 0 8px 16px rgba(90, 40, 110, 0.2); }
-.symbol {
-  width: 46%; aspect-ratio: 1 / 1; border-radius: 50%;
-  background: #fff; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-  animation: wiegen 5s ease-in-out infinite;
+.kachel:active { transform: translateY(5px) scale(0.98); box-shadow: 0 3px 0 rgba(90, 40, 110, 0.18), 0 6px 14px rgba(90, 40, 110, 0.2); }
+.name {
+  position: absolute; left: 0; right: 0; bottom: 7%; z-index: 1; text-align: center; white-space: nowrap;
+  font-size: calc(var(--k) * 0.125); font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
 }
-.symbol svg { width: 72%; height: 72%; }
-.name { font-size: clamp(1.4rem, 4.2vmin, 2.2rem); font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
-@keyframes wiegen {
-  0%, 100% { transform: rotate(-4deg); }
-  50%      { transform: rotate(4deg); }
-}
+.name.lang { font-size: calc(var(--k) * 0.105); }   /* langer Name */
 
-#version {
-  position: fixed; left: 0; right: 0; text-align: center;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  color: rgba(90, 60, 130, 0.5); font-size: 0.85rem;
-}
+#version { flex: none; margin-top: 0.8rem; text-align: center; color: rgba(90, 60, 130, 0.5); font-size: 0.85rem; }
 
 /* Kleiner Knopf unten rechts: App neu laden (Home-Bildschirm-App aktualisieren) */
 #neu-laden {
@@ -115,6 +114,45 @@ html, body {
 #neu-laden:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(120,90,190,0.25); }
 #neu-laden:disabled { opacity: 0.8; }
 
+/* Impressum, Datenschutz und Kaffeekasse unten links. Kommt der Feedback-Knopf zurück, braucht er einen anderen Platz. */
+#rechtliches { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; }
+#rechtliches a { display: flex; align-items: center; min-height: 48px; padding: 0 0.6rem; font-size: 0.95rem; color: #5a4390; touch-action: manipulation; }
+
 @media (prefers-reduced-motion: reduce) {
-  .z, #titel span, .symbol { animation: none; }
+  .z, #titel span { animation: none; }
+}
+
+/* Hochkant: Handy drei Spalten (vier Reihen), Tablet vier Spalten (drei Reihen) */
+@media (orientation: portrait) {
+  #menue { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  #titel { font-size: clamp(2.6rem, 11vw, 7rem); }
+  #kacheln { --spalten: 3; --reihen: 4; --rand: 1rem; --platz: 260px; }
+}
+/* Schmales Handy hochkant: die drei Links in zwei Zeilen, damit "Neu laden" frei bleibt */
+@media (orientation: portrait) and (max-width: 520px) {
+  #rechtliches { flex-wrap: wrap; width: 200px; bottom: max(4px, env(safe-area-inset-bottom)); }
+  #rechtliches a { min-height: 36px; padding: 0 0.4rem; font-size: 0.85rem; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  #kacheln { --spalten: 4; --reihen: 3; --rand: 2rem; --platz: 320px; }
+}
+
+/* Quer mit einer ausgeblendeten Kachel (10 statt 11): zwei gleich volle Reihen, Kachelgröße wie sonst */
+@media (orientation: landscape) {
+  #kacheln:has(> .kachel[hidden]) { grid-template-columns: repeat(5, var(--k)); }
+}
+
+/* Niedrig und quer (Handy): kleiner Titel, "Neu laden" oben rechts, damit es keine Kachel verdeckt */
+@media (orientation: landscape) and (max-height: 560px) {
+  #menue { padding-top: calc(env(safe-area-inset-top, 0px) + 0.4rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.3rem); }
+  #titel { font-size: 2.4rem; }
+  #kacheln { --rand: 1rem; --luecke: 0.6rem; --platz: 104px; margin-top: 0.5rem; }
+  #version { margin-top: 0.4rem; font-size: 0.7rem; line-height: 1; }
+  #neu-laden { top: max(6px, env(safe-area-inset-top)); bottom: auto; min-height: 44px; }
+  #rechtliches { top: max(6px, env(safe-area-inset-top)); bottom: auto; }
+  #rechtliches a { min-height: 44px; padding: 0 0.4rem; font-size: 0.8rem; }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  #titel { font-size: 2rem; }
+  #kacheln { --platz: 90px; margin-top: 0.4rem; }
 }

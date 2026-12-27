@@ -1,5 +1,5 @@
-// Die Autos: drei Formen und acht Farben. Alle Autos fahren gleich und haben dieselbe Trefferflaeche,
-// es geht nur ums Aussehen (die Zeichnungen stehen in objekte.js).
+// Die Autos: acht Farben. Alle fahren gleich und haben dieselbe Trefferflaeche. Zu sehen sind die Fahrzeuge
+// der jeweiligen Welt; das gezeichnete Auto (objekte.js) ist nur der Ersatz, falls ein Bild nicht laedt.
 // Der Spieler waehlt aus den ersten sechs Farben, die letzten zwei (Tuerkis, Rosa) gibt es nur bei den Gegnern.
 // So gibt es genau sieben Farben fuer die sieben Gegner, und keiner faehrt in der Farbe des Spielers.
 
@@ -8,11 +8,7 @@ window.Rennen = Rennen;
 
 Rennen.Autos = {
 
-  FORMEN: [
-    { id: 'flitzer',  name: 'Flitzer' },
-    { id: 'gelaende', name: 'Geländewagen' },
-    { id: 'klein',    name: 'Kleinwagen' }
-  ],
+  ERSATZ_FORM: 'flitzer',     // das gezeichnete Auto hat immer diese Form
 
   // [oben, unten, Dach]
   FARBEN: [
@@ -25,11 +21,5 @@ Rennen.Autos = {
     { name: 'Türkis',  oben: '#3fd3c6', unten: '#1c9a94', dach: '#2bb8ae' },
     { name: 'Rosa',    oben: '#ff8cc0', unten: '#d9559a', dach: '#f06eaa' }
   ],
-  WAHL_FARBEN: 6,          // so viele Farben darf der Spieler waehlen
-
-  formNummer: function (id) {
-    var i;
-    for (i = 0; i < Rennen.Autos.FORMEN.length; i++) if (Rennen.Autos.FORMEN[i].id === id) return i;
-    return -1;
-  }
+  WAHL_FARBEN: 6           // so viele Farben darf der Spieler waehlen
 };

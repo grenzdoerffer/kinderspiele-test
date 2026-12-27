@@ -1,0 +1,93 @@
+:root { --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --k: clamp(68px, 15vh, 108px); --j: clamp(92px, 21vh, 148px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; position: fixed; top: 0; left: 0; background: #0b1230; color: #eef1fb; font-family: -apple-system, system-ui, "Segoe UI", sans-serif; touch-action: none; overscroll-behavior: none; }
+#spiel, #buehne, .schirm, #quer-hinweis { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#buehne { display: block; }
+button, .gross, .knopf { font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none; }
+
+
+.knopf { position: absolute; display: flex; align-items: center; justify-content: center; background: rgba(150,165,220,0.3); border: 2px solid rgba(255,255,255,0.65); border-radius: 50%; }
+.knopf svg { width: 52%; height: 52%; fill: #fff; pointer-events: none; }
+.knopf.gedrueckt { background: rgba(232,196,110,0.75); border-color: #fff; transform: scale(0.94); }
+/* Ein Feld für beide Lauftasten, etwas größer als die Knöpfe: Der Daumen kann hinüberrutschen */
+#lauf-feld { position: absolute; left: 0; bottom: 0; width: calc(var(--sl) + var(--k) + var(--k) + 46px); height: calc(var(--sb) + var(--k) + 34px); touch-action: none; }
+#k-links, #k-rechts { width: var(--k); height: var(--k); bottom: calc(var(--sb) + 14px); }
+#k-links { left: calc(var(--sl) + 14px); }
+#k-rechts { left: calc(var(--sl) + var(--k) + 30px); }
+#k-sprung { width: var(--j); height: var(--j); right: calc(var(--sr) + 18px); bottom: calc(var(--sb) + 14px); }
+
+.schirm { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: calc(var(--st) + 8px) calc(var(--sr) + 12px) calc(var(--sb) + 22px) calc(var(--sl) + 12px); background: rgba(10,16,42,0.72); }
+.schirm h1 { margin: 0 0 2vh; font-size: 3.2rem; font-size: clamp(2rem, 11vh, 3.6rem); letter-spacing: 0.02em; color: #f3e3ae; }
+.schirm p { margin: 0 0 1.6vh; font-size: clamp(1rem, 3.4vh, 1.35rem); line-height: 1.45; }
+.schirm .pc-hinweis { font-size: 0.95rem; opacity: 0.65; }
+.schirm .zeit { font-size: clamp(1.4rem, 6vh, 2rem); }
+.knoepfe { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1.5vh; }
+.gross { display: flex; align-items: center; justify-content: center; margin: 6px 12px; min-width: 180px; min-height: 68px; padding: 0 24px; border-radius: 18px; border: 2px solid transparent; font-size: 1.7rem; background: #d4343c; color: #fff; text-decoration: none; }
+.gross.leise { background: transparent; border-color: rgba(255,255,255,0.6); }
+.gross:active { transform: translateY(2px); }
+.version { position: absolute; bottom: calc(var(--sb) + 4px); left: 0; right: 0; font-size: 0.75rem; opacity: 0.55; }
+#quer-hinweis { z-index: 9; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: #1b2a57; font-size: 1.7rem; font-weight: 700; }
+@media (pointer: coarse) { .schirm .pc-hinweis { display: none; } }
+@media (max-height: 480px) { .gross { min-height: 54px; min-width: 150px; font-size: 1.35rem; } }
+
+#anzeige { position: absolute; top: calc(var(--st) + 10px); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+#anzeige span { display: flex; align-items: center; margin: 0 6px; padding: 4px 12px; border-radius: 12px; background: rgba(20,28,62,0.7); font-size: 1.05rem; }
+#anzeige b { margin-left: 6px; }
+.wurm { width: 10px; height: 10px; border-radius: 50%; background: #e9ff9c; box-shadow: 0 0 8px 3px rgba(200,255,100,0.7); }
+/* Startbild: Stufe für alle Welten, darunter vier Bildkacheln */
+#stufen { display: flex; width: 100%; max-width: 620px; padding: 5px; border-radius: 20px; background: rgba(20,28,62,0.85); border: 2px solid rgba(255,255,255,0.35); }
+#stufen button { flex: 1 1 0; min-height: 60px; border: 0; border-radius: 14px; background: transparent; color: #eef1fb; font-size: 1.5rem; }
+#stufen button[aria-pressed="true"] { color: #1b2440; background: #a5e3bf; }
+#stufen .schwer[aria-pressed="true"] { background: #fbd98a; }
+#stufen .meister[aria-pressed="true"] { background: #f9b3a0; }
+#strecken { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 900px; margin: 1.6vh 0; }
+.welt { position: relative; overflow: hidden; width: calc(50% - 16px); height: 24vh; margin: 8px; padding: 0; border-radius: 20px; border: 2px solid rgba(255,255,255,0.6); background: #16204a; color: #fff; text-align: left; }
+.welt img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.welt-name, .welt small { position: absolute; bottom: 0; line-height: 1.2; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
+.welt-name { left: 0; right: 0; padding: 34px 14px 10px; font-size: 1.6rem; background: linear-gradient(to bottom, rgba(5,8,25,0), rgba(5,8,25,0.85)); }
+.welt small { right: 14px; bottom: 10px; font-size: 1.6rem; letter-spacing: 3px; color: #ffe07a; }
+.welt:active { transform: translateY(2px); }
+#start-schirm #erklaerung { margin: 0 0 1vh; font-size: 1.05rem; opacity: 0.9; }
+#pause #musik-knopf { margin-top: 18px; min-height: 60px; font-size: 1.35rem; }
+.ergebnis { background: rgba(10,16,42,0.45); }
+.ergebnis p, .ergebnis h1 { text-shadow: 0 2px 6px #000; }
+.gross-sterne { font-size: clamp(2.6rem, 14vh, 4.6rem); line-height: 1.1; color: #ffd95e; letter-spacing: 10px; text-shadow: 0 0 18px rgba(255,200,60,0.6); margin-bottom: 1vh; }
+/* Handy quer: alle vier Kacheln in einer Reihe */
+@media (max-height: 560px) {
+  .schirm h1 { margin-bottom: 1vh; } .schirm p { margin-bottom: 1vh; }
+  #start-schirm { padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 6px); }
+  #start-schirm h1 { font-size: 1.7rem; line-height: 1.15; margin-bottom: 4px; }
+  #stufen { max-width: 420px; padding: 3px; }
+  #stufen button { min-height: 50px; font-size: 1.25rem; }
+  #strecken { flex-wrap: nowrap; margin: 6px 0; flex: 0 1 200px; min-height: 0; }
+  .welt { width: 25%; height: auto; margin: 0 5px; border-radius: 16px; }
+  .welt-name { padding: 26px 6px 32px; font-size: 1.15rem; text-align: center; }
+  .welt small { left: 0; right: 0; bottom: 6px; font-size: 1.25rem; line-height: 1.1; text-align: center; }
+  #start-schirm #erklaerung { font-size: 0.85rem; line-height: 1.25; margin-bottom: 4px; }
+  #start-schirm .gross { min-height: 50px; margin: 0; }
+  #pause .pause-text { margin-bottom: 10px; font-size: 34px; }
+  #pause .pause-weiter { min-height: 72px; }
+  #pause .pause-taste { margin-top: 8px; }
+  #pause #musik-knopf { margin-top: 10px; min-height: 52px; }
+}
+@media (max-height: 520px) { .version { display: none; } }
+/* schmale Handys: der Schalter bleibt neben dem Zurück-Knopf */
+@media (max-width: 700px) { #stufen { max-width: 312px; } #stufen button { font-size: 1.15rem; } }
+@media (max-width: 640px) { #anzeige { justify-content: flex-end; right: 8px; } }
+#laedt { position: absolute; left: 0; right: 0; top: 45%; z-index: 8; text-align: center; font-size: 2rem; font-weight: 700; text-shadow: 0 2px 8px #000; pointer-events: none; }
+/* "Zurück" liegt auch über den Erzählkarten */
+#ende-knopf { z-index: 5; }
+#karte { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; overflow: hidden; background: #080c20; cursor: pointer; }
+#karte-bild { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; animation: karte-zug 24s ease-out forwards; pointer-events: none; }
+@keyframes karte-zug { from { transform: scale(1); } to { transform: scale(1.09) translate(-1%, -1%); } }
+.karte-unten { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12vh calc(var(--sr) + 20px) calc(var(--sb) + 12px) calc(var(--sl) + 20px); background: linear-gradient(to bottom, rgba(5,8,25,0), rgba(5,8,25,0.75) 40%, rgba(5,8,25,0.94)); }
+.karte-unten p { text-wrap: balance; margin: 0 0 1.5vh; max-width: 30em; font-size: 1.5rem; font-size: clamp(1.3rem, 5vh, 2.1rem); font-weight: 700; line-height: 1.35; text-shadow: 0 2px 6px #000; }
+#karte-ueber { position: absolute; top: calc(var(--st) + 10px); right: calc(var(--sr) + 12px); min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.55); background: rgba(20,28,62,0.7); color: #fff; font-size: 1.1rem; }
+#kurz-sterne { position: absolute; left: 0; right: 0; top: 22%; z-index: 2; text-align: center; font-size: clamp(3.4rem, 18vh, 6.5rem); letter-spacing: 14px; color: #ffd95e; text-shadow: 0 0 22px rgba(255,190,50,0.9), 0 2px 4px #000; pointer-events: none; }
+#e-welten { display: flex; flex-wrap: wrap; justify-content: center; }
+.e-welt { margin: 0 1.6vw; }
+.e-welt h2 { margin: 0; font-size: clamp(1.2rem, 4.5vh, 1.7rem); color: #f3e3ae; text-shadow: 0 2px 6px #000; }
+.e-welt .gross-sterne { font-size: clamp(2.2rem, 10vh, 3.8rem); }
+@media (max-height: 480px) { .ergebnis h1 { font-size: 1.9rem; margin-bottom: 0; } .e-welt p, #e-stufe { font-size: 0.8rem; margin-bottom: 4px; line-height: 1.3; } .e-welt { margin: 0 7px; } .e-welt h2 { font-size: 1.05rem; } .e-welt .gross-sterne { font-size: 2rem; letter-spacing: 6px; margin-bottom: 0; } }
+.zurueck-knopf { --zk-grund: rgba(20,28,62,0.85); --zk-farbe: #fff; --zk-rand: 2px solid rgba(255,255,255,0.55); }

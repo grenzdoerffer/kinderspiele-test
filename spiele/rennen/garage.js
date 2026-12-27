@@ -1,8 +1,9 @@
-// Garage: drei Stellplaetze mit je einem Auto (Form, Farbe) und einem eigenen Niveau der Gegner.
-// Alles bleibt nur lokal auf dem Geraet (localStorage). Jeder Stellplatz hat seinen eigenen Schluessel,
-// die Stellplaetze beeinflussen sich also nicht. Ist der Speicher gesperrt oder leer, laeuft das Spiel
+// Drei Garagen mit je einer Farbe und einem eigenen Niveau der Gegner.
+// Alles bleibt nur lokal auf dem Geraet (localStorage). Jede Garage hat ihren eigenen Schluessel
+// (intern weiter "platz1" bis "platz3", damit nichts verloren geht), die Garagen beeinflussen sich nicht. Ist der Speicher gesperrt oder leer, laeuft das Spiel
 // trotzdem (dann gilt der Stand nur bis die Seite geschlossen wird).
-// Gespeichert werden nur: Form, Farbe, Niveau und Zahl der beendeten Rennen. Keine Namen.
+// Gespeichert werden nur: Farbe, Niveau und Zahl der beendeten Rennen. Keine Namen.
+// Eine frueher gespeicherte Autoform wird ignoriert.
 
 var Rennen = window.Rennen || {};
 window.Rennen = Rennen;
@@ -11,11 +12,7 @@ Rennen.Garage = (function () {
 
   var VORSATZ = 'kinderspiele.rennen.';
   var ANZAHL = 3;
-  var STANDARD = [
-    { form: 'flitzer', farbe: 0 },      // roter Flitzer
-    { form: 'gelaende', farbe: 1 },     // blauer Gelaendewagen
-    { form: 'klein', farbe: 2 }         // gelber Kleinwagen
-  ];
+  var STANDARD = [0, 1, 2];             // Farbe ohne Speicherstand: Rot, Blau, Gelb
   var speicher = {};                     // Ersatz, wenn der Browser nichts speichern laesst
 
   function lesen(schluessel) {
@@ -38,24 +35,23 @@ Rennen.Garage = (function () {
   var G = {
     ANZAHL: ANZAHL,
 
-    // Ein Stellplatz (0, 1, 2): { form, farbe, niveau, rennen }. Kaputte oder fehlende Eintraege werden durch Vorgaben ersetzt.
+    // Eine Garage (0, 1, 2): { farbe, niveau, rennen }. Kaputte oder fehlende Eintraege werden durch Vorgaben ersetzt.
     platz: function (i) {
       var N = Rennen.Schwierigkeit.niveau, v = STANDARD[i], d = null, roh = lesen(VORSATZ + 'platz' + (i + 1));
       if (roh) { try { d = JSON.parse(roh); } catch (e) { d = null; } }
       if (!d || typeof d !== 'object') d = {};
       return {
-        form: Rennen.Autos.formNummer(d.form) >= 0 ? d.form : v.form,
-        farbe: ganz(d.farbe, 0, Rennen.Autos.WAHL_FARBEN - 1, v.farbe),
+        farbe: ganz(d.farbe, 0, Rennen.Autos.WAHL_FARBEN - 1, v),
         niveau: (typeof d.niveau === 'number' && !isNaN(d.niveau)) ? Rennen.Niveau.begrenze(d.niveau) : N.start,
         rennen: ganz(d.rennen, 0, 1000000, 0)
       };
     },
 
     speichern: function (i, p) {
-      schreiben(VORSATZ + 'platz' + (i + 1), JSON.stringify({ form: p.form, farbe: p.farbe, niveau: Math.round(p.niveau * 1000) / 1000, rennen: p.rennen }));
+      schreiben(VORSATZ + 'platz' + (i + 1), JSON.stringify({ farbe: p.farbe, niveau: Math.round(p.niveau * 1000) / 1000, rennen: p.rennen }));
     },
 
-    // Welcher Stellplatz ist gewaehlt
+    // Welche Garage ist gewaehlt
     gewaehlt: function () {
       return ganz(parseInt(lesen(VORSATZ + 'garage.gewaehlt'), 10), 0, ANZAHL - 1, 0);
     },
@@ -64,14 +60,14 @@ Rennen.Garage = (function () {
       schreiben(VORSATZ + 'garage.gewaehlt', String(i));
     },
 
-    // Aussehen aendern (das Niveau bleibt)
-    aussehenAendern: function (i, form, farbe) {
+    // Farbe aendern (das Niveau bleibt)
+    farbeAendern: function (i, farbe) {
       var p = G.platz(i);
-      p.form = form; p.farbe = farbe;
+      p.farbe = farbe;
       G.speichern(i, p);
     },
 
-    // Gegner wieder leichter: nur dieser Stellplatz
+    // Gegner wieder leichter: nur in dieser Garage
     niveauZuruecksetzen: function (i) {
       var p = G.platz(i);
       p.niveau = Rennen.Schwierigkeit.niveau.start;

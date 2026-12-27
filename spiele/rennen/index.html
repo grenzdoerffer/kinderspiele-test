@@ -3,30 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Rennen</title>
-<link rel="manifest" href="../../manifest.json?v=202612191920">
+<title>Autorennen</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rennen">
-<link rel="apple-touch-icon" href="../../icon-180.png?v=202612191920">
+<meta name="apple-mobile-web-app-title" content="Autorennen">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="rennen.css?v=202612191920">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="rennen.css?v=202612271507">
 </head>
 <body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #273469"></div>
 <div id="spiel">
   <canvas id="buehne"></canvas>
 
-  <a id="zurueck" href="../../index.html?v=202612191920">Zurück</a>
+  <a id="zurueck" class="zurueck-knopf" href="../../rennen/index.html?v=202612271507">Zurück</a>
 
   <div id="anzeige">
     <div id="platz"></div>
     <div id="runde"></div>
     <div id="zeit"></div>
+    <div id="abstand"></div>
   </div>
   <div id="tempo"><span id="tempo-zahl">0</span><span class="einheit">km/h</span></div>
   <div id="sterne"><div id="sterne-punkte"></div><div id="sterne-text"></div></div>
+  <div id="sensor" data-klick></div>
   <div id="fps" data-klick>Bilder/s</div>
+  <div id="kontrollhinweis"><span>Bildschirmdrehung im Kontrollzentrum sperren</span><button id="kontroll-ok" type="button">OK</button></div>
   <button id="mitte" type="button">Mitte</button>
   <div id="lenkanzeige" aria-hidden="true">
     <svg viewBox="-50 -50 100 100"><g id="lenkrad-bild">
@@ -38,8 +44,10 @@
     <div id="kipp-gas"></div><div id="kipp-bremse"></div>
   </div>
   <div id="zaehler"></div>
+  <div id="landschaft-name"></div>
   <div id="haltetext">Halte das Gerät bequem</div>
   <div id="meldung"></div>
+  <div id="kunst-meldung"></div>
 
   <div id="lenkpad">
     <div id="knopf-links" class="knopf"><i class="pfeil links"></i></div>
@@ -50,18 +58,139 @@
     <div id="knopf-gas" class="knopf"><span>Gas</span></div>
   </div>
 
-  <div id="startschirm" class="schirm">
-    <div id="kopf">
-      <h1>Rennen</h1>
-      <button id="los" class="gross">Los</button>
+  <button id="umschau-knopf" type="button" hidden>Bilder anschauen</button>
+
+  <!-- Im Sprung statt der vier Felder -->
+  <div id="sprung-schraube" class="sprungknopf">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a19 19 0 1 1-18 13" fill="none" stroke="#1d2a3a" stroke-width="4.5" stroke-linecap="round"/><path d="M1 22l4-13 10 9z" fill="#1d2a3a"/><path d="M15 31v-7l4-7h10l4 7v7z" fill="#1d2a3a"/><rect x="15" y="30" width="5" height="5" rx="1.5" fill="#1d2a3a"/><rect x="28" y="30" width="5" height="5" rx="1.5" fill="#1d2a3a"/></svg>
+    <span>Schraube</span>
+  </div>
+  <div id="sprung-salto" class="sprungknopf">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 43C3 -5 45 -5 43 31" fill="none" stroke="#1d2a3a" stroke-width="4.5" stroke-linecap="round"/><path d="M35 29h16l-8 13z" fill="#1d2a3a"/><g transform="rotate(180 23 27)"><path d="M11 30v-6h6l4-6h8l4 6h2v6z" fill="#1d2a3a"/><circle cx="17" cy="31" r="4" fill="#1d2a3a"/><circle cx="29" cy="31" r="4" fill="#1d2a3a"/></g></svg>
+    <span>Salto</span>
+  </div>
+
+  <!-- Umschauen im Eistunnel (umschau.js): liegt ueber dem Pausenbild, das Rennen steht -->
+  <div id="umschau" hidden>
+    <canvas id="umschau-bild"></canvas>
+    <button type="button" id="umschau-zurueck" class="zurueck-knopf">Zurück</button>
+    <div id="umschau-schild" aria-live="polite"><b id="umschau-name"></b><span id="umschau-text"></span></div>
+    <div id="umschau-drehen">
+      <button type="button" id="umschau-links" class="knopf" aria-label="Nach links drehen"><i class="pfeil links"></i></button>
+      <button type="button" id="umschau-rechts" class="knopf" aria-label="Nach rechts drehen"><i class="pfeil rechts"></i></button>
     </div>
-    <p class="hinweis-rennen">8 Autos, 2 Runden. 10 Sterne geben Turbo!</p>
-    <div id="startspalten">
+    <div id="umschau-gehen">
+      <button type="button" id="umschau-voriges">Voriges Bild</button>
+      <button type="button" id="umschau-naechstes">Nächstes Bild</button>
+      <button type="button" id="umschau-weiter">Weiterfahren</button>
+    </div>
+  </div>
+
+  <div id="startschirm" class="schirm">
+    <div id="start-kopf">
+      <a id="start-zurueck" class="zurueck-knopf" href="../../rennen/index.html?v=202612271507">Zurück</a>
+      <div id="start-titel">
+        <h1>Wohin soll es gehen?</h1>
+        <p>Tippe auf eine Welt, dann geht es sofort los. 8 Autos, 2 Runden. 10 Sterne geben Turbo!</p>
+      </div>
+      <div id="start-pillen">
+        <button id="pille-liste" type="button" class="pille"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 5h18v11a9 9 0 0 1-18 0z" fill="#ffd84d"/><path d="M11 9H5c0 7 3 10 7 10M29 9h6c0 7-3 10-7 10" fill="none" stroke="#ffd84d" stroke-width="3"/><path d="M18 24h4v6h6v5H12v-5h6z" fill="#ffd84d"/></svg><span>Bestenliste</span></button>
+        <button id="pille-auto" type="button" class="pille"><canvas id="pille-auto-bild" width="128" height="105"></canvas><span>Meine Farbe</span></button>
+        <button id="pille-steuer" type="button" class="pille"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="4"/><path d="M6 20h28M20 20v14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="20" r="3.5" fill="#fff"/></svg><span id="pille-steuer-text">Tasten</span></button>
+      </div>
+    </div>
+    <p id="startstatus" class="hinweis-status"></p>
+    <div id="welten" role="group" aria-label="Welten"></div>
+  </div>
+
+  <!-- Rennen zu zweit (zuzweit.js) -->
+  <div id="zz-start" class="schirm zz">
+    <button type="button" id="zz-start-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Zu zweit fahren</h1>
+    <p>Jeder nimmt ein eigenes Gerät. Beide müssen im selben WLAN sein.</p>
+    <p class="zz-meldung" role="alert"></p>
+    <div class="zz-knoepfe">
+      <button type="button" id="zz-erstellen" class="zz-gross">Code erstellen</button>
+      <button type="button" id="zz-eingeben" class="zz-gross">Code eingeben</button>
+    </div>
+  </div>
+  <div id="zz-verbunden" class="schirm zz">
+    <button type="button" id="zz-verbunden-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Ihr seid noch verbunden</h1>
+    <p>„Zurück“ beendet die Verbindung. Danach braucht ihr einen neuen Code.</p>
+    <p class="zz-meldung" role="alert"></p>
+    <button type="button" id="zz-weiter" class="zz-gross">Weiter zu zweit</button>
+  </div>
+  <div id="zz-code" class="schirm zz">
+    <button type="button" id="zz-code-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Dein Code</h1>
+    <div id="zz-code-zahl" class="zz-zahl"></div>
+    <p id="zz-code-text"></p>
+    <p class="zz-meldung" role="alert"></p>
+  </div>
+  <div id="zz-eingabe" class="schirm zz">
+    <button type="button" id="zz-eingabe-zurueck" class="zurueck-knopf">Zurück</button>
+    <div class="zz-spalten">
+      <div>
+        <h1>Code eingeben</h1>
+        <div id="zz-eingabe-zahl" class="zz-zahl" aria-live="polite"></div>
+        <p class="zz-meldung" role="alert"></p>
+        <button type="button" id="zz-verbinden" class="zz-gross" disabled>Verbinden</button>
+      </div>
+      <div id="zz-tasten"></div>
+    </div>
+  </div>
+  <div id="zz-warten" class="schirm zz">
+    <button type="button" id="zz-warten-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Ihr seid verbunden</h1>
+    <p>Auf dem anderen Gerät wird die Welt ausgesucht. Dann geht es los.</p>
+    <p class="zz-meldung" role="alert"></p>
+    <button type="button" id="zz-farbe" class="pille">Farbe und Steuerung</button>
+  </div>
+
+  <!-- Bestenliste auf diesem Geraet (bestenliste.js) -->
+  <div id="bl-liste" class="schirm zz bl">
+    <button type="button" id="bl-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Bestenliste</h1>
+    <div id="bl-welten" class="bl-reihe" role="group" aria-label="Welten"></div>
+    <div id="bl-spalten">
+      <div>
+        <ol id="bl-zeilen"></ol>
+        <p id="bl-text" role="status"></p>
+      </div>
+      <div id="bl-seite">
+        <p>Hier ist die Strecke immer gleich. Schaffst du sie schneller?</p>
+        <button type="button" id="bl-start" class="zz-gross">Start</button>
+        <p>Es fährt:</p>
+        <p id="bl-ich"></p>
+        <button type="button" id="bl-wer" class="pille">Name ändern</button>
+      </div>
+    </div>
+  </div>
+  <div id="bl-namen" class="schirm zz bl">
+    <button type="button" id="bl-namen-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Wer fährt?</h1>
+    <div id="bl-fahrer" class="bl-reihe" role="group" aria-label="Namen"></div>
+    <p>Oder ein neuer Name:</p>
+    <div id="bl-name" aria-live="polite"></div>
+    <div class="zz-knoepfe">
+      <button type="button" id="bl-nehmen" class="zz-gross">Name nehmen</button>
+      <button type="button" id="bl-anderer" class="pille">Anderer Name</button>
+    </div>
+  </div>
+
+  <div id="einstellfenster" class="schirm" role="dialog" aria-label="Farbe und Steuerung">
+    <div id="ein-kopf">
+      <h1>Farbe und Steuerung</h1>
+      <button type="button" id="ein-fertig" class="zurueck-knopf">Zurück</button>
+    </div>
+    <div id="ein-inhalt">
       <section id="garage-spalte">
-        <h2>Garage</h2>
-        <div id="garage-reihe">
-          <div id="garage"></div>
-          <button id="auto-aendern" type="button" class="klein">Auto ändern</button>
+        <h2>Meine Farbe</h2>
+        <div id="garage"></div>
+        <div id="farb-zeile">
+          <div id="farben" role="group" aria-label="Farben"></div>
+          <p id="farb-hinweis">Das Fahrzeug passt zur Welt.</p>
         </div>
       </section>
       <section id="steuer-spalte">
@@ -77,6 +206,7 @@
               <rect x="91" y="34" width="20" height="26" rx="5" fill="#289646" stroke="#fff" stroke-width="2.5"/>
             </svg>
             <b>Tasten</b>
+            <span>Am Computer: Pfeiltasten. Hoch ist Gas, runter ist Bremse.</span>
           </button>
           <button type="button" class="wahl" data-modus="lenkrad">
             <svg viewBox="0 0 120 70" aria-hidden="true">
@@ -89,6 +219,7 @@
               <rect x="90" y="42" width="22" height="20" rx="5" fill="#289646" stroke="#fff" stroke-width="2.5"/>
             </svg>
             <b>Lenkrad</b>
+            <span>Links unten lenken, rechts unten Gas und Bremse.</span>
           </button>
           <button type="button" class="wahl" data-modus="kippen">
             <svg viewBox="0 0 120 70" aria-hidden="true">
@@ -102,32 +233,26 @@
               <path d="M70 54v8m0 0l-4-5m4 5l4-5" stroke="#ff8a80" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <b>Lenkrad + Kippen</b>
+            <span>iPad kippen zum Lenken.</span>
           </button>
         </div>
         <p id="steuerhinweis" class="hinweis-steuerung"></p>
-      </section>
-    </div>
-    <p class="hinweis-pc">Am Computer: Pfeiltasten. Hoch ist Gas, runter ist Bremse.</p>
-    <p id="drehsperre" class="hinweis-drehsperre">Tipp: Dreh das iPad quer und schalte die Drehsperre ein. Dann springt das Bild beim Lenken nicht um.</p>
-    <p id="startstatus" class="hinweis-status"></p>
-  </div>
-
-  <div id="autoschirm" class="schirm">
-    <div id="auto-kopf"><h1>Auto ändern</h1><button id="auto-fertig" class="gross" type="button">Fertig</button></div>
-    <div id="auto-mitte">
-      <canvas id="auto-vorschau" width="256" height="210"></canvas>
-      <div id="auto-wahl">
-        <div id="formen"></div>
-        <div id="farben"></div>
-        <div id="zuruecksetzen-zeile">
-          <button id="gegner-zurueck" type="button" class="klein">Gegner zurücksetzen</button>
-          <div id="rueckfrage">
-            <span>Gegner wieder leichter machen?</span>
-            <button id="rueck-ja" type="button" class="klein">Ja</button>
-            <button id="rueck-nein" type="button" class="klein">Nein</button>
-          </div>
-          <span id="rueck-ok">Fertig. Die Gegner fangen wieder leichter an.</span>
+        <div id="lenkstufe" role="group" aria-label="Lenkung beim Kippen">
+          <span class="stufe-name">Lenkung beim Kippen:</span>
+          <button type="button" class="stufe" data-stufe="ruhig">ruhig</button>
+          <button type="button" class="stufe" data-stufe="normal">normal</button>
+          <button type="button" class="stufe" data-stufe="flott">flott</button>
         </div>
+        <p id="drehsperre" class="hinweis-drehsperre">Tipp: Dreh das iPad quer und schalte die Drehsperre ein. Dann springt das Bild beim Lenken nicht um.</p>
+      </section>
+      <div id="zuruecksetzen-zeile">
+        <button id="gegner-zurueck" type="button" class="klein">Gegner zurücksetzen</button>
+        <div id="rueckfrage">
+          <span>Gegner wieder leichter machen?</span>
+          <button id="rueck-ja" type="button" class="klein">Ja</button>
+          <button id="rueck-nein" type="button" class="klein">Nein</button>
+        </div>
+        <span id="rueck-ok">Fertig. Die Gegner fangen wieder leichter an.</span>
       </div>
     </div>
   </div>
@@ -136,10 +261,20 @@
     <h1 id="ziel-platz"></h1>
     <p id="ziel-zeit"></p>
     <p id="ziel-sterne"></p>
+    <p id="ziel-warten"></p>
+    <p id="ziel-strecke"></p>
     <div class="knoepfe">
       <button id="nochmal" class="gross">Nochmal</button>
-      <a id="ziel-zurueck" class="gross" href="../../index.html?v=202612191920">Zurück</a>
+      <button id="neue-strecke" class="gross">Neue Strecke</button>
+      <a id="ziel-zurueck" class="zurueck-knopf" href="../../rennen/index.html?v=202612271507">Zurück</a>
     </div>
+  </div>
+
+  <div id="ladeschirm" class="schirm" role="dialog" aria-label="Welt wird geladen">
+    <button id="lade-zurueck" class="zurueck-knopf" type="button">Zurück</button>
+    <p id="lade-text">Welt wird geladen</p>
+    <div id="lade-leiste"><div id="lade-balken"></div></div>
+    <p id="lade-zahl"></p>
   </div>
 
   <div id="drehen" class="schirm">
@@ -148,22 +283,57 @@
   </div>
 </div>
 
-<script src="werkzeug.js?v=202612191920"></script>
-<script src="schwierigkeit.js?v=202612191920"></script>
-<script src="autos.js?v=202612191920"></script>
-<script src="neigung-werte.js?v=202612191920"></script>
-<script src="neigung.js?v=202612191920"></script>
-<script src="strecke-daten.js?v=202612191920"></script>
-<script src="strecke.js?v=202612191920"></script>
-<script src="fahren.js?v=202612191920"></script>
-<script src="inhalte.js?v=202612191920"></script>
-<script src="objekte.js?v=202612191920"></script>
-<script src="niveau.js?v=202612191920"></script>
-<script src="gegner.js?v=202612191920"></script>
-<script src="rennlauf.js?v=202612191920"></script>
-<script src="zeichnen.js?v=202612191920"></script>
-<script src="garage.js?v=202612191920"></script>
-<script src="steuerung.js?v=202612191920"></script>
-<script src="spiel.js?v=202612191920"></script>
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="werkzeug.js?v=202612271507"></script>
+<script src="schwierigkeit.js?v=202612271507"></script>
+<script src="autos.js?v=202612271507"></script>
+<script src="neigung-werte.js?v=202612271507"></script>
+<script src="neigung.js?v=202612271507"></script>
+<script src="strecke-daten.js?v=202612271507"></script>
+<script src="landschaft-sommerwald.js?v=202612271507"></script>
+<script src="landschaft-winterberge.js?v=202612271507"></script>
+<script src="landschaft-wueste.js?v=202612271507"></script>
+<script src="landschaft-tauchboote.js?v=202612271507"></script>
+<script src="landschaft-unterwasser.js?v=202612271507"></script>
+<script src="landschaft-planet.js?v=202612271507"></script>
+<script src="landschaft-versunkene-stadt.js?v=202612271507"></script>
+<script src="landschaft-korallenriff.js?v=202612271507"></script>
+<script src="landschaft-hochstadt.js?v=202612271507"></script>
+<script src="landschaft-bergpass.js?v=202612271507"></script>
+<script src="hoehlen.js?v=202612271507"></script>
+<script src="bilder.js?v=202612271507"></script>
+<script src="schilder.js?v=202612271507"></script>
+<script src="strecke.js?v=202612271507"></script>
+<script src="fahren.js?v=202612271507"></script>
+<script src="inhalte.js?v=202612271507"></script>
+<script src="tunnel.js?v=202612271507"></script>
+<script src="eistunnel.js?v=202612271507"></script>
+<script src="kunststuecke.js?v=202612271507"></script>
+<script src="rampen.js?v=202612271507"></script>
+<script src="kunstbild.js?v=202612271507"></script>
+<script src="verkehr.js?v=202612271507"></script>
+<script src="bergverkehr.js?v=202612271507"></script>
+<script src="objekte.js?v=202612271507"></script>
+<script src="bewegung.js?v=202612271507"></script>
+<script src="vorschau.js?v=202612271507"></script>
+<script src="strecke-zufall.js?v=202612271507"></script>
+<script src="landschaften.js?v=202612271507"></script>
+<script src="niveau.js?v=202612271507"></script>
+<script src="gegner.js?v=202612271507"></script>
+<script src="fernautos.js?v=202612271507"></script>
+<script src="rennlauf.js?v=202612271507"></script>
+<script src="fahrzeuge.js?v=202612271507"></script>
+<script src="hochstrasse.js?v=202612271507"></script>
+<script src="wand.js?v=202612271507"></script>
+<script src="hang.js?v=202612271507"></script>
+<script src="hangtunnel.js?v=202612271507"></script>
+<script src="zeichnen.js?v=202612271507"></script>
+<script src="garage.js?v=202612271507"></script>
+<script src="umschau.js?v=202612271507"></script>
+<script src="steuerung.js?v=202612271507"></script>
+<script src="verbindung.js?v=202612271507"></script>
+<script src="zuzweit.js?v=202612271507"></script>
+<script src="bestenliste.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
 </body>
 </html>

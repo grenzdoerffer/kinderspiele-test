@@ -6,3 +6,6 @@ Lokale-KI-27b-starten.ps1
 
 # Lokale Werkzeugeinstellungen, nicht veroeffentlichen
 .claude/
+
+# Rohbilder (Originale), nicht veroeffentlichen
+rohbilder/

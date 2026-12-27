@@ -1,0 +1,365 @@
+# Teile der weiteren Szenen. Aufbau der Zeilen wie in wimmelbild-katalog.py. "[szene]" beginnt eine Szene.
+# "=markt a b c" übernimmt fertige Teile einer anderen Szene.
+[hafen]
+kutter1|170|g||a small blue and white wooden fishing boat with a cabin, side view
+kutter2|200|g||a small red fishing trawler with nets, side view, plain hull without any name or letters
+segel|330|g||a small wooden sailing boat with two cream colored sails, side view
+segel2|280|g||a white sailing yacht with orange sails, side view
+kutter3|130|g||a green wooden motor boat with a small white cabin, side view
+kran|400|g||a yellow harbor crane, side view
+lager|300|g||a red brick harbor warehouse with a big wooden door, front view
+bude|230|g||a wooden fish sandwich stall with blue and white striped awning, front view
+container1|170|g||an orange metal shipping container, slightly angled view
+container2|170|g||a blue metal shipping container, slightly angled view
+netze|130|g||a big pile of brown fishing nets with orange floats
+turm|430|g||a red and white striped lighthouse on a small rock
+laster|190|g||a green old delivery truck with wooden cargo bed, side view
+h01|138|p|Kapitän|a ship captain with white beard, dark blue uniform and white cap, full body
+h02|136|p|Pirat|a friendly pirate with eyepatch, red coat, black hat and wooden leg, full body
+h03|136|p||a fisherman in orange oilskin trousers repairing a net, sitting on a box, full body@g
+h04|136|p||a dock worker with yellow helmet and orange vest carrying a wooden crate, full body
+h05|134|p||a woman dock worker with white helmet and blue overalls holding a clipboard, full body
+h06|136|p||a strong sailor with blue striped shirt carrying a thick rope, full body
+h07|100|p||a boy in a yellow raincoat fishing with a rod, full body
+h08|134|p||a woman with red raincoat and binoculars looking into the distance, full body
+h09|136|p||a cook with blue apron holding a fish sandwich, full body
+h10|136|p||a traveler with brown coat and two suitcases walking, full body
+h11|120|p||a man driving a small yellow forklift, side view
+h12|134|p||two women standing side by side in long blue and green raincoats and boots, each holding a fish sandwich, full body with legs and feet
+moewe1|40|t||a white and grey seagull standing, side view, dark outline@g
+moewe2|44|t||a white and grey seagull flying with spread wings, dark outline@g
+pelikan|74|t|Pelikan|a white pelican with a big orange beak, side view, dark outline@g
+otter|50|t|Otter|a brown otter standing upright@g
+fischkiste|44|f||a wooden crate full of silver fish on ice@g
+poller|48|f||a black iron harbor bollard with a thick rope around it
+tau|34|f||a coiled thick beige rope
+boje|66|f||a red and white harbor buoy
+palette|40|f||a stack of wooden pallets
+reuse|50|f||a wooden lobster trap crate with rope netting, empty@g
+oelfass|70|f||a blue metal oil drum
+ruder|74|z*|Ruder|a pair of crossed wooden oars
+modell|52|z*|Flaschenschiff|a tiny sailing ship inside a glass bottle on a wooden stand@g
+flagge|56|z|Piratenflagge|a small black flag with two crossed white swords on a wooden pole
+muetze|32|z|Pudelmütze|a red knitted wool hat with a white pompom
+angel|64|z*|Angel|a fishing rod with reel, upright, without line
+netzkescher|56|z|Kescher|a fishing landing net with a white net bag and a long wooden handle, dark outline@g
+taschenlampe|32|z|Taschenlampe|a yellow flashlight, horizontal
+pfeife|30|z|Pfeife|a brown wooden tobacco pipe, side view
+radio|40|z|Radio|an old brown portable radio with antenna
+thermos|42|z|Thermoskanne|a red thermos flask
+=markt p* hund1 hund3 katze1 katze2 taube kiste3 fass sack bank
+=markt fernglas globus schluessel krone teddy kaktus papagei fussball gitarre laterne trompete
+=wasser anker rettungsring steuerrad kompass flaschenpost koffer hut perle einsiedler
+[garten]
+gwhaus|300|g||a small greenhouse with white frame and opaque solid light blue glass panes, red flower pots in front, front view
+schuppen|300|g||a small wooden garden shed with green door and red roof, front view
+apfelbaum|340|g||an apple tree with many red apples
+kirschbaum|320|g||a cherry tree with green leaves and many dark red cherries
+teich|130|g||a small round garden pond with stones around it and water lilies, seen slightly from above
+beet1|110|g||a raised wooden garden bed with lettuce and carrots
+beet2|120|g||a raised wooden garden bed with tomatoes on sticks
+beet3|120|g||a flower bed with colorful tulips and daisies, low stone border
+schaukel|250|g||a wooden garden swing set with one red seat
+pavillon|320|g||a round wooden garden pavilion with climbing roses, front view
+rosenbogen|280|g||a garden arch covered with red climbing roses
+sonnenblumen|230|g||a group of three tall sunflowers with green leaves and long stems, whole plants with some space around
+haengematte|140|g||a colorful striped hammock between two wooden posts
+a01|136|p||a man in green dungarees and straw hat raking, full body
+a02|110|p||a woman in a blue shirt and brown gloves kneeling and planting a small flower, full body
+a03|134|p||an old woman with a straw hat and yellow dress watering with a small copper can, full body
+a04|136|p||a man in a red checkered shirt pushing a green lawn mower, side view, full body
+a05|100|p||a girl in blue dungarees blowing soap bubbles, full body
+a06|100|p||a boy in an orange shirt with a butterfly net, full body@g
+a07|134|p|Imker|a beekeeper in a cream colored suit with a veil hat holding a honeycomb, full body
+a08|136|p||a man in white shirt and black apron grilling sausages on a round black barbecue, full body
+a09|96|p||a girl in a yellow dress eating strawberries from a bowl, full body
+a10|140|p||a woman in a brown shirt on a ladder picking apples, full body
+a11|110|p||a grandfather with a grey beard sleeping in a wooden deck chair with yellow fabric, blue shirt, full body
+a12|90|p||two small children in blue and yellow playing in a wooden sandbox, full body
+hase|50|t||a brown rabbit sitting, side view
+maulwurf|44|t|Maulwurf|a cute black mole with pink nose standing on its hind legs, full body, side view@g
+storch|110|t|Storch|a white stork with black wing tips and red legs and beak, side view@g
+pfau|110|t|Pfau|a blue peacock with folded long tail, side view
+amsel|28|t||a black blackbird with orange beak, side view
+schmetter|34|t|Schmetterling|an orange and blue butterfly with open wings
+salat|34|f||a green lettuce head
+busch|90|f||a round green garden bush
+farn|60|f||a green fern plant
+lavendel|60|f||a lavender plant in a clay pot
+ringel|46|f||a cluster of orange marigold flowers
+gaense|50|f||a cluster of white daisies with green leaves
+erdbeer|44|f||a strawberry plant with red strawberries
+holz|56|f||a stack of firewood logs
+pilz|34|f||two brown mushrooms
+vogelhaus|62|z*|Vogelhaus|a small wooden blue bird house on a pole
+schubkarre|70|z*|Schubkarre|an empty red wheelbarrow, side view
+gartenschere|34|z|Gartenschere|pruning shears with red handles
+schlauch|46|z|Gartenschlauch|a coiled yellow garden hose
+bienenkorb|50|z*|Bienenkorb|a round woven straw beehive with small bees
+schneckchen|28|z|Schnecke|a small garden snail with brown spiral shell, side view
+marienkaefer|24|z|Marienkäfer|a red ladybug with black dots, side view
+federball|36|z|Federballschläger|a badminton racket with blue frame
+kuchen|38|z|Torte|a strawberry cream cake on a plate
+drachen|56|z*|Drachen|a colorful diamond shaped paper kite with a tail
+=markt p* hund1 hund3 katze1 katze2 huhn hahn gans spatz bank topf1 topf2 kuerbis korb1 kiste1
+=markt zwerg igel frosch eichhorn eule schildkroete giesskanne stiefel schirm laterne ente fussball teekanne buch lupe wecker rollschuh roller
+[weihnachten]
+wbaum|420|g||a big decorated Christmas tree with red and golden baubles and a star, some snow
+huette1|240|g||a wooden Christmas market hut with snowy roof selling gingerbread and candies, front view
+huette2|240|g||a wooden Christmas market hut with snowy roof selling colorful glass baubles, front view
+huette3|240|g||a wooden Christmas market hut with snowy roof selling hot drinks in mugs, front view
+huette4|240|g||a wooden Christmas market hut with snowy roof selling wooden toys, front view
+huette5|240|g||a wooden Christmas market hut with snowy roof selling candles and stars, front view
+tanne1|280|g||a snowy green fir tree
+tanne2|220|g||a small snowy green fir tree with lights
+schlitten|150|g||a big empty red wooden sleigh full of wrapped presents, no person, side view
+pyramide|330|g||a tall wooden Christmas pyramid with candles and carved figures
+iglu|150|g||an igloo made of light blue snow blocks
+w01|138|p|Weihnachtsmann|a friendly Santa Claus with red coat, white beard and a brown sack, full body
+w02|90|p|Wichtel|a small Christmas elf in green clothes with red pointed hat, full body
+w03|100|p||a girl in a red winter coat, white hat and dark blue trousers sitting on a wooden sled, full body
+w04|100|p||a boy in a blue snowsuit throwing a snowball, full body
+w05|134|p||a woman in a green winter coat, orange scarf and dark blue jeans drinking from a mug, full body
+w06|136|p||a man in a brown winter coat carrying a fir tree on his shoulder, full body
+w07|134|p||a woman in a yellow winter jacket carrying many wrapped presents, full body@g
+w08|136|p||a man in a brown coat, red scarf and dark blue jeans eating a gingerbread, full body
+w09|134|p||an old couple in dark blue and brown long winter coats and black boots arm in arm, full body@g
+w10|120|p||a girl ice skating in a red winter dress, dark blue leggings and brown fur hat, full body
+w11|136|p||a choir singer man in a long dark blue coat, dark blue trousers and red scarf holding a song book, full body
+w12|134|p||a choir singer woman in a long dark red coat and yellow scarf holding a song book, black boots, full body@g
+w13|136|p||a man roasting chestnuts at a black iron stove, brown jacket and cap, full body
+w14|100|p||a small child in a yellow snowsuit looking up amazed, full body
+w15|134|p||a woman with a hijab in blue and a beige winter coat holding a child by the hand, full body@g
+w16|136|p||a black man in an orange winter jacket and green hat taking a photo, full body
+w17|136|p||a trumpet player in a dark green coat and black hat playing a golden trombone, full body
+w18|130|p||a woman skiing in a red jacket and blue trousers, side view, full body
+w19|100|p||two children in blue and red snowsuits building a snowball, full body
+w20|134|p||an asian woman in a white winter coat and red hat with a paper bag, full body
+w21|134|p||a mother in a brown coat pushing a red baby stroller, side view, full body
+w22|136|p||a father in a dark blue winter jacket carrying a child in a red snowsuit on the shoulders, full body
+w23|136|p|Nachtwächter|a night watchman with a long dark blue cloak, black hat, brown boots and a halberd pole, horn on his belt, full body
+w24|134|p||a teenage boy in a green winter jacket, dark blue jeans and headphones, full body
+w25|134|p||a woman in a red winter coat, dark blue jeans and white hat eating roasted almonds from a paper cone, full body
+w26|136|p||a man in a dark blue winter coat, brown trousers and yellow scarf holding a mug, full body
+w27|100|p||a boy in an orange winter jacket and dark blue trousers with a big lollipop, full body
+w29|134|p||a family father, mother and child in red, blue and yellow winter jackets and brown trousers walking hand in hand, full body
+w30|136|p||a baker man with a white apron over a blue winter jacket carrying a tray of cookies, brown trousers, full body
+w31|134|p||a grandmother in a green winter coat and red hat with a basket of apples, long brown skirt, full body
+w32|136|p||a policeman in a dark blue winter uniform with cap, full body
+w34|100|p||a boy in a green snowsuit carrying skis on his shoulder, full body
+w35|134|p||an african woman in a yellow winter coat and orange hat laughing, dark blue trousers, full body
+w36|136|p||a violin player man in a brown coat and green scarf playing violin, dark blue trousers, full body
+w37|134|p||two friends in orange and blue winter jackets and brown trousers toasting with mugs, full body
+w38|56|p||a child in a red snowsuit lying on the belly on a wooden sled, side view
+w39|134|p||a woman in a blue winter coat with a small brown dog on the arm, brown boots, full body
+w40|136|p||an old man with a white beard, green winter coat and brown trousers walking with a cane, full body
+w41|134|p||a teenage girl in a yellow winter jacket and blue jeans taking a selfie with a phone, full body
+rentier|130|t|Rentier|a brown reindeer with antlers and a red harness, side view
+husky|74|t|Husky|a grey and white husky dog sitting@g
+rotkehl|28|t||a robin bird with orange breast, side view
+fuchs|56|t|Fuchs|a red fox walking, side view
+schneehase|46|t||a light brown hare sitting, side view
+schneemann|110|f||a snowman with carrot nose, black hat and red scarf, dark outline
+geschenk1|44|f||a red wrapped present with golden ribbon
+geschenk2|38|f||a green wrapped present with red ribbon
+geschenk3|50|f||a blue wrapped present with white ribbon
+kerzen|44|f||a group of three thick red candles with fir branches, not lit, no flame
+stern|50|f||a straw star Christmas ornament
+schneeball|34|f||a small heap of snowballs, light blue shadows, dark outline
+zucker|40|z|Zuckerstange|a red and white striped candy cane
+socke|46|z|Weihnachtssocke|a red Christmas stocking with white border filled with small gifts
+schneekugel|42|z*|Schneekugel|a snow globe with a small house inside on a wooden base@g
+engel|52|z*|Engel|a small golden wooden angel figure with wings
+glocke2|40|z|Glöckchen|two small golden bells with a red ribbon
+lebmann|46|z*|Lebkuchenmann|a gingerbread man cookie with white icing
+schlittschuh|40|z|Schlittschuhe|a pair of white ice skates with red laces, dark outline@g
+handschuh|34|z|Handschuhe|a pair of red knitted mittens with white pattern
+kugel|34|z|Christbaumkugel|a single shiny blue Christmas bauble with golden stars
+becher|34|z|Kakaobecher|a red mug of hot cocoa with whipped cream
+zug|44|z*|Spielzeugzug|a small colorful wooden toy train, side view
+=markt nussknacker teddy schaukelpferd laterne eule eichhorn trommel herz krone zylinder kreisel buch trompete hund1 hund3 katze2 fass bank
+[haushalt]
+sofa|180|g||a big red sofa with yellow cushions, front view
+schrank|330|g||a tall old wooden wardrobe with one open door and clothes inside, front view
+regal|320|g||a tall wooden bookshelf full of colorful books, front view
+herd|210|g||an old cream colored kitchen stove with pots on top, front view
+kuehl|290|g||a light blue retro refrigerator with one open door full of food, front view
+bett|190|g||a wooden bed with a colorful patchwork quilt, side view
+wanne|170|g||an old bathtub with golden feet full of foam and bubbles, side view, dark outline
+klavier|230|g||a brown upright piano, front view
+tisch|170|g||a wooden dining table with a blue tablecloth, plates and a soup bowl
+sessel|180|g||a big green armchair, front view
+standuhr|320|g||a tall brown grandfather clock, front view
+wasch|170|g||a white washing machine with round door and clothes inside, front view, dark outline@g
+spuele|220|g||a blue kitchen cupboard with a sink full of dishes, front view
+aquarium|170|g||a big aquarium with goldfish on a wooden cabinet, front view
+schreibtisch|190|g||a wooden desk with books, papers and a globe-free tidy top and a drawer open, no lamp, front view
+o01|136|p||a father in a blue shirt and yellow apron cooking with a pan, full body@g
+o02|134|p||a mother in an orange sweater and jeans vacuuming with a red vacuum cleaner, full body@g
+o03|130|p||a grandmother in a purple dress knitting in a rocking chair, full body@g
+o04|136|p||a grandfather with glasses, brown cardigan and slippers reading a book, standing, full body@g
+o05|98|p||a boy in striped blue pajamas brushing his teeth, full body@g
+o06|98|p||a girl in a yellow dress jumping, full body@g
+o07|54|p||a baby in green romper crawling, side view
+o08|136|p|Klempner|a plumber in blue overalls with a wrench and toolbox, full body@g
+o10|136|p||a man in a dark blue shirt and brown trousers carrying a tall stack of white plates, full body
+o11|134|p||a woman in a white blouse hanging laundry on a drying rack, full body@g
+o12|100|p||a boy in a red superhero cape and blue pajamas, no logo, full body@g
+o13|136|p|Maler|a house painter in white overalls and paper hat with a paint roller and orange paint, full body@g
+o14|100|p||a girl in blue dungarees building a tower with wooden blocks, full body@g
+o15|134|p||a teenage girl in an orange hoodie dancing with headphones, full body@g
+o16|136|p||a man in a green sweater carrying a laundry basket, full body
+hamster|32|t|Hamster|a small golden hamster sitting
+kaninchen|44|t||a grey white rabbit sitting@g
+welli|34|t|Wellensittich|a blue budgerigar bird, side view
+maus|26|t|Maus|a small grey mouse, side view@g
+stuhl|96|f||a simple wooden chair
+waesche|50|f||a wicker laundry basket full of colorful clothes
+kissen|40|f||a yellow cushion with blue pattern
+bauklotz|36|f||a small pile of colorful wooden building blocks
+buecher|44|f||a stack of colorful books
+topf|44|f||a red cooking pot with lid
+pflanze|86|f||a green potted monstera plant in a blue pot
+karton|54|f||an open brown cardboard box
+lampe|70|f||a table lamp with orange shade
+schuhe|32|f||a pair of blue sneakers
+hocker|56|f||a small green wooden stool
+besen|74|z*|Besen|a broom with wooden handle and yellow bristles, upright
+buegel|38|z|Bügeleisen|an old blue flat iron, side view
+schere|34|z|Schere|scissors with orange handles
+kochloeffel|40|z|Schneebesen|a metal kitchen whisk with a wooden handle@g
+toaster|40|z|Toaster|a red toaster with two slices of bread
+telefon|42|z*|Telefon|an old green rotary dial telephone
+naeh|48|z*|Nähmaschine|an old black and golden sewing machine, side view
+hammer|36|z|Hammer|a hammer with wooden handle and dark iron head
+fernbed|32|z|Zahnbürste|a single blue toothbrush, vertical, side view
+kaffee|46|z|Kaffeemühle|an old wooden coffee grinder with crank
+ei|28|z|Frühstücksei|a boiled egg in a blue egg cup
+puppe|50|z*|Puppe|a rag doll with braids and a blue dress
+roboter|52|z*|Roboter|a small orange tin toy robot
+fliege|32|z|Fliegenklatsche|a yellow fly swatter
+knopf|30|z|Wollknäuel|a ball of blue yarn with two knitting needles
+=markt p24 p30 p37 p45 p52 p63 p64 p51 p10 p29 p43 p53 p60 p62 p68 katze1 katze2 hund1 hund3 teddy schirm wecker teekanne gitarre schaukelpferd kaktus kaefig spiegel kamera buch schluessel lupe zylinder trompete trommel rollschuh fernglas ente
+=wasser brille tasse schallplatte gluehbirne wuerfel kamm sanduhr gabel schreibmaschine
+[tiere]
+elefant|270|g||a big friendly grey elephant, side view@g
+giraffe|400|g||a tall giraffe, side view
+nashorn|180|g||a grey rhinoceros, side view@g
+akazie|360|g||an african acacia tree with flat green crown, isolated, no shadow, no ground
+palme|340|g||a palm tree with coconuts
+bambus|280|g||a group of tall green bamboo plants
+affenfels|220|g||a light brown sandstone rock hill with a small cave, bold outline@g
+wasserloch|130|g||a small natural water hole with stones and reeds, seen slightly from above
+jeep|180|g||an open beige safari jeep without people, side view
+zelt|200|g||an orange expedition tent, front view, no shadow, no ground
+loewe|110|t|Löwe|a male lion with a big mane standing, side view
+tiger|104|t|Tiger|a tiger walking, side view
+zebra|120|t||a black and white zebra, side view, dark outline@g
+kamel|150|t|Kamel|a brown camel with two humps, side view
+strauss|150|t|Strauß|a black and white ostrich with long neck, side view@g
+gorilla|120|t|Gorilla|a black gorilla sitting
+affe1|70|t||a small brown monkey sitting with a banana
+affe2|76|t||a small brown monkey standing on two legs and waving
+panda|96|t|Panda|a black and white panda sitting with bamboo, dark outline
+kaenguru|120|t|Känguru|a brown kangaroo with a baby in the pouch, side view
+koala|64|t|Koala|a grey koala sitting@g
+krokodil|60|t|Krokodil|a green crocodile, side view
+schlange|54|t|Schlange|a curled green and yellow snake
+flamingo|110|t||a pink flamingo standing on one leg, side view@g
+wildschwein|76|t|Wildschwein|a dark brown wild boar, side view
+baer|120|t|Bär|a brown bear standing, side view
+wolf|90|t|Wolf|a grey wolf standing, side view@g
+hirsch|140|t|Hirsch|a brown deer with big antlers, side view
+antilope|100|t||a light brown antelope with thin horns, side view
+gepard|80|t|Gepard|a cheetah running, side view
+faultier|66|t|Faultier|a brown sloth sitting
+ameisenbaer|76|t|Ameisenbär|a brown anteater with long snout and bushy tail, bold dark outline, side view@g
+lama|120|t|Lama|a cream colored llama with colorful blanket, side view
+waschbaer|52|t|Waschbär|a brown raccoon with black mask standing, side view@g
+erdmann|56|t||a meerkat standing upright
+stachel|50|t|Stachelschwein|a black and white porcupine, side view, dark outline
+tukan|50|t|Tukan|a black toucan with a big orange beak, side view
+geier|76|t|Geier|a dark brown vulture standing
+kuh|120|t|Kuh|a black and white cow, side view, dark outline
+pferd|140|t||a brown horse with black mane, side view@g
+schaf|74|t||a white woolly sheep, side view, dark outline
+r01|136|p||a ranger man with beige uniform and hat looking at a map, full body@g
+r02|134|p||a woman explorer with khaki clothes and a camera, full body
+r03|136|p||a zookeeper man in green overalls with a bucket of fish, full body
+r04|134|p||a veterinarian woman in a white coat, dark blue trousers and brown boots with a stethoscope, full body
+r05|100|p||a girl in a blue shirt and beige hat with a notebook, full body@g
+r06|100|p||a boy in an orange shirt pointing, full body@g
+gras1|60|f||a tuft of tall dry yellow grass
+gras2|56|f||a single small clump of green grass, isolated, no ground
+stein|44|f||a group of grey brown stones
+busch2|90|f||a round olive green savanna bush, isolated, no trunk, no shadow
+blume|60|f||a tropical red hibiscus plant with green leaves
+ast|34|f||a fallen brown tree branch
+hufab|46|f||a cactus plant with orange flowers
+kokos|32|z|Kokosnuss|a cracked open coconut@g
+strausei|34|z|Ei|a big spotted cream colored egg in a small nest@g
+lager2|46|z*|Rucksack|a red hiking backpack
+chamaeleon|40|z*|Chamäleon|a green chameleon with curled tail on a small branch
+skorpion|30|z|Skorpion|a black scorpion
+kaefer|26|z|Käfer|a shiny blue beetle
+fleder|40|z|Fledermaus|a dark brown bat with spread wings
+knochen|30|z|Knochen|a single cream colored bone, dark outline
+karte|40|z|Schatzkarte|an old rolled out treasure map with a red cross, no text
+feder|38|z|Feder|a single blue feather
+=markt eule igel schildkroete frosch eichhorn papagei ziege esel schwein hahn gans fernglas lupe giesskanne stiefel laterne
+=garten schmetter marienkaefer
+=weihnachten fuchs
+[strand]
+strandkorb|210|g||a blue and white striped german wicker beach chair, front view
+strandkorb2|210|g||a red and white striped german wicker beach chair, front view
+sonnen1|230|g||a big yellow and orange beach umbrella with a blue towel below
+sonnen2|230|g||a big green and white beach umbrella with an orange towel below
+burg|170|g||a big sand castle with towers and small flags
+eisbude|250|g||a small turquoise ice cream kiosk with a big ice cream cone on the roof, front view
+rettung|330|g||a wooden lifeguard tower with ladder and red flag
+boot|84|g||a small red wooden rowing boat, side view, isolated object, no sand, no ground
+palme2|340|g||a palm tree with coconuts, curved trunk
+surfstand|230|g||a wooden rack with five colorful surfboards
+s01|136|p||a lifeguard man in a red t-shirt and red long shorts with a whistle, full body@g
+s02|134|p||a woman in a yellow summer dress and a big straw hat, full body@g
+s03|136|p||a man in a blue hawaiian shirt and beige shorts with a camera, full body@g
+s04|100|p||a boy in a green t-shirt and blue shorts digging with a shovel, full body
+s05|100|p||a girl in an orange t-shirt and blue shorts carrying a bucket, full body@g
+s06|136|p||a surfer man in a full black and blue wetsuit carrying a yellow surfboard, full body@g
+s07|134|p||a woman in a white t-shirt and green shorts playing with a volleyball, full body
+s08|136|p||a man in an orange t-shirt and blue shorts jumping for a ball, full body@g
+s09|136|p|Eisverkäufer|an ice cream seller man with white hat, striped shirt and an ice cream cart, full body@g
+s10|100|p||an old man in a white shirt and beige trousers sleeping in a folding beach chair, full body@g
+s11|134|p||a grandmother in a turquoise summer dress with a straw bag, full body
+s12|136|p||a black man in a yellow t-shirt and blue shorts playing a guitar, sitting on a box, full body@g
+s13|134|p||a woman in a long blue dress reading a book, sitting on a red towel, full body@g
+s14|100|p||a girl in a yellow t-shirt and blue skirt waving, white shoes, full body
+s15|100|p||a boy in a red t-shirt and beige shorts flying a small kite, full body@g
+s16|134|p||a family father and mother in blue and green summer clothes carrying a cooler box, full body
+s17|136|p||a jogger in a blue t-shirt and black shorts, side view, full body@g
+s18|134|p||a woman with a hijab in a long orange summer dress walking, full body@g
+s19|100|p||a girl in a blue long sleeved shirt and yellow shorts with a hula hoop, full body@g
+s20|136|p|Zauberer|a street magician in a black tailcoat and top hat holding a white rabbit, full body@g
+robbe|66|t|Robbe|a dark brown seal lying, side view@g
+strandlaeufer|28|t||a small brown sandpiper bird, side view
+eimer1|40|f||a blue toy bucket with a red shovel
+handtuch|40|f||a rolled up orange striped towel
+ball|40|f||a colorful striped beach ball
+kuehlbox|46|f||a blue and white cooler box
+flipflop|26|f||a pair of green flip flops
+strandtasche|50|f||a yellow and blue striped beach bag
+treibholz|34|f||a piece of brown driftwood
+strandgras|60|f||a tuft of green beach grass
+sandburg|46|f||a small sand castle with three towers, isolated object, no ground
+sonnencreme|40|z|Sonnencreme|an orange sunscreen bottle without text
+sonnenbrille|28|z|Sonnenbrille|black sunglasses, front view
+muschelkette|34|z|Muschelkette|a necklace made of small cream colored shells
+schwimmring|46|z*|Krokodil|an inflatable green crocodile swim toy
+schnorchel|42|z|Schnorchel|a blue diving mask with a snorkel
+ananas|46|z*|Ananas|a pineapple with green leaves
+hai2|44|z|Haiflosse|a grey blue shark fin sticking out of a small splash of water
+schatz|54|z*|Kokosdrink|a coconut drink with straw and small yellow umbrella
+=markt p24 p30 p37 p45 p52 p63 p64 p51 p10 p29 p43 p53 p60 p62 p68 p20 p22 p25 p26 p31 p33 p40 hund1 hund2 hund3 katze1 melone papagei teddy fussball schildkroete stiefel krone wecker schirm
+=hafen segel segel2 kutter1 moewe1 moewe2 pelikan boje netzkescher
+=wasser seestern muschel schnecke krabbe flaschenpost truhe anker rettungsring einsiedler perle ring hut
+=garten drachen

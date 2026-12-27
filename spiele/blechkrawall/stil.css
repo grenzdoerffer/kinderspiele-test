@@ -1,0 +1,296 @@
+:root { --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  --kreuz: calc(var(--k) * 2 + var(--a) + 20px); --k: 104px; --a: 6px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; position: fixed; inset: 0;
+  background: #0d2a33; color: #fff; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+button { font-family: inherit; font-weight: 700; cursor: pointer; border: none; touch-action: manipulation; }
+
+/* Kampf: oben das Kampfbild, darunter der Streifen mit den Knöpfen */
+#kampf { position: absolute; inset: 0; display: flex; flex-direction: column; touch-action: none; }
+#kampf * { touch-action: none; }
+#feld { position: relative; flex: 1 1 0; min-height: 0; }
+#buehne { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#leiste { position: absolute; top: calc(var(--st) + 10px); left: calc(var(--sl) + var(--ps-breite)); right: calc(var(--sr) + 8px); display: flex; gap: 12px; align-items: center; }
+.akku { flex: 1 1 0; min-width: 0; font-weight: 800; font-size: 1.15rem; text-shadow: 0 2px 3px #000; }
+.akku span { display: flex; align-items: center; gap: 10px; }
+.akku.rechts span { justify-content: flex-end; }
+.akku em { font-style: normal; }
+.akku s { display: flex; gap: 5px; text-decoration: none; }
+.akku s i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.5); }
+.akku s i.gewonnen { background: #ffd58a; }
+.akku p { display: block; margin: 0; }
+.akku i { display: block; height: 18px; margin-top: 2px; border-radius: 10px; background: rgba(0,0,0,0.5); border: 2px solid #fff; overflow: hidden; }
+/* Funkenleiste unter dem Akku */
+.akku u { display: block; height: 9px; margin-top: 2px; border-radius: 6px; background: rgba(0,0,0,0.5); border: 1.5px solid #ffe9a8; overflow: hidden; text-decoration: none; }
+.akku u b { width: 0; background: #ffb020; }
+.akku u b.voll { background: #fff3a0; }
+.akku b { display: block; height: 100%; width: 100%; transition: width 0.12s; }
+.akku.rechts b { margin-left: auto; }
+.akku b.voll { background: #5ddc6e; }
+.akku b.halb { background: #ffc534; }
+.akku b.knapp { background: #ff6a4d; }
+#uhr { flex: none; min-width: 2.2em; text-align: center; font-size: 1.9rem; font-weight: 800; text-shadow: 0 2px 4px #000; font-variant-numeric: tabular-nums; }
+#ansage { position: absolute; left: 0; right: 0; top: 15%; text-align: center; font-size: clamp(2rem, 11vh, 5rem); font-weight: 900; color: #ffd58a; text-shadow: 0 4px 0 #06161b, 0 0 18px #06161b; pointer-events: none; padding: 0 12px; }
+
+#streifen { flex: none; display: flex; justify-content: space-between; align-items: flex-end; background: #0a1c22; border-top: 3px solid #35666a;
+  padding: 8px calc(var(--sr) + 14px) calc(var(--sb) + 8px) calc(var(--sl) + 14px); }
+/* Steuerkreuz: ein Stück, der Daumen bleibt liegen (steuerung.js) */
+#pfeile { position: relative; flex: none; width: var(--kreuz); height: var(--kreuz); filter: drop-shadow(0 4px 0 rgba(0,0,0,0.4)); }
+#pfeile::before { content: ""; position: absolute; left: 32%; top: 32%; width: 36%; height: 36%; background: #2b7486; }
+#daumen { position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%; background: rgba(255,255,255,0.45); border: 3px solid #fff; pointer-events: none; }
+#daumen[hidden] { display: none; }
+.knopf { display: flex; align-items: center; justify-content: center; border-radius: 26%; background: #2b7486; border: 3px solid #bfe3e8; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,0.4); }
+.knopf svg { width: 54%; height: 54%; fill: #fff; }
+.knopf.an { background: #ee6c4d; border-color: #fff; transform: translateY(3px); box-shadow: none; }
+#pfeile .knopf { position: absolute; width: 33%; height: 33%; border-radius: 0; box-shadow: none; }
+#pfeile .knopf.an { transform: none; }
+#pfeile [data-knopf="hoch"] { left: 33.5%; top: 0; border-bottom: 0; border-radius: 26% 26% 0 0; }
+#pfeile [data-knopf="links"] { left: 0; top: 33.5%; border-right: 0; border-radius: 26% 0 0 26%; }
+#pfeile [data-knopf="runter"] { left: 33.5%; bottom: 0; border-top: 0; border-radius: 0 0 26% 26%; }
+#pfeile [data-knopf="rechts"] { right: 0; top: 33.5%; border-left: 0; border-radius: 0 26% 26% 0; }
+#hinweis { flex: 1 1 0; min-width: 0; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 24px; text-align: center; }
+#hinweis p { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.3; }
+#weiter-knopf { min-height: 48px; padding: 0 18px; border-radius: 12px; background: #35666a; color: #fff; font-size: 1rem; }
+.knopf.puls { animation: puls 0.7s ease-in-out infinite; border-color: #ffd58a; }
+@keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,213,138,0.9); transform: scale(1); } 50% { box-shadow: 0 0 0 14px rgba(255,213,138,0); transform: scale(1.09); } }
+#angriffe { display: flex; gap: calc(var(--a) * 3); align-items: flex-end; }
+#angriffe .knopf { width: var(--k); height: var(--k); border-radius: 50%; font-size: calc(var(--k) * 0.23); }
+[data-knopf="schlag"] { background: #b3452f; margin-bottom: calc(var(--k) * 0.45); }
+[data-knopf="tritt"] { background: #a8791c; }
+/* Spezial: gedämpft, bis die Funkenleiste voll ist, dann leuchtet er ruhig */
+[data-knopf="spezial"] { background: #6a4aa8; margin-bottom: calc(var(--k) * 0.45); opacity: 0.45; filter: saturate(0.35); }
+[data-knopf="spezial"].bereit { opacity: 1; filter: none; border-color: #ffe98a; animation: leuchten 1.8s ease-in-out infinite; }
+[data-knopf="spezial"].an { background: #ee6c4d; }
+@keyframes leuchten { 0%, 100% { box-shadow: 0 0 8px 3px rgba(255,225,120,0.6); } 50% { box-shadow: 0 0 22px 9px rgba(255,225,120,0.9); } }
+
+/* Handy quer: kleinere Knöpfe, schmalerer Streifen */
+@media (max-height: 560px) {
+  :root { --k: 62px; --a: 4px; --kreuz: 132px; }
+  #streifen { padding-top: 4px; padding-bottom: max(4px, var(--sb)); border-top-width: 2px; }
+  /* auf dem Handy: Name und Akku in einer Zeile, damit oben Platz für die Roboter bleibt */
+  #leiste { align-items: flex-start; }
+  .akku { font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+  .akku.rechts { flex-direction: row-reverse; }
+  .akku span { gap: 5px; flex: none; }
+  .akku s i { width: 11px; height: 11px; }
+  .akku p { flex: 1 1 0; min-width: 0; }
+  .akku i { height: 14px; margin: 0; }
+  .akku u { height: 7px; margin-top: 1px; }
+  #uhr { font-size: 1.3rem; line-height: 1.2; }
+  #hinweis { margin: 0 10px; gap: 4px; }
+  #hinweis p { font-size: 0.95rem; line-height: 1.2; }
+  #weiter-knopf { min-height: 40px; font-size: 0.85rem; }
+}
+@media (max-height: 350px) { :root { --k: 60px; --a: 3px; --kreuz: 124px; } }
+
+/* Die Auswahlbilder (wischbar, falls sie doch einmal nicht passen) */
+.schirm { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: min(14px, 1.8vh); text-align: center;
+  padding: calc(var(--st) + 10px) calc(var(--sr) + 12px) calc(var(--sb) + 14px) calc(var(--sl) + 12px);
+  background: linear-gradient(#0d2a33, #235257); }
+.schirm > * { flex: none; }
+.schirm h1 { margin: 0; font-size: clamp(2rem, 8vh, 4rem); color: #ffd58a; text-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.schirm h2 { margin: 0; font-size: 1.3rem; }
+.schirm p { margin: 0; }
+/* die Überschrift steht neben dem Zurück-Knopf */
+.kopfzeile { min-height: 52px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px !important; }
+.wahlreihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.wahl { min-height: 68px; padding: 8px 14px; border-radius: 18px; background: #fff; color: #17414b; border: 5px solid transparent; font-size: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.wahl b { display: block; }
+.wahl small { font-size: 0.85rem; font-weight: 600; }
+.wahl.gewaehlt { border-color: #ee6c4d; box-shadow: 0 0 0 4px rgba(238,108,77,0.5); }
+.wahl.gesperrt { opacity: 0.45; cursor: default; }
+.wahl.gesperrt .zeichen { filter: grayscale(1) brightness(0.6); }
+#gegner-wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 260px)); gap: 14px; width: 100%; justify-content: center; }
+.koepfe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 132px); gap: 10px; width: 100%; justify-content: center; }
+.koepfe .wahl { padding: 6px 2px; min-width: 0; }
+.koepfe b { font-size: clamp(0.72rem, 1.6vw, 1.05rem); }
+#stufen-wahl .wahl { min-width: 190px; }
+.zeichen { display: flex; align-items: center; justify-content: center; width: 72px; height: 84px; margin: -2px 0 2px; background: center / contain no-repeat; font-size: 3rem; font-weight: 900; font-style: normal; }
+#gegner-wahl .zeichen { width: 100px; height: 104px; }
+.zeichen.riesig { width: 190px; height: min(200px, 24vh); margin: 0; }
+.zeichen.bo { background-image: url(bilder/bo-kopf.webp); }
+.zeichen.kralle { background-image: url(bilder/kralle-kopf.webp); }
+.zeichen.bimmel { background-image: url(bilder/bimmel-kopf.webp); }
+.zeichen.kuppel { background-image: url(bilder/kuppel-kopf.webp); }
+.zeichen.lux { background-image: url(bilder/lux-kopf.webp); }
+.zeichen.nebelhorn { background-image: url(bilder/nebelhorn-kopf.webp); }
+.startreihe { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
+.start { min-width: 240px; min-height: 76px; border-radius: 20px; background: #ee6c4d; color: #fff; font-size: 2rem; box-shadow: 0 6px 0 rgba(0,0,0,0.3); }
+.neben { min-width: 160px; min-height: 60px; border-radius: 16px; background: #35666a; color: #fff; font-size: 1.2rem; box-shadow: 0 4px 0 rgba(0,0,0,0.3); }
+/* Startbild */
+#roboter-text { font-size: 1.15rem; font-weight: 700; }
+#liga-knopf { min-width: min(420px, 46vw); padding: 6px 20px; line-height: 1.15; }
+#liga-knopf b, #liga-knopf small { display: block; }
+#liga-knopf small { font-size: 1.1rem; }
+.neben { padding: 0 18px; }
+.vorrat { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+/* eine gezeichnete Schraube */
+.schraube { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; border-radius: 50%; background:
+  linear-gradient(#56646c, #56646c) center / 70% 16% no-repeat, linear-gradient(#56646c, #56646c) center / 16% 70% no-repeat, radial-gradient(#f2f6f8, #9fb0ba);
+  box-shadow: 0 0 0 1px #56646c; }
+/* Siegerbild */
+.ehrung { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pokal { width: min(160px, 26vh); height: min(176px, 28vh); fill: #ffc534; }
+.pokal .griff { fill: none; stroke: #ffc534; stroke-width: 7; }
+/* Werkstatt: oben die Roboter, links das Bild mit den Farben, rechts der Ausbau */
+#werk-schirm { gap: 8px; justify-content: flex-start; }
+.werkkopf { display: flex; align-items: center; gap: 12px; width: 100%; padding-left: var(--zk-breite); min-height: 62px; }
+.werkkopf .koepfe { flex: 1 1 0; min-width: 0; gap: 6px; grid-auto-columns: minmax(0, 96px); }
+.werkkopf .wahl { min-height: 60px; border-width: 4px; padding: 2px; border-radius: 14px; }
+.werkkopf .zeichen { width: 40px; height: 36px; margin: 0; }
+.werkkopf b { font-size: clamp(0.62rem, 1.3vw, 0.85rem); }
+.werkkopf .vorrat { flex: none; font-size: 1.5rem; flex-wrap: nowrap; }
+.werkbank { flex: 1 1 0 !important; min-height: 0; display: flex; gap: 14px; width: 100%; max-width: 1100px; }
+.werklinks { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#werk-bild { flex: 1 1 0; min-height: 0; width: 100%; }
+#werk-farben { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#werk-farben .wahl { min-height: 56px; border-width: 4px; padding: 2px; border-radius: 12px; font-size: 0.85rem; }
+#werk-farben i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #17414b; }
+#werk-ausbau { flex: 1.15 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; }
+.ausbau { display: flex; align-items: center; gap: 10px; background: #17414b; border-radius: 16px; padding: 10px 10px 10px 16px; text-align: left; }
+.ausbau span { flex: 1 1 0; min-width: 0; }
+.ausbau b { display: block; font-size: 1.3rem; }
+.ausbau small { display: block; font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+.ausbau s { display: flex; gap: 4px; text-decoration: none; }
+.ausbau s i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+.ausbau s i.an { background: #ffc534; }
+.ausbau button { flex: none; min-width: 92px; min-height: 56px; border-radius: 14px; background: #ee6c4d; color: #fff; font-size: 1.35rem; }
+.ausbau button:disabled { background: #4d6a70; color: #cfe0e3; cursor: default; }
+/* Ergebnis unten über den Knöpfen, damit Sieger und Verlierer zu sehen bleiben */
+#ergebnis { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; padding: 8px 12px calc(var(--sb) + 8px); touch-action: manipulation; }
+.tafel { background: #17414b; border: 4px solid #ffd58a; border-radius: 24px; padding: 14px 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.tafel h2 { margin: 0; font-size: clamp(1.8rem, 9vh, 3.2rem); color: #ffd58a; }
+.tafel p { margin: 4px 0 6px; font-size: 1.3rem; font-weight: 700; }
+@media (max-height: 560px) {
+  .tafel { padding: 4px 20px 10px; border-width: 3px; border-radius: 18px; }
+  .tafel h2 { font-size: 1.5rem; }
+  .tafel p { margin: 0 0 6px; font-size: 1rem; }
+  #nochmal-knopf, #fertig-knopf { min-height: 52px; }
+  #nochmal-knopf { font-size: 1.3rem; }
+}
+#nochmal-knopf { min-width: 180px; min-height: 64px; border-radius: 18px; background: #ee6c4d; color: #fff; font-size: 1.6rem; box-shadow: 0 5px 0 rgba(0,0,0,0.3); }
+#fertig-knopf { min-height: 64px; }
+.pc { margin: 0; font-size: 0.9rem; opacity: 0.7; }
+.version { font-size: 0.8rem; opacity: 0.6; }
+@media (pointer: coarse) { .pc { display: none; } }
+@media (max-height: 560px) {
+  .schirm { gap: 6px; padding-top: calc(var(--st) + 8px); padding-bottom: calc(var(--sb) + 6px); }
+  .schirm h2 { font-size: 1.05rem; line-height: 1.15; }
+  .schirm h1 { font-size: 1.7rem; line-height: 1.1; }
+  .wahlreihe { gap: 8px; }
+  .wahl { min-height: 50px; font-size: 1.05rem; padding: 2px 8px; border-width: 4px; line-height: 1.15; }
+  .wahl small { font-size: 0.8rem; }
+  /* Roboterkarten: Kopf links, Text rechts */
+  #gegner-wahl { gap: 8px; grid-template-columns: repeat(4, minmax(0, 210px)); }
+  #gegner-wahl .wahl { display: grid; grid-template-columns: 46px 1fr; align-content: center; column-gap: 6px; text-align: left; min-height: 80px; }
+  #gegner-wahl .zeichen { grid-row: 1 / 3; width: 46px; height: 58px; margin: 0; }
+  #gegner-wahl b, #gegner-wahl small { grid-column: 2; }
+  .kopfzeile { min-height: 52px; margin-bottom: 0 !important; }
+  .koepfe { gap: 6px; }
+  .koepfe .wahl { padding: 2px; }
+  .koepfe .zeichen { width: 44px; height: 44px; margin: 0; font-size: 2rem; }
+  .werkkopf .zeichen { width: 34px; height: 30px; }
+  .werkkopf .wahl { min-height: 52px; }
+  #stufen-wahl .wahl { min-width: 170px; min-height: 48px; }
+  .start { min-height: 52px; font-size: 1.6rem; }
+  .neben { min-height: 52px; font-size: 1.1rem; }
+  #roboter-text { font-size: 0.95rem; line-height: 1.1; }
+  #liga-knopf { padding: 2px 16px; font-size: 1.35rem; line-height: 1.1; }
+  #liga-knopf small { font-size: 0.9rem; }
+  .vorrat { font-size: 1.05rem; }
+  .zeichen.riesig { width: 130px; height: 70px; }
+  .pokal { width: 70px; height: 80px; }
+  .version { font-size: 0.7rem; line-height: 1; }
+  .werkkopf { min-height: 54px; }
+  .werkkopf .vorrat { font-size: 1.15rem; }
+  .werkbank { gap: 8px; }
+  .werklinks { gap: 4px; }
+  #werk-farben { gap: 4px; }
+  #werk-farben .wahl { min-height: 44px; font-size: 0.72rem; border-width: 3px; }
+  #werk-farben i { width: 16px; height: 16px; }
+  #werk-ausbau { gap: 4px; }
+  .ausbau { padding: 2px 4px 2px 10px; border-radius: 12px; gap: 6px; }
+  .ausbau b { font-size: 0.95rem; line-height: 1.1; }
+  .ausbau small { font-size: 0.72rem; line-height: 1.1; }
+  .ausbau s i { width: 10px; height: 10px; }
+  .ausbau button { min-width: 68px; min-height: 48px; font-size: 1.1rem; }
+}
+@media (max-height: 420px) { .schirm { gap: 5px; } .pc { display: none; } }
+@media (max-height: 350px) { .schirm { gap: 3px; } #stufen-wahl .wahl { min-height: 46px; } .version { display: none; } .schirm { padding-bottom: 4px; } }
+
+#quer-hinweis { position: absolute; inset: 0; z-index: 40; background: #17414b; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; font-size: 1.8rem; font-weight: 800; }
+
+/* Geschichte und Vorstellbild: "Kino". Das Bild möglichst groß, der Text darunter. */
+.schirm.kino { padding: 0; gap: 0; justify-content: flex-start; align-items: stretch; overflow: hidden; touch-action: manipulation; background: #06151b; }
+.schirm.kino > .zurueck-knopf { z-index: 3; }
+.kino-buehne { position: relative; flex: 1 1 0 !important; min-height: 0; display: flex; align-items: center; justify-content: center; padding-top: var(--st); }
+.kino-rahmen { position: relative; overflow: hidden; }
+.kino-schicht { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; animation: heran 14s ease-out both; }
+.kino-schicht.da { opacity: 1; }
+.kino-schicht img, .kino-schicht canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@keyframes heran { from { transform: scale(1); } to { transform: scale(1.07); } }
+.kino-unten { display: flex; align-items: center; gap: 18px; min-height: 136px; padding: 10px calc(var(--sr) + 24px) calc(var(--sb) + 12px) calc(var(--sl) + 24px); }
+.kino-text { flex: 1 1 0; min-width: 0; text-align: left; }
+.schirm.kino .kino-text p { margin: 0; font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 800; line-height: 1.35; opacity: 0; transition: opacity 0.9s ease; text-shadow: 0 2px 4px #000; }
+.schirm.kino .kino-text p.da { opacity: 1; }
+.kino-unten .start { flex: none; }
+/* ein kleines Dreieck: hier geht es weiter */
+.kino-pfeil { flex: none; width: 0; height: 0; margin: 0 6px; border-left: 26px solid #ffd58a; border-top: 17px solid transparent; border-bottom: 17px solid transparent; opacity: 0.8; }
+#ueberspringen-knopf { position: absolute; z-index: 2; top: calc(var(--st) + 10px); right: calc(var(--sr) + 10px); min-height: 52px; padding: 0 18px; border-radius: 14px; background: rgba(10,40,48,0.82); color: #fff; font-size: 1.1rem; }
+.vor-karte { position: absolute; z-index: 2; top: calc(var(--st) + 10px); right: calc(var(--sr) + 10px); padding: 8px 18px 10px; border-radius: 18px; background: rgba(10,40,48,0.86); border: 3px solid #ffd58a; pointer-events: none; }
+.schirm .vor-karte h2 { font-size: 1.05rem; }
+.schirm .vor-karte h1 { font-size: 2rem; line-height: 1.15; }
+.vor-karte p { font-weight: 700; }
+#vor-bild { position: absolute; }
+@media (max-height: 560px) {
+  /* flache Geräte: das Bild so hoch wie der Bildschirm, der Text unten links im ruhigen Bereich */
+  .kino-unten { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; min-height: 0; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none;
+    padding: 0 calc(var(--sr) + 10px) calc(var(--sb) + 6px) calc(var(--sl) + 10px); }
+  .kino-unten .start { pointer-events: auto; min-width: 150px; }
+  .kino-text { flex: 0 1 auto; padding: 4px 10px; border-radius: 12px; background: rgba(3,14,18,0.66); }
+  .schirm.kino .kino-text p { font-size: 1.05rem; line-height: 1.3; }
+  .kino-pfeil { border-left-width: 18px; border-top-width: 12px; border-bottom-width: 12px; margin-bottom: 8px; }
+  #ueberspringen-knopf { font-size: 0.95rem; min-height: 48px; padding: 0 12px; }
+  .vor-karte { padding: 2px 12px 4px; border-width: 2px; border-radius: 12px; }
+  .schirm .vor-karte h2 { font-size: 0.8rem; }
+  .schirm .vor-karte h1 { font-size: 1.25rem; }
+  .vor-karte p { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .kino-schicht { animation: none; } }
+
+/* Zu zweit an zwei Geräten (zuzweit.js) */
+.zz p { font-size: 1.25rem; font-weight: 600; }
+.zz .zz-meldung { color: #ffd58a; font-weight: 800; min-height: 1.5em; }
+.start:disabled { opacity: 0.45; cursor: default; }
+.zz-zahl { font-size: clamp(3.4rem, 17vh, 7.5rem); line-height: 1.1; font-weight: 900; letter-spacing: 0.16em; margin-right: -0.16em; font-variant-numeric: tabular-nums; }
+.zz-spalten { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 7vw, 90px); }
+.zz-spalten > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(360px, 44vw); }
+.zz-spalten h1 { font-size: clamp(1.6rem, 6vh, 2.8rem); }
+#zz-tasten { display: grid; grid-template-columns: repeat(3, 88px); gap: 12px; }
+#zz-tasten button { height: 80px; border-radius: 20px; background: #2b7486; border: 3px solid #bfe3e8; color: #fff; font-size: 2rem; }
+#zz-tasten button:active { background: #ee6c4d; }
+#zz-arena .wahl { min-width: 190px; }
+#zz-stockt { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 12px 24px; border-radius: 16px; background: rgba(10,40,48,0.9); border: 3px solid #ffd58a; font-size: 1.4rem; font-weight: 800; white-space: nowrap; pointer-events: none; }
+/* vor der ersten Runde: auf welcher Seite man kämpft */
+#zz-seite { position: absolute; bottom: 6%; width: 50%; text-align: center; font-size: clamp(1.2rem, 5vh, 2.2rem); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #06161b, 0 0 14px #06161b; pointer-events: none; }
+/* Zu zweit: Zeile auf dem Pausenbild */
+#zz-pause { position: fixed; left: 16px; right: 16px; bottom: 7%; margin: 0; z-index: 31; text-align: center; font-size: 1.3rem; font-weight: 800; color: #ffd58a; pointer-events: none; }
+#zz-weiter { padding: 0 32px; }
+#zz-pause[hidden] { display: none; }
+.pause-schirm .pause-weiter:disabled { opacity: 0.4; }
+#zz-seite.links { left: 0; }
+#zz-seite.rechts { right: 0; }
+.akku.ich em { color: #ffd58a; }
+#ergebnis-lohn:empty { display: none; }
+@media (max-height: 560px) {
+  .zz p { font-size: 1rem; }
+  .zz-zahl { font-size: 3.4rem; }
+  .zz-spalten > div:first-child { gap: 6px; width: 270px; }
+  #zz-tasten { grid-template-columns: repeat(3, 72px); gap: 7px; }
+  #zz-tasten button { height: min(62px, 17vh); font-size: 1.6rem; }
+  #zz-arena .wahl { min-width: 170px; min-height: 48px; }
+  #zz-stockt { font-size: 1.1rem; }
+}

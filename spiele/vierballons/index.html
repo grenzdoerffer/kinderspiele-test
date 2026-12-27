@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vier Ballons</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spiele">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="vierballons.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #a9dcfa"></div>
+<div id="spiel">
+  <canvas id="buehne"></canvas>
+  <button type="button" id="ende-knopf" class="zurueck-knopf" hidden>Zurück</button>
+
+  <section class="karte rot" data-farbe="rot" hidden>
+    <div class="kopf"><b>Rot</b><span class="siege" aria-label="Siege">0</span></div>
+    <p class="lage"></p>
+    <div class="uhr"><i></i></div>
+    <button type="button" class="nochmal" hidden>Nochmal</button>
+  </section>
+  <section class="karte blau" data-farbe="blau" hidden>
+    <div class="kopf"><b>Blau</b><span class="siege" aria-label="Siege">0</span></div>
+    <p class="lage"></p>
+    <div class="uhr"><i></i></div>
+    <button type="button" class="nochmal" hidden>Nochmal</button>
+  </section>
+
+  <div id="start-schirm">
+    <a id="menue-knopf" class="zurueck-knopf" href="../../zuzweit/index.html?v=202612271507">Zurück</a>
+    <h1>Vier Ballons</h1>
+    <p>Lasst abwechselnd Ballons steigen. Wer zuerst vier in einer Reihe hat, gewinnt: waagerecht, senkrecht oder schräg.</p>
+    <div id="stufen"></div>
+    <div class="version">Version 1.0</div>
+  </div>
+</div>
+
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="logik.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

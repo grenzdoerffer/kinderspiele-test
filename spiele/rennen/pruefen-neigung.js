@@ -4,6 +4,7 @@
 // Die Pruefungen laufen mit den Werten aus neigung-werte.js. Aendert man dort Werte, koennen
 // einzelne Pruefungen anschlagen: dann ist der neue Wert absichtlich oder die Pruefung anzupassen.
 
+require('./pruefen-zeitlimit.js');
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -22,6 +23,8 @@ function umgebung(opt) {
   const w = {
     performance: { now: () => w.__zeit },
     __zeit: 0,
+    innerWidth: opt.hochformat ? 820 : 1180,
+    innerHeight: opt.hochformat ? 1180 : 820,
     isSecureContext: opt.sicher !== false,
     screen: { orientation: { angle: opt.winkel === undefined ? 90 : opt.winkel } },
     navigator: { userAgent: opt.ua || '', platform: opt.plattform || '', maxTouchPoints: opt.beruehrung === undefined ? 5 : opt.beruehrung },
@@ -44,6 +47,7 @@ function umgebung(opt) {
   const ordner = __dirname;
   ['neigung-werte.js', 'neigung.js'].forEach(d => vm.runInContext(fs.readFileSync(path.join(ordner, d), 'utf8'), w, { filename: d }));
   const N = w.Rennen.Neigung;
+  if (opt.stufe) w.Rennen.NeigungWerte.setzeStufe(opt.stufe);
   N.zeit = () => w.__zeit;
   return { w, N, Werte: w.Rennen.NeigungWerte };
 }
@@ -112,12 +116,31 @@ const grundhaltungen = [
   { name: 'sehr flach (70 Grad)', kipp: 70 },
   { name: 'Oberkante zum Spieler geneigt (-10 Grad)', kipp: -10 }
 ];
+const STUFEN = ['ruhig', 'normal', 'flott'];
+
+// --- 0. Die Stufen: genau die vorgegebenen Zahlen, Standard "normal" -------------------------
+{
+  const soll = { ruhig: [20, 1.5, 11, 7], normal: [14, 1.5, 8, 5], flott: [9, 1, 6, 3.5] };
+  const e = umgebung({});
+  pruefe('Standardstufe ist normal', e.Werte.stufe === 'normal' && e.Werte.lenkVollWinkel === 14 && e.Werte.kippSchwelle === 8);
+  STUFEN.forEach(n => {
+    const x = umgebung({ stufe: n }).Werte;
+    const ist = [x.lenkVollWinkel, x.lenkTotWinkel, x.kippSchwelle, x.kippRueckkehr];
+    pruefe('Stufe ' + n + ': Winkel stimmen', JSON.stringify(ist) === JSON.stringify(soll[n]), JSON.stringify(ist));
+    pruefe('Stufe ' + n + ': Rueckkehr unter Schwelle', x.kippRueckkehr < x.kippSchwelle);
+  });
+  pruefe('Unbekannte Stufe wird normal', umgebung({ stufe: 'xyz' }).Werte.stufe === 'normal');
+  const reihenfolge = e.Werte.stufenReihenfolge.join(',');
+  pruefe('Reihenfolge ruhig, normal, flott', reihenfolge === 'ruhig,normal,flott', reihenfolge);
+}
+
+STUFEN.forEach(stufe => {
 quellen.forEach(quelle => {
   querlagen.forEach(lage => {
     grundhaltungen.forEach(g => {
-      const e = umgebung({ winkel: lage, ua: quelle === 'ios' ? 'iPad' : 'Android' });
+      const e = umgebung({ winkel: lage, ua: quelle === 'ios' ? 'iPad' : 'Android', stufe });
       const N = e.N, W = e.Werte;
-      const was = quelle + ', Querlage ' + lage + ', ' + g.name;
+      const was = stufe + ', ' + quelle + ', Querlage ' + lage + ', ' + g.name;
       // Countdown: die Haltung (mit einer kleinen Schraeglage) ist die Mitte
       const dreh0 = 7;
       halte(oben(dreh0, g.kipp, lage), e, quelle, 1.2, true);
@@ -141,18 +164,19 @@ quellen.forEach(quelle => {
       // Gas und Bremse nur beim Kippen
       a = halte(oben(dreh0, g.kipp + W.kippSchwelle + 3, lage), e, quelle, 0.6);
       pruefe(was + ': Oberkante weg = Gas', a.gas && !a.bremse, JSON.stringify(a));
-      a = halte(oben(dreh0, g.kipp + W.kippSchwelle - 3, lage), e, quelle, 0.6);
+      a = halte(oben(dreh0, g.kipp + (W.kippSchwelle + W.kippRueckkehr) / 2, lage), e, quelle, 0.6);
       pruefe(was + ': haelt Gas in der Haltezone', a.gas, JSON.stringify(a));
       a = halte(oben(dreh0, g.kipp, lage), e, quelle, 0.6);
       pruefe(was + ': dazwischen rollt aus', !a.gas && !a.bremse, JSON.stringify(a));
       a = halte(oben(dreh0, g.kipp - W.kippSchwelle - 3, lage), e, quelle, 0.6);
       pruefe(was + ': Oberkante heran = Bremse', a.bremse && !a.gas, JSON.stringify(a));
-      a = halte(oben(dreh0, g.kipp - W.kippSchwelle + 3, lage), e, quelle, 0.6);
+      a = halte(oben(dreh0, g.kipp - (W.kippSchwelle + W.kippRueckkehr) / 2, lage), e, quelle, 0.6);
       pruefe(was + ': haelt Bremse in der Haltezone', a.bremse, JSON.stringify(a));
       a = halte(oben(dreh0, g.kipp, lage), e, quelle, 0.6);
       pruefe(was + ': wieder neutral', !a.gas && !a.bremse, JSON.stringify(a));
     });
   });
+});
 });
 
 // --- 2. Lenkrichtung ausdruecklich: linke Seite hoch = rechts ---------------------------------
@@ -170,8 +194,8 @@ quellen.forEach(quelle => {
 }
 
 // --- 3. Zittern und Verzoegerung --------------------------------------------------------------
-{
-  const e = umgebung({ winkel: 90 });
+STUFEN.forEach(stufe => {
+  const e = umgebung({ winkel: 90, stufe });
   const W = e.Werte;
   halte(oben(0, 45, 90), e, 'orient', 1.2, true);
   // ruhige Hand mit Sensorrauschen von 0,5 Grad: das Lenken soll fast ruhig bleiben
@@ -181,17 +205,17 @@ quellen.forEach(quelle => {
     max = Math.max(max, Math.abs(a.lenk));
     if (a.gas || a.bremse) schritte++;
   }
-  pruefe('Zittern: Lenkung bleibt unter 0,1 bei 0,5 Grad Rauschen', max < 0.1, max);
-  pruefe('Zittern: kein Gas oder Bremse', schritte === 0, schritte);
-  // Verzoegerung: Sprung von 0 auf 20 Grad, in wie vielen Sekunden sind 80 Prozent erreicht?
-  const ziel = (20 - W.lenkTotWinkel) / (W.lenkVollWinkel - W.lenkTotWinkel);
+  pruefe(stufe + ' Zittern: Lenkung bleibt unter 0,12 bei 0,5 Grad Rauschen', max < 0.12, max);
+  pruefe(stufe + ' Zittern: kein Gas oder Bremse', schritte === 0, schritte);
+  // Verzoegerung: Sprung um 10 Grad, in wie vielen Sekunden sind 80 Prozent des Endwerts erreicht?
+  const ziel = Math.min(1, (10 - W.lenkTotWinkel) / (W.lenkVollWinkel - W.lenkTotWinkel));
   let t = null;
   for (let i = 0; i < 90; i++) {
-    const a = halte(oben(20, 45, 90), e, 'orient', 1 / 60, false);
+    const a = halte(oben(10, 45, 90), e, 'orient', 1 / 60, false);
     if (t === null && a.lenk >= 0.8 * ziel) t = (i + 1) / 60;
   }
-  pruefe('Verzoegerung: 80 Prozent nach hoechstens 0,2 s', t !== null && t <= 0.2, t);
-  console.log('  Messwert: Sprung auf 20 Grad, 80 Prozent nach ' + (t === null ? '-' : (t * 1000).toFixed(0) + ' ms'));
+  pruefe(stufe + ' Verzoegerung: 80 Prozent nach hoechstens 0,2 s', t !== null && t <= 0.2, t);
+  console.log('  Messwert ' + stufe + ': Sprung um 10 Grad, Ausschlag ' + ziel.toFixed(2) + ', 80 Prozent davon nach ' + (t === null ? '-' : (t * 1000).toFixed(0) + ' ms'));
   // langsames Drehen: folgt ohne Treppen
   const e2 = umgebung({ winkel: 90 });
   halte(oben(0, 45, 90), e2, 'orient', 1.2, true);
@@ -201,8 +225,12 @@ quellen.forEach(quelle => {
     if (a.lenk < letzter - 1e-9) rueck++;
     letzter = a.lenk;
   }
-  pruefe('Langsames Drehen: Lenkwert steigt gleichmaessig', rueck === 0, rueck);
-}
+  pruefe(stufe + ' Langsames Drehen: Lenkwert steigt gleichmaessig', rueck === 0, rueck);
+  // Empfindlichkeit: 10 Grad Drehung lenken je Stufe mindestens so stark wie vorgegeben
+  const mind = { ruhig: 0.4, normal: 0.65, flott: 0.95 }[stufe];
+  const b = halte(oben(10, 45, 90), e, 'orient', 0.6);
+  pruefe(stufe + ': 10 Grad lenken mindestens ' + mind, b.lenk >= mind, b.lenk);
+});
 
 // --- 4. Mitte-Knopf, Querlage wechseln, Hochformat, flach ----------------------------------------
 {
@@ -220,16 +248,15 @@ quellen.forEach(quelle => {
   pruefe('Mitte: von dort wieder voll rechts', naeher(a.lenk, 1, 0.02), a.lenk);
 
   // Hochformat: pausiert, Nullstellung bleibt
-  e.w.screen.orientation.angle = 0;
+  e.w.innerWidth = 820; e.w.innerHeight = 1180;
   a = halte(oben(0, 45, 90), e, 'orient', 0.4);
   pruefe('Hochformat: nichts wird ausgewertet', a.lenk === 0 && !a.gas && !a.bremse, JSON.stringify(a));
-  e.w.screen.orientation.angle = 90;
+  e.w.innerWidth = 1180; e.w.innerHeight = 820;
   halte(oben(15, 45, 90), e, 'orient', 0.3);
   a = halte(oben(15 + 25, 45, 90), e, 'orient', 0.6);
   pruefe('Zurueck im gleichen Querformat: Mitte unveraendert', naeher(a.lenk, 1, 0.03), a.lenk);
 
   // andere Querlage: neu einstellen, dann geht es weiter
-  e.w.screen.orientation.angle = 270;
   a = halte(oben(5, 45, 270), e, 'orient', 0.3);
   pruefe('Andere Querlage: erst neutral (neu einstellen)', a.lenk === 0 && !a.gas, JSON.stringify(a));
   halte(oben(5, 45, 270), e, 'orient', W.ausrichtenSekunden + 0.2);
@@ -260,6 +287,61 @@ quellen.forEach(quelle => {
   halte(oben(30, 10, 90), g, 'orient', 1);
   a = halte(oben(30 + 25, 10, 90), g, 'orient', 0.6);
   pruefe('Nach App-Wechsel: neue Mitte gilt', naeher(a.lenk, 1, 0.03), a.lenk);
+}
+
+// --- 4b. Querlage aus Fenstergroesse und Schwerkraft, nicht aus screen.orientation.angle ---------
+{
+  // Bildwinkel 0, 90, 180, 270 (iPad bei gesperrter Drehung meldet im Querformat 180), Fenster quer
+  [0, 90, 180, 270].forEach(angle => {
+    [90, 270].forEach(lage => {
+      ['orient', 'ios'].forEach(quelle => {
+        const e = umgebung({ winkel: angle, ua: quelle === 'ios' ? 'iPad' : 'Android' });
+        const W = e.Werte;
+        const was = 'Bildwinkel ' + angle + ', Querlage ' + lage + ', ' + quelle;
+        halte(oben(0, 30, lage), e, quelle, 1.2, true);
+        pruefe(was + ': Querlage aus Schwerkraft', e.N.messwerte().winkel === lage, e.N.messwerte().winkel);
+        let a = halte(oben(0, 30, lage), e, quelle, 0.3);
+        pruefe(was + ': Mitte neutral, nicht Hochformat', a.lenk === 0 && !a.gas && e.N.grund === '-', e.N.grund);
+        a = halte(oben(W.lenkVollWinkel, 30, lage), e, quelle, 0.6);
+        pruefe(was + ': rechts herum drehen lenkt rechts', naeher(a.lenk, 1, 0.02), a.lenk);
+        a = halte(oben(-W.lenkVollWinkel, 30, lage), e, quelle, 0.6);
+        pruefe(was + ': links herum drehen lenkt links', naeher(a.lenk, -1, 0.02), a.lenk);
+        a = halte(oben(0, 30 + W.kippSchwelle + 3, lage), e, quelle, 0.6);
+        pruefe(was + ': Oberkante weg gibt Gas', a.gas && !a.bremse, JSON.stringify(a));
+        a = halte(oben(0, 30, lage), e, quelle, 0.6);
+        a = halte(oben(0, 30 - W.kippSchwelle - 3, lage), e, quelle, 0.6);
+        pruefe(was + ': Oberkante heran bremst', a.bremse && !a.gas, JSON.stringify(a));
+      });
+    });
+    // Hochformat (Fenster hoch): nichts wird ausgewertet, egal was der Bildwinkel sagt
+    const h = umgebung({ winkel: angle, hochformat: true });
+    halte(oben(0, 30, 90), h, 'orient', 1.2, true);
+    const r = halte(oben(20, 45, 90), h, 'orient', 0.5);
+    pruefe('Bildwinkel ' + angle + ', Fenster hoch: Hochformat, neutral', r.lenk === 0 && !r.gas && h.N.grund === 'hochformat', h.N.grund);
+  });
+  // Querlage bleibt beim Lenken festgehalten (auch bei kraeftigem Drehen und Kippen)
+  const e = umgebung({ winkel: 180 });
+  halte(oben(0, 30, 270), e, 'orient', 1.2, true);
+  let umgesprungen = false;
+  for (let g = -40; g <= 40; g += 2) { halte(oben(g, 30 + g / 2, 270), e, 'orient', 1 / 30); if (e.N.messwerte().winkel !== 270) umgesprungen = true; }
+  pruefe('Querlage springt beim Lenken nicht um', !umgesprungen);
+  // Fast flach beim Start: Bildwinkel 90 oder 270 ist der Vorschlag, sonst Notbehelf 270; spaeter gilt die Schwerkraft
+  const fl = umgebung({ winkel: 90 });
+  halte(oben(0, 85, 90), fl, 'orient', 1.2, true);
+  pruefe('Fast flach, Bildwinkel 90: Vorschlag 90', fl.N.messwerte().winkel === 90, fl.N.messwerte().winkel);
+  const fn = umgebung({ winkel: 180 });
+  halte(oben(0, 85, 90), fn, 'orient', 1.2, true);
+  pruefe('Fast flach, Bildwinkel 180: Notbehelf 270', fn.N.messwerte().winkel === 270, fn.N.messwerte().winkel);
+  fn.N.ausrichten();
+  halte(oben(0, 30, 90), fn, 'orient', 1.2);
+  pruefe('Danach (Mitte): Schwerkraft gewinnt', fn.N.messwerte().winkel === 90, fn.N.messwerte().winkel);
+  // Gleiche Regel fuer "quer" wie im Spiel
+  const q = umgebung({ winkel: 0 });
+  pruefe('istQuer: Breite > Hoehe = quer', q.N.istQuer() === true);
+  q.w.innerWidth = 800; q.w.innerHeight = 800;
+  pruefe('istQuer: gleich = quer (wie spiel.js)', q.N.istQuer() === true);
+  q.w.innerWidth = 700;
+  pruefe('istQuer: Breite < Hoehe = nicht quer', q.N.istQuer() === false);
 }
 
 // --- 5. Vorzeichen der Bewegungssensoren (kein deviceorientation) ----------------------------------

@@ -1,0 +1,67 @@
+/* Liederheft: schlicht, weihnachtlich, auch hochkant gut lesbar. Nur selbst Gezeichnetes. */
+:root { --gruen: #1f4d3a; --rot: #a3262f; --gold: #c8962e; --papier: #fbf6ea; --text: #2b2118; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--text);
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; line-height: 1.5; }
+.kopf { background: var(--gruen); color: #fff; text-align: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.9rem) 1rem 0.9rem; border-bottom: 5px solid var(--gold); }
+.kopf h1 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.8rem); letter-spacing: 0.02em; }
+.kopf .stern { color: var(--gold); font-size: 0.7em; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; min-width: 52px;
+  padding: 0.5rem 1.2rem; border: 0; border-radius: 14px; background: var(--rot); color: #fff;
+  font: 700 1.1rem Georgia, serif; text-decoration: none; cursor: pointer; }
+.knopf.hell { background: #fff; color: var(--gruen); border: 2px solid var(--gruen); }
+.knopf[disabled] { opacity: 0.35; cursor: default; }
+.leiste { display: flex; gap: 0.7rem; justify-content: space-between; align-items: center; margin: 0 0 1rem; }
+
+/* Kachel zur passwortgeschützten Sammlung der Familie */
+a.familie { display: flex; gap: 1rem; align-items: center; min-height: 88px; margin: 0 0 1.4rem; padding: 0.9rem 1.2rem;
+  background: var(--gruen); color: #fff; border: 4px solid var(--gold); border-radius: 18px; text-decoration: none;
+  box-shadow: 0 4px 10px rgba(43, 33, 24, 0.22); }
+a.familie:active { background: #163a2b; }
+a.familie svg { flex: none; width: 2.4rem; height: 2.4rem; color: var(--gold); }
+a.familie strong { display: block; font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.25; }
+a.familie small { display: block; font-size: clamp(1rem, 3.4vw, 1.15rem); }
+a.familie .pfeil { margin-left: auto; color: var(--gold); font-size: 2.4rem; line-height: 1; }
+
+/* Inhaltsverzeichnis */
+ol.verz { list-style: none; margin: 0; padding: 0; }
+ol.verz li { margin: 0 0 0.6rem; }
+ol.verz a { display: flex; gap: 0.8rem; align-items: baseline; min-height: 56px; padding: 0.7rem 1rem;
+  background: #fff; border: 2px solid #e6dcc3; border-left: 8px solid var(--rot); border-radius: 12px;
+  color: var(--text); text-decoration: none; font-size: clamp(1.15rem, 3.4vw, 1.4rem); }
+ol.verz a:active { background: #f3ead2; }
+ol.verz .nr { color: var(--rot); font-weight: 700; min-width: 2ch; text-align: right; }
+.hinweis { text-align: center; margin: 1.4rem 0 0; }
+
+/* Lied */
+.lied h2 { margin: 0.4rem 0 0.2rem; text-align: center; color: var(--gruen); font-size: clamp(1.7rem, 6.5vw, 2.6rem); line-height: 1.2; }
+.lied .von { text-align: center; margin: 0 0 1.4rem; color: #6b5a44; font-style: italic; font-size: clamp(1rem, 3.2vw, 1.25rem); }
+.strophe { margin: 0 0 1.5rem; font-size: clamp(1.45rem, 5.4vw, 2.2rem); line-height: 1.45; }
+.strophe span { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.fuss { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 0.7rem; justify-content: space-between;
+  padding: 0.7rem 1rem calc(env(safe-area-inset-bottom, 0px) + 0.7rem); background: var(--gruen); border-top: 4px solid var(--gold); }
+.fuss .knopf { flex: 1; max-width: 16rem; }
+.fuss .mitte { align-self: center; color: #fff; font-size: 1rem; }
+[hidden] { display: none !important; }
+
+/* Druckansicht: alle Lieder in Reihenfolge, kein Lied zerteilt, wenn es auf eine Seite passt */
+.druck .lied { break-inside: avoid; page-break-inside: avoid; margin: 0 0 2rem; padding-bottom: 1rem; border-bottom: 2px solid #e6dcc3; }
+.druck .strophe { font-size: 1.15rem; margin-bottom: 0.9rem; break-inside: avoid; page-break-inside: avoid; }
+.druck .lied h2 { text-align: left; font-size: 1.5rem; }
+.druck .lied .von { text-align: left; margin-bottom: 0.7rem; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: #fff; }
+  .kopf, .leiste, .keindruck { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .druck .lied { border-bottom: 1px solid #bbb; }
+}
+/* "Zurück" (../css/zurueck.css) steht oben links und bleibt beim Wischen stehen; der Kopf hält die Ecke frei */
+.zurueck-knopf { --zk-farbe: var(--gruen); --zk-rand: 2px solid var(--gruen); --zk-schatten: 0 3px 8px rgba(43,33,24,.3); }
+.kopf { min-height: calc(env(safe-area-inset-top, 0px) + 74px); }
+.leiste { justify-content: flex-end; }
+@media (max-width: 560px) { .kopf { padding-top: calc(env(safe-area-inset-top, 0px) + 70px); } }
+@media print { .zurueck-knopf { display: none !important; } }

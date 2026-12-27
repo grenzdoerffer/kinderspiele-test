@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Blechkrawall</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blechkrawall">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#0d2a33">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="stil.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #0d2a32"></div>
+<div id="kampf" hidden>
+  <div id="feld">
+    <canvas id="buehne"></canvas>
+    <div id="leiste">
+      <div class="akku links"><span><em id="name0"></em><s id="punkte0"></s></span><p><i><b id="akku0"></b></i><u><b id="funken0"></b></u></p></div>
+      <div id="uhr"></div>
+      <div class="akku rechts"><span><s id="punkte1"></s><em id="name1"></em></span><p><i><b id="akku1"></b></i><u><b id="funken1"></b></u></p></div>
+    </div>
+    <div id="ansage" aria-live="polite"></div>
+    <div id="zz-seite" hidden></div>
+    <div id="zz-stockt" role="status" hidden>Warte auf das andere Gerät ...</div>
+  </div>
+  <button id="ende-knopf" type="button" class="zurueck-knopf tipp">Zurück</button>
+  <div id="streifen">
+    <div id="pfeile">
+      <div class="knopf" data-knopf="hoch" aria-label="Springen"><svg viewBox="0 0 48 48"><path d="M9 31 L24 13 L39 31 Z"/></svg></div>
+      <div class="knopf" data-knopf="links" aria-label="Links"><svg viewBox="0 0 48 48"><path d="M31 9 L13 24 L31 39 Z"/></svg></div>
+      <div class="knopf" data-knopf="runter" aria-label="Ducken"><svg viewBox="0 0 48 48"><path d="M9 17 L24 35 L39 17 Z"/></svg></div>
+      <div class="knopf" data-knopf="rechts" aria-label="Rechts"><svg viewBox="0 0 48 48"><path d="M17 9 L35 24 L17 39 Z"/></svg></div>
+      <i id="daumen" hidden></i>
+    </div>
+    <div id="hinweis" hidden>
+      <p id="hinweis-text"></p>
+      <button id="weiter-knopf" type="button" class="tipp">Überspringen</button>
+    </div>
+    <div id="angriffe">
+      <div class="knopf" data-knopf="schlag">Schlag</div>
+      <div class="knopf" data-knopf="tritt">Tritt</div>
+      <div class="knopf" data-knopf="spezial" id="spezial-knopf">Spezial</div>
+    </div>
+  </div>
+</div>
+
+<p id="zz-pause" role="status" hidden></p>
+
+<div id="start-schirm" class="schirm">
+  <button id="menue-knopf" type="button" class="zurueck-knopf">Zurück</button>
+  <h1 class="kopfzeile">Blechkrawall</h1>
+  <div id="roboter-wahl" class="koepfe"></div>
+  <p id="roboter-text"></p>
+  <div id="stufen-wahl" class="wahlreihe"></div>
+  <div class="startreihe">
+    <button id="liga-knopf" type="button" class="start"><b>Liga</b><small id="liga-stand"></small></button>
+    <button id="liga-neu" type="button" class="neben">Neu beginnen</button>
+  </div>
+  <div class="startreihe">
+    <button id="frei-knopf" type="button" class="neben">Freier Kampf</button>
+    <button id="werkstatt-knopf" type="button" class="neben"><b>Werkstatt</b> <span id="start-schrauben"></span></button>
+    <button id="liga-geschichte" type="button" class="neben">Geschichte</button>
+  </div>
+  <p class="pc">Am PC: Pfeiltasten, F oder Strg = Schlag, G oder Alt = Tritt, Leertaste = Spezial, P = Pause, Esc = Zurück</p>
+  <div class="version">Version 10.3</div>
+</div>
+
+<div id="gegner-schirm" class="schirm" hidden>
+  <button id="gegner-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h2 class="kopfzeile">Gegen wen?</h2>
+  <div id="gegner-wahl"></div>
+</div>
+
+<div id="vor-schirm" class="schirm kino" hidden>
+  <button id="vor-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <div class="kino-buehne"><div class="kino-rahmen"></div><i id="vor-bild" class="zeichen riesig" hidden></i></div>
+  <div class="vor-karte"><h2 id="vor-titel"></h2><h1 id="vor-name"></h1><p id="vor-arena"></p></div>
+  <div class="kino-unten">
+    <div class="kino-text" aria-live="polite"><p></p><p></p></div>
+    <button id="vor-start" type="button" class="start">Start</button>
+  </div>
+</div>
+
+<div id="geschichte-schirm" class="schirm kino" hidden>
+  <button id="geschichte-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <button id="ueberspringen-knopf" type="button">Überspringen</button>
+  <div class="kino-buehne"><div class="kino-rahmen"></div></div>
+  <div class="kino-unten">
+    <div class="kino-text" aria-live="polite"><p></p><p></p></div>
+    <i class="kino-pfeil" aria-hidden="true"></i>
+  </div>
+</div>
+
+<div id="sieger-schirm" class="schirm" hidden>
+  <button id="sieger-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h1>Liga gewonnen!</h1>
+  <div class="ehrung">
+    <i id="sieger-bild" class="zeichen riesig"></i>
+    <svg class="pokal" viewBox="0 0 100 110" aria-label="Pokal"><path d="M24 8h52v26c0 18-12 30-26 30S24 52 24 34z"/><path class="griff" d="M24 16H9c0 18 8 28 20 30M76 16h15c0 18-8 28-20 30"/><path d="M44 62h12v20H44zM28 82h44v10H28zM22 92h56v12H22z"/></svg>
+  </div>
+  <p id="sieger-text" class="vorrat"></p>
+  <p id="sieger-neu" class="vorrat"></p>
+</div>
+
+<div id="werk-schirm" class="schirm" hidden>
+  <button id="werk-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <div class="werkkopf"><div id="werk-roboter" class="koepfe"></div><p id="werk-schrauben" class="vorrat"></p></div>
+  <div class="werkbank">
+    <div class="werklinks">
+      <canvas id="werk-bild"></canvas>
+      <div id="werk-farben"></div>
+    </div>
+    <div id="werk-ausbau"></div>
+  </div>
+</div>
+
+<!-- Zu zweit an zwei Geräten (zuzweit.js) -->
+<div id="zz-start" class="schirm zz" hidden>
+  <button id="zz-start-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h1>Zu zweit kämpfen</h1>
+  <p>Jeder nimmt ein eigenes Gerät. Beide müssen im selben WLAN sein.</p>
+  <p class="zz-meldung" role="alert"></p>
+  <div class="startreihe">
+    <button id="zz-erstellen" type="button" class="start">Code erstellen</button>
+    <button id="zz-eingeben" type="button" class="start">Code eingeben</button>
+  </div>
+</div>
+
+<div id="zz-verbunden" class="schirm zz" hidden>
+  <button id="zz-verbunden-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h1>Ihr seid noch verbunden</h1>
+  <p>„Zurück“ beendet die Verbindung.</p>
+  <p class="zz-meldung" role="alert"></p>
+  <button id="zz-weiter" type="button" class="start">Weiter zu zweit</button>
+</div>
+
+<div id="zz-code" class="schirm zz" hidden>
+  <button id="zz-code-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h1>Dein Code</h1>
+  <div id="zz-code-zahl" class="zz-zahl"></div>
+  <p id="zz-code-text"></p>
+  <p class="zz-meldung" role="alert"></p>
+</div>
+
+<div id="zz-eingabe" class="schirm zz" hidden>
+  <button id="zz-eingabe-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <div class="zz-spalten">
+    <div>
+      <h1>Code eingeben</h1>
+      <div id="zz-eingabe-zahl" class="zz-zahl" aria-live="polite"></div>
+      <p class="zz-meldung" role="alert"></p>
+      <button id="zz-verbinden" type="button" class="start" disabled>Verbinden</button>
+    </div>
+    <div id="zz-tasten"></div>
+  </div>
+</div>
+
+<div id="zz-wahl" class="schirm zz" hidden>
+  <button id="zz-wahl-zurueck" type="button" class="zurueck-knopf">Zurück</button>
+  <h2 class="kopfzeile">Wer kämpft für dich?</h2>
+  <div id="zz-roboter" class="koepfe"></div>
+  <p id="zz-gegner" class="vorrat"></p>
+  <div id="zz-arena" class="wahlreihe"></div>
+  <p class="zz-meldung" role="status"></p>
+  <button id="zz-los" type="button" class="start">Bereit</button>
+</div>
+
+<div id="ergebnis" hidden>
+  <button id="fertig-knopf" type="button" class="zurueck-knopf">Zurück</button>
+  <div class="tafel">
+    <h2 id="ergebnis-titel"></h2>
+    <p id="ergebnis-stand"></p>
+    <p id="ergebnis-lohn"></p>
+    <div class="startreihe">
+      <button id="nochmal-knopf" type="button">Nochmal</button>
+    </div>
+  </div>
+</div>
+
+<div id="quer-hinweis" hidden>Bitte das Gerät quer halten.</div>
+
+<script src="daten.js?v=202612271507"></script>
+<script src="posen.js?v=202612271507"></script>
+<script src="teile.js?v=202612271507"></script>
+<script src="gefahr.js?v=202612271507"></script>
+<script src="meta.js?v=202612271507"></script>
+<script src="farbe.js?v=202612271507"></script>
+<script src="spezial.js?v=202612271507"></script>
+<script src="logik.js?v=202612271507"></script>
+<script src="ki.js?v=202612271507"></script>
+<script src="kamera.js?v=202612271507"></script>
+<script src="bild.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="steuerung.js?v=202612271507"></script>
+<script src="vollbild.js?v=202612271507"></script>
+<script src="geschichte.js?v=202612271507"></script>
+<script src="gleichlauf.js?v=202612271507"></script>
+<script src="verbindung.js?v=202612271507"></script>
+<script src="zuzweit.js?v=202612271507"></script>
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

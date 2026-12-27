@@ -1,0 +1,95 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: #123a4a; color: #fff; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  --zk-grund: #fff; --zk-farbe: #123a4a;
+}
+h1, h2 { margin: 0 0 8px; }
+p { margin: 8px 0; }
+[hidden] { display: none !important; }
+
+/* Jeder Bildschirm ist mit dem Finger wischbar, wenn er nicht passt. */
+.schirm {
+  position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  display: flex;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--zk-hoehe)) calc(env(safe-area-inset-right, 0px) + 12px)
+           calc(env(safe-area-inset-bottom, 0px) + 64px) calc(env(safe-area-inset-left, 0px) + 12px);
+}
+.inhalt { margin: auto; text-align: center; width: 100%; max-width: 420px; }
+.knopf {
+  display: inline-block; min-width: 200px; min-height: 56px; margin: 6px; padding: 8px 22px; border: 0; border-radius: 16px;
+  background: #ffd45c; color: #123a4a; font: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); touch-action: manipulation;
+}
+.knopf.gross { display: block; width: 100%; margin: 12px 0; min-height: 72px; font-size: 1.5rem; }
+.knopf:active { filter: brightness(0.9); }
+.knopf:disabled { opacity: 0.45; cursor: default; }
+.ziffern { font-size: 4.5rem; font-weight: 800; letter-spacing: 0.18em; min-height: 1.2em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.meldung { color: #ffd0c4; font-weight: 700; font-size: 1.2rem; }
+.meldung:empty { display: none; }
+.version { opacity: 0.6; font-size: 0.85rem; margin-top: 8px; }
+
+#tasten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 330px; margin: 0 auto; }
+#tasten button {
+  min-height: 62px; border: 0; border-radius: 14px; background: #fff; color: #123a4a;
+  font: inherit; font-size: 1.8rem; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+#tasten button:active { background: #ffd45c; }
+#tasten button[data-t="0"] { grid-column: 2; }
+
+.spiel { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+#feld {
+  position: relative; flex: none; background: #0b2733; border: 3px solid #5fb4cc; border-radius: 16px; touch-action: none;
+  width: 80vw; height: 80vw; max-width: 46vh; max-height: 46vh;
+}
+@supports (height: 100dvh) { #feld { max-width: 46dvh; max-height: 46dvh; } }
+.punkt {
+  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.55);
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: #123a4a; pointer-events: none;
+}
+.punkt.ich { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35); z-index: 1; }
+.nr1 { background: #ffd45c; }
+.nr2 { background: #ff8a8a; }
+.nr3 { background: #7be896; }
+.nr4 { background: #c3a2ff; }
+#liste { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#liste li { color: #123a4a; font-weight: 700; font-size: 1.1rem; padding: 8px 14px; border-radius: 12px; }
+#du { font-weight: 700; }
+#du:empty, #code-text:empty { display: none; }
+.neben { text-align: center; width: 100%; max-width: 420px; }
+#ergebnis { background: #fff; color: #123a4a; border-radius: 14px; padding: 8px 12px; }
+#ergebnis table { width: 100%; border-collapse: collapse; text-align: left; }
+#ergebnis th, #ergebnis td { padding: 2px 0 2px 6px; font-size: 0.95rem; vertical-align: top; }
+#ergebnis th:first-child, #ergebnis td:first-child { padding-left: 0; }
+#ergebnis th:not(:first-child), #ergebnis td:not(:first-child) { text-align: right; font-weight: 700; }
+#ergebnis th small { display: block; font-weight: 400; }
+#ergebnis tr.urteil td { font-size: 1.1rem; }
+
+@media (orientation: landscape) {
+  .schirm { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-left: calc(env(safe-area-inset-left, 0px) + var(--zk-breite)); }
+  .inhalt.zwei { max-width: 720px; display: flex; align-items: center; gap: 20px; }
+  .inhalt.zwei > * { flex: 1; }
+  .spiel { flex-direction: row; justify-content: center; gap: 16px; }
+  #feld { width: 50vw; height: 50vw; max-width: calc(100vh - 90px); max-height: calc(100vh - 90px); }
+  .neben { flex: 1; max-width: 400px; min-width: 180px; }
+}
+@supports (height: 100dvh) {
+  @media (orientation: landscape) { #feld { max-width: calc(100dvh - 90px); max-height: calc(100dvh - 90px); } }
+}
+@media (max-height: 420px) {
+  h1 { font-size: 1.4rem; }
+  .ziffern { font-size: 3.2rem; }
+  #tasten button { min-height: 52px; }
+  .knopf.gross { min-height: 58px; margin: 8px 0; }
+}
+
+#einzelheiten {
+  position: fixed; z-index: 5; right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  max-width: min(420px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; touch-action: pan-y;
+  background: #0b2733; border: 1px solid #5fb4cc; border-radius: 12px; font-size: 0.9rem; text-align: left;
+}
+#einzelheiten summary { padding: 10px 16px; min-height: 44px; cursor: pointer; font-weight: 700; }
+#einzelheiten dl, #einzelheiten p { margin: 0; padding: 0 16px 8px; }
+#einzelheiten dt { opacity: 0.7; }
+#einzelheiten dd { margin: 0 0 6px; }

@@ -36,6 +36,11 @@ Rennen.Neigung = (function () {
     // Zum Anzeigen und Pruefen
     drehWinkel: 0,         // Grad gegen die Nullstellung, positiv = rechts herum
     kippWinkel: 0,         // Grad gegen die Nullstellung, positiv = Oberkante weg
+    // Nur zum Messen (Anzeige "Sensor"); beeinflusst nichts
+    ereignisse: 0,         // Zaehler aller Sensor-Ereignisse seit dem Start
+    beta: null, gamma: null,   // letzte Rohwerte aus deviceorientation
+    inEbene: null,         // Anteil der Schwerkraft in der Bildschirmebene (0 bis 1)
+    grund: '-',            // warum aktualisiere() gerade "neutral" ausgibt: leer, hochformat, halten oder - (nie)
     ios: null,             // null = automatisch erkennen
     zeit: function () { return (window.performance || Date).now(); }
   };
@@ -48,6 +53,8 @@ Rennen.Neigung = (function () {
   var ref = null;              // Nullstellung { dreh, kipp, winkel }
   var halten = 0;              // Sekunden, in denen die Nullstellung der Haltung folgt
   var bildWinkelAlt = null;
+  var querWinkel = null;       // 90 oder 270: welche Querlage gilt (aus der Schwerkraft bestimmt und dann festgehalten)
+  var querNeu = false;         // nach Hochformat: Querlage beim Zurueckdrehen neu bestimmen
   var verbunden = false;
 
   function W() { return Rennen.NeigungWerte; }
@@ -73,7 +80,15 @@ Rennen.Neigung = (function () {
     return !/iPhone|iPod/.test(ua) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   };
 
-  // Querlage des Bildschirms in Grad (0, 90, 180, 270). 90 = Geraet links herum gedreht (Oberkante links).
+  // Ist das Fenster quer (breiter als hoch)? Dieselbe Regel nutzt das Spiel fuer "Bitte iPad drehen".
+  N.istQuer = function () {
+    var b = window.innerWidth, h = window.innerHeight;
+    if (typeof b !== 'number' || typeof h !== 'number') return true;
+    return b >= h;
+  };
+
+  // Bildwinkel laut Browser in Grad (0, 90, 180, 270). Nur ein Vorschlag: Auf dem iPad meldet er bei
+  // gesperrter Drehung auch im Querformat 0 oder 180. Die Querlage kommt darum aus der Schwerkraft.
   N.bildWinkel = function () {
     var a = 0;
     if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') a = window.screen.orientation.angle;
@@ -89,6 +104,7 @@ Rennen.Neigung = (function () {
     if (typeof beta !== 'number' || typeof gamma !== 'number' || isNaN(beta) || isNaN(gamma)) return;
     var b = beta * RAD, g = gamma * RAD;
     roh = { x: -Math.cos(b) * Math.sin(g), y: Math.sin(b), z: Math.cos(b) * Math.cos(g) };
+    N.beta = beta; N.gamma = gamma; N.ereignisse++;
     letzterOrient = roh;
     orientZeit = N.zeit();
     N.quelle = 'orientierung';
@@ -100,6 +116,7 @@ Rennen.Neigung = (function () {
     if (typeof ax !== 'number' || typeof ay !== 'number' || typeof az !== 'number') return;
     var l = Math.sqrt(ax * ax + ay * ay + az * az);
     if (!(l > 3)) return;
+    N.ereignisse++;
     var ux = ax / l, uy = ay / l, uz = az / l;
     // Vorzeichen: Spezifikation (Android) = +1, iOS = -1; wenn beides ankommt, wird es abgeglichen
     if (letzterOrient) {
@@ -112,6 +129,19 @@ Rennen.Neigung = (function () {
     N.quelle = 'bewegung';
     N.hatWerte = true;
   };
+
+  // Querlage (90 oder 270) aus der Schwerkraft bestimmen. Bei Querlage 90 ist "Bildschirm oben" die
+  // Geraete-Richtung +x, bei 270 die Richtung -x (siehe bildschirmAchsen). Haelt man das Geraet
+  // aufrecht, zeigt "oben" (roh) also nach +x (90) oder nach -x (270).
+  // Fast flach (|x| < 0.3): zuletzt gueltigen Wert behalten; sonst den Bildwinkel, wenn er 90 oder 270
+  // ist; sonst 270 (nur ein Notbehelf).
+  function bestimmeQuerlage() {
+    if (!roh) return;
+    if (Math.abs(roh.x) >= 0.3) { querWinkel = roh.x > 0 ? 90 : 270; return; }
+    if (querWinkel !== null) return;
+    var a = N.bildWinkel();
+    querWinkel = (a === 90 || a === 270) ? a : 270;
+  }
 
   // --- Verarbeiten (einmal je Bild) -----------------------------------------
 
@@ -142,17 +172,19 @@ Rennen.Neigung = (function () {
 
   // dt: Sekunden seit dem letzten Bild
   N.aktualisiere = function (dt) {
-    if (!roh) { neutral(); return; }
+    if (!roh) { N.grund = 'leer'; neutral(); return; }
     if (!(dt > 0)) dt = 1 / 60;
     if (dt > 0.1) dt = 0.1;
     var w = W();
-    var winkel = N.bildWinkel();
-    var quer = (winkel === 90 || winkel === 270);
+    // Hochformat (Fenster nicht quer): Das Spiel pausiert, nichts auswerten, Nullstellung bleibt
+    if (!N.istQuer()) { N.grund = 'hochformat'; querNeu = true; f = null; neutral(); return; }
+    // Querlage bestimmen und festhalten; nur neu, wenn die Schwerkraft klar die andere Seite zeigt
+    if (querWinkel === null || querNeu) { bestimmeQuerlage(); querNeu = false; }
+    else if (roh.x * (querWinkel === 90 ? 1 : -1) < -0.5) bestimmeQuerlage();
+    var winkel = querWinkel;
 
-    // Bildschirm hat sich gedreht: Glaettung neu beginnen
+    // Querlage hat sich geaendert: Glaettung neu beginnen
     if (winkel !== bildWinkelAlt) { f = null; bildWinkelAlt = winkel; }
-    // Hochformat: Das Spiel pausiert, nichts auswerten, Nullstellung bleibt
-    if (!quer) { neutral(); return; }
     // Andere Querlage als bei der Nullstellung: neu einstellen
     if (ref && ref.winkel !== winkel) halten = Math.max(halten, w.ausrichtenSekunden);
 
@@ -160,6 +192,7 @@ Rennen.Neigung = (function () {
     var sx = roh.x * a.sx + roh.y * a.sy;       // Anteil der Schwerkraft in Richtung Bildschirm rechts
     var sy = roh.x * a.ox + roh.y * a.oy;       // ... in Richtung Bildschirm oben
     var inEbene = Math.sqrt(sx * sx + sy * sy);
+    N.inEbene = inEbene;
     var dreh = Math.atan2(-sx, sy) / RAD;       // positiv = Geraet rechts herum gedreht (linke Seite oben)
     var kipp = Math.asin(begrenze(roh.z, -1, 1)) / RAD;   // positiv = Oberkante weg vom Spieler
 
@@ -180,9 +213,11 @@ Rennen.Neigung = (function () {
     if (halten > 0) {
       halten = Math.max(0, halten - dt);
       ref.dreh = f.dreh; ref.kipp = f.kipp; ref.winkel = winkel;
+      N.grund = 'halten';
       neutral();
       return;
     }
+    N.grund = '-';
 
     var dd = wickeln(f.dreh - ref.dreh) * w.lenkRichtung;
     var dk = (f.kipp - ref.kipp) * w.kippRichtung;
@@ -206,15 +241,25 @@ Rennen.Neigung = (function () {
     if (N.gas && N.bremse) N.gas = false;
   };
 
+  // Nur zum Messen: Zustand fuer die Anzeige "Sensor" (liest nur, aendert nichts)
+  N.messwerte = function () {
+    return {
+      halten: halten, refGesetzt: !!ref, dreh: f ? f.dreh : null, kipp: f ? f.kipp : null,
+      winkel: querWinkel, roh: roh
+    };
+  };
+
   // Haltung jetzt als Mitte nehmen (nach kurzer Ruhezeit)
   N.ausrichten = function (sekunden) {
     halten = Math.max(halten, sekunden === undefined ? W().mitteKnopfSekunden : sekunden);
+    bestimmeQuerlage();
     neutral();
   };
 
   // Im Countdown: Die Nullstellung folgt der Haltung bis zum Start
   N.imCountdown = function () {
     halten = 0.05;
+    bestimmeQuerlage();
   };
 
   // --- Anschluss an den Browser ---------------------------------------------
@@ -251,11 +296,12 @@ Rennen.Neigung = (function () {
     N.starten();
     f = null;
     halten = Math.max(halten, W().ausrichtenSekunden);
+    bestimmeQuerlage();
   };
 
   // Zuruecksetzen (zum Pruefen)
   N.leeren = function () {
-    roh = null; f = null; ref = null; halten = 0; bildWinkelAlt = null;
+    roh = null; f = null; ref = null; halten = 0; bildWinkelAlt = null; querWinkel = null; querNeu = false;
     orientZeit = -1e9; motionVorzeichen = null; letzterOrient = null;
     N.hatWerte = false; N.quelle = null;
     neutral();

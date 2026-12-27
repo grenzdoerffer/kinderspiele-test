@@ -28,7 +28,42 @@ Rennen.Schwierigkeit = {
       fliehkraft: 0.33,              // Schub nach aussen in Kurven (Grenztempo = 1 / (Kurve * Fliehkraft))
       hindernisseProRunde: 30,       // Ereignisse (einzeln, doppelt, Slalom, Pfuetze) je Runde
       hindernisAbstand: 30,          // mindestens so viele Teilstuecke zwischen zwei Ereignissen
+                                     // (Mit dem echten Lenktempo braucht ein Wechsel um eine Spur, 0,667, rund 18 Teilstuecke, ueber die ganze
+                                     //  Strasse rund 60: Das Ausweichen zwischen zwei Ereignissen geht also. Was weiter reicht, prueft die Durchfahrt.)
+
+      // Durchfahrt: Zwischen den harten Hindernissen (Fels, Baumstamm) bleibt immer ein Weg. Ein neues Ereignis, das den Weg
+      // sperren wuerde, wird nicht gesetzt. Gerechnet wird mit dem echten Lenktempo, aber nur mit einem Teil davon.
+      durchfahrt: {
+        luecke: 2,                   // freie Luecke zwischen zwei Hindernissen (oder Hindernis und Strassenrand): mindestens so viele Autobreiten
+        lenkZuschlag: 0.45,          // nur so viel vom Lenktempo (lenkTempo in fahren.js) zaehlt: die Lenkung braucht Zeit, und der Daumen ist nicht perfekt (Wert durch die Pruefung pruefen-durchfahrt.js bestaetigt)
+        kurveTempo: 1.0,             // in Kurven faehrt man mit diesem Anteil vom Hoechsttempo (1 = Vollgas: die Fliehkraft schiebt am staerksten)
+        reaktion: 4,                 // Sicherheitsabstand in Teilstuecken vor und nach jedem Hindernis (die Lenkung hinkt dem Daumen etwas nach)
+        umblick: 150                 // so viele Teilstuecke vor und nach dem neuen Ereignis werden geprueft
+      },
+      // Bequeme Durchfahrt (Nachpruefung): auch Pfuetzen zaehlen als Hindernis und die Luecke ist breiter. Was zu eng steht, wird
+      // herausgenommen, zuerst die Pfuetze. Alles andere auf der Strecke bleibt, wie es war.
+      durchfahrtBequem: { luecke: 2.4, lenkZuschlag: 0.4, kurveTempo: 1.0, reaktion: 4, umblick: 45, pfuetzen: true,
+        dicht: 20, freiMindestens: 3 },   // stehen mehrere harte Hindernisse so dicht (Teilstuecke) hintereinander, bleibt nebeneinander gesehen ein Streifen von so vielen Autobreiten frei
       sterneProRunde: 50,            // etwa so viele Sterne je Runde
+
+      // --- Verkehr: langsamere Autos, die in unsere Richtung fahren (verkehr.js) ---
+      // Jedes Verkehrsauto fährt mit gleichbleibendem Tempo und weicht harten Hindernissen durch Spurwechsel aus (nie Überlappung). Sein Plan
+      // folgt nur aus der Streckennummer. Wer es von hinten oder der Seite trifft, wird wie von einem
+      // Fels getroffen (hartTempoRest, schleuderZeit). proRunde = 0 schaltet den Verkehr aus.
+      verkehr: {
+        proRunde: 7,                 // so viele Verkehrsautos je Runde (jedes wird je Runde einmal eingesetzt)
+        tempo: [0.45, 0.65],         // Reisetempo als Anteil des Hoechsttempos des Spielers (ohne Turbo)
+        treffer: 0.14,               // halbe Breite der Trefferflaeche (wie der Fels); getroffen wird nur, wenn man schneller ist
+        wechselMax: 12,              // hoechstens so viele Spurwechsel zum Ausweichen auf einem Weg (der Plan nimmt immer die kleinste Zahl)
+        hindernisRand: 0.05,         // so viel Platz (x) bleibt zwischen einem Verkehrsauto und der Trefferflaeche eines harten Hindernisses
+        blinkerZeit: 1.55,           // Sekunden Blinker vor dem Wechsel (mindestens 1,5)
+        wechselZeit: 2.0,            // Sekunden, die der Spurwechsel selbst dauert (langsam)
+        laengeMax: 0.45,             // so weit (in Runden) plant ein Auto hoechstens Spurwechsel
+        minLeben: 200,               // kuerzester erlaubter freier Weg in Teilstuecken (sonst wird das Auto nicht gesetzt)
+        gutLeben: 900,               // so weit (Teilstuecke) reicht ein guter Weg: die Suche hoert dann auf
+        vorlauf: 20,                 // Teilstuecke: ein Auto wird eingesetzt, wenn sein Einsatzort hoechstens so weit hinter der Sichtweite liegt (noch nicht zu sehen)
+        versuche: 60                 // Versuche je Auto, eine gute Einsatzstelle zu finden
+      },
 
       // --- Zusammenstoss ---
       schleuderZeit: 1.0,            // Sekunden Schleudern nach hartem Treffer (Fels, Baumstamm)

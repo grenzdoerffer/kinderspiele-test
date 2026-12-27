@@ -96,25 +96,58 @@ const Begleitung = (function () {
   };
   STILE.wiegend.eigenerSchluss = true;   // Schlussakkord-Regel für 4/4 gilt hier nicht
 
+  // Ausgeschriebene linke Hand (Feld "linke"): jede Note einzeln, "P" ist eine Pause.
+  // Mehrere Töne zugleich stehen mit + zusammen ("G3+H3+D4:2"). Wie mit Pedal klingt jeder Ton bis
+  // zum Ende seines Takts; mit begleitung.pedal = false nur so lang wie notiert und etwas leiser.
+  function linkeHand(lied, strophen, halbtonNr) {
+    const takt = lied.begleitung.takt || 4, auftakt = lied.begleitung.auftakt || 0;
+    const pedal = lied.begleitung.pedal !== false;
+    const ev = [];
+    let s = 0;
+    for (let n = 0; n < strophen; n++) {
+      const anfang = s;
+      lied.linke.trim().split(/\s+/).forEach(function (teil) {
+        const p = teil.split(':'), d = parseFloat(p[1]);
+        const imTakt = (s - anfang - auftakt + takt) % takt;
+        if (p[0] !== 'P') {
+          const nrs = p[0].split('+').map(halbtonNr);
+          const laut = (pedal ? (imTakt === 0 ? 1.3 : 1.05) : 0.9) / Math.sqrt(nrs.length);
+          ev.push({ s: s, art: 'akkord', nrs: nrs, d: pedal ? Math.max(d, takt - imTakt) : d, l: laut });
+        }
+        s += d;
+      });
+    }
+    return ev;
+  }
+
   // Gesamte Begleitung eines Lieds als nach Zeit sortierte Ereignisliste.
-  function plan(lied) {
+  // Bei mehreren Strophen läuft das Muster lückenlos weiter; den Schluss gibt es nur ganz am Ende.
+  function plan(lied, strophen, halbtonNr) {
     const b = lied.begleitung;
     if (!b) return [];
+    if (lied.linke) return linkeHand(lied, strophen || 1, halbtonNr);
     const akkorde = akkordeLesen(b.akkorde);
     const takt = b.takt || 4;
+    const auftakt = b.auftakt || 0;   // Schläge vor dem ersten vollen Takt
     const stil = STILE[b.stil] || STILE.feierlich;
     const ende = akkorde[akkorde.length - 1].schlag + akkorde[akkorde.length - 1].dauer;
     const ev = [];
-    let i = 0;
-    for (let schlag = 0; schlag < ende; schlag++) {
-      while (i < akkorde.length - 1 && akkorde[i].schlag + akkorde[i].dauer <= schlag) i++;
-      const a = akkorde[i];
-      stil(a, schlag, schlag % takt, a.schlag === schlag, ev, ende, takt);
+    const anzahl = strophen || 1;
+    for (let n = 0; n < anzahl; n++) {
+      const letzte = n === anzahl - 1;
+      const teil = [];
+      let i = 0;
+      for (let schlag = 0; schlag < ende; schlag++) {
+        while (i < akkorde.length - 1 && akkorde[i].schlag + akkorde[i].dauer <= schlag) i++;
+        const a = akkorde[i];
+        stil(a, schlag, (schlag - auftakt + takt) % takt, a.schlag === schlag, teil, letzte ? ende : Infinity, takt);
+      }
+      // Schlussakkord: länger klingen lassen (Stile mit eigenem Schluss regeln das selbst)
+      if (letzte && !stil.eigenerSchluss) teil.forEach(function (e) {
+        if ((e.art === 'akkord' || e.art === 'bass') && e.s >= ende - 2) e.d += 2;
+      });
+      teil.forEach(function (e) { e.s += n * ende; ev.push(e); });
     }
-    // Schlussakkord: länger klingen lassen (Stile mit eigenem Schluss regeln das selbst)
-    if (!stil.eigenerSchluss) ev.forEach(function (e) {
-      if ((e.art === 'akkord' || e.art === 'bass') && e.s >= ende - 2) e.d += 2;
-    });
     ev.sort(function (x, y) { return x.s - y.s; });
     return ev;
   }

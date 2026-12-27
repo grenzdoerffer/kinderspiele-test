@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dächerkatze</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dächerkatze">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#0b1230">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="katze.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #0c1533"></div>
+<div id="spiel">
+  <canvas id="buehne"></canvas>
+  <button type="button" id="ende-knopf" class="zurueck-knopf" hidden>Zurück</button>
+
+  <div id="steuer" hidden>
+    <div id="lauf-feld">
+      <div id="k-links" class="knopf" role="button" aria-label="Links"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9 L13 24 L31 39 Z"/></svg></div>
+      <div id="k-rechts" class="knopf" role="button" aria-label="Rechts"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9 L35 24 L17 39 Z"/></svg></div>
+    </div>
+    <div id="k-sprung" class="knopf" role="button" aria-label="Springen"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7 L39 23 H30 V39 H18 V23 H9 Z"/></svg></div>
+  </div>
+
+  <div id="anzeige" hidden>
+    <span><i class="wurm"></i><b id="a-licht">0/30</b></span>
+    <span id="a-leben-feld">Leben <b id="a-leben"></b></span>
+  </div>
+
+  <div id="start-schirm" class="schirm">
+    <a id="menue-knopf" class="zurueck-knopf" href="../../geschicklichkeit/index.html?v=202612271507">Zurück</a>
+    <h1>Dächerkatze</h1>
+    <div id="stufen" role="group" aria-label="Stufe"></div>
+    <div id="strecken"></div>
+    <p id="erklaerung" hidden>In der Luft noch einmal drücken: Doppelsprung!<span class="pc-hinweis"> (Pfeiltasten, Pause: Leertaste)</span><br>★ Ziel · ★ alle Glühwürmchen · ★ kein Absturz (am Fluss: trocken geblieben)</p>
+    <button type="button" id="geschichte-knopf" class="gross leise">Geschichte</button>
+    <div class="version">Version 11.2</div>
+  </div>
+
+  <div id="ziel-schirm" class="schirm ergebnis" hidden>
+    <button type="button" id="zurueck-knopf" class="zurueck-knopf">Zurück</button>
+    <h1>Geschafft!</h1>
+    <p id="e-stufe"></p>
+    <div id="e-welten"></div>
+    <div class="knoepfe">
+      <button id="nochmal-knopf" class="gross">Nochmal</button>
+    </div>
+  </div>
+
+  <div id="aus-schirm" class="schirm" hidden>
+    <button type="button" id="zurueck2-knopf" class="zurueck-knopf">Zurück</button>
+    <h1 id="aus-titel">Leider abgestürzt</h1>
+    <p id="aus-text">Die Katze ruht sich kurz aus. Gleich noch einmal?</p>
+    <div class="knoepfe">
+      <button id="wieder-knopf" class="gross">Nochmal</button>
+    </div>
+  </div>
+
+  <div id="kurz-sterne" hidden></div>
+
+  <div id="karte" hidden>
+    <img id="karte-bild" alt="">
+    <div class="karte-unten">
+      <p id="karte-text"></p>
+      <button id="karte-weiter" class="gross">Weiter</button>
+    </div>
+    <button id="karte-ueber">Überspringen</button>
+  </div>
+
+  <button type="button" id="musik-knopf" class="gross leise">Musik an</button>
+
+  <div id="laedt" hidden>Lädt ...</div>
+  <div id="quer-hinweis" hidden>Bitte das Gerät quer halten.</div>
+</div>
+
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="logik.js?v=202612271507"></script>
+<script src="strecke.js?v=202612271507"></script>
+<script src="bilder.js?v=202612271507"></script>
+<script src="fluss.js?v=202612271507"></script>
+<script src="bild.js?v=202612271507"></script>
+<script src="musik.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

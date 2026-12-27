@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Würfel</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Würfel">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#154F33">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="wuerfel.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #1b5c3c"></div>
+  <header>
+    <button type="button" id="menue-knopf" class="zurueck-knopf">Zurück</button>
+    <div id="anzahl" role="group" aria-label="Anzahl Würfel"></div>
+  </header>
+  <main>
+    <div id="tisch"></div>
+    <div id="summe"></div>
+    <div id="zeile"></div>
+  </main>
+  <footer>
+    <button type="button" id="wuerfeln" class="knopf">Würfeln</button>
+    <button type="button" id="frei" class="knopf">Alle freigeben</button>
+  </footer>
+  <span class="sr" id="ansage" aria-live="polite"></span>
+  <div class="version">Version 6.2</div>
+
+<script src="logik.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

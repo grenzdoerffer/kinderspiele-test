@@ -1,0 +1,7 @@
+// Zeichnet die Kachel für "Schiebebild" als HTML (720 x 960), daraus macht Edge ein Bild.
+// Aufruf:  node werkzeuge/schiebebild-kachel.js <Ordner>   -> schiebebild.html
+'use strict';
+const fs = require('fs'), path = require('path'), o = {};
+new Function(fs.readFileSync(path.join(__dirname, '../spiele/schiebebild/bilder.js'), 'utf8')).call(o);
+const teile = [0, 1, 2, 3, 4, 5, 6, -1, 7].map((t, i) => t < 0 ? '' : `<g filter="url(#t)"><svg x="${92 + i % 3 * 181}" y="${112 + Math.floor(i / 3) * 181}" width="174" height="174" viewBox="${t % 3 * 100} ${Math.floor(t / 3) * 100} 100 100"><use href="#b"/></svg></g>`).join('');
+fs.writeFileSync(path.join(process.argv[2], 'schiebebild.html'), `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960"><defs><g id="b">${o.Bilder[2]('k')}</g><linearGradient id="g" x2="0" y2="1"><stop stop-color="#d9c8ff"/><stop offset="1" stop-color="#6a45c4"/></linearGradient><filter id="s"><feDropShadow dy="14" stdDeviation="14" flood-color="#2a1660" flood-opacity=".55"/></filter><filter id="t"><feDropShadow dy="3" stdDeviation="3" flood-color="#2a1660" flood-opacity=".5"/></filter></defs><rect width="720" height="960" fill="url(#g)"/><rect x="66" y="86" width="588" height="588" rx="40" fill="#7b5fd0" filter="url(#s)"/><rect x="84" y="104" width="552" height="552" rx="16" fill="#cbb9f2"/>${teile}</svg>`);

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://verbinden.spiele-ag.de">
+<meta name="robots" content="noindex">
+<title>Verbindungsprobe</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Probe">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<link rel="icon" href="../../icon-192.png?v=202612271507">
+<meta name="theme-color" content="#123a4a">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="stil.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #123a4a"></div>
+
+<section id="start-schirm" class="schirm">
+  <a class="zurueck-knopf" href="../../index.html?v=202612271507">Zurück</a>
+  <div class="inhalt">
+    <h1>Verbindungsprobe</h1>
+    <p>Zwei bis vier Geräte im selben WLAN.</p>
+    <button type="button" id="erstellen-knopf" class="knopf gross">Code erstellen</button>
+    <button type="button" id="eingeben-knopf" class="knopf gross">Code eingeben</button>
+    <div class="version">Version 2.0</div>
+  </div>
+</section>
+
+<section id="code-schirm" class="schirm" hidden>
+  <button type="button" class="zurueck-knopf">Zurück</button>
+  <div class="inhalt">
+    <h2 id="gruppe-titel">Dein Code</h2>
+    <div id="code-zahl" class="ziffern"></div>
+    <p id="code-text"></p>
+    <p id="du"></p>
+    <ul id="liste" aria-live="polite"></ul>
+    <p id="warte-text">Warte auf Los ...</p>
+    <p class="meldung" role="alert"></p>
+    <button type="button" id="los-knopf" class="knopf gross">Los</button>
+    <button type="button" id="neu-knopf" class="knopf" hidden>Neuer Code</button>
+  </div>
+</section>
+
+<section id="eingabe-schirm" class="schirm" hidden>
+  <button type="button" class="zurueck-knopf">Zurück</button>
+  <div class="inhalt zwei">
+    <div>
+      <h2>Code eingeben</h2>
+      <div id="eingabe-zahl" class="ziffern" aria-live="polite"></div>
+      <p class="meldung" role="alert"></p>
+      <button type="button" id="verbinden-knopf" class="knopf gross" disabled>Verbinden</button>
+    </div>
+    <div id="tasten"></div>
+  </div>
+</section>
+
+<section id="spiel-schirm" class="schirm" hidden>
+  <button type="button" class="zurueck-knopf">Zurück</button>
+  <div class="spiel">
+    <div id="feld"></div>
+    <div class="neben">
+      <p id="stand"></p>
+      <p class="meldung" role="alert"></p>
+      <button type="button" id="messen-knopf" class="knopf gross">Messen</button>
+      <div id="ergebnis" hidden></div>
+    </div>
+  </div>
+</section>
+
+<details id="einzelheiten">
+  <summary>Einzelheiten</summary>
+  <dl id="einzel-liste"></dl>
+  <p>Diese Angaben bleiben auf dem Gerät.</p>
+</details>
+
+<script src="verbindung.js?v=202612271507"></script>
+<script src="seite.js?v=202612271507"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sudoku</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="sudoku.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #d8eaff"></div>
+<div id="spiel">
+  <div id="rahmen">
+    <div id="spiel-schirm">
+        <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
+      <div id="feld"></div>
+      <div class="rechte-spalte">
+        <div class="tafel"><span>Zeit</span><b id="zeit">0:00</b></div>
+        <div id="zahlen"></div>
+        <button id="loeschen-knopf">L&ouml;schen</button>
+        <button id="hilfe-knopf">Hilfe</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="start-schirm" class="schirm">
+    <button type="button" id="menue-knopf" class="zurueck-knopf">Zurück</button>
+    <h1>Sudoku</h1>
+    <p>Jede Zahl nur einmal in jeder Zeile, jeder Spalte und jedem Kasten.</p>
+    <div id="stufe-wahl"></div>
+    <div class="version">Version 7.1</div>
+  </div>
+
+  <div id="ergebnis-schirm" class="schirm" hidden>
+    <button type="button" id="zurueck-knopf" class="zurueck-knopf">Zurück</button>
+    <h1>Geschafft!</h1>
+    <div class="werte"><b id="e-zeit"></b></div>
+    <div id="e-bestzeit"></div>
+    <div class="knoepfe">
+      <button id="nochmal-knopf" class="gross">Nochmal</button>
+    </div>
+  </div>
+
+  <div id="quer-hinweis" hidden>Bitte das Ger&auml;t quer halten.</div>
+</div>
+
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="logik.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

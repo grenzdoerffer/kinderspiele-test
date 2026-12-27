@@ -1,0 +1,118 @@
+// Tunnel der Welten ohne eigenes Tunnelfeld (Hochstadt und Winterberge haben ihres in der Landschaft): Form wie der Eistunnel
+// (tunnel.js, eistunnel.js), aber Fels, Erde oder Koralle statt Eis. Muss nach den Landschaften und vor bilder.js geladen werden.
+// Je Welt: farben, zapfen (haengt an der Decke), kristalle (steht am Rand) und motive (Bilder in den Waenden, beim Anhalten
+// mit umschau.js anzuschauen). Bild: bilder/<ordner>/tunnel-<bild>.webp; h: Hoehe, fuss: Hoehe ueber der Fahrbahn.
+// Einfahrt: bilder/<ordner>/tunnel-einfahrt.webp, Oeffnung an den Stellen links, rechts, oben (Anteile des Bildes).
+
+(function () {
+  var L = window.Rennen.Landschaften;
+  function teile(namen) { return namen.map(function (n) { return 'bilder/tunnel/' + n + '.webp'; }); }
+
+  // Oeffnung im Einfahrtsbild je Ordner: links, rechts, oben (Anteile von Breite und Hoehe)
+  var OEFFNUNG = { sommerwald: [0.3319, 0.657, 0.6589], wueste: [0.311, 0.675, 0.6693], unterwasser: [0.2736, 0.7345, 0.797], planet: [0.2831, 0.7163, 0.728], korallenriff: [0.302, 0.6861, 0.6057], 'versunkene-stadt': [0.3021, 0.6972, 0.6385] };
+
+  function hoehle(welt, ordner, zapfen, kristalle, farben, motive, mehr) {
+    var o = OEFFNUNG[ordner] || [0, 0, 0], D = {
+      form: 'bogen', halb: 1.75, hoch: 2.18, kaempfer: 0.464, freiDavor: 90, sternePruefen: true,
+      ordner: ordner, einfahrt: { bild: 'bilder/' + ordner + '/tunnel-einfahrt.webp', links: o[0], rechts: o[1], oben: o[2] },
+      zapfen: teile(zapfen), kristalle: kristalle, motive: motive, szeneAlle: 90, farben: farben
+    }, k;
+    D.szenen = motive.map(function (m) { return 'bilder/' + ordner + '/tunnel-' + m.bild + '.webp'; });
+    for (k in mehr) D[k] = mehr[k];
+    L[welt].tunnel = D;
+  }
+
+  hoehle('sommerwald', 'sommerwald', ['wurzel1', 'wurzel2'], teile(['leuchtpilze']).concat('bilder/sommerwald/farn.webp'), {
+    dunkel: '#24170f', fassade: '#5d7a35', ausfahrt: '#f4ffd8', schein: '255,205,120', fleck: 'rgba(255,220,150,0.07)',
+    wand: ['#6b4a30', '#7a5535', '#5f4229', '#85603c', '#70503a', '#664628'],
+    decke: ['#553a26', '#5f432b', '#4c3422', '#68492f', '#5a3f31', '#503622'],
+    kante: '#3a2616', boden: '#7d6a3c', bogen: ['#ffcf7a', '#fff0c4']
+  }, [
+    { bild: 'fuchsbau', h: 1.5, fuss: 0.25, name: 'Fuchsfamilie', text: 'Im Bau schlafen die kleinen Füchse sicher und warm.' },
+    { bild: 'dachse', h: 1.6, fuss: 0.2, name: 'Dachse', text: 'Dachse graben große Baue mit vielen Gängen.' },
+    { bild: 'maeuse', h: 1.5, fuss: 0.25, name: 'Mäuse mit Vorrat', text: 'Nüsse und Körner sind der Vorrat für den Winter.' },
+    { bild: 'igel', h: 1.5, fuss: 0.25, name: 'Igel', text: 'Im Winter schlafen Igel gut versteckt im Laub.' },
+    { bild: 'eulen', h: 1.7, fuss: 0.3, name: 'Eulen', text: 'Eulen fliegen fast ohne Geräusch.' }
+  ]);
+
+  // Wueste: alte unterirdische Wasserleitung (Mauersteine, Rinne mit Wasser, Lichtschaechte in der Decke, Wurzeln)
+  hoehle('wueste', 'wueste', ['wurzel1', 'wurzel2'], teile(['oellampe']), {
+    dunkel: '#2c1a14', fassade: '#c99a5c', ausfahrt: '#fff3d2', schein: '255,205,110', fleck: 'rgba(255,235,180,0.12)',
+    wasser: '#2f8f95', glanz: '#a9ecdf',
+    wand: ['#c0925a', '#cb9f66', '#b58750', '#d4ab72', '#c4975f', '#ae804b'],
+    decke: ['#93683f', '#9f7348', '#875e38', '#a97c4f', '#98704a', '#7f5733'],
+    kante: '#5e3d24', boden: '#cfa066', bogen: ['#5e3d24', '#dcb780']
+  }, [
+    { bild: 'katze', h: 2, fuss: 0.15, name: 'Steinkatzen', text: 'Im alten Ägypten waren Katzen sehr beliebt.' },
+    { bild: 'kaefer', h: 1.6, fuss: 0.3, name: 'Goldkäfer', text: 'Solche Käfer waren im alten Ägypten Glücksbringer.' },
+    { bild: 'kruege', h: 1.7, fuss: 0.15, name: 'Alte Krüge', text: 'In Krügen aus Ton bleibt Wasser schön kühl.' },
+    { bild: 'fenneks', h: 1.6, fuss: 0.15, name: 'Wüstenfüchse', text: 'Mit ihren riesigen Ohren hören sie sogar Käfer im Sand.' },
+    { bild: 'karawane', h: 1.8, fuss: 0.15, name: 'Kamele', text: 'Kamele können viele Tage ohne Wasser laufen.' }
+  ], { schacht: 60, quader: true, rippe: 2.2, einfahrt: { bild: 'bilder/wueste/tunnel-wasserleitung.webp', links: 0.3107, rechts: 0.675, oben: 0.6482 } });
+
+  hoehle('unterwasser', 'unterwasser', ['algen1'], teile(['leuchtkoralle']), {
+    dunkel: '#07254d', fassade: '#2c5c86', ausfahrt: '#d8fbff', schein: '110,235,255', fleck: 'rgba(150,240,255,0.10)',
+    wand: ['#1f5f8c', '#27709a', '#2b5a94', '#1f7d99', '#354f92', '#2a6aa6'],
+    decke: ['#1c4a7c', '#235589', '#2a4582', '#1d6086', '#313f80', '#20528f'],
+    kante: '#0d3560', boden: '#c9bb8c', bogen: ['#5fe0e0', '#d6fbff']
+  }, [
+    { bild: 'krake', h: 1.8, fuss: 0.2, name: 'Krake', text: 'Kraken haben acht Arme und drei Herzen.' },
+    { bild: 'delfine', h: 1.7, fuss: 0.35, name: 'Delfine', text: 'Delfine müssen zum Atmen an die Oberfläche, genau wie wir.' },
+    { bild: 'wal', h: 1.8, fuss: 0.3, name: 'Buckelwale', text: 'Buckelwale können lange Lieder singen.' },
+    { bild: 'seepferdchen', h: 1.9, fuss: 0.2, name: 'Seepferdchen', text: 'Bei den Seepferdchen bekommt der Vater die Kinder.' },
+    { bild: 'anglerfisch', h: 1.7, fuss: 0.3, name: 'Anglerfisch', text: 'In der dunklen Tiefsee lockt er mit seinem Licht andere Fische an.' }
+  ]);
+
+  hoehle('planet', 'planet', ['kristall1'], ['bilder/planet/kristallgruppe.webp', 'bilder/planet/kristallhaufen.webp'], {
+    dunkel: '#1c1030', fassade: '#6a3530', ausfahrt: '#ffe1c8', schein: '120,240,255', fleck: 'rgba(190,140,255,0.12)',
+    wand: ['#5a3350', '#6b3a52', '#4d3160', '#7a4450', '#553a6c', '#643048'],
+    decke: ['#3f2a58', '#4a3064', '#382650', '#553466', '#45306e', '#3c2448'],
+    kante: '#9a6fe0', boden: '#5a3038', bogen: ['#7ff4ff', '#e3bcff']
+  }, [
+    { bild: 'rover', h: 1.7, fuss: 0.15, name: 'Fahrender Roboter', text: 'Solche Roboter fahren wirklich auf dem Mars herum.' },
+    { bild: 'wesen', h: 1.6, fuss: 0.2, name: 'Freundliche Wesen', text: 'Die sind erfunden. Wohnt wohl irgendwo wirklich jemand?' },
+    { bild: 'leuchtwald', h: 1.9, fuss: 0.1, name: 'Leuchtwald', text: 'Diese Pflanzen sind erfunden. Sie leuchten im Dunkeln.' },
+    { bild: 'raumanzug', h: 1.9, fuss: 0.15, name: 'Im Raumanzug', text: 'Im Anzug ist Luft zum Atmen. Im Weltraum gibt es keine.' },
+    { bild: 'ufo', h: 1.8, fuss: 0.15, name: 'Geparktes Raumschiff', text: 'Auch das ist erfunden. Wem gehört es wohl?' }
+  ]);
+
+  hoehle('versunkenestadt', 'versunkene-stadt', ['algen1'], ['bilder/versunkene-stadt/leuchtpflanze.webp', 'bilder/versunkene-stadt/tonkruege.webp'], {
+    dunkel: '#071a24', fassade: '#3d5a60', ausfahrt: '#c8fff4', schein: '255,215,130', fleck: 'rgba(150,255,235,0.08)',
+    wand: ['#3f6468', '#4a7274', '#38595f', '#547d7a', '#456a74', '#5a7468'],
+    decke: ['#2c4a54', '#33545c', '#27434e', '#3a5f62', '#30505e', '#2b4750'],
+    kante: '#d0a850', boden: '#46605f', bogen: ['#ffd98a', '#fff3cf']
+  }, [
+    { bild: 'meereskoenig', h: 2.2, fuss: 0.1, name: 'Meereskönig', text: 'Viele alte Völker erzählten von einem König des Meeres.' },
+    { bild: 'mosaik', h: 2, fuss: 0.2, name: 'Mosaik', text: 'Ein Mosaik besteht aus vielen kleinen bunten Steinen.' },
+    { bild: 'taucherhelm', h: 1.8, fuss: 0.15, name: 'Taucherhelm', text: 'Früher trugen Taucher schwere Helme aus Metall.' },
+    { bild: 'amphoren', h: 1.8, fuss: 0.15, name: 'Alte Krüge', text: 'In solchen Krügen fuhren Wein und Öl über das Meer.' },
+    { bild: 'harfe', h: 2.1, fuss: 0.15, name: 'Goldene Harfe', text: 'Sie ist erfunden. Wer hat wohl darauf gespielt?' }
+  ]);
+
+  hoehle('korallenriff', 'korallenriff', ['algen1'], ['bilder/korallenriff/roehrenschwaemme.webp', 'bilder/korallenriff/anemone.webp', 'bilder/korallenriff/geweihkoralle.webp'], {
+    dunkel: '#0f4a5c', fassade: '#d98a80', ausfahrt: '#fffbe0', schein: '255,250,200', fleck: 'rgba(255,255,220,0.12)',
+    wand: ['#2f9a9c', '#e08a7c', '#3aa9a4', '#d97a94', '#2b8f9f', '#e6a070'],
+    decke: ['#26808c', '#2f8f94', '#8a6a9c', '#2a8796', '#a8708e', '#23768a'],
+    kante: '#ffe2c4', boden: '#e6cf9f', bogen: ['#ffb9a8', '#fff6e0']
+  }, [
+    { bild: 'clownfische', h: 1.8, fuss: 0.15, name: 'Clownfische', text: 'Die Anemone brennt auf der Haut. Clownfischen macht das nichts aus.' },
+    { bild: 'schildkroeten', h: 1.7, fuss: 0.35, name: 'Meeresschildkröten', text: 'Zum Eierlegen kommen sie an den Strand.' },
+    { bild: 'perle', h: 1.8, fuss: 0.1, name: 'Muschel mit Perle', text: 'Eine Perle wächst ganz langsam in der Muschel.' },
+    { bild: 'einsiedler', h: 1.6, fuss: 0.12, name: 'Einsiedlerkrebse', text: 'Wird das Schneckenhaus zu klein, sucht der Krebs sich ein größeres.' },
+    { bild: 'feuerfisch', h: 1.8, fuss: 0.3, name: 'Feuerfisch', text: 'Schön, aber giftig: Seine Stacheln fasst man nicht an.' }
+  ]);
+
+  // Bergpass: schmaler Strassentunnel, gezeichnet ueber hangtunnel.js; die Wand steht dort, wo auch die Mauer steht (1,07)
+  hoehle('bergpass', 'bergpass', [], [], {
+    dunkel: '#1d1a20', fassade: '#77726c', ausfahrt: '#f2f8ff', schein: '255,215,140', fleck: 'rgba(255,230,180,0.07)',
+    wand: ['#77716a', '#837c73', '#6c6761', '#8d867b', '#736c6c', '#7f7668'],
+    decke: ['#5a5552', '#645e5a', '#514d4b', '#6c6660', '#5b5558', '#554f4a'],
+    kante: '#474240', boden: '#8d877e', bogen: ['#ffc874', '#fff0cc']
+  }, [
+    { bild: 'lore', h: 1.35, fuss: 0.2, name: 'Grubenwagen', text: 'Mit solchen Wagen holte man früher Steine aus dem Berg.' },
+    { bild: 'murmeltiere', h: 1.35, fuss: 0.2, name: 'Murmeltiere', text: 'Bei Gefahr pfeift eines laut, dann verschwinden alle im Bau.' },
+    { bild: 'fledermaeuse', h: 1.2, fuss: 0.4, name: 'Fledermäuse', text: 'Fledermäuse schlafen mit dem Kopf nach unten.' },
+    { bild: 'bergkristall', h: 1.4, fuss: 0.15, name: 'Bergkristalle', text: 'Solche Kristalle findet man wirklich in den Alpen.' },
+    { bild: 'steinboecke', h: 1.4, fuss: 0.15, name: 'Steinböcke', text: 'Steinböcke klettern an steilen Felsen.' }
+  ], { halb: 1.13, hoch: 1.75, kaempfer: 0.5, szeneErste: 30, szeneAlle: 45, einfahrt: { bild: null } });
+})();

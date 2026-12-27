@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ballduell</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spiele">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="../../css/pause.css?v=202612271507">
+<link rel="stylesheet" href="ballduell.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #fff3e6"></div>
+<div id="spiel">
+  <canvas id="buehne"></canvas>
+  <button type="button" id="ende-knopf" class="zurueck-knopf" hidden>Zurück</button>
+
+  <div id="start-schirm" class="schirm">
+    <a id="menue-knopf" class="zurueck-knopf" href="../../zuzweit/index.html?v=202612271507">Zurück</a>
+    <section class="platz links" data-seite="links">
+      <div class="dreh">
+        <h2>Deine Stufe</h2>
+        <div class="stufen"></div>
+        <p>Zieh hoch und runter.</p>
+      </div>
+    </section>
+    <div class="mitte">
+      <h1>Ballduell</h1>
+      <p>Wer zuerst 7 Punkte hat, gewinnt.</p>
+      <button type="button" id="start-knopf" class="gross">Start</button>
+      <p id="rekord"></p>
+      <div class="version">Version 1.2</div>
+    </div>
+    <section class="platz rechts" data-seite="rechts">
+      <div class="dreh">
+        <h2>Deine Stufe</h2>
+        <div class="stufen"></div>
+        <p>Zieh hoch und runter.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="ergebnis-schirm" class="schirm" hidden>
+    <button type="button" id="zurueck-knopf" class="zurueck-knopf">Zurück</button>
+    <section class="platz links" data-seite="links">
+      <div class="dreh">
+        <h2 class="urteil"></h2>
+        <div class="stand"></div>
+        <p class="wechsel"></p>
+        <button type="button" class="gross nochmal">Nochmal</button>
+      </div>
+    </section>
+    <section class="platz rechts" data-seite="rechts">
+      <div class="dreh">
+        <h2 class="urteil"></h2>
+        <div class="stand"></div>
+        <p class="wechsel"></p>
+        <button type="button" class="gross nochmal">Nochmal</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="quer-hinweis" hidden>
+    <button type="button" id="quer-zurueck" class="zurueck-knopf">Zurück</button>
+    <span>Bitte das Gerät quer halten.</span>
+  </div>
+</div>
+
+<script src="../../js/pause.js?v=202612271507"></script>
+<script src="logik.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

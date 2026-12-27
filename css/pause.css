@@ -1,0 +1,35 @@
+/* Die eine Pause-Taste und das eine Pausenbild für alle Spiele (dazu js/pause.js, das beides anlegt).
+   Taste: rechts neben "Zurück", 64 x 52 px. Ein Spiel darf nur ihre Lage ändern (--ps-links, --ps-rechts, --ps-oben) und
+   hält die Ecke oben links bis --ps-breite frei. Die Farben übernimmt sie von "Zurück" (--zk-...). */
+:root { --ps-breite: 208px; }
+.pause-knopf {
+  position: fixed; top: var(--ps-oben, calc(env(safe-area-inset-top, 0px) + 10px));
+  left: var(--ps-links, calc(env(safe-area-inset-left, 0px) + 132px)); right: var(--ps-rechts, auto);
+  box-sizing: border-box; width: 64px; height: 52px; min-width: 0; min-height: 0; margin: 0 !important; padding: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--zk-rand, 0 solid transparent); border-radius: 14px;
+  background: var(--zk-grund, #fff); color: var(--zk-farbe, #17414b);
+  box-shadow: var(--zk-schatten, 0 3px 0 rgba(0, 0, 0, 0.35));
+  cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.pause-knopf::before { content: ""; box-sizing: border-box; width: 22px; height: 24px; border: solid currentColor; border-width: 0 7px; }
+.pause-knopf:active { filter: brightness(0.86); }
+.pause-schirm {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; box-sizing: border-box; padding: 72px 16px 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: rgba(16, 24, 48, 0.82); color: #fff; touch-action: manipulation;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.pause-schirm .pause-text { margin: 0 0 24px; font-size: 48px; font-weight: 800; line-height: 1.1; }
+.pause-schirm .pause-text.zahl { margin: 0; font-size: 130px; font-variant-numeric: tabular-nums; }
+.pause-schirm .pause-weiter {
+  box-sizing: border-box; min-width: 240px; min-height: 84px; margin: 0; padding: 0 36px; border: 0; border-radius: 24px;
+  background: #ffc61a; color: #35270a; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+  font-family: inherit; font-size: 32px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.pause-schirm .pause-weiter:active { filter: brightness(0.9); }
+.pause-schirm .pause-taste { margin: 18px 0 0; font-size: 18px; opacity: 0.8; }
+@media (any-pointer: coarse) { .pause-schirm .pause-taste { display: none; } }
+.pause-knopf[hidden], .pause-schirm[hidden], .pause-schirm [hidden] { display: none !important; }

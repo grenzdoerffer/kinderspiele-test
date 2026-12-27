@@ -1,0 +1,96 @@
+:root { color-scheme: light; --tinte: #44306e; --lila: #6a4bc4;
+  --zk-farbe: #44306e; --zk-grund: #fff; --zk-schatten: 0 3px 0 rgba(68, 48, 110, 0.28);
+  --so: env(safe-area-inset-top, 0px); --su: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; background: #ffe0bd; color: var(--tinte);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
+}
+#spiel-schirm, .schirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(#ffe0bd, #ffd0d8 60%, #e3d3ff); }
+button { border: none; font-family: inherit; font-weight: 800; cursor: pointer; color: inherit; touch-action: manipulation; }
+h1, p { margin: 0; }
+
+/* Spielbild: Platz und Größe von Brett, Karte und Werkzeug setzt spiel.js */
+#brett, #karte { position: absolute; touch-action: none; }
+#karte { border-radius: 12px; background: #fff; box-shadow: 0 3px 0 rgba(68, 48, 110, 0.28); }
+#werkzeug { position: absolute; display: flex; gap: 8px; }
+#werkzeug.hoch { flex-direction: column; justify-content: center; }
+#werkzeug button { flex: 1 1 0; min-width: 0; max-height: 84px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.75); box-shadow: 0 3px 0 rgba(68, 48, 110, 0.22); font-size: 1rem; line-height: 1.1; }
+#werkzeug svg { width: 28px; height: 28px; flex: none; }
+#werkzeug .an { background: #fff; box-shadow: 0 0 0 4px var(--lila), 0 6px 0 rgba(68, 48, 110, 0.3); }
+#werkzeug button:active { transform: translateY(2px); }
+#werkzeug.eng button { font-size: 0.72rem; }
+#werkzeug.hoch.eng button { flex-direction: row; gap: 5px; font-size: 0.8rem; justify-content: flex-start; padding-left: 8px; }
+#werkzeug.hoch.eng svg { width: 22px; height: 22px; }
+#hinweis { position: absolute; left: 12px; right: 12px; margin: 0 auto; width: -webkit-fit-content; width: fit-content; bottom: calc(var(--su) + 14px); transform: translateY(20px); padding: 10px 20px; border-radius: 22px; background: var(--tinte); color: #fff;
+  font-size: 1.1rem; font-weight: 700; text-align: center; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 6; }
+#hinweis.da { opacity: 1; transform: none; }
+#hinweis.oben { bottom: auto; top: calc(var(--so) + 14px); }
+#enthuellung { position: absolute; border-radius: 12px; overflow: hidden; opacity: 0; pointer-events: none; }
+#enthuellung.da { opacity: 1; transition: opacity 1.1s ease 0.25s; }
+#enthuellung svg { display: block; width: 100%; height: 100%; }
+
+/* Startbild, Sammlung und Ergebnis (wischbar, falls es nicht passt) */
+.schirm { z-index: 8; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: calc(var(--so) + 18px) calc(var(--sr) + 16px) calc(var(--su) + 10px) calc(var(--sl) + 16px); }
+.schirm h1 { padding: 0 var(--zk-breite); font-size: min(4.2rem, 8.5vw, 14vmin); line-height: 1.05; font-weight: 900; }
+#start-schirm h1 { margin-top: auto; }
+#beispiel { margin: min(22px, 2.5vmin) 0; }
+#beispiel svg { display: block; width: min(430px, 60vw); height: auto; }
+#start-schirm p { max-width: 36em; margin-bottom: min(28px, 3.5vmin); font-size: clamp(1rem, 2.8vmin, 1.35rem); font-weight: 600; line-height: 1.35; }
+#stufen { display: flex; gap: 16px; width: min(840px, 100%); }
+.stufe-knopf { flex: 1 1 0; min-width: 0; min-height: min(140px, 28vmin); padding: 10px; border-radius: 26px; background: #fff; box-shadow: 0 6px 0 rgba(68, 48, 110, 0.25); }
+.stufe-knopf[data-stufe=mittel] { background: #ffe08a; }
+.stufe-knopf[data-stufe=schwer] { background: #ffab91; }
+.stufe-knopf b { display: block; font-size: clamp(1.4rem, 5vmin, 2.1rem); line-height: 1.2; }
+.stufe-knopf small { display: block; margin-top: 3px; font-size: clamp(0.9rem, 2.5vmin, 1.1rem); font-weight: 600; line-height: 1.25; }
+#bilder-knopf, #weiter-knopf { flex: none; min-height: 60px; margin-top: min(26px, 3.5vmin); padding: 0 28px; border-radius: 20px; background: var(--lila); color: #fff; font-size: 1.3rem; box-shadow: 0 5px 0 rgba(68, 48, 110, 0.4); }
+.stufe-knopf:active, #bilder-knopf:active, #weiter-knopf:active, .bild:active { transform: translateY(3px); }
+.version { margin-top: auto; padding-top: 10px; font-size: 0.8rem; opacity: 0.7; }
+
+#sammlung { width: min(980px, 100%); padding-top: 14px; }
+#sammlung h2 { margin: 14px 0 8px; font-size: 1.3rem; text-align: left; }
+.reihe { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.bild { position: relative; padding: 0; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.6); box-shadow: 0 4px 0 rgba(68, 48, 110, 0.22); font-size: 2rem; color: #7d68ad; }
+.bild::before { content: ""; display: block; padding-top: 100%; }
+.bild > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.bild span { display: flex; align-items: center; justify-content: center; }
+.bild .stern { left: auto; right: 4px; top: 4px; width: 26%; height: 26%; }
+
+#ergebnis-schirm { flex-direction: row; justify-content: center; gap: 5vw; }
+#e-bild { position: relative; flex: none; width: min(74vh, 46vw); }
+#e-bild > svg { display: block; width: 100%; height: auto; border-radius: 9%; box-shadow: 0 0 0 10px #fff, 0 14px 30px rgba(68, 48, 110, 0.35); animation: auf 0.6s cubic-bezier(0.3, 1.5, 0.6, 1); }
+#e-text { max-width: 24em; display: flex; flex-direction: column; align-items: center; }
+#e-text h1 { padding: 0; font-size: min(4rem, 7vw, 15vmin); }
+#e-text p { margin-top: 10px; font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+#e-text p svg { width: 34px; height: 34px; }
+@keyframes auf { from { transform: scale(0.85); } }
+
+@media (orientation: portrait) {
+  #hinweis, #hinweis.oben { top: auto; bottom: calc(var(--su) + 108px); }
+  #start-schirm, #bilder-schirm { padding-top: calc(var(--so) + 78px); }
+  .schirm h1 { padding: 0; font-size: min(4.2rem, 12vw); }
+  #stufen { flex-direction: column; max-width: 460px; }
+  .stufe-knopf { flex: none; min-height: 88px; }
+  .reihe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #ergebnis-schirm { flex-direction: column; gap: 34px; }
+  #e-bild { width: min(80vw, 56vh); }
+  #e-text h1 { font-size: 13vw; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .schirm { padding-top: calc(var(--so) + 10px); }
+  #beispiel { margin: 6px 0; }
+  #beispiel svg { width: 210px; }
+  #start-schirm p { margin-bottom: 8px; font-size: 0.95rem; line-height: 1.25; }
+  .stufe-knopf { min-height: 84px; padding: 6px; border-radius: 20px; }
+  #bilder-knopf, #weiter-knopf { min-height: 48px; margin-top: 12px; font-size: 1.1rem; }
+  .version { padding-top: 4px; }
+  #ergebnis-schirm { padding-left: calc(var(--sl) + var(--zk-breite)); }
+  #e-bild { width: min(74vh, 40vw); }
+  #e-text p { font-size: 1.05rem; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { #e-bild > svg { animation: none; } }

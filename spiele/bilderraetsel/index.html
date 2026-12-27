@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Bilderrätsel</title>
+<link rel="manifest" href="../../manifest.json?v=202612271507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spiele">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612271507">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="bilderraetsel.css?v=202612271507">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #ffe0bd"></div>
+
+<section id="spiel-schirm" hidden>
+  <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
+  <canvas id="brett"></canvas>
+  <canvas id="karte" hidden></canvas>
+  <div id="werkzeug">
+    <button type="button" id="malen-knopf" class="wahl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#6a4bc4"/></svg><span>Malen</span></button>
+    <button type="button" id="leer-knopf" class="wahl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="#e2574c" stroke-width="4" stroke-linecap="round"/></svg><span>Leer</span></button>
+    <button type="button" id="undo-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L4 9l5 5"/><path d="M4 9h10a6 6 0 0 1 0 12h-4"/></svg><span>Rückgängig</span></button>
+    <button type="button" id="hilfe-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.5c-1.5.9-2 1.5-2 3"/><path d="M12 19.5v.1"/></svg><span>Hilfe</span></button>
+    <button type="button" id="lupe-knopf" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Lupe</span></button>
+  </div>
+  <div id="hinweis" role="status"></div>
+  <div id="enthuellung" aria-hidden="true"></div>
+</section>
+
+<section id="start-schirm" class="schirm">
+  <a id="menue-knopf" class="zurueck-knopf" href="../../denksport/index.html?v=202612271507">Zurück</a>
+  <h1>Bilderrätsel</h1>
+  <div id="beispiel" aria-hidden="true"></div>
+  <p>Die Zahlen am Rand sagen, wie viele Felder nebeneinander gemalt werden. Zwischen zwei Zahlen bleibt immer mindestens ein Feld leer.</p>
+  <div id="stufen"></div>
+  <button type="button" id="bilder-knopf"></button>
+  <div class="version">Version 1.0</div>
+</section>
+
+<section id="bilder-schirm" class="schirm" hidden>
+  <button type="button" id="bilder-zurueck" class="zurueck-knopf">Zurück</button>
+  <h1>Meine Bilder</h1>
+  <div id="sammlung"></div>
+</section>
+
+<section id="ergebnis-schirm" class="schirm" hidden>
+  <button type="button" id="ergebnis-zurueck" class="zurueck-knopf">Zurück</button>
+  <div id="e-bild"></div>
+  <div id="e-text">
+    <h1 id="e-name"></h1>
+    <p id="e-satz"></p>
+    <p id="e-zahl"></p>
+    <button type="button" id="weiter-knopf">Nächstes Rätsel</button>
+  </div>
+</section>
+
+<script src="logik.js?v=202612271507"></script>
+<script src="bilder.js?v=202612271507"></script>
+<script src="ton.js?v=202612271507"></script>
+<script src="spiel.js?v=202612271507"></script>
+</body>
+</html>

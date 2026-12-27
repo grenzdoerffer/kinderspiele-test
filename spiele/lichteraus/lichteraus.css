@@ -1,0 +1,87 @@
+:root { color-scheme: dark; --zk-farbe: #232a63; --zk-grund: #fff; --zk-schatten: 0 3px 0 rgba(0, 0, 0, 0.35);
+  --so: env(safe-area-inset-top, 0px); --su: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; background: #1d2358; color: #fff;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
+}
+button { border: none; font-family: inherit; font-weight: 800; cursor: pointer; color: inherit; touch-action: manipulation; }
+h1, p { margin: 0; }
+#himmel, #spiel-schirm, .schirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+#himmel { background: linear-gradient(#1d2358, #3d3f8f 55%, #7a5aa8 85%, #35603f 85.2%, #284b33); }
+#himmel svg { position: absolute; width: 100%; height: 85%; }
+#spiel-schirm { touch-action: none; }
+
+/* Haus; Platz und Größe setzt spiel.js */
+#haus { position: absolute; }
+#dach { position: absolute; left: -5%; bottom: 100%; width: 110%; margin-bottom: -1px; }
+#fenster { touch-action: none; width: 100%; height: 100%; display: grid; gap: 4%; padding: 4%; border-radius: 0 0 10px 10px; background: #e8a87c; box-shadow: inset 0 -10px 0 rgba(120, 60, 50, 0.25), 0 10px 0 rgba(0, 0, 0, 0.2); }
+.f { position: relative; min-width: 0; min-height: 0; padding: 0; border: 4px solid #fff4e2; border-radius: 14px 14px 8px 8px; background: #27305f; overflow: hidden; touch-action: manipulation; transition: background 0.18s; }
+.f svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
+.f::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(#fff4e2, #fff4e2) center / 4px 100% no-repeat, linear-gradient(#fff4e2, #fff4e2) center / 100% 4px no-repeat; pointer-events: none; }
+.f.an { background: #ffd34d; box-shadow: 0 0 22px 4px rgba(255, 211, 77, 0.75); }
+.f.an svg { opacity: 1; }
+/* Vorschau: diese Fenster schalten beim Loslassen um */
+.f.blick { border-color: #4fd8ff; box-shadow: 0 0 0 5px #4fd8ff; z-index: 1; }
+.f:focus { outline: none; }
+.f:focus-visible { outline: 4px solid #7fe3ff; }
+.f.hilfe { box-shadow: 0 0 0 7px #7fe3ff; animation: winken 0.7s ease-in-out 3 alternate; }
+@keyframes winken { to { transform: scale(1.07); } }
+.zzz { position: absolute; font-weight: 900; color: #dfe6ff; pointer-events: none; animation: zzz 2.6s ease-out infinite both; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -80px) scale(1.4); } }
+
+#zaehler { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: rgba(12, 16, 52, 0.55); text-align: center; }
+#zaehler b { font-size: 2.3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+#zaehler span { margin-top: 4px; font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
+#lehrer { position: absolute; display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 18px; background: #fff; color: #232a63; font-size: 1.05rem; font-weight: 700; line-height: 1.25; text-align: center; }
+#werkzeug { position: absolute; display: flex; gap: 12px; }
+#werkzeug.hoch { flex-direction: column; justify-content: center; }
+#werkzeug button { flex: 1 1 0; max-height: 80px; border-radius: 18px; background: #fff; color: #232a63; font-size: 1.15rem; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
+#werkzeug button:active, .stufe-knopf:active, #weiter-knopf:active { transform: translateY(3px); }
+
+.schirm { z-index: 8; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: calc(var(--so) + 18px) calc(var(--sr) + 16px) calc(var(--su) + 10px) calc(var(--sl) + 16px); }
+.schirm h1 { margin-top: auto; padding: 0 var(--zk-breite); font-size: min(4.4rem, 9vw, 15vmin); line-height: 1.05; font-weight: 900; color: #ffe08a; }
+#beispiel { margin: min(22px, 2.5vmin) 0; }
+#beispiel svg { display: block; width: min(400px, 60vw); height: auto; }
+.schirm p { max-width: 34em; margin-bottom: min(28px, 3.5vmin); font-size: clamp(1rem, 2.8vmin, 1.35rem); font-weight: 600; line-height: 1.35; }
+#stufen { display: flex; gap: 16px; width: min(840px, 100%); }
+.stufe-knopf { flex: 1 1 0; min-width: 0; min-height: min(140px, 28vmin); padding: 10px; border-radius: 26px; background: #fff; color: #232a63; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); }
+.stufe-knopf[data-stufe=mittel] { background: #ffe08a; }
+.stufe-knopf[data-stufe=schwer] { background: #ffab91; }
+.stufe-knopf b { display: block; font-size: clamp(1.4rem, 5vmin, 2.1rem); line-height: 1.2; }
+.stufe-knopf small { display: block; margin-top: 3px; font-size: clamp(0.9rem, 2.5vmin, 1.1rem); font-weight: 600; line-height: 1.25; }
+#ueben-knopf { flex: none; min-height: 48px; margin-top: 16px; padding: 0 24px; border-radius: 24px; background: rgba(12, 16, 52, 0.6); border: 2px solid #ffe08a; color: #ffe08a; font-size: 1.1rem; }
+.version { margin-top: auto; padding-top: 10px; font-size: 0.8rem; opacity: 0.7; }
+
+/* Das Ergebnis liegt über dem schlafenden Haus */
+#ergebnis-schirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#ergebnis { pointer-events: auto; max-width: 88vw; padding: 22px 34px 26px; border-radius: 30px; background: rgba(20, 25, 75, 0.93); text-align: center; box-shadow: 0 0 0 5px #ffe08a, 0 16px 40px rgba(0, 0, 0, 0.5); animation: rein 0.4s cubic-bezier(0.3, 1.5, 0.6, 1); }
+@keyframes rein { from { transform: scale(0.8); opacity: 0; } }
+#ergebnis h1 { font-size: min(3.4rem, 12vmin); color: #ffe08a; line-height: 1.1; }
+#ergebnis p { margin-top: 8px; font-size: 1.2rem; font-weight: 700; }
+#weiter-knopf { min-height: 60px; margin-top: 18px; padding: 0 28px; border-radius: 20px; background: #ffc61a; color: #35270a; font-size: 1.35rem; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); }
+
+@media (orientation: portrait) {
+  .schirm { padding-top: calc(var(--so) + 78px); }
+  .schirm h1 { padding: 0; font-size: min(4.4rem, 13vw); }
+  #stufen { flex-direction: column; max-width: 460px; }
+  .stufe-knopf { flex: none; min-height: 88px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .schirm { padding-top: calc(var(--so) + 10px); }
+  #beispiel { margin: 6px 0; }
+  #beispiel svg { width: 200px; }
+  .schirm p { margin-bottom: 10px; font-size: 0.95rem; line-height: 1.25; }
+  .stufe-knopf { min-height: 84px; padding: 6px; border-radius: 20px; }
+  .version { padding-top: 4px; }
+  #ueben-knopf { min-height: 44px; margin-top: 12px; }
+  #fenster { gap: 3%; padding: 3%; }
+  #ergebnis-schirm { padding: 0 calc(var(--sr) + 8px) 0 calc(var(--sl) + var(--zk-breite)); }
+  #ergebnis { padding: 14px 24px 18px; }
+  .f { border-width: 3px; border-radius: 10px 10px 6px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .zzz, .f.hilfe, #ergebnis { animation: none; } }

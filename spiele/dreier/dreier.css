@@ -1,0 +1,101 @@
+:root { color-scheme: light; --sonne: #c75300; --mond: #3d53cc; --tinte: #3a2a63;
+  --zk-farbe: #3a2a63; --zk-grund: #fff; --zk-schatten: 0 3px 0 rgba(58, 42, 99, 0.3); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; background: #cdbcf7; color: var(--tinte);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
+}
+#spiel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(#cdbcf7, #f5c9e0 60%, #ffe2b4); }
+button { border: none; font-family: inherit; font-weight: 800; cursor: pointer; color: inherit; touch-action: manipulation; }
+h1, p { margin: 0; }
+
+/* Startbild (wischbar, falls es nicht passt) */
+#start-schirm { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 16px); }
+#titelbild { margin-top: auto; display: flex; justify-content: center; gap: 2vmin; }
+#titelbild svg { width: min(190px, 21vmin); height: min(190px, 21vmin); }
+#start-schirm h1 { padding: 0 var(--zk-breite); font-size: min(4.4rem, 9vw, 15vmin); line-height: 1.05; font-weight: 900; }
+#start-schirm p { max-width: 34em; margin: min(20px, 2.5vmin) 0 min(34px, 4vmin); font-size: clamp(1.05rem, 3vmin, 1.4rem); font-weight: 600; line-height: 1.35; }
+#stufen { display: flex; justify-content: center; gap: 16px; width: min(840px, 100%); }
+.stufe-knopf { flex: 1; min-height: min(150px, 32vmin); min-width: 0; padding: 10px 12px; border-radius: 26px; background: #fff; box-shadow: 0 6px 0 rgba(58, 42, 99, 0.25); }
+.stufe-knopf b { display: block; font-size: clamp(1.4rem, 5vmin, 2.1rem); line-height: 1.2; }
+.stufe-knopf small { display: block; margin-top: 4px; font-size: clamp(0.95rem, 2.6vmin, 1.15rem); font-weight: 600; line-height: 1.25; }
+.stufe-knopf:active, .nochmal:active { transform: translateY(3px); }
+.version { margin-top: auto; padding-top: 10px; font-size: 0.8rem; opacity: 0.7; }
+
+/* Je Spieler eine Karte; Platz und Breite setzt spiel.js */
+.karte { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px; border-radius: 22px; background: rgba(255, 255, 255, 0.6); text-align: center; pointer-events: none; }
+.karte.sonne { color: var(--sonne); }
+.karte.mond { color: var(--mond); }
+.karte.dran { color: #fff; box-shadow: 0 5px 0 rgba(58, 42, 99, 0.28); }
+.karte.sonne.dran { background: var(--sonne); }
+.karte.mond.dran { background: var(--mond); }
+.kopf { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kopf svg { flex: none; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); padding: 3px; }
+.kopf b { font-size: 1.5rem; }
+.siege { font-size: 2.4rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.lage { min-height: 1.25em; font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.uhr { width: 82%; height: 12px; border-radius: 6px; background: rgba(58, 42, 99, 0.18); overflow: hidden; }
+.uhr i { display: block; height: 100%; border-radius: 6px; background: #ffd43b; transform-origin: left; }
+.nochmal { pointer-events: auto; width: 100%; max-width: 220px; min-height: 52px; padding: 0 8px; border-radius: 18px; background: #ffc61a; color: #35270a; font-size: 1.35rem; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); }
+.nochmal:disabled { opacity: 0.45; }
+
+/* Das Brett; Platz und Größe setzt spiel.js */
+#brett { position: absolute; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2.4%; padding: 2.4%;
+  border-radius: 34px; background: #7c5bc9; box-shadow: 0 8px 0 rgba(58, 42, 99, 0.3); touch-action: none; }
+.feld { position: relative; min-width: 0; min-height: 0; padding: 0; border-radius: 24px; background: #fffaf2; box-shadow: inset 0 -6px 0 rgba(124, 91, 201, 0.16); touch-action: none; }
+.feld svg { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; pointer-events: none; animation: da 0.28s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.feld svg.weg { animation: weg 0.26s ease-in forwards; }
+.dran-sonne .frei:active { background: #ffe3a6; }
+.dran-mond .frei:active { background: #cfd8ff; }
+.feld:focus { outline: none; }
+.feld:focus-visible { outline: 5px solid #ffc61a; outline-offset: -5px; }
+.feld.blass { box-shadow: inset 0 0 0 4px rgba(124, 91, 201, 0.35); }
+.feld.blass svg { opacity: 0.35; }
+.aus .feld:not(.sieg) svg { opacity: 0.4; }
+.feld.sieg { background: #fff0b8; box-shadow: inset 0 0 0 7px #ffc61a; }
+.feld.sieg svg { animation: huepf 0.7s ease-in-out infinite alternate; }
+@keyframes da { from { transform: scale(0.2); } }
+@keyframes weg { to { transform: scale(0.1) rotate(50deg); opacity: 0; } }
+@keyframes huepf { from { transform: scale(0.95) rotate(-4deg); } to { transform: scale(1.07) rotate(4deg); } }
+#konfetti { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+#konfetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fallen 2.5s linear both; }
+@keyframes fallen { to { transform: translateY(105vh) rotate(720deg); } }
+
+/* Quer sitzt die Pause unter "Zurück", damit das Feld die ganze Höhe bekommt */
+@media (orientation: landscape) {
+  :root { --ps-links: calc(env(safe-area-inset-left, 0px) + 10px); --ps-oben: calc(env(safe-area-inset-top, 0px) + 72px); }
+}
+@media (orientation: portrait) {
+  #start-schirm h1 { padding: 0; }
+  #start-schirm { padding-top: calc(env(safe-area-inset-top, 0px) + 80px); }
+  #stufen { flex-direction: column; max-width: 460px; }
+  .stufe-knopf { flex: none; min-height: 92px; }
+}
+@media (max-width: 480px) {
+  .kopf svg { width: 36px; height: 36px; }
+  .kopf b { font-size: 1.2rem; }
+  .siege { font-size: 1.9rem; }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  #titelbild { display: none; }
+  #start-schirm h1 { margin-top: auto; }
+}
+@media (max-height: 420px) {
+  #titelbild { display: none; }
+  #start-schirm h1 { margin-top: auto; }
+  .kopf { gap: 5px; }
+  .kopf svg { width: 28px; height: 28px; }
+  #brett { border-radius: 24px; }
+  .feld { border-radius: 16px; }
+  .stufe-knopf { min-height: 96px; }
+  .kopf b { font-size: 1.2rem; }
+  .siege { font-size: 1.8rem; }
+  .karte { padding: 6px; gap: 4px; }
+  .lage { font-size: 1rem; }
+}

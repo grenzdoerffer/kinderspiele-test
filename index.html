@@ -4,16 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Spiele</title>
-<link rel="manifest" href="manifest.json?v=202612191920">
+<link rel="manifest" href="manifest.json?v=202612271507">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spiele">
-<link rel="apple-touch-icon" href="icon-180.png?v=202612191920">
+<link rel="apple-touch-icon" href="icon-180.png?v=202612271507">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="css/stil.css?v=202612191920">
+<link rel="stylesheet" href="css/leiste.css?v=202612271507">
+<link rel="stylesheet" href="css/zurueck.css?v=202612271507">
+<link rel="stylesheet" href="css/stil.css?v=202612271507">
+<link rel="stylesheet" href="css/feedback.css?v=202612271507">
 </head>
 <body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #fbe4f3"></div>
   <!-- Verzierungen: nur zum Anschauen, nicht antippbar -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -38,44 +41,104 @@
   <main id="menue">
     <h1 id="titel" aria-label="Meine Spiele"><span>M</span><span>e</span><span>i</span><span>n</span><span>e</span><span class="luecke"></span><span>S</span><span>p</span><span>i</span><span>e</span><span>l</span><span>e</span></h1>
 
-    <!-- Neues Spiel: einen weiteren <a class="kachel">-Block unten einfügen (Farben über
-         --f1 und --f2, Symbol als kleines <svg>). Es gibt nur so viele Kacheln wie Spiele. -->
+    <!-- Neue Kachel: einen weiteren <a class="kachel">-Block unten einfügen. Das Bild liegt als
+         kachel.webp (3:4) im Ordner des Spiels, der Name steht hier (nicht im Bild). -->
     <nav id="kacheln">
-      <a href="spiele/rhythmus/?v=202612191920" class="kachel" style="--f1:#ff9ac4;--f2:#ff5d9e">
-        <span class="symbol">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <ellipse cx="30" cy="72" rx="13" ry="9.5" transform="rotate(-20 30 72)" fill="#ff5d9e"/>
-            <ellipse cx="68" cy="64" rx="13" ry="9.5" transform="rotate(-20 68 64)" fill="#ff5d9e"/>
-            <path d="M40 68 V28 L78 20 V60" stroke="#ff5d9e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M40 38 L78 30" stroke="#ff5d9e" stroke-width="9" stroke-linecap="round"/>
-          </svg>
-        </span>
+      <a href="spiele/rhythmus/?v=202612271507" class="kachel">
+        <img src="spiele/rhythmus/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
         <span class="name">Rhythmus</span>
       </a>
-      <a href="spiele/rennen/?v=202612191920" class="kachel" style="--f1:#7fd6ff;--f2:#2f9bea">
-        <span class="symbol">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <ellipse cx="50" cy="86" rx="34" ry="6" fill="#1b6fb8" opacity=".35"/>
-            <rect x="19" y="66" width="12" height="20" rx="5" fill="#1d3557"/>
-            <rect x="69" y="66" width="12" height="20" rx="5" fill="#1d3557"/>
-            <rect x="14" y="44" width="72" height="34" rx="12" fill="#ff5d6c"/>
-            <path d="M26 46 L35 22 H65 L74 46 Z" fill="#e8434f" stroke="#e8434f" stroke-width="6" stroke-linejoin="round"/>
-            <path d="M33 44 L39 27 H61 L67 44 Z" fill="#bfe6fb"/>
-            <rect x="20" y="52" width="15" height="9" rx="4" fill="#9c1623"/>
-            <rect x="65" y="52" width="15" height="9" rx="4" fill="#9c1623"/>
-            <path d="M80 12 l3 7 7 .6 -5.3 4.6 1.7 7 -6.4 -3.8 -6.4 3.8 1.7 -7 -5.3 -4.6 7 -.6z" fill="#ffd23c"/>
-          </svg>
-        </span>
+      <a href="rennen/index.html?v=202612271507" class="kachel">
+        <img src="rennen/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
         <span class="name">Rennen</span>
       </a>
+      <a href="geschicklichkeit/index.html?v=202612271507" class="kachel">
+        <img src="geschicklichkeit/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name lang">Geschicklichkeit</span>
+      </a>
+      <a href="spiele/wuerfel/?v=202612271507" class="kachel">
+        <img src="spiele/wuerfel/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Würfel</span>
+      </a>
+      <a href="denksport/index.html?v=202612271507" class="kachel">
+        <img src="denksport/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Denksport</span>
+      </a>
+      <a href="spiele/pferdesport/?v=202612271507" class="kachel">
+        <img src="spiele/pferdesport/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Pferdesport</span>
+      </a>
+      <a href="spiele/modenschau/?v=202612271507" class="kachel">
+        <img src="spiele/modenschau/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Modenschau</span>
+      </a>
+      <!-- LIEDERHEFT-KACHEL AUS- UND EINSCHALTEN: Die Kachel ist bis Weihnachten 2027 ausgeblendet.
+           Zum Einschalten nur das Wort "hidden" in der nächsten Zeile löschen (danach wie immer die
+           Version der Startseite erhöhen). Die Spalten stellen sich von selbst ein. -->
+      <a href="liederheft/index.html?v=202612271507" class="kachel" hidden>
+        <img src="liederheft/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Liederheft</span>
+      </a>
+      <a href="spiele/frechdachse/?v=202612271507" class="kachel">
+        <img src="spiele/frechdachse/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Frechdachse</span>
+      </a>
+      <a href="spiele/blechkrawall/?v=202612271507" class="kachel">
+        <img src="spiele/blechkrawall/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Blechkrawall</span>
+      </a>
+      <a href="zuzweit/index.html?v=202612271507" class="kachel">
+        <img src="zuzweit/kachel.webp?v=202612271507" alt="" width="3" height="4" draggable="false">
+        <span class="name">Zu zweit</span>
+      </a>
     </nav>
+    <div id="version">Version 6.25</div>
   </main>
-  <div id="version">Version 2.3</div>
+  <nav id="rechtliches"><a href="https://verbinden.spiele-ag.de/impressum.html">Impressum</a><a href="datenschutz.html?v=202612271507">Datenschutz</a><a href="kaffeekasse.html?v=202612271507">Kaffeekasse</a></nav>
   <button id="neu-laden" type="button" aria-label="Neu laden">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
     <span>Neu laden</span>
   </button>
 
+  <!-- FEEDBACK AUSGEBLENDET, bis Impressum und Datenschutzhinweis online sind. Zum Einschalten hier "hidden" löschen
+       und unten die Zeile mit js/feedback.js wieder einkommentieren. -->
+  <button id="feedback-knopf" type="button" hidden>
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>
+    <span>Feedback</span>
+  </button>
+
+  <!-- Feedback-Formular (js/feedback.js, css/feedback.css) -->
+  <section id="feedback" role="dialog" aria-modal="true" aria-labelledby="fb-titel" hidden>
+    <button id="fb-zurueck" class="zurueck-knopf" type="button">Zurück</button>
+    <form id="feedback-form" novalidate autocomplete="off">
+      <h2 id="fb-titel">Feedback</h2>
+      <fieldset>
+        <legend>Worum geht es?</legend>
+        <div class="fb-arten">
+          <label><input type="radio" name="art" value="fehler" checked><span>Etwas geht nicht</span></label>
+          <label><input type="radio" name="art" value="wunsch"><span>Wunsch oder Idee</span></label>
+          <label><input type="radio" name="art" value="sonst"><span>Etwas anderes</span></label>
+        </div>
+      </fieldset>
+      <label for="fb-spiel">Welches Spiel?</label>
+      <select id="fb-spiel"><option value="">Alle oder keins davon</option></select>
+      <label for="fb-text">Deine Nachricht</label>
+      <textarea id="fb-text" maxlength="2000" placeholder="Was ist passiert? Mit welchem Gerät?"></textarea>
+      <label for="fb-kontakt">E-Mail oder Telefon <small>(nur für Erwachsene, freiwillig, falls du eine Antwort möchtest)</small></label>
+      <input id="fb-kontakt" type="text" maxlength="120">
+      <div class="fb-falle" aria-hidden="true"><label>Webseite <input id="fb-webseite" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <p id="fb-hinweis">Deine Nachricht geht als E-Mail an den Betreiber dieser Seite. Kinder: Bitte schreibt keinen Namen und keine Adresse hinein.</p>
+      <p id="fb-meldung" role="alert"></p>
+      <button id="fb-senden" type="submit">Absenden</button>
+    </form>
+    <div id="feedback-danke" role="status" hidden>
+      <h2>Danke!</h2>
+      <p>Deine Nachricht ist unterwegs.</p>
+      <button id="fb-fertig" type="button">Zu den Spielen</button>
+    </div>
+  </section>
+
+<!-- <script src="js/feedback.js?v=202612271507"></script> -->
 <script>
 // Kein Offline-Betrieb: alte Service Worker und deren gespeicherte Dateien entfernen.
 if ('serviceWorker' in navigator) {
@@ -88,6 +151,38 @@ if (window.caches) {
     names.forEach(function(name) { caches.delete(name); });
   });
 }
+
+// Frischeprüfung: Jedes Spiel hat eine eigene Versionsnummer, die in den Kacheln steht. Ist diese Seite
+// aus dem Zwischenspeicher alt (z. B. beim Zurückkehren aus einem Spiel), holen wir die Seite einmal
+// ungepuffert und laden neu, wenn sich Kacheln oder Version geändert haben. Nur diese eine eigene Datei.
+(function () {
+  if (!window.fetch || !window.DOMParser) return;
+  function stand(d) {
+    var t = [];
+    d.querySelectorAll('a.kachel, link[href]').forEach(function (e) { t.push(e.getAttribute('href')); });
+    var v = d.getElementById('version');
+    t.push(v ? v.textContent : '');
+    return t.join('|');
+  }
+  function kurz(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  var meins = stand(document);
+  fetch(location.pathname + '?pruefen=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      if (!t) return;
+      var neu = stand(new DOMParser().parseFromString(t, 'text/html'));
+      if (neu === meins) return;
+      var k = kurz(neu);
+      if (!document.getElementById('feedback').hidden) return; // nicht mitten im Schreiben neu laden
+      if (location.search.indexOf('s=' + k) >= 0) return; // keine Schleife
+      location.replace(location.pathname + '?s=' + k);
+    })
+    .catch(function () {});
+})();
 
 // "Neu laden": holt Menü und alle Dateien frisch vom Server (hilft, wenn die App vom Home-Bildschirm
 // noch eine alte Version zeigt) und startet dann neu. Braucht Netz, sonst bleibt alles wie es ist.
