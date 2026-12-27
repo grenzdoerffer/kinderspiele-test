@@ -88,7 +88,7 @@ Rennen.Einschnitt = {
       if (!bild || P.w < 14) continue;
       this.wand(ctx, bild, P, Q, k, S, h0, h1, t.index + f, t.index + 1, B);
       if (k > 0) {                                                                                          // Schattenseite
-        ctx.fillStyle = 'rgba(70,30,20,0.22)';
+        ctx.fillStyle = D.tunnel.einschnitt.schatten || 'rgba(70,30,20,0.22)';
         ctx.beginPath(); ctx.moveTo(cx, P.y + 1); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(dx, Q.y + 1); ctx.closePath(); ctx.fill();
       }
     }

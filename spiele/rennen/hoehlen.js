@@ -93,7 +93,8 @@
     { bild: 'wal', voll: true, h: 1.8, fuss: 0.15, name: 'Walmutter mit Kind', text: 'Ein Walkind bleibt lange dicht bei seiner Mutter.' },
     { bild: 'stadtfrueher', voll: true, h: 1.8, fuss: 0.15, name: 'Die Stadt früher', text: 'Das ist erfunden. So könnte die Stadt früher ausgesehen haben.' }
   ], { galerie: { unten: 0.30, oben: 1.42 }, klar: 0.45, quader: true, rippe: 1.6, freiDavor: 45, szeneErste: 30, szeneAlle: 45,
-    einfahrt: { bild: 'bilder/versunkene-stadt/tunnel-tor.webp', links: OEFFNUNG['versunkene-stadt'][0], rechts: OEFFNUNG['versunkene-stadt'][1], oben: OEFFNUNG['versunkene-stadt'][2] } });
+    einschnitt: { wand: 'bilder/versunkene-stadt/stadtmauer.webp', farbe: '#5f8a84', schatten: 'rgba(0,30,40,0.22)', huegel: 0, vor: 110, schraeg: 0.04 },
+    einfahrt: { bild: 'bilder/versunkene-stadt/tunnel-palast.webp', links: 0.3704, rechts: 0.6170, oben: 0.6746 } });
 
   hoehle('korallenriff', 'korallenriff', ['algen1'], ['bilder/korallenriff/roehrenschwaemme.webp', 'bilder/korallenriff/anemone.webp', 'bilder/korallenriff/geweihkoralle.webp'], {
     dunkel: '#0f4a5c', fassade: '#d98a80', ausfahrt: '#fffbe0', schein: '255,250,200', fleck: 'rgba(255,255,220,0.12)',
