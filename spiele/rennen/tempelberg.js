@@ -9,10 +9,12 @@ window.Rennen = Rennen;
 Rennen.Tempelberg = {
   HOCH: [3.6, 3.2, 2.8, 2.4, 2.0, 1.6, 1.2],   // Hoehe der Terrasse: die groesste, bei der kein Hindernis spaeter zu sehen ist
   TREPPE: 84, OBEN: 25,              // Laenge der Treppe; so viel ebene Terrasse vor und nach der Kurve
+  STUFE_TIEF: 6,                     // so viele Teilstuecke tief ist eine Stufe (3 flimmerte bei voller Fahrt; bei 30 Bildern je Sekunde liefen sie scheinbar rueckwaerts)
   STUFEN_BREIT: 3.6,                 // die Treppe reicht so weit nach beiden Seiten
   PLATZ: 9, PLATZ_TIEF: 14, PODEST_BREIT: 14,   // Vorplatz der Terrasse: so breit und so tief; so breit ist die Mauer darunter
   WANGE_HOCH: 0.62, GELAENDER: 0.52,  // Seitenmauer der Treppe und Gelaender
-  STADT_NAH: 1.7,                    // so stark rutscht die gemalte Stadt von oben gesehen nach unten
+  STADT_NAH: 0.6,                    // so stark rutscht die gemalte Stadt von oben gesehen nach unten
+  DREHUNG: 4.65,                     // in der Runde dreht sich die gemalte Stadt so schnell, wie wir wirklich abbiegen (sonst viel zu langsam)
   SAEULE_ALLE: 8, SAEULE_QUER: 2.05, SAEULE_HOCH: 2.5, BALKEN: 0.34,
   AUSSEN_ALLE: 22, AUSSEN_QUER: 2.75, AUSSEN_HOCH: 1.0,
 
@@ -57,16 +59,16 @@ Rennen.Tempelberg = {
       if (!schlecht) break;
     }
     function stufe(j, von, y1, y2) {                           // Hoehe der Trittflaeche: Mitte zwischen Anfang und Ende der Stufe
-      var m = M.TREPPE / 3;
+      var m = M.TREPPE / M.STUFE_TIEF;
       return j < 0 ? y1 : j >= m ? y2 : y1 + (y2 - y1) * (j + 0.5) / m;
     }
     for (n = a; n < d; n++) {
-      var auf = n < b, tr = auf || n >= c, z0 = auf ? a : c, sj = Math.floor((n - z0) / 3), g = teile[n].berg = { treppe: tr, auf: auf, nr: n - a };
+      var auf = n < b, tr = auf || n >= c, z0 = auf ? a : c, sj = Math.floor((n - z0) / M.STUFE_TIEF), g = teile[n].berg = { treppe: tr, auf: auf, nr: n - a };
       if (tr) {
-        g.stufe = (n - z0) % 3; g.reihe = sj;
+        g.stufe = (n - z0) % M.STUFE_TIEF; g.reihe = sj;
         g.hoehe = stufe(sj, z0, auf ? ya : f, auf ? f : yd); g.davor = stufe(sj - 1, z0, auf ? ya : f, auf ? f : yd);
         g.ende = n === a || n === b - 1 || n === c || n === d - 1;
-      } else { g.weit = n < b + M.PLATZ_TIEF || n >= c - M.PLATZ_TIEF; g.podest = n === b; g.davor = f - (f - ya) * 1.5 / M.TREPPE; g.platzEnde = n === b + M.PLATZ_TIEF; }
+      } else { g.weit = n < b + M.PLATZ_TIEF || n >= c - M.PLATZ_TIEF; g.podest = n === b; g.davor = f - (f - ya) * M.STUFE_TIEF / 2 / M.TREPPE; g.platzEnde = n === b + M.PLATZ_TIEF; }
     }
     // Grundriss: Lage und Richtung jedes Teilstuecks (die Kurvenstaerke entspricht einem Bogen mit Radius 40000 / Kurve)
     var ort = [], x = 0, z = 0, r = 0, von = Math.max(0, a - 230), L = T.segmentLaenge;
@@ -85,14 +87,13 @@ Rennen.Tempelberg = {
     if (!bild || i < 0 || i >= P.ort.length - 1) return;
     var o = P.ort[i], q = P.ort[i + 1], x = o[0] + (q[0] - o[0]) * anteil, z = o[1] + (q[1] - o[1]) * anteil, r = o[2] + (q[2] - o[2]) * anteil;
     var ex = P.x - x, ez = P.z - z, quer = ex * Math.cos(r) - ez * Math.sin(r), vor = ex * Math.sin(r) + ez * Math.cos(r);
-    // beim Anfahren steht der Tempel fast genau ueber der Treppe, oben rueckt er an seinen Platz neben der Strasse
-    var p = Math.max(0, Math.min(1, (basis.index - P.a + 10) / (P.b + 20 - P.a)));
-    quer *= 0.22 + 0.78 * p * p * (3 - 2 * p);
-    var weit = Math.sqrt(quer * quer + vor * vor), w = Math.abs(Math.atan2(quer, vor)), k = quer < 0 ? -1 : 1, G = 0.50, E = 1.9;
-    if (w > G) w = w < E ? G + 0.10 * (w - G) / (E - G) : G + 0.10 + (w - E) * 1.4;
-    w += Math.max(0, basis.index - (P.c - 22)) / 40;            // am Ende der Terrasse bleibt er zurueck
-    if (w > 1.15) return;
-    weit = Math.max(weit, 4.4 * T.strassenBreite);
+    // Lage und Groesse folgen stufenlos aus dem Grundriss. Nur die Richtung wird sanft begrenzt: In der Runde laege der Tempel genau neben
+    // uns und waere nicht zu sehen, darum bleibt er am inneren Bildrand, bis wir an ihm vorbei sind.
+    var weit = Math.sqrt(quer * quer + vor * vor), w = Math.abs(Math.atan2(quer, vor)), k = quer < 0 ? -1 : 1, G = 0.36, R = 0.24, V = 1.75;
+    var echt = w;
+    if (w > G) w = G + R * (1 - Math.exp((G - w) / R));
+    if (echt > V) w += (echt - V) * (echt - V) * 3;
+    if (w > 1.2) return;
     var s = tiefe / (weit * Math.cos(w)), B = Z.breite, H = Z.hoehe, ctx = Z.ctx;
     var sx = B / 2 + k * Math.tan(w) * tiefe * B / 2, sy = H / 2 - s * (P.y - autoY - T.kameraHoehe) * H / 2, dw = K.breite * s * T.strassenBreite * B / 2;
     var dh = dw * (bild.naturalHeight || bild.height) / (bild.naturalWidth || bild.width);
@@ -116,10 +117,10 @@ Rennen.Tempelberg = {
   },
 
   // Um so viele Bildpunkte rutscht das gemalte Panorama nach unten, je hoeher wir stehen (die Stadt liegt dann unter uns)
-  senkung: function (Z, basis, autoY, tiefe) {
+  senkung: function (Z, stelle, autoY, tiefe) {              // stelle: Teilstueck des Fahrzeugs mit Bruchteil, sonst ruckt es
     var P = Z.strecke.tempel;
-    if (!P || basis.index < P.a || basis.index >= P.d) return 0;
-    var unten = P.ya + (P.yd - P.ya) * (basis.index - P.a) / (P.d - P.a);
+    if (!P || stelle < P.a || stelle >= P.d) return 0;
+    var unten = P.ya + (P.yd - P.ya) * (stelle - P.a) / (P.d - P.a);
     return Math.max(0, (autoY - unten) * tiefe / (Rennen.Technik.sichtweite * Rennen.Technik.segmentLaenge) * Z.hoehe / 2 * this.STADT_NAH);
   },
 
@@ -137,6 +138,10 @@ Rennen.Tempelberg = {
     var M = this, S = Z.strecke, P = S.tempel, T = Rennen.Technik, teile = S.teile, N = teile.length, n0 = M.voraus(S, basis.index), nd = n0 + P.d - P.a;
     var H = Z.hoehe, B = Z.breite, ctx = Z.ctx, n, t, p, q, g, dunst, yG, g1, g2, f = Z.daten.farben, idx;
     function hoch(pt, y) { return H / 2 - pt.schirm.scale * (y - (pt.welt.y - pt.kamera.y)) * H / 2; }
+    M.scharf = 1 - 0.55 * Math.min(1, (Z.belagTempo || 0) / 0.4);        // in voller Fahrt verwischen die Stufen, sonst flimmern sie
+    for (n = Math.max(0, n0); n < Math.min(T.sichtweite, nd); n++) {       // ohne Rundung: gerundet zittern Haeuser, Saeulen und Stufen
+      t = teile[(basis.index + n) % N]; M.genau(t.p1.schirm, B); M.genau(t.p2.schirm, B);
+    }
     for (n = T.sichtweite - 1; n >= Math.max(0, n0); n--) {
       idx = (basis.index + n) % N; t = teile[idx]; p = t.p1; q = t.p2;
       if (p.kamera.z <= tiefe) continue;
@@ -154,6 +159,8 @@ Rennen.Tempelberg = {
     }
     ctx.globalAlpha = 1;
   },
+
+  genau: function (s, B) { s.x = s.gx; s.y = s.gy; s.w = s.scale * Rennen.Technik.strassenBreite * B / 2; },
 
   // Haeuser unten in der Stadt, neben Treppe und Terrasse: von oben schaut man auf ihre Daecher
   haus: function (Z, t, unten, dunst) {
@@ -173,21 +180,21 @@ Rennen.Tempelberg = {
     }
   },
 
-  // Eine Stufe ist drei Teilstuecke tief: Vorderseite (nur bergauf zu sehen), Trittflaeche, Schattenkante, dazu die Wangen an beiden Seiten
+  // Eine Stufe ist STUFE_TIEF Teilstuecke tief: Vorderseite (nur bergauf zu sehen), Trittflaeche, Schattenkante, dazu die Wangen an beiden Seiten
   stufe: function (Z, t, hoch) {
     var M = this, K = Z.daten.tempelberg.farben, g = t.berg, p = t.p1.schirm, q = t.p2.schirm, ctx = Z.ctx, u = M.STUFEN_BREIT, i = g.stufe, k, v;
-    var y1 = hoch(t.p1, g.hoehe), y2 = hoch(t.p2, g.hoehe), yv = hoch(t.p1, g.davor), fern = Math.max(0, Math.min(1, (p.w - 26) / 60));
+    var y1 = hoch(t.p1, g.hoehe), y2 = hoch(t.p2, g.hoehe), yv = hoch(t.p1, g.davor), fern = Math.max(0, Math.min(1, (p.w - 26) / 60)) * M.scharf, letzte = i === M.STUFE_TIEF - 1;
     var X = p.x, W = p.w, X2 = q.x, W2 = q.w, ton = M.mischen;
     if (y2 < y1) {                                             // Trittflaeche: vorn hell, hinten im Schatten der naechsten Stufe
-      var farbe = g.auf ? [K.stufe, K.stufe, K.stufeB][i] : [K.stufeB, K.stufe, K.stufe][i];
+      var farbe = (g.auf ? letzte : i === 0) ? K.stufeB : K.stufe;
       Z.polygon(X - W * u, y1 + 0.5, X + W * u, y1 + 0.5, X2 + W2 * u, y2, X2 - W2 * u, y2, ton.call(M, K.stufe, farbe, fern));
-      if (g.auf ? i === 2 : i === 0) M.streifen(Z, X, y1, W, X2, y2, W2, u, g.auf ? 0.45 : 0, g.auf ? 1 : 0.4, K.schatten, (g.auf ? 0.30 : 0.42) * fern);
+      if (g.auf ? letzte : i === 0) M.streifen(Z, X, y1, W, X2, y2, W2, u, g.auf ? 0.45 : 0, g.auf ? 1 : 0.4, K.schatten, (g.auf ? 0.30 : 0.42) * fern);
       if (W > 30) for (v = -3; v <= 3; v++) {                   // Fugen der Platten, von Stufe zu Stufe versetzt
         k = v + (g.reihe % 2 ? 0.5 : 0);
         if (Math.abs(k) < u) Z.polygon(X + W * (k - 0.006), y1, X + W * (k + 0.006), y1, X2 + W2 * (k + 0.006), y2, X2 + W2 * (k - 0.006), y2, K.fugeHell);
       }
       for (k = -1; k <= 1; k += 2) Z.polygon(X + k * W, y1, X + k * W * 1.07, y1, X2 + k * W2 * 1.07, y2, X2 + k * W2, y2, K.gold);
-      if (!g.auf && i === 2) M.streifen(Z, X, y1, W, X2, y2, W2, u, 0.72, 1, K.kante, 0.35 + 0.6 * fern);       // helle Vorderkante, dahinter geht es hinunter
+      if (!g.auf && letzte) M.streifen(Z, X, y1, W, X2, y2, W2, u, 0.72, 1, K.kante, 0.35 + 0.6 * fern);       // helle Vorderkante, dahinter geht es hinunter
     }
     if (i === 0 && g.auf) M.vorderseite(Z, t, y1, yv, g.reihe);
     M.wange(Z, t, hoch);
@@ -196,12 +203,12 @@ Rennen.Tempelberg = {
   // Vorderseite einer Stufe von y1 (oben) bis y2 (unten): vorstehende helle Kante, Schatten darunter, Fugen, Goldband am Fahrbahnrand
   vorderseite: function (Z, t, y1, y2, reihe) {
     var M = this, K = Z.daten.tempelberg.farben, p = t.p1.schirm, X = p.x, W = p.w, ctx = Z.ctx, u = M.STUFEN_BREIT, h = y2 - y1, x = X - W * u, b = 2 * W * u, v, k, a = ctx.globalAlpha;
-    var fern = Math.max(0, Math.min(1, (W - 26) / 60));
+    var fern = Math.max(0, Math.min(1, (W - 26) / 60)) * M.scharf;
     if (h <= 0) return;
     ctx.fillStyle = M.mischen(K.stufeB, K.stirn, 0.45 + 0.55 * fern); ctx.fillRect(x, y1, b, h + 0.5);
     if (h > 5) {
-      ctx.fillStyle = K.schatten; ctx.globalAlpha = a * 0.30; ctx.fillRect(x, y1 + h * 0.20, b, h * 0.14);
-      ctx.globalAlpha = a * 0.22; ctx.fillRect(x, y1 + h * 0.80, b, h * 0.20 + 0.5);
+      ctx.fillStyle = K.schatten; ctx.globalAlpha = a * 0.30 * M.scharf; ctx.fillRect(x, y1 + h * 0.20, b, h * 0.14);
+      ctx.globalAlpha = a * 0.22 * M.scharf; ctx.fillRect(x, y1 + h * 0.80, b, h * 0.20 + 0.5);
       ctx.globalAlpha = a;
       for (v = -3; v <= 3; v++) { k = v + (reihe % 2 ? 0 : 0.5); if (Math.abs(k) < u) { ctx.fillStyle = K.fuge; ctx.fillRect(X + W * k, y1 + h * 0.2, Math.max(0.8, W * 0.01), h * 0.8); } }
     }

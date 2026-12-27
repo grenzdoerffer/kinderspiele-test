@@ -847,7 +847,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     var frei = this.daten.hochstrasse && Rennen.Hochstrasse.ohneFahrbahn(ctx, spaeter, B, H);
     this.zeitBild = z.zeitGesamt;
     this.belagTempo = 0.4 * z.tempo / 60 / S.segLaenge;      // so viele Teilstuecke verwischt der Boden
-    this.panoramaTief = S.tempel ? Rennen.Tempelberg.senkung(this, basis, autoY, tiefe) : 0;
+    this.panoramaTief = S.tempel ? Rennen.Tempelberg.senkung(this, autoTeil.index + autoAnteil, autoY, tiefe) : 0;
     this.zeichneHintergrund(z);
     if (this.daten.stadt) this.zeichneStadt(basis, tiefe);
     if (S.tempel) Rennen.Tempelberg.tempel(this, basis, basisAnteil, autoY, tiefe);

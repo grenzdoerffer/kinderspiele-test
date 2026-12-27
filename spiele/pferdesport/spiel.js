@@ -4,7 +4,7 @@
   'use strict';
   const R = window.Ritt, D = window.Daten, Bild = window.RittBild, Ton = window.Ton, Sport = window.Sport;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612272007';
+  const MENUE = '../../index.html?v=202612272016';
   const VOR = 'kinderspiele.pferdesport.';
   const MESSEN = /[?&]messen\b/.test(location.search);
 
@@ -276,8 +276,8 @@
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
 
   // ---------- Startbild und Auswahl ----------
-  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612272007'; };
-  const ortUrl = function (ort) { return 'bilder/ritt-fern_' + ort.id + '.webp?v=202612272007'; };
+  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612272016'; };
+  const ortUrl = function (ort) { return 'bilder/ritt-fern_' + ort.id + '.webp?v=202612272016'; };
   function auswahlBauen(feld, liste, art) {
     liste.forEach(function (eintrag) {
       const b = document.createElement('button');

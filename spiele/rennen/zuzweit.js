@@ -476,7 +476,7 @@ Rennen.ZuZweit = (function () {
       else if (ev.key === 'Enter') { ev.preventDefault(); verbinden(); }
     });
     el('zz-start-zurueck').addEventListener('click', function () {
-      if (vonAuswahl) { location.href = '../../zuzweit/index.html?v=202612272007'; return; }
+      if (vonAuswahl) { location.href = '../../zuzweit/index.html?v=202612272016'; return; }
       zeige('');
       spiel.startbild();
     });

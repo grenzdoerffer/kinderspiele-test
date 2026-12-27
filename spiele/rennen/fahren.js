@@ -251,7 +251,7 @@ Rennen.Fahren = {
     var h = strecke.daten.horizont;
     z.himmel = W.schleife(z.himmel, strecke.daten.wolkenTempo * teil.kurve * teile, 1);
     for (n = 0; n < h.length; n++)
-      z.huegel[n] = W.schleife(z.huegel[n], h[n].tempo * teil.kurve * teile, 1);
+      z.huegel[n] = W.schleife(z.huegel[n], h[n].tempo * teil.kurve * teile * (teil.berg ? Rennen.Tempelberg.DREHUNG : 1), 1);
 
     z.zeitGesamt += dt;
   },

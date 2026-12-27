@@ -3,7 +3,7 @@
 // Neuer Ort: Eintrag in ORT und in ORTE (renn-daten.js), Bilder renn-sattel-fern_<ort>, -<boden>1 (nah) und -<boden>4 (fern).
 (function (wurzel) {
   'use strict';
-  const D = wurzel.RennDaten, R = wurzel.Renn, V = '?v=202612272007';
+  const D = wurzel.RennDaten, R = wurzel.Renn, V = '?v=202612272016';
   const SPRUNGWEITE = 6.6, HOCH = 2.35;                    // Meter je Galoppsprung, Augenhöhe
   const LINKS = 0, RECHTS = R.WERTE.breite;                // Geländer, Meter quer zur Bahn
   const WEISS = ['#fbfcfa', '#b9c2bd', '#e9eeea', '#f4f6f4'];
