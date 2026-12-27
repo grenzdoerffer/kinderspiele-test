@@ -88,36 +88,36 @@ Rennen.Landschaften.wueste = {
   // Karawane und Voegel am Horizont; ort und tempo als Anteil der Panoramabreite, hoehe und tief als Anteil der Bildhoehe
   horizontLeben: {
     // "kamm": Linie des grossen Duenenkamms im Panorama [Stelle, Hoehe] (Anteile des Bildes); die Fuesse stehen genau darauf
-    karawane: { objekt: 'kamel', anzahl: 6, tempo: 0.005, hoehe: 0.019,
+    karawane: { objekt: 'kamel', anzahl: 6, tempo: 0.003, hoehe: 0.0095,
       kamm: [[0.22, 0.668], [0.24, 0.662], [0.27, 0.666], [0.30, 0.676], [0.33, 0.672], [0.36, 0.705], [0.40, 0.719], [0.44, 0.746], [0.49, 0.770], [0.54, 0.789], [0.60, 0.811], [0.66, 0.826], [0.72, 0.836], [0.78, 0.840], [0.85, 0.832], [0.92, 0.814], [0.97, 0.793]] },
     voegel: { anzahl: 6, ort: 0.45, tempo: 0.004, farbe: 'rgba(70,45,40,0.75)' }
   },
 
   // bewegung und blatt: siehe bewegung.js. Entfernungen und Hoehen in halben Strassenbreiten, schnell = je Sekunde
   objekte: {
-    dattelpalme:    { art: 'kaktus', bild: 'bilder/wueste/dattelpalme.webp', gross: true, breite: 1.35, hoehe: 2.24, bewegung: { art: 'wiegen', staerke: 0.030, tempo: 1.3 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
-    dattelpalme2:   { art: 'kaktus', bild: 'bilder/wueste/dattelpalme-b.webp', breite: 1.10, hoehe: 1.77, bewegung: { art: 'wiegen', staerke: 0.035, tempo: 1.5 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
-    akazie:         { art: 'busch', bild: 'bilder/wueste/akazie.webp', breite: 1.70, hoehe: 1.30, bewegung: { art: 'wiegen', staerke: 0.022, tempo: 1.1 }, farbe: '#5c8a3c', hell: '#8fd36f' },
+    dattelpalme:    { art: 'kaktus', bild: 'bilder/wueste/dattelpalme.webp', gross: true, breite: 1.15, hoehe: 1.90, bewegung: { art: 'wiegen', staerke: 0.030, tempo: 1.3 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
+    dattelpalme2:   { art: 'kaktus', bild: 'bilder/wueste/dattelpalme-b.webp', breite: 0.94, hoehe: 1.50, bewegung: { art: 'wiegen', staerke: 0.035, tempo: 1.5 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
+    akazie:         { art: 'busch', bild: 'bilder/wueste/akazie.webp', breite: 1.19, hoehe: 0.91, bewegung: { art: 'wiegen', staerke: 0.022, tempo: 1.1 }, farbe: '#5c8a3c', hell: '#8fd36f' },
     duene:          { art: 'fels', bild: 'bilder/wueste/duene-a.webp', gross: true, breite: 5.60, hoehe: 2.05, farbe: '#e0a263', hell: '#f3c98c', dunkel: '#b96f3c' },
     duene2:         { art: 'fels', bild: 'bilder/wueste/duene-b.webp', gross: true, breite: 4.60, hoehe: 1.75, farbe: '#e0a263', hell: '#f3c98c', dunkel: '#b96f3c' },
     sandfels:       { art: 'fels', bild: 'bilder/wueste/sandfels-b.webp', breite: 0.95, hoehe: 0.45, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
     felsnase:       { art: 'fels', bild: 'bilder/wueste/felsnase.webp', gross: true, breite: 1.45, hoehe: 2.04, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
     felsnase2:      { art: 'fels', bild: 'bilder/wueste/felsnase-b.webp', gross: true, breite: 1.10, hoehe: 1.53, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
-    zelt:           { art: 'fels', bild: 'bilder/wueste/zelt.webp', gross: true, breite: 1.60, hoehe: 0.65, farbe: '#6b4a34', hell: '#ecd9b8', dunkel: '#3f2a1e' },
+    zelt:           { art: 'fels', bild: 'bilder/wueste/zelt.webp', gross: true, breite: 1.20, hoehe: 0.49, farbe: '#6b4a34', hell: '#ecd9b8', dunkel: '#3f2a1e' },
     lehmturm:       { art: 'fels', bild: 'bilder/wueste/lehmturm.webp', gross: true, breite: 1.90, hoehe: 1.73, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
-    brunnen:        { art: 'fels', bild: 'bilder/wueste/brunnen.webp', gross: true, breite: 0.70, hoehe: 0.65, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
+    brunnen:        { art: 'fels', bild: 'bilder/wueste/brunnen.webp', gross: true, breite: 0.45, hoehe: 0.42, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
     saeulen:        { art: 'fels', bild: 'bilder/wueste/saeulen.webp', gross: true, breite: 1.75, hoehe: 2.26, farbe: '#d8b888', hell: '#f3dcb4', dunkel: '#8f6a42' },
     kruege:         { art: 'fels', bild: 'bilder/wueste/kruege.webp', breite: 0.34, hoehe: 0.24, farbe: '#b5603c', hell: '#d98a62', dunkel: '#7a3a22' },
     agave:          { art: 'busch', bild: 'bilder/wueste/agave.webp', breite: 0.55, hoehe: 0.43, farbe: '#a3935a', hell: '#cdbf80' },
     dornbusch:      { art: 'busch', bild: 'bilder/wueste/dornbusch.webp', breite: 0.65, hoehe: 0.48, bewegung: { art: 'wiegen', staerke: 0.05, tempo: 2.1 }, farbe: '#a3935a', hell: '#cdbf80' },
     trockengras:    { art: 'busch', bild: 'bilder/wueste/trockengras.webp', breite: 0.50, hoehe: 0.46, bewegung: { art: 'wiegen', staerke: 0.09, tempo: 2.6 }, farbe: '#a3935a', hell: '#cdbf80' },
     lehmmauer:      { art: 'fels', bild: 'bilder/wueste/lehmmauer.webp', gross: true, breite: 1.30, hoehe: 1.17, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
-    kamel:          { art: 'busch', bild: 'bilder/wueste/kamel-laeuft.webp', breite: 0.60, hoehe: 0.45, schatten: 0.18, blatt: { spalten: 4, bilder: 12, tempo: 9 }, bewegung: { art: 'laufen', von: 1.9, bis: 5.0, schnell: 0.20 }, farbe: '#a3935a', hell: '#cdbf80' },
-    falke:          { art: 'busch', bild: 'bilder/wueste/falke-fliegt.webp', einzeln: true, breite: 0.55, hoehe: 0.61, blatt: { spalten: 5, bilder: 10, tempo: 11 }, bewegung: { art: 'fliegen', bis: 6.5, schnell: 1.5, hoehe: 1.9 }, farbe: '#a3935a', hell: '#cdbf80' },
-    steppenlaeufer: { art: 'busch', bild: 'bilder/wueste/steppenlaeufer.webp', einzeln: true, breite: 0.30, hoehe: 0.30, schatten: true, bewegung: { art: 'rollen', von: 1.6, bis: 5.5, schnell: 0.9, dreh: 6.5, huepfen: 0.10 }, farbe: '#a3935a', hell: '#cdbf80' },
-    fennek:         { art: 'busch', bild: 'bilder/wueste/fennek.webp', einzeln: true, breite: 0.16, hoehe: 0.18, farbe: '#a3935a', hell: '#cdbf80' },
-    eidechse:       { art: 'fels', bild: 'bilder/wueste/eidechse.webp', einzeln: true, breite: 0.20, hoehe: 0.16, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
-    erdmaennchen:   { art: 'busch', bild: 'bilder/wueste/erdmaennchen.webp', einzeln: true, breite: 0.17, hoehe: 0.21, farbe: '#a3935a', hell: '#cdbf80' }
+    kamel:          { art: 'busch', bild: 'bilder/wueste/kamel-laeuft.webp', breite: 0.37, hoehe: 0.28, schatten: 0.18, blatt: { spalten: 4, bilder: 12, tempo: 9 }, bewegung: { art: 'laufen', von: 1.9, bis: 5.0, schnell: 0.20 }, farbe: '#a3935a', hell: '#cdbf80' },
+    falke:          { art: 'busch', bild: 'bilder/wueste/falke-fliegt.webp', einzeln: true, breite: 0.28, hoehe: 0.30, blatt: { spalten: 5, bilder: 10, tempo: 11 }, bewegung: { art: 'fliegen', bis: 6.5, schnell: 1.5, hoehe: 1.9 }, farbe: '#a3935a', hell: '#cdbf80' },
+    steppenlaeufer: { art: 'busch', bild: 'bilder/wueste/steppenlaeufer.webp', einzeln: true, breite: 0.20, hoehe: 0.20, schatten: true, bewegung: { art: 'rollen', von: 1.6, bis: 5.5, schnell: 0.9, dreh: 6.5, huepfen: 0.10 }, farbe: '#a3935a', hell: '#cdbf80' },
+    fennek:         { art: 'busch', bild: 'bilder/wueste/fennek.webp', einzeln: true, breite: 0.10, hoehe: 0.11, farbe: '#a3935a', hell: '#cdbf80' },
+    eidechse:       { art: 'fels', bild: 'bilder/wueste/eidechse.webp', einzeln: true, breite: 0.11, hoehe: 0.09, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
+    erdmaennchen:   { art: 'busch', bild: 'bilder/wueste/erdmaennchen.webp', einzeln: true, breite: 0.09, hoehe: 0.10, farbe: '#a3935a', hell: '#cdbf80' }
   },
 
   vielfalt: {

@@ -374,7 +374,7 @@ Rennen.Tunnel = {
     var M = D.einfahrt, breit = 2 * D.halb / (M.rechts - M.links) * P.w;
     var x = P.x - (M.links + M.rechts) / 2 * breit, unten = P.y, sicht = Math.min(unten, t.hinten);
     var bild = Rennen.Bilder && Rennen.Bilder.holen(M.bild);
-    var alpha = Math.min(1, t.nebel * 2.6);
+    var alpha = Math.min(1, t.nebel * (D.klar ? 9 : 2.6));
     if (alpha < 1) ctx.globalAlpha = alpha;
     if (bild) {
       var hoch = breit * bild.naturalHeight / bild.naturalWidth, oben = unten - hoch;

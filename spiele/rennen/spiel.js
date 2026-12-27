@@ -57,7 +57,36 @@
   var elZiel = document.getElementById('zielschirm');
   var punkte = [];
 
-  var BILDBREITE = 1024;          // innere Zeichenbreite; die Hoehe folgt dem Bildschirm
+  // Innere Zeichenbreite (die Hoehe folgt dem Bildschirm): so fein wie der Bildschirm, hoechstens 2048. Wird das Bild im
+  // Rennen zu langsam, geht es von selbst eine Stufe herunter und bleibt dort (auch beim naechsten Mal, nur auf diesem Geraet).
+  var BREITEN = [2048, 1600, 1280, 1024], BREITE_SCHLUESSEL = 'kinderspiele.rennen.bildbreite';
+  var BILDBREITE = (function () {
+    var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0, merk = 0;
+    try { merk = parseInt(localStorage.getItem(BREITE_SCHLUESSEL), 10) || 0; } catch (e) {}
+    while (i < BREITEN.length - 1 && (BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
+    return BREITEN[i];
+  })();
+  var tempoMess = { n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
+
+  // Alle 90 Bilder: mittlerer Abstand zwischen zwei Bildern. Zweimal nacheinander unter etwa 50 Bildern je Sekunde: eine Stufe
+  // groeber. Hilft das nicht (Stromsparmodus mit 30 Bildern), zurueck zur feineren Stufe und dabei bleiben.
+  function breiteAnpassen(dt) {
+    var M = tempoMess, mittel, i = BREITEN.indexOf(BILDBREITE);
+    if (M.fest || dt <= 0 || dt > 0.1) return;
+    M.n++; M.summe += dt;
+    if (M.n < 90) return;
+    mittel = M.summe / M.n; M.n = 0; M.summe = 0;
+    if (M.vorher) {
+      if (mittel > M.vorher * 0.92) { BILDBREITE = BREITEN[i - 1]; M.fest = true; anzeigeAendern(); return; }
+      M.vorher = 0;
+      try { localStorage.setItem(BREITE_SCHLUESSEL, String(BILDBREITE)); } catch (e) {}
+    }
+    M.langsam = mittel > 0.0205 ? M.langsam + 1 : 0;
+    if (M.langsam < 2 || i >= BREITEN.length - 1) return;
+    M.langsam = 0; M.vorher = mittel;
+    BILDBREITE = BREITEN[i + 1];
+    anzeigeAendern();
+  }
   var laeuft = false;             // nach "Los"
   var quer = true;
   var letzteZeit = null;
@@ -199,7 +228,7 @@
     quer = Rennen.Neigung.istQuer();   // dieselbe Regel wie in der Neigungssteuerung
     elDrehen.style.display = (quer || !laeuft) ? 'none' : 'flex';      // Auf dem Startbild darf das iPad auch hochkant stehen, das Rennen braucht Querformat
     if (!quer) Rennen.Eingabe.loslassen();
-    var h = W.begrenze(Math.round(BILDBREITE * hoehe / breite), 420, 820);
+    var f = BILDBREITE / 1024, h = W.begrenze(Math.round(BILDBREITE * hoehe / breite), Math.round(420 * f), Math.round(820 * f));
     var schluessel = BILDBREITE + 'x' + h;
     if (schluessel !== groesseAlt) {
       groesseAlt = schluessel;
@@ -476,6 +505,7 @@
     umschauPruefen();
     zeichner.zeichne(lauf.spieler, lauf);
     anzeigen(jetzt);
+    if (laeuft && quer && !document.hidden) breiteAnpassen(echt);
     var rechnen = performance.now() - beginn;
     if (rechnen > fps.rechnen) fps.rechnen = rechnen;
     bildratePruefen(jetzt, echt);

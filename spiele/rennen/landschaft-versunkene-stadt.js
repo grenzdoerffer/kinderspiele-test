@@ -22,15 +22,17 @@ Rennen.Landschaften.versunkenestadt = {
 
   hindernisse: {
     arten: {
-      fels:    { art: 'korallenblock', bild: 'bilder/versunkene-stadt/felsbrocken.webp', breite: 0.34, hoehe: 0.36, treffer: 0.14, wirkung: 'hart',
+      fels:    { art: 'korallenblock', bilder: ['bilder/versunkene-stadt/saeulenrest-a.webp', 'bilder/versunkene-stadt/saeulenrest-b.webp'], breite: 0.34, hoehe: 0.36, hoechstens: 0.42, treffer: 0.14, wirkung: 'hart',
                  farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
-      // Balken quer auf der Strasse: eins von sechs Bildern je Stelle, Breite und Trefferflaeche wie der Baumstamm der anderen Welten
+      // Balken quer auf der Strasse: eins von sieben Bildern je Stelle, Breite und Trefferflaeche wie der Baumstamm der anderen Welten
       stamm:   { art: 'stamm',   hoechstens: 0.30,
-                 bilder: ['bilder/versunkene-stadt/saeule-quer.webp',
-                          'bilder/versunkene-stadt/marmorbalken.webp',
-                          'bilder/versunkene-stadt/mast-quer.webp',
-                          'bilder/versunkene-stadt/planken.webp',
-                          'bilder/versunkene-stadt/gelaender.webp'],
+                 bilder: ['bilder/versunkene-stadt/baumstamm-a.webp',
+                          'bilder/versunkene-stadt/hauswand-a.webp',
+                          'bilder/versunkene-stadt/saeule-liegt-a.webp',
+                          'bilder/versunkene-stadt/giebel-quer.webp',
+                          'bilder/versunkene-stadt/baumstamm-b.webp',
+                          'bilder/versunkene-stadt/hauswand-b.webp',
+                          'bilder/versunkene-stadt/saeule-liegt-b.webp'],
                  breite: 0.85, hoehe: 0.20, treffer: 0.40, wirkung: 'hart',
                  farbe: '#6a5a48', hell: '#a28f74', dunkel: '#32291f', schnitt: '#c2b294' },
       pfuetze: { art: 'algen',   breite: 0.62, hoehe: 0.10, treffer: 0.28, wirkung: 'rutschen',
@@ -124,7 +126,7 @@ Rennen.Landschaften.versunkenestadt = {
     faecherkoralle: { art: 'koralle', bild: 'bilder/versunkene-stadt/faecherkoralle.webp', breite: 0.80, hoehe: 0.95, bewegung: { art: 'wiegen', staerke: 0.030, tempo: 0.9 }, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
     leuchtpflanze:  { art: 'tang',    bild: 'bilder/versunkene-stadt/leuchtpflanze.webp',  breite: 0.70, hoehe: 0.85, bewegung: { art: 'wiegen', staerke: 0.060, tempo: 1.2 }, farbe: '#2aa0c8', hell: '#8fe6ff', dunkel: '#135878' },
     seeigel:        { art: 'muschel', bild: 'bilder/versunkene-stadt/seeigel.webp',        breite: 0.25, hoehe: 0.20, farbe: '#5d3f7a', hell: '#9d7fc0', dunkel: '#2c1c40' },
-    fischschwarm:   { art: 'muschel', bild: 'bilder/versunkene-stadt/fischschwarm.webp',   breite: 1.20, hoehe: 0.60, bewegung: { art: 'fliegen', bis: 6, schnell: 0.7, hoehe: 1.0 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
+    fischschwarm:   { art: 'muschel', bild: 'bilder/versunkene-stadt/schwarm-schwimmt.webp', einzeln: true, blatt: { spalten: 4, bilder: 12, tempo: 9 },   breite: 1.20, hoehe: 0.60, bewegung: { art: 'fliegen', bis: 6, schnell: 0.7, hoehe: 1.0 }, farbe: '#7fa6c4', hell: '#cfe6f5', dunkel: '#3d5a72' },
     wrack:          { art: 'korallenblock', bild: 'bilder/versunkene-stadt/wrack.webp', gross: true,    breite: 2.60, hoehe: 1.90, farbe: '#4a4f5c', hell: '#7c8494', dunkel: '#23262f' },
     saeule:          { art: 'korallenblock', bild: 'bilder/versunkene-stadt/saeule.webp', breite: 0.75, hoehe: 1.05, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     roehrenkorallen: { art: 'koralle', bild: 'bilder/versunkene-stadt/roehrenkorallen.webp', breite: 0.85, hoehe: 0.93, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },

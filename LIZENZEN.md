@@ -102,6 +102,7 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 - "Epistel 72 von Bellman": Melodie von Egidio Duni (1708 bis 1775), 1757; übernommen von Carl Michael Bellman (1740 bis 1795), beide gemeinfrei. Töne und Längen nach der gemeinfreien MIDI-Fassung auf Wikimedia Commons (CMB EP72.MID), Ton für Ton gleich mit dem Druck Bonniers, Stockholm 1920 (archive.org). Linke Hand selbst gesetzt, ohne Text.
 
 ## Bilder der Rennwelt "Versunkene Stadt" (spiele/rennen/bilder/versunkene-stadt/)
+- Autorennen, Felswand und Felsportal in `spiele/rennen/bilder/wueste/` (felswand, tunnel-felsportal) sowie Hindernisse und Tunnelgemälde in `spiele/rennen/bilder/versunkene-stadt/` (baumstamm-*, hauswand-*, saeule-liegt-*, saeulenrest-*, giebel-quer, tunnel-segler, tunnel-wal, tunnel-stadtfrueher, tunnel-tor, schwarm-schwimmt): selbst erzeugt mit einem Bildmodell auf dem eigenen PC und eigenen Skripten.
 
 - KI-generiert mit Googles Bildgenerator Gemini nach eigenem Konzept, Dezember 2026. Keine Rechte Dritter bekannt.
 - Für das Spiel zugeschnitten, umlaufend gemacht, freigestellt und verkleinert (tools/bilder-verarbeiten.py).

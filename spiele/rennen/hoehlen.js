@@ -48,7 +48,9 @@
     { bild: 'kruege', h: 1.7, fuss: 0.15, name: 'Alte Krüge', text: 'In Krügen aus Ton bleibt Wasser schön kühl.' },
     { bild: 'fenneks', h: 1.6, fuss: 0.15, name: 'Wüstenfüchse', text: 'Mit ihren riesigen Ohren hören sie sogar Käfer im Sand.' },
     { bild: 'karawane', h: 1.8, fuss: 0.15, name: 'Kamele', text: 'Kamele können viele Tage ohne Wasser laufen.' }
-  ], { schacht: 60, quader: true, rippe: 2.2, einfahrt: { bild: 'bilder/wueste/tunnel-wasserleitung.webp', links: 0.3107, rechts: 0.675, oben: 0.6482 } });
+  ], { schacht: 60, quader: true, rippe: 2.2, klar: 0.45, freiDavor: 45,
+    einschnitt: { wand: 'bilder/wueste/felswand.webp', farbe: '#b8703a' },
+    einfahrt: { bild: 'bilder/wueste/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
 
   hoehle('unterwasser', 'unterwasser', ['algen1'], teile(['leuchtkoralle']), {
     dunkel: '#07254d', fassade: '#2c5c86', ausfahrt: '#d8fbff', schein: '110,235,255', fleck: 'rgba(150,240,255,0.10)',
@@ -86,8 +88,12 @@
     { bild: 'mosaik', h: 2, fuss: 0.2, name: 'Mosaik', text: 'Ein Mosaik besteht aus vielen kleinen bunten Steinen.' },
     { bild: 'taucherhelm', h: 1.8, fuss: 0.15, name: 'Taucherhelm', text: 'Früher trugen Taucher schwere Helme aus Metall.' },
     { bild: 'amphoren', h: 1.8, fuss: 0.15, name: 'Alte Krüge', text: 'In solchen Krügen fuhren Wein und Öl über das Meer.' },
-    { bild: 'harfe', h: 2.1, fuss: 0.15, name: 'Goldene Harfe', text: 'Sie ist erfunden. Wer hat wohl darauf gespielt?' }
-  ]);
+    { bild: 'harfe', h: 2.1, fuss: 0.15, name: 'Goldene Harfe', text: 'Sie ist erfunden. Wer hat wohl darauf gespielt?' },
+    { bild: 'segler', voll: true, h: 1.8, fuss: 0.15, name: 'Segelschiff', text: 'Früher fuhren Schiffe nur mit Wind und Rudern.' },
+    { bild: 'wal', voll: true, h: 1.8, fuss: 0.15, name: 'Walmutter mit Kind', text: 'Ein Walkind bleibt lange dicht bei seiner Mutter.' },
+    { bild: 'stadtfrueher', voll: true, h: 1.8, fuss: 0.15, name: 'Die Stadt früher', text: 'Das ist erfunden. So könnte die Stadt früher ausgesehen haben.' }
+  ], { galerie: { unten: 0.30, oben: 1.42 }, klar: 0.45, quader: true, rippe: 1.6, freiDavor: 45, szeneErste: 30, szeneAlle: 45,
+    einfahrt: { bild: 'bilder/versunkene-stadt/tunnel-tor.webp', links: OEFFNUNG['versunkene-stadt'][0], rechts: OEFFNUNG['versunkene-stadt'][1], oben: OEFFNUNG['versunkene-stadt'][2] } });
 
   hoehle('korallenriff', 'korallenriff', ['algen1'], ['bilder/korallenriff/roehrenschwaemme.webp', 'bilder/korallenriff/anemone.webp', 'bilder/korallenriff/geweihkoralle.webp'], {
     dunkel: '#0f4a5c', fassade: '#d98a80', ausfahrt: '#fffbe0', schein: '255,250,200', fleck: 'rgba(255,255,220,0.12)',

@@ -37,7 +37,7 @@ Rennen.Objekte = {
       if (foto) {
         var hoehe = b.breite * foto.naturalHeight / foto.naturalWidth, gesamt = hoehe + (b.schweben || 0);
         bild = document.createElement('canvas');
-        bild.width = Math.min(Math.max(Rennen.Objekte.BILD_BREITE, Math.round(b.breite * 200)), foto.naturalWidth);
+        bild.width = Math.min(Math.max(Rennen.Objekte.BILD_BREITE, Math.round(b.breite * 400)), foto.naturalWidth);
         bild.height = Math.round(bild.width * gesamt / b.breite);
         bild.getContext('2d').drawImage(foto, 0, 0, bild.width, Math.round(bild.width * hoehe / b.breite));
         ergebnis[name] = { bild: bild, breite: b.breite, hoehe: gesamt, verhaeltnis: gesamt / b.breite, schatten: b.schatten };
@@ -91,7 +91,7 @@ Rennen.Objekte = {
       // nicht hoeher als "hoechstens", damit ein hohes Bild (Bogen) nicht zu viel verdeckt
       var hoehe = Math.min(b.breite * foto.naturalHeight / foto.naturalWidth, b.hoechstens || 9);
       var bild = document.createElement('canvas');
-      bild.width = Math.min(Math.round(b.breite * 600), foto.naturalWidth);
+      bild.width = Math.min(Math.round(b.breite * 1200), foto.naturalWidth);
       bild.height = Math.round(bild.width * hoehe / b.breite);
       bild.getContext('2d').drawImage(foto, 0, 0, bild.width, bild.height);
       // "rollt": Bilder, die hereinrollen (bewegung.js), mit ihrer Groesse im Verhaeltnis zur Breite des Hindernisses

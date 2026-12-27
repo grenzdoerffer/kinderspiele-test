@@ -128,6 +128,84 @@ Rennen.Eistunnel = {
     return (merk[art] = c);
   },
 
+  // Tunnel mit "klar": schon von weitem heller, damit er sich nicht erst kurz davor aufbaut
+  klar: function (D, nebel) { return D.klar ? Math.pow(nebel, D.klar) : nebel; },
+
+  // Galerie (Tunnel mit "galerie"): die Bilder haengen gerahmt flach an der Wand und laufen mit ihr in die Tiefe.
+  // Jede Wandscheibe zeichnet ihren Streifen des Bildes, in schmalen Spalten, jede fuer sich perspektivisch schraeg gestellt.
+  galerie: function (Z, v, a, b) {
+    var E = Rennen.Eistunnel, T = Rennen.Tunnel, D = Z.daten.tunnel, G = D.galerie, ctx = Z.ctx, tu = v.teil(a).tunnel;
+    var szenen = E.szenenVon(Z.strecke, tu), i, k, c, n, t0, t1, f0, f1, u0, u1, R0, R1;
+    var untenQ = T.breiteBei(D, G.unten) - 0.03, obenQ = T.breiteBei(D, G.oben) - 0.03, W = Rennen.Technik.strassenBreite, S = Rennen.Technik.segmentLaenge;
+    for (i = 0; i < szenen.length; i++) {
+      var sz = szenen[i], von = v.teil(a).index, bild, lang;
+      if (sz.seg - 40 > von + (b - a) || sz.seg + 40 < von) continue;
+      bild = E.gemaelde(Z, sz.art);
+      if (!bild) continue;
+      lang = (G.oben - G.unten) * bild.width / bild.height * W / S;            // Laenge an der Wand in Teilstuecken
+      for (k = b - 1; k >= a; k--) {
+        f0 = (v.teil(k).index - sz.seg) / lang + 0.5; f1 = f0 + 1 / lang;
+        if (f1 <= 0 || f0 >= 1) continue;
+        var p = v.teil(k).p1.kamera, q = v.teil(k).p2.kamera;
+        t0 = f0 < 0 ? -f0 * lang : 0; t1 = f1 > 1 ? 1 - (f1 - 1) * lang : 1;
+        if (q.z <= T.NAH) continue;
+        if (p.z + (q.z - p.z) * t0 < T.NAH) t0 = (T.NAH - p.z) / (q.z - p.z);
+        if (t1 - t0 < 0.001) continue;
+        R0 = T.punkt(Z, p, q, t0, v.tiefe); R1 = T.punkt(Z, p, q, t1, v.tiefe);
+        var x0 = R0.x + sz.seite * untenQ * R0.w, x1 = R1.x + sz.seite * untenQ * R1.w;
+        if (Math.max(x0, x1) < -R0.w * 0.2 || Math.min(x0, x1) > Z.breite + R0.w * 0.2) continue;
+        n = Math.max(1, Math.min(28, Math.ceil(Math.abs(x1 - x0) / 14)));
+        var fern = E.fern(k), M = Rennen.Zeichner.fein(bild, (G.oben - G.unten) * R1.w * bild.width / bild.height);
+        ctx.save();
+        ctx.globalAlpha = fern;
+        for (c = n - 1; c >= 0; c--) {
+          var ta = t0 + (t1 - t0) * c / n, tb = t0 + (t1 - t0) * (c + 1) / n;
+          R0 = T.punkt(Z, p, q, ta, v.tiefe); R1 = T.punkt(Z, p, q, tb, v.tiefe);
+          u0 = f0 + ta / lang; u1 = f0 + tb / lang;                            // links haengt der Bildanfang vorn, rechts hinten
+          var L = sz.seite < 0 ? R0 : R1, Q = sz.seite < 0 ? R1 : R0, ua = sz.seite < 0 ? u0 : 1 - u1, ub = sz.seite < 0 ? u1 : 1 - u0;
+          var lx = L.x + sz.seite * untenQ * L.w, rx = Q.x + sz.seite * untenQ * Q.w, lxo = L.x + sz.seite * obenQ * L.w, rxo = Q.x + sz.seite * obenQ * Q.w;
+          var ly = L.y - G.unten * L.w, ry = Q.y - G.unten * Q.w, lyo = L.y - G.oben * L.w, ryo = Q.y - G.oben * Q.w;
+          var sx = ua * M.width, sw = Math.max(0.5, (ub - ua) * M.width);
+          // Parallelogramm: Mittel aus Ober- und Unterkante, Mittel aus linker und rechter Kante; etwas breiter gegen Fugen
+          var ax = ((rx - lx) + (rxo - lxo)) / 2, ay = ((ry - ly) + (ryo - lyo)) / 2, bx = ((lx - lxo) + (rx - rxo)) / 2, by = ((ly - lyo) + (ry - ryo)) / 2;
+          var mx = (lx + rx + lxo + rxo) / 4, my = (ly + ry + lyo + ryo) / 4, mehr = 1 + 0.7 / Math.max(1, Math.abs(ax));
+          ctx.setTransform(ax, ay, bx, by, mx - ax / 2 - bx / 2, my - ay / 2 - by / 2);
+          ctx.drawImage(M, sx, 0, Math.min(sw, M.width - sx), M.height, 0, 0, mehr, 1);
+        }
+        ctx.restore();
+      }
+    }
+  },
+  fern: function (k) { var E = Rennen.Eistunnel; return Math.max(0, Math.min(1, (E.FERN - k) / E.EINBLENDEN)); },
+
+  // Ein Gemaelde mit Goldrahmen und Lampenlicht, einmal gezeichnet und gemerkt. Motive ohne eigenen Hintergrund stehen
+  // vor dunklem Stoff; "voll" = das Bild fuellt den Rahmen ganz.
+  gemaelde: function (Z, art) {
+    var E = Rennen.Eistunnel, D = Z.daten.tunnel, merk = Z.gemaelde || (Z.gemaelde = {}), o = E.motive(D)[art];
+    if (merk[art]) return merk[art];
+    var bild = Rennen.Bilder.holen(E.pfad(D, art));
+    if (!bild) return null;
+    var H = 460, r = 34, v = bild.naturalWidth / bild.naturalHeight, ih = H - 2 * r, iw = Math.round(ih * Math.max(0.8, Math.min(1.5, v * (o.voll ? 1 : 1.08))));
+    var c = document.createElement('canvas'), W = c.width = iw + 2 * r; c.height = H;
+    var x = c.getContext('2d'), g, i, m, bw, bh;
+    var gold = ['#6b4a16', '#c9973a', '#f3d683', '#b07d28', '#7a5418'];
+    for (i = 0; i < gold.length; i++) { m = i * r / gold.length; x.fillStyle = gold[i]; x.fillRect(m, m, W - 2 * m, H - 2 * m); }
+    x.save(); x.beginPath(); x.rect(r, r, iw, ih); x.clip();
+    if (o.voll) { bh = Math.max(ih, iw / v); bw = bh * v; x.drawImage(bild, r + (iw - bw) / 2, r + (ih - bh) / 2, bw, bh); }
+    else {
+      g = x.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.5, W * 0.62);
+      g.addColorStop(0, '#3f8a86'); g.addColorStop(1, '#123a45');
+      x.fillStyle = g; x.fillRect(r, r, iw, ih);
+      bh = Math.min(ih * 0.88, iw * 0.9 / v); bw = bh * v;
+      x.drawImage(bild, r + (iw - bw) / 2, r + (ih - bh) / 2, bw, bh);
+    }
+    g = x.createRadialGradient(W / 2, r, 5, W / 2, r, H);                        // Lampe ueber dem Bild
+    g.addColorStop(0, 'rgba(255,236,180,0.38)'); g.addColorStop(0.6, 'rgba(255,236,180,0.05)'); g.addColorStop(1, 'rgba(0,10,20,0.28)');
+    x.fillStyle = g; x.fillRect(r, r, iw, ih); x.restore();
+    x.strokeStyle = 'rgba(40,24,6,0.8)'; x.lineWidth = 3; x.strokeRect(r, r, iw, ih);
+    return (merk[art] = c);
+  },
+
   // Einmal je Bild: wo steht welche Szene auf dem Bildschirm? (v ist in jedem Bild neu)
   funde: function (Z, v) {
     if (v.funde) return v.funde;
@@ -257,7 +335,7 @@ Rennen.Eistunnel = {
     var cache = Z.tunnelFarben || (Z.tunnelFarben = {});
     var e = T.enden(Z, v, a, b);
     if (!e) return;
-    var P = e[0], Q = e[1], t = v.teil(a), nebel = t.nebel, index = t.index, ende = v.teil(b - 1).index + 1;
+    var P = e[0], Q = e[1], t = v.teil(a), nebel = E.klar(D, t.nebel), index = t.index, ende = v.teil(b - 1).index + 1;
     var p = E.rauh(D, index), q = E.rauh(D, ende), n = p.length, i, k;
     function f(hex, neb) { return T.farbe(cache, hex, neb === undefined ? nebel : neb, F.dunkel); }
     function X(R, c) { return R.x + c[0] * R.w; }
@@ -283,7 +361,10 @@ Rennen.Eistunnel = {
     streifen(-1, 1, f(t.hell ? sf.strasse.hell : sf.strasse.dunkel, hell));
     if (piste && piste.linie) { ctx.fillStyle = f(piste.linie, hell); ctx.beginPath(); band(-1.04, -0.98); band(0.98, 1.04); ctx.fill(); }
     if (piste && piste.neon) Z.neonLinien(P.x, P.y, P.w, Q.x, Q.y, Q.w, t, piste.neon);
-    if (!piste && t.hell) for (i = 1; i < Rennen.Technik.spuren; i++) { k = -1 + 2 * i / Rennen.Technik.spuren; streifen(k - 0.03, k + 0.03, f(sf.linie, hell)); }
+    var PL = Z.daten.platten;                                // Pflaster wie draussen, im Dunkeln dunkler
+    if (PL && P.w > 9 && b - a <= 2) Z.platten(P.x, P.y, P.w, Q.x, Q.y, Q.w, index, { laenge: PL.laenge, anzahl: PL.anzahl, breite: PL.breite, quer: PL.quer,
+      toene: PL.toene.map(function (h) { return f(h, hell); }), fuge: f(PL.fuge, hell) });
+    if (!piste && !PL && t.hell) for (i = 1; i < Rennen.Technik.spuren; i++) { k = -1 + 2 * i / Rennen.Technik.spuren; streifen(k - 0.03, k + 0.03, f(sf.linie, hell)); }
     if (piste && piste.rillen.length && P.w > 70) {                                            // alle Spuren in einem Zug
       ctx.fillStyle = f(piste.rille, hell); ctx.beginPath();
       for (i = 0; i < piste.rillen.length; i++) band(piste.rillen[i] - piste.rillenBreite, piste.rillen[i] + piste.rillenBreite);
@@ -307,7 +388,7 @@ Rennen.Eistunnel = {
     }
 
     if (D.quader) E.fugen(Z, v, a, b, p, q, P, Q, nebel);
-    if (a < E.FERN) E.szenen(Z, v, a, b, p, q, P, Q);
+    if (a < E.FERN) { if (D.galerie) E.galerie(Z, v, a, b); else E.szenen(Z, v, a, b, p, q, P, Q); }
 
     // helle Kanten: laengs an den Ecken, quer am Anfang jeder Platte
     ctx.beginPath();
@@ -349,7 +430,7 @@ Rennen.Eistunnel = {
     if (R.w > B * 3) return;
     var alpha = Math.min(1, teil.nebel * 1.6);
     if (schacht) E.schacht(Z, R, D, alpha);
-    if (bogen) E.bogen(Z, R, D, n, teil.nebel);
+    if (bogen) E.bogen(Z, R, D, n, E.klar(D, teil.nebel));
     if (zapfen && E.zahl(n, 1) < 0.7) {
       var anzahl = 1 + Math.floor(E.zahl(n, 2) * 3), i, u, lang, oben, bild, seite = E.zahl(n, 3) < 0.5 ? -1 : 1;
       for (i = 0; i < anzahl; i++) {

@@ -8,7 +8,7 @@ var Rennen = window.Rennen || {};
 window.Rennen = Rennen;
 
 Rennen.Fahrzeuge = (function () {
-  var PX = 3;             // Bildpunkte je Einheit
+  var PX = 4;             // Bildpunkte je Einheit (das eigene Fahrzeug ist auf dem iPad gut 400 Bildpunkte breit)
   var BREITE = 100;       // Fahrzeugbreite in Einheiten (Trefferflaeche bleibt die des Autos)
   var STAUCHEN = 0.86;    // Pistenraupe etwas flacher, damit sie nicht zu viel verdeckt
 

@@ -852,6 +852,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
       if (tv.stuecke[n] !== undefined) TN.scheibe(this, tv, tv.stuecke[n], n + 1);
       if (n === tv.von && !tv.innen) TN.einfahrt(this, tv);
     }
+    if (t.grab && !t.tunnel && t.p2.kamera.z > tiefe) Rennen.Einschnitt.zeichne(this, t, n, tiefe);      // Felswaende am Tunnel
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
       for (i = 0; !t.tunnel && !t.frei && i < t.objekte.length; i++) {
@@ -872,6 +873,11 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
         lage = bew ? Rennen.Bewegung.lage(o, bew, zeit, t.index) : null;
         sx = t.p1.schirm.gx + (s * (lage ? lage.versatz : o.versatz) * T.strassenBreite * B / 2);
         sy = t.p1.schirm.gy;
+        if (t.grab) {                          // neben dem Einschnitt stehen die Dinge oben auf dem Boden
+          h = Rennen.Einschnitt.boden(S, t, lage ? lage.versatz : o.versatz);
+          if (h < 0 || (h > 0.05 && Math.abs(lage ? lage.versatz : o.versatz) - typ.breite * (o.groesse || 1) / 2 < 1.9)) continue;
+          sy -= h * s * T.strassenBreite * B / 2;
+        }
         bx = sx - dw / 2;
         if (bx > B || bx + dw < 0) continue;
         by = sy - dh;
