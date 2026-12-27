@@ -401,8 +401,14 @@ Rennen.Zeichner.prototype.zeichneHintergrund = function (z) {
     var P = this.panorama.width;
     off = Math.floor((z.huegel[0] * P + (P / 2 - B) / 2) % P);
     if (off < 0) off += P;
-    ctx.drawImage(this.panorama, -off, 0);
-    if (P - off < B) ctx.drawImage(this.panorama, P - off, 0);
+    var tief = this.panoramaTief || 0, ph = this.panorama.height, wo = Math.round(ph * 0.4), k;
+    if (tief) for (k = -off; k < B; k += P) {                 // von oben gesehen: Wasser oben gestreckt, die Stadt rutscht nach unten
+      ctx.drawImage(this.panorama, 0, 0, P, wo, k, 0, P, wo + tief);
+      ctx.drawImage(this.panorama, 0, wo, P, ph - wo, k, wo + tief, P, ph - wo);
+    } else {
+      ctx.drawImage(this.panorama, -off, 0);
+      if (P - off < B) ctx.drawImage(this.panorama, P - off, 0);
+    }
     if (this.tiefenBild) {
       ctx.drawImage(this.tiefenBild, -off, horizont + 2);
       if (P - off < B) ctx.drawImage(this.tiefenBild, P - off, horizont + 2);
@@ -841,17 +847,20 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     var frei = this.daten.hochstrasse && Rennen.Hochstrasse.ohneFahrbahn(ctx, spaeter, B, H);
     this.zeitBild = z.zeitGesamt;
     this.belagTempo = 0.4 * z.tempo / 60 / S.segLaenge;      // so viele Teilstuecke verwischt der Boden
+    this.panoramaTief = S.tempel ? Rennen.Tempelberg.senkung(this, basis, autoY, tiefe) : 0;
     this.zeichneHintergrund(z);
     if (this.daten.stadt) this.zeichneStadt(basis, tiefe);
     if (S.tempel) Rennen.Tempelberg.tempel(this, basis, basisAnteil, autoY, tiefe);
     if (frei) ctx.restore();
     if (tv) TN.sockel(this, tv);
     if (rahmen) ctx.restore();
+    var bergVor = S.tempel ? Rennen.Tempelberg.voraus(S, basis.index) : null;
+    if (bergVor !== null) Rennen.Tempelberg.malen(this, basis, tiefe);
     for (i = 0; i < spaeter.length; i++) {
       t = spaeter[i];
+      if (bergVor !== null && (t.index - basis.index + teile.length) % teile.length >= bergVor) continue;      // schon von tempelberg.js gemalt
       // beim Gletscher laeuft der Schnee von draussen gesehen hinter und neben der Einfahrt weiter (kein Loch)
       if (!t.tunnel || (tv && !tv.innen && this.daten.tunnel.form === 'bogen')) this.teilstueck(t.p1.schirm.x, t.p1.schirm.y, t.p1.schirm.w, t.p2.schirm.x, t.p2.schirm.y, t.p2.schirm.w, t);
-      if (t.berg) Rennen.Tempelberg.boden(this, t);
     }
   }
 

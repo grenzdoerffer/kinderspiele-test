@@ -7,9 +7,12 @@ var Rennen = window.Rennen || {};
 window.Rennen = Rennen;
 
 Rennen.Tempelberg = {
-  HOCH: [2.6, 2.2, 1.8, 1.4, 1.0],   // Hoehe der Terrasse: die groesste, bei der kein Hindernis spaeter zu sehen ist
-  TREPPE: 85, OBEN: 25,              // Laenge der Treppe; so viel ebene Terrasse vor und nach der Kurve
+  HOCH: [3.6, 3.2, 2.8, 2.4, 2.0, 1.6, 1.2],   // Hoehe der Terrasse: die groesste, bei der kein Hindernis spaeter zu sehen ist
+  TREPPE: 84, OBEN: 25,              // Laenge der Treppe; so viel ebene Terrasse vor und nach der Kurve
   STUFEN_BREIT: 3.6,                 // die Treppe reicht so weit nach beiden Seiten
+  PLATZ: 9, PLATZ_TIEF: 14, PODEST_BREIT: 14,   // Vorplatz der Terrasse: so breit und so tief; so breit ist die Mauer darunter
+  WANGE_HOCH: 0.62, GELAENDER: 0.52,  // Seitenmauer der Treppe und Gelaender
+  STADT_NAH: 1.7,                    // so stark rutscht die gemalte Stadt von oben gesehen nach unten
   SAEULE_ALLE: 8, SAEULE_QUER: 2.05, SAEULE_HOCH: 2.5, BALKEN: 0.34,
   AUSSEN_ALLE: 22, AUSSEN_QUER: 2.75, AUSSEN_HOCH: 1.0,
 
@@ -39,7 +42,7 @@ Rennen.Tempelberg = {
     var a = best.von - rand, b = best.von - M.OBEN, c = best.bis + M.OBEN, d = best.bis + rand, w = T.strassenBreite;
     for (n = a, y0 = -Infinity; n <= d; n++) y0 = Math.max(y0, teile[n % N].p1.welt.y);
     y0 = Math.min(y0, Math.min(teile[a].p1.welt.y, teile[d].p1.welt.y) + 1.5 * w);
-    function sanft(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
+    function sanft(p) { return Math.max(0, Math.min(1, p)); }          // gleich hohe Stufen
     var ya = teile[a].p1.welt.y, yd = teile[d].p1.welt.y, n, f;
     var orte = [], vorher = I.hoehen(strecke);
     for (n = a; n < d + 40; n++) if (teile[n % N].hindernisse.length) orte.push(n % N);
@@ -53,13 +56,24 @@ Rennen.Tempelberg = {
       orte.forEach(function (o, m) { [25, 35].forEach(function (q, z) { if (alt[m][z] && !I.sichtbarVon(strecke, o, q, neu)) schlecht++; }); });
       if (!schlecht) break;
     }
-    for (n = a; n < d; n++) teile[n].berg = { treppe: n < b || n >= c, auf: n < b, nr: n - a };
+    function stufe(j, von, y1, y2) {                           // Hoehe der Trittflaeche: Mitte zwischen Anfang und Ende der Stufe
+      var m = M.TREPPE / 3;
+      return j < 0 ? y1 : j >= m ? y2 : y1 + (y2 - y1) * (j + 0.5) / m;
+    }
+    for (n = a; n < d; n++) {
+      var auf = n < b, tr = auf || n >= c, z0 = auf ? a : c, sj = Math.floor((n - z0) / 3), g = teile[n].berg = { treppe: tr, auf: auf, nr: n - a };
+      if (tr) {
+        g.stufe = (n - z0) % 3; g.reihe = sj;
+        g.hoehe = stufe(sj, z0, auf ? ya : f, auf ? f : yd); g.davor = stufe(sj - 1, z0, auf ? ya : f, auf ? f : yd);
+        g.ende = n === a || n === b - 1 || n === c || n === d - 1;
+      } else { g.weit = n < b + M.PLATZ_TIEF || n >= c - M.PLATZ_TIEF; g.podest = n === b; g.davor = f - (f - ya) * 1.5 / M.TREPPE; g.platzEnde = n === b + M.PLATZ_TIEF; }
+    }
     // Grundriss: Lage und Richtung jedes Teilstuecks (die Kurvenstaerke entspricht einem Bogen mit Radius 40000 / Kurve)
     var ort = [], x = 0, z = 0, r = 0, von = Math.max(0, a - 230), L = T.segmentLaenge;
     for (n = von; n <= Math.min(N - 1, d + 60); n++) { ort.push([x, z, r]); x += Math.sin(r) * L; z += Math.cos(r) * L; r += teile[n].kurve * L / 40000; }
     var m = Math.round((best.von + best.bis) / 2), o = ort[m - von];
     var radius = Math.max(4.6, Math.min(7, 40000 / (best.summe / (best.bis - best.von)) / w)) * w;
-    strecke.tempel = { a: a, b: b, c: c, d: d, seite: best.seite, y: f, ort: ort, von: von, hoch: M.HOCH[Math.min(k, M.HOCH.length - 1)],
+    strecke.tempel = { ya: ya, yd: yd, a: a, b: b, c: c, d: d, seite: best.seite, y: f, ort: ort, von: von, hoch: M.HOCH[Math.min(k, M.HOCH.length - 1)],
       x: o[0] + Math.cos(o[2]) * radius * best.seite, z: o[1] - Math.sin(o[2]) * radius * best.seite };
   },
 
@@ -76,6 +90,7 @@ Rennen.Tempelberg = {
     quer *= 0.22 + 0.78 * p * p * (3 - 2 * p);
     var weit = Math.sqrt(quer * quer + vor * vor), w = Math.abs(Math.atan2(quer, vor)), k = quer < 0 ? -1 : 1, G = 0.50, E = 1.9;
     if (w > G) w = w < E ? G + 0.10 * (w - G) / (E - G) : G + 0.10 + (w - E) * 1.4;
+    w += Math.max(0, basis.index - (P.c - 22)) / 40;            // am Ende der Terrasse bleibt er zurueck
     if (w > 1.15) return;
     weit = Math.max(weit, 4.4 * T.strassenBreite);
     var s = tiefe / (weit * Math.cos(w)), B = Z.breite, H = Z.hoehe, ctx = Z.ctx;
@@ -84,43 +99,220 @@ Rennen.Tempelberg = {
     var alpha = Math.max(0, Math.min(1, (P.ort.length ? (230 * T.segmentLaenge - weit) / 9000 : 1)));
     if (alpha <= 0 || dw < 4 || sx + dw / 2 < 0 || sx - dw / 2 > B) return;
     ctx.globalAlpha = alpha;
-    // Sockelmauer der Terrasse unter dem Tempel: ohne sie schwebte er, sobald die Strasse wieder hinunterfuehrt
-    var F = K.farben, tief = P.hoch * s * T.strassenBreite * B / 2, sw = dw * 0.62;
-    ctx.fillStyle = F.stirn; ctx.fillRect(sx - sw, sy - 1, 2 * sw, tief);
-    ctx.fillStyle = F.stufeB; ctx.fillRect(sx - sw, sy - 1, 2 * sw, tief * 0.10);
-    ctx.fillStyle = F.gold; ctx.fillRect(sx - sw, sy - 1 + tief * 0.10, 2 * sw, Math.max(1, tief * 0.025));
+    // Mauer unter dem Tempel: so steht er auch dort auf festem Grund, wo die Terrasse vor uns schon endet
+    var mauer = Rennen.Bilder.holen(K.podest), mb = dw * 1.04, mh = mb / 3;
+    if (mauer) ctx.drawImage(mauer, sx - mb / 2, sy - dh * 0.012, mb, mh);
     ctx.drawImage(Rennen.Zeichner.fein(bild, dw), sx - dw / 2, sy - dh, dw, dh);
     ctx.globalAlpha = 1;
   },
 
-  // Boden eines Teilstuecks: Marmorplatten, auf der Treppe je Teilstueck eine Stufe
-  boden: function (Z, t) {
-    var K = Z.daten.tempelberg.farben, p = t.p1.schirm, q = t.p2.schirm, ctx = Z.ctx, B = Z.breite, g = t.berg, h = p.y - q.y, k;
-    var dunst = Math.min(1, t.nebel * 1.6);
-    ctx.globalAlpha = dunst;
-    if (g.treppe) {
-      // eine Stufe ist drei Teilstuecke tief (schmalere flimmerten bei vollem Tempo)
-      var u = this.STUFEN_BREIT, i = g.nr % 3, e = Math.max(0.8, h * 0.22);
-      Z.polygon(p.x - p.w * u, p.y, p.x + p.w * u, p.y, q.x + q.w * u, q.y, q.x - q.w * u, q.y, i === 0 ? (g.auf ? K.stirn : K.stufeB) : i === 1 ? K.stufe : K.stufeB);
-      if (i === 0 && h > 0.6) { ctx.fillStyle = K.kante; ctx.fillRect(q.x - q.w * u, q.y, 2 * q.w * u, e); }
-      for (k = -1; k <= 1; k += 2)                              // goldene Linie am Fahrbahnrand
-        Z.polygon(p.x + k * p.w * 1.0, p.y, p.x + k * p.w * 1.07, p.y, q.x + k * q.w * 1.07, q.y, q.x + k * q.w * 1.0, q.y, K.gold);
-    } else {
-      var reihe = Math.floor(g.nr / 4) % 2, v, f = 0.007;
-      ctx.fillStyle = K.platte; ctx.fillRect(0, q.y, B, h);
-      if (p.w > 5) for (k = -7; k <= 7; k++) {                  // Schachbrett aus grossen Platten neben der Fahrbahn
-        if ((k + 8 + reihe) % 2) continue;
-        if (!k) continue;
-        v = k > 0 ? 1.07 + (k - 1) * 0.9 : -1.07 - (-k) * 0.9;
-        Z.polygon(p.x + p.w * v, p.y, p.x + p.w * (v + 0.9), p.y, q.x + q.w * (v + 0.9), q.y, q.x + q.w * v, q.y, K.platteB);
+  // Wie viele Teilstuecke voraus der Berg beginnt (negativ: wir sind schon darauf), oder null, wenn er nicht zu sehen ist
+  voraus: function (S, index) {
+    var P = S.tempel, N = S.teile.length, n;
+    if (!P) return null;
+    if (index >= P.a && index < P.d) return P.a - index;
+    n = ((P.a - index) % N + N) % N;
+    return n < Rennen.Technik.sichtweite ? n : null;
+  },
+
+  // Um so viele Bildpunkte rutscht das gemalte Panorama nach unten, je hoeher wir stehen (die Stadt liegt dann unter uns)
+  senkung: function (Z, basis, autoY, tiefe) {
+    var P = Z.strecke.tempel;
+    if (!P || basis.index < P.a || basis.index >= P.d) return 0;
+    var unten = P.ya + (P.yd - P.ya) * (basis.index - P.a) / (P.d - P.a);
+    return Math.max(0, (autoY - unten) * tiefe / (Rennen.Technik.sichtweite * Rennen.Technik.segmentLaenge) * Z.hoehe / 2 * this.STADT_NAH);
+  },
+
+  mischen: function (a, b, f) {                               // zwei Farben #rrggbb mischen
+    var key = a + b + Math.round(f * 20), m = this.farbMerk || (this.farbMerk = {}), i, out = 'rgb(';
+    if (m[key]) return m[key];
+    f = Math.round(f * 20) / 20;
+    for (i = 1; i < 7; i += 2) out += Math.round(parseInt(a.substr(i, 2), 16) * (1 - f) + parseInt(b.substr(i, 2), 16) * f) + (i < 5 ? ',' : ')');
+    return (m[key] = out);
+  },
+
+  // Berg und alles dahinter von hinten nach vorn: Boden der Stadt, Haeuser unten, Podest, Terrasse mit Gelaender, Stufen mit Wangen.
+  // So verdeckt immer das Naehere das Fernere, von unten wie von oben gesehen.
+  malen: function (Z, basis, tiefe) {
+    var M = this, S = Z.strecke, P = S.tempel, T = Rennen.Technik, teile = S.teile, N = teile.length, n0 = M.voraus(S, basis.index), nd = n0 + P.d - P.a;
+    var H = Z.hoehe, B = Z.breite, ctx = Z.ctx, n, t, p, q, g, dunst, yG, g1, g2, f = Z.daten.farben, idx;
+    function hoch(pt, y) { return H / 2 - pt.schirm.scale * (y - (pt.welt.y - pt.kamera.y)) * H / 2; }
+    for (n = T.sichtweite - 1; n >= Math.max(0, n0); n--) {
+      idx = (basis.index + n) % N; t = teile[idx]; p = t.p1; q = t.p2;
+      if (p.kamera.z <= tiefe) continue;
+      if (n >= nd) {
+        if (q.schirm.y < p.schirm.y) Z.teilstueck(p.schirm.x, p.schirm.y, p.schirm.w, q.schirm.x, q.schirm.y, q.schirm.w, t);
+        continue;
       }
-      Z.polygon(p.x - p.w, p.y, p.x + p.w, p.y, q.x + q.w, q.y, q.x - q.w, q.y, reihe ? K.bahn : K.bahnB);
-      if (g.nr % 4 === 0 && h > 1) { ctx.fillStyle = K.fuge; ctx.fillRect(0, p.y - Math.max(0.7, h * 0.10), B, Math.max(0.7, h * 0.10)); }
-      if (p.w > 9) for (v = -0.5; v <= 0.5; v += 0.5) Z.polygon(p.x + p.w * (v - f), p.y, p.x + p.w * (v + f), p.y, q.x + q.w * (v + f), q.y, q.x + q.w * (v - f), q.y, K.fuge);
-      for (k = -1; k <= 1; k += 2)
-        Z.polygon(p.x + k * p.w * 1.0, p.y, p.x + k * p.w * 1.07, p.y, q.x + k * q.w * 1.07, q.y, q.x + k * q.w * 1.0, q.y, K.gold);
+      g = t.berg; dunst = Math.min(1, t.nebel * 1.6);
+      yG = P.ya + (P.yd - P.ya) * g.nr / (P.d - P.a);
+      g1 = hoch(p, yG); g2 = hoch(q, yG);
+      ctx.globalAlpha = dunst;
+      if (g2 < g1) { ctx.fillStyle = t.hell ? f.gras.hell : f.gras.dunkel; ctx.fillRect(0, g2 - 0.5, B, g1 - g2 + 1); }
+      M.haus(Z, t, g1, dunst);
+      if (g.treppe) M.stufe(Z, t, hoch); else M.terrasse(Z, t, hoch, yG);
     }
     ctx.globalAlpha = 1;
+  },
+
+  // Haeuser unten in der Stadt, neben Treppe und Terrasse: von oben schaut man auf ihre Daecher
+  haus: function (Z, t, unten, dunst) {
+    var g = t.berg, K = Z.daten.stadtUnten, k = Z.strecke.tempel.seite, r = Math.floor(g.nr / 13), s, z, name, o, w = t.p1.schirm.w, dw, dh, x;
+    if (!K || g.nr % 13 !== 6) return;
+    for (s = -1; s <= 1; s += 2) {
+      if (!g.treppe && s === k) continue;                       // auf der Seite des Tempels liegt die Terrasse
+      z = Math.imul((g.nr + 7) * 73856093 ^ (s + 2) * 19349663, 2654435761) >>> 0;
+      name = K[(r * 3 + s + 1 + (z >>> 28)) % K.length]; o = Z.objekte[name];
+      if (!o || !o.bild) continue;
+      dw = o.breite * w * 1.05; dh = dw * o.verhaeltnis;
+      x = t.p1.schirm.gx + s * ((!g.treppe ? g.weit ? 11.6 : 6.6 : g.auf ? 8 : 6) + (z % 100) / 32) * w;
+      if (dw < 8 || x + dw / 2 < 0 || x - dw / 2 > Z.breite) continue;
+      Z.ctx.globalAlpha = dunst;
+      Z.bildAn(o.bild, z & 1024, 1, x - dw / 2, unten - dh, dw, dh);
+      Z.ctx.globalAlpha = dunst;
+    }
+  },
+
+  // Eine Stufe ist drei Teilstuecke tief: Vorderseite (nur bergauf zu sehen), Trittflaeche, Schattenkante, dazu die Wangen an beiden Seiten
+  stufe: function (Z, t, hoch) {
+    var M = this, K = Z.daten.tempelberg.farben, g = t.berg, p = t.p1.schirm, q = t.p2.schirm, ctx = Z.ctx, u = M.STUFEN_BREIT, i = g.stufe, k, v;
+    var y1 = hoch(t.p1, g.hoehe), y2 = hoch(t.p2, g.hoehe), yv = hoch(t.p1, g.davor), fern = Math.max(0, Math.min(1, (p.w - 26) / 60));
+    var X = p.x, W = p.w, X2 = q.x, W2 = q.w, ton = M.mischen;
+    if (y2 < y1) {                                             // Trittflaeche: vorn hell, hinten im Schatten der naechsten Stufe
+      var farbe = g.auf ? [K.stufe, K.stufe, K.stufeB][i] : [K.stufeB, K.stufe, K.stufe][i];
+      Z.polygon(X - W * u, y1 + 0.5, X + W * u, y1 + 0.5, X2 + W2 * u, y2, X2 - W2 * u, y2, ton.call(M, K.stufe, farbe, fern));
+      if (g.auf ? i === 2 : i === 0) M.streifen(Z, X, y1, W, X2, y2, W2, u, g.auf ? 0.45 : 0, g.auf ? 1 : 0.4, K.schatten, (g.auf ? 0.30 : 0.42) * fern);
+      if (W > 30) for (v = -3; v <= 3; v++) {                   // Fugen der Platten, von Stufe zu Stufe versetzt
+        k = v + (g.reihe % 2 ? 0.5 : 0);
+        if (Math.abs(k) < u) Z.polygon(X + W * (k - 0.006), y1, X + W * (k + 0.006), y1, X2 + W2 * (k + 0.006), y2, X2 + W2 * (k - 0.006), y2, K.fugeHell);
+      }
+      for (k = -1; k <= 1; k += 2) Z.polygon(X + k * W, y1, X + k * W * 1.07, y1, X2 + k * W2 * 1.07, y2, X2 + k * W2, y2, K.gold);
+      if (!g.auf && i === 2) M.streifen(Z, X, y1, W, X2, y2, W2, u, 0.72, 1, K.kante, 0.35 + 0.6 * fern);       // helle Vorderkante, dahinter geht es hinunter
+    }
+    if (i === 0 && g.auf) M.vorderseite(Z, t, y1, yv, g.reihe);
+    M.wange(Z, t, hoch);
+  },
+
+  // Vorderseite einer Stufe von y1 (oben) bis y2 (unten): vorstehende helle Kante, Schatten darunter, Fugen, Goldband am Fahrbahnrand
+  vorderseite: function (Z, t, y1, y2, reihe) {
+    var M = this, K = Z.daten.tempelberg.farben, p = t.p1.schirm, X = p.x, W = p.w, ctx = Z.ctx, u = M.STUFEN_BREIT, h = y2 - y1, x = X - W * u, b = 2 * W * u, v, k, a = ctx.globalAlpha;
+    var fern = Math.max(0, Math.min(1, (W - 26) / 60));
+    if (h <= 0) return;
+    ctx.fillStyle = M.mischen(K.stufeB, K.stirn, 0.45 + 0.55 * fern); ctx.fillRect(x, y1, b, h + 0.5);
+    if (h > 5) {
+      ctx.fillStyle = K.schatten; ctx.globalAlpha = a * 0.30; ctx.fillRect(x, y1 + h * 0.20, b, h * 0.14);
+      ctx.globalAlpha = a * 0.22; ctx.fillRect(x, y1 + h * 0.80, b, h * 0.20 + 0.5);
+      ctx.globalAlpha = a;
+      for (v = -3; v <= 3; v++) { k = v + (reihe % 2 ? 0 : 0.5); if (Math.abs(k) < u) { ctx.fillStyle = K.fuge; ctx.fillRect(X + W * k, y1 + h * 0.2, Math.max(0.8, W * 0.01), h * 0.8); } }
+    }
+    ctx.fillStyle = K.goldDunkel;
+    for (k = -1; k <= 1; k += 2) ctx.fillRect(X + (k < 0 ? -1.07 : 1) * W, y1, 0.07 * W, h + 0.5);
+    ctx.fillStyle = M.mischen(K.stufe, K.kante, 0.3 + 0.7 * fern); ctx.fillRect(x, y1 - 0.5, b, Math.max(1, h * 0.20));
+  },
+
+  // Querstreifen auf einer Flaeche, von Anteil a bis b (0 = vorn, 1 = hinten)
+  streifen: function (Z, X, y1, W, X2, y2, W2, u, a, b, farbe, deckung) {
+    var alt = Z.ctx.globalAlpha;
+    function m(p, q, f) { return p + (q - p) * f; }
+    Z.ctx.globalAlpha = alt * deckung;
+    var xa = m(X, X2, a), xb = m(X, X2, b), wa = m(W, W2, a) * u, wb = m(W, W2, b) * u, ya = m(y1, y2, a), yb = m(y1, y2, b);
+    Z.polygon(xa - wa, ya, xa + wa, ya, xb + wb, yb, xb - wb, yb, farbe);
+    Z.ctx.globalAlpha = alt;
+  },
+
+  // Seitenmauern der Treppe (Wangen): Innenseite, Abdeckung, unten und oben ein Pfosten
+  wange: function (Z, t, hoch) {
+    var M = this, K = Z.daten.tempelberg.farben, g = t.berg, L = Rennen.Technik.strassenBreite, p = t.p1.schirm, q = t.p2.schirm, k, u = M.STUFEN_BREIT, o = M.WANGE_HOCH * L, d = 0.42;
+    var a0 = hoch(t.p1, t.p1.welt.y - 0.12 * L), a1 = hoch(t.p1, t.p1.welt.y + o), b0 = hoch(t.p2, t.p2.welt.y - 0.12 * L), b1 = hoch(t.p2, t.p2.welt.y + o);
+    var c0 = a1 + (a0 - a1) * 0.22, c1 = b1 + (b0 - b1) * 0.22;
+    for (k = -1; k <= 1; k += 2) {
+      var x1 = p.x + k * u * p.w, x2 = q.x + k * u * q.w, z1 = x1 + k * d * p.w, z2 = x2 + k * d * q.w;
+      if (Math.max(x1, x2, z1, z2) < 0 || Math.min(x1, x2, z1, z2) > Z.breite) continue;
+      Z.polygon(x1, a0, x1, a1, x2, b1, x2, b0, k > 0 ? K.wange : K.wangeB);
+      if (g.nr % 6 === 0 && p.w > 30) Z.polygon(x1, a0, x1, c0, x1 + (x2 - x1) * 0.12, c0 + (c1 - c0) * 0.12, x1 + (x2 - x1) * 0.12, a0 + (b0 - a0) * 0.12, K.fuge);
+      Z.polygon(x1, c0, x1, a1, x2, b1, x2, c1, K.stufe);
+      Z.polygon(x1, a1, z1, a1, z2, b1, x2, b1, K.kante);      // Abdeckung von oben
+      if (g.ende) {                                             // Pfosten: Stirnseite und Kappe
+        var pb = 0.62 * p.w, px = x1 + k * d * p.w / 2 - pb / 2, py = hoch(t.p1, t.p1.welt.y + o * 1.5), pu = hoch(t.p1, t.p1.welt.y - 0.02 * L), kp = (pu - py) * 0.14, ctx = Z.ctx;
+        ctx.fillStyle = K.wange; ctx.fillRect(px, py, pb, pu - py);
+        ctx.fillStyle = K.stufe; ctx.fillRect(px + pb * 0.14, py + kp * 1.8, pb * 0.72, (pu - py) * 0.62);
+        ctx.fillStyle = K.kante; ctx.fillRect(px - pb * 0.08, py - kp * 0.4, pb * 1.16, kp);
+        ctx.fillStyle = K.gold; ctx.fillRect(px, py + kp * 0.7, pb, kp * 0.4);
+      }
+    }
+  },
+
+  // Terrasse: Marmorplatten bis zum Gelaender, vorn und hinten ein breiter Vorplatz; an der Vorderseite das Podest
+  terrasse: function (Z, t, hoch, yG) {
+    var M = this, K = Z.daten.tempelberg.farben, p = t.p1.schirm, q = t.p2.schirm, ctx = Z.ctx, g = t.berg, P = Z.strecke.tempel, k, v, s = P.seite, f = 0.007;
+    var innen = 14, aussen = g.weit ? M.PLATZ : M.STUFEN_BREIT, l = s > 0 ? aussen : innen, r = s > 0 ? innen : aussen, reihe = Math.floor(g.nr / 4) % 2;
+    if (g.platzEnde) M.gelaenderQuer(Z, t.p1, hoch, -s * M.STUFEN_BREIT, -s * M.PLATZ);
+    if (q.y < p.y) {
+      function platte(a, b, farbe) {
+        a = Math.max(-l, a); b = Math.min(r, b);
+        if (a < b && (p.x + p.w * b > 0 || q.x + q.w * b > 0) && (p.x + p.w * a < Z.breite || q.x + q.w * a < Z.breite)) Z.polygon(p.x + p.w * a, p.y + 0.5, p.x + p.w * b, p.y + 0.5, q.x + q.w * b, q.y, q.x + q.w * a, q.y, farbe);
+      }
+      platte(-l, r, K.platte);
+      if (p.w > 14) for (k = -15; k <= 15; k++) {                // Schachbrett aus grossen Platten neben der Fahrbahn
+        if ((k + 16 + reihe) % 2 || !k) continue;
+        v = k > 0 ? 1.07 + (k - 1) * 0.9 : -1.07 + k * 0.9;
+        platte(v, v + 0.9, K.platteB);
+      }
+      platte(-1, 1, reihe ? K.bahn : K.bahnB);
+      if (g.nr % 4 === 0 && p.y - q.y > 1) M.streifen(Z, p.x + p.w * (r - l) / 2, p.y, p.w, q.x + q.w * (r - l) / 2, q.y, q.w, (l + r) / 2, 0, 0.1, K.fuge, 1);
+      if (p.w > 9) for (v = -0.5; v <= 0.5; v += 0.5) platte(v - f, v + f, K.fuge);
+      platte(-1.07, -1, K.gold); platte(1, 1.07, K.gold);
+    }
+    M.gelaender(Z, t, hoch, -s * aussen);
+    if (g.podest) {
+      M.podest(Z, t.p1, hoch, yG);
+      M.vorderseite(Z, t, p.y, hoch(t.p1, g.davor), 0);          // letzte Stufe hinauf zur Terrasse
+    }
+  },
+
+  // Gelaender entlang der Kante x (halbe Strassenbreiten): Sockel, Baluster, Handlauf
+  gelaender: function (Z, t, hoch, x) {
+    var M = this, K = Z.daten.tempelberg.farben, L = Rennen.Technik.strassenBreite, p = t.p1, q = t.p2, y = p.welt.y, o = M.GELAENDER * L;
+    var x1 = p.schirm.x + x * p.schirm.w, x2 = q.schirm.x + x * q.schirm.w;
+    if (Math.max(x1, x2) < 0 || Math.min(x1, x2) > Z.breite) return;
+    function band(a, b, farbe, von, bis) {
+      var s1 = hoch(p, y + a * o), s2 = hoch(p, y + b * o), r1 = hoch(q, y + a * o), r2 = hoch(q, y + b * o);
+      Z.polygon(x1 + (x2 - x1) * von, s1 + (r1 - s1) * von, x1 + (x2 - x1) * von, s2 + (r2 - s2) * von,
+        x1 + (x2 - x1) * bis, s2 + (r2 - s2) * bis, x1 + (x2 - x1) * bis, s1 + (r1 - s1) * bis, farbe);
+    }
+    if (p.schirm.w < 24) { band(0, 0.78, K.wange, 0, 1); band(0.7, 1, K.kante, 0, 1); return; }      // in der Ferne ohne einzelne Stuetzen
+    band(0, 0.16, K.wange, 0, 1);
+    if (t.berg.nr % 8 === 0) band(0, 1.1, K.stufe, 0, 0.75); else { band(0.16, 0.8, K.wange, 0.12, 0.42); band(0.16, 0.8, K.wange, 0.62, 0.92); }
+    band(0.78, 1, K.kante, 0, 1);
+    var i = (x > 0 ? 1 : -1) * 0.12;
+    Z.polygon(x1, hoch(p, y + o), x1 + i * p.schirm.w, hoch(p, y + o), x2 + i * q.schirm.w, hoch(q, y + o), x2, hoch(q, y + o), K.stufe);
+  },
+
+  gelaenderQuer: function (Z, pt, hoch, a, b) {                 // dasselbe quer zur Fahrt
+    var M = this, K = Z.daten.tempelberg.farben, w = pt.schirm.w, y = hoch(pt, pt.welt.y), h = y - hoch(pt, pt.welt.y + M.GELAENDER * Rennen.Technik.strassenBreite), x = pt.schirm.x + Math.min(a, b) * w, br = Math.abs(a - b) * w, i, n = Math.round(Math.abs(a - b) * 5), ctx = Z.ctx;
+    if (x > Z.breite || x + br < 0 || h < 1) return;
+    ctx.fillStyle = K.wange; ctx.fillRect(x, y - h * 0.16, br, h * 0.16 + 0.5);
+    for (i = 0; i < n; i++) ctx.fillRect(x + (i + 0.3) * br / n, y - h * 0.8, br / n * 0.42, h * 0.66);
+    ctx.fillStyle = K.kante; ctx.fillRect(x, y - h, br, h * 0.22);
+  },
+
+  // Podest: die hohe Mauer unter der Terrasse, links und rechts der Treppe
+  podest: function (Z, pt, hoch, yG) {
+    var M = this, K = Z.daten.tempelberg, F = K.farben, oben = hoch(pt, pt.welt.y), unten = hoch(pt, yG), h = unten - oben, w = pt.schirm.w, bild = Rennen.Bilder.holen(K.podest), ctx = Z.ctx, s, i, b = h * 3, a, x;
+    if (h < 2) return;
+    for (s = -1; s <= 1; s += 2) {
+      a = pt.schirm.x + (s < 0 ? -M.PODEST_BREIT : M.STUFEN_BREIT) * w;
+      ctx.fillStyle = F.stirn; ctx.fillRect(a, oben, (M.PODEST_BREIT - M.STUFEN_BREIT) * w, h);
+      if (bild) {
+        ctx.save(); ctx.beginPath(); ctx.rect(a, oben, (M.PODEST_BREIT - M.STUFEN_BREIT) * w, h); ctx.clip();
+        for (i = 0; i * b < (M.PODEST_BREIT - M.STUFEN_BREIT) * w; i++) {
+          x = s > 0 ? a + i * b : a + (M.PODEST_BREIT - M.STUFEN_BREIT) * w - (i + 1) * b;
+          if (x < Z.breite && x + b > 0) Z.bildAn(bild, (i % 2 === 1) !== (s < 0), 1, x, oben, b, h);
+        }
+        ctx.restore();
+      }
+      M.gelaenderQuer(Z, pt, hoch, s * M.STUFEN_BREIT, s * M.PLATZ);
+    }
   },
 
   // Saeulen, Balken und Lichtschalen (in der Schleife von hinten nach vorn)
@@ -149,7 +341,7 @@ Rennen.Tempelberg = {
       if (g.nr % M.SAEULE_ALLE === 0) stelle(Rennen.Bilder.holen(K.saeule), u + k * 0.12, o * 1.01);
       if (g.nr % M.AUSSEN_ALLE === 0) stelle(Rennen.Bilder.holen(K.schale), -k * M.AUSSEN_QUER, M.AUSSEN_HOCH);
     } else if (g.nr % 21 === 7) {
-      stelle(Rennen.Bilder.holen(K.schale), -2.1, M.AUSSEN_HOCH); stelle(Rennen.Bilder.holen(K.schale), 2.1, M.AUSSEN_HOCH);
+      stelle(Rennen.Bilder.holen(K.schale), -3.0, M.AUSSEN_HOCH); stelle(Rennen.Bilder.holen(K.schale), 3.0, M.AUSSEN_HOCH);
     }
     ctx.globalAlpha = 1;
   }
