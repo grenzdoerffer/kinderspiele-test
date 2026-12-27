@@ -4,7 +4,7 @@
   'use strict';
   const R = window.Renn, D = window.RennDaten, Seite = window.RennBild, Sattel = window.RennSattel, B = window.RennBilder, Ton = window.Ton, Sport = window.Sport, Duell = window.RennDuell;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612271832';
+  const MENUE = '../../index.html?v=202612271853';
   const VOR = 'kinderspiele.pferdesport.galopp.', HVOR = 'kinderspiele.pferdesport.hindernis.';
 
   function lesen(k) { try { return localStorage.getItem(VOR + k); } catch (e) { return null; } }
@@ -63,6 +63,7 @@
   function setze(id, wert, wie) { if (gezeigt[id] !== wert) { gezeigt[id] = wert; wie($(id), wert); } }
   const text = function (el, w) { el.textContent = w; };
   function anzeigen() {
+    if (!gemeldet.sieger && (phase === 'lauf' || phase === 'ziel') && st.pferde.some(function (p) { return p.zeit !== null; })) { gemeldet.sieger = true; Ton.siegerjubel(); }   // egal wer gewinnt
     const ich = st.pferde[zuschau >= 0 ? zuschau : st.ich];
     setze('r-platz', R.platz(st), text);
     setze('r-rest', Math.max(0, Math.ceil(st.strecke.laenge - ich.x)), text);

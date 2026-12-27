@@ -3,16 +3,17 @@
 // Neuer Ort: Eintrag in ORT und in ORTE (renn-daten.js), Bilder renn-sattel-fern_<ort>, -<boden>1 (nah) und -<boden>4 (fern).
 (function (wurzel) {
   'use strict';
-  const D = wurzel.RennDaten, R = wurzel.Renn, V = '?v=202612271832';
+  const D = wurzel.RennDaten, R = wurzel.Renn, V = '?v=202612271853';
   const SPRUNGWEITE = 6.6, HOCH = 2.35;                    // Meter je Galoppsprung, Augenhöhe
   const LINKS = 0, RECHTS = R.WERTE.breite;                // Geländer, Meter quer zur Bahn
   const WEISS = ['#fbfcfa', '#b9c2bd', '#e9eeea', '#f4f6f4'];
+  // band = gemähte Streifen im Gras (hell, dunkel), spur = Hufspuren und weiche Mulden in Sand und Schnee (Schatten, Licht)
   // cut = Anteil der Landschaft über dem Horizont, boden = Bildname, farbe = Boden in der Ferne, zaun = Holm oben, Unterkante, zweiter Holm, Pfosten
   const ORT = {
     park: { band: ['rgba(205,235,130,0.13)', 'rgba(8,46,8,0.15)'], cut: 655 / 832, boden: 'gras', farbe: '#5a8a3a', baum: ['renn-sattel-baum0', 'renn-sattel-baum1'], hecke: 'renn-sattel-busch', huerde: 'renn-huerde-reisig', zaun: WEISS },
     turnier: { band: ['rgba(205,235,130,0.13)', 'rgba(8,46,8,0.15)'], cut: 1, boden: 'gras', farbe: '#5a8a3a', baum: ['renn-sattel-baum1', 'renn-sattel-baum0'], hecke: 'renn-sattel-busch', huerde: 'renn-huerde-hecke', zaun: WEISS },
-    strand: { band: ['rgba(255,244,214,0.16)', 'rgba(120,78,30,0.13)'], cut: 1, boden: 'strand', farbe: '#d9ba8c', baum: ['ritt-gras', 'ritt-gras'], hecke: 'ritt-gras', huerde: 'renn-huerde-reisig', zaun: ['#a97a4e', '#7d5735', '#97693f', '#8d623c'] },
-    winter: { band: ['rgba(255,255,255,0.25)', 'rgba(105,135,190,0.14)'], cut: 1, boden: 'winter', farbe: '#e2e9f3', baum: ['ritt-tanne', 'ritt-tanne'], hecke: '', huerde: 'renn-huerde-winter', zaun: ['#8a6040', '#5f402a', '#7a5437', '#6d4a30'] }
+    strand: { spur: ['92,58,24', '255,240,205'], cut: 1, boden: 'strand', farbe: '#d9ba8c', baum: ['ritt-gras', 'ritt-gras'], hecke: 'ritt-gras', huerde: 'renn-huerde-reisig', zaun: ['#a97a4e', '#7d5735', '#97693f', '#8d623c'] },
+    winter: { spur: ['84,112,168', '255,255,255'], cut: 1, boden: 'winter', farbe: '#e2e9f3', baum: ['ritt-tanne', 'ritt-tanne'], hecke: '', huerde: 'renn-huerde-winter', zaun: ['#8a6040', '#5f402a', '#7a5437', '#6d4a30'] }
   };
   // Eigener Pferdekopf: dunkler und heller Ton des Fells (der Bildbogen zeigt einen Braunen)
   const FELL = {
@@ -135,8 +136,49 @@
 
   function masse(W, H) { return { W: W, H: H, s: W / 20 }; }
 
-  // zuschau: Nummer eines anderen Pferds, dem man von hinten zusieht (ausgeschieden, zu zweit), sonst weglassen
   let seite = 0;                                             // eigene Stelle quer zur Bahn in m
+  // Sand und Schnee: weiche helle und dunkle Mulden, darin Hufspuren. Jede Stelle der Bahn sieht immer gleich aus.
+  const streu = function (n) { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const flecken = {};
+  function fleck(farbe) {
+    if (flecken[farbe]) return flecken[farbe];
+    const cv = flaeche(64, 64), g = cv.getContext('2d'), v = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    v.addColorStop(0, 'rgba(' + farbe + ',1)'); v.addColorStop(0.45, 'rgba(' + farbe + ',.55)'); v.addColorStop(1, 'rgba(' + farbe + ',0)');
+    g.fillStyle = v; g.fillRect(0, 0, 64, 64);
+    return flecken[farbe] = cv;
+  }
+  function spuren(c, farben, kam, sx, sy) {
+    const breit = RECHTS - LINKS, W = c.canvas.width;
+    const legen = function (cv, quer, s, b, l, stark) {            // b breit, l lang (m), flach auf dem Boden
+      punkt(quer, s + l / 2); if (PZ < 0.8) return;
+      const oben = sy(0); punkt(quer, s - l / 2); if (PZ < 0.8) return;
+      const unten = sy(0); punkt(quer, s);
+      const w = b * Math.abs(sy(0) - sy(1)), x = sx();
+      if (x + w < 0 || x - w > W) return;
+      c.globalAlpha = stark; c.drawImage(cv, x - w / 2, oben, w, Math.max(1, unten - oben));
+    };
+    const dunkel = fleck(farben[0]), hell = fleck(farben[1]);
+    for (let i = Math.floor((kam + 70) / 2.5); i * 2.5 > kam + 2; i--) {      // Mulden
+      const s = i * 2.5 - kam;
+      legen(i & 1 ? dunkel : hell, LINKS + streu(i) * breit, s, 4 + streu(i + 0.3) * 6, 2 + streu(i + 0.6) * 3, (i & 1 ? 0.2 : 0.42) * Math.min(1, (70 - s) / 25));
+    }
+    const reihen = Math.max(5, Math.round(breit / 1.5));
+    for (let n = 0; n < reihen; n++) {                                        // Hufspuren: je Reihe ein Galoppsprung alle paar Meter
+      const bahn = LINKS + (n + 0.5) / reihen * breit, takt = 3.2 + streu(n + 90) * 1.6;
+      for (let i = Math.floor((kam + 24) / takt); i * takt > kam; i--) {
+        if (streu(i * 7.7 + n) < 0.25) continue;
+        for (let k = 0; k < 4; k++) {
+          const s = i * takt + k * 0.62 + streu(i + k + n * 3) * 0.2 - kam, q = bahn + (k & 1 ? 0.16 : -0.16) + Math.sin(i * 0.35 + n) * 0.35;
+          if (s < 1.6 || s > 24) continue;
+          const a = Math.min(1, (24 - s) / 12);
+          if (s < 13) legen(hell, q, s + 0.13, 0.34, 0.3, 0.75 * a); legen(dunkel, q, s, 0.27, 0.34, 0.8 * a);
+        }
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  // zuschau: Nummer eines anderen Pferds, dem man von hinten zusieht (ausgeschieden, zu zweit), sonst weglassen
   function zeichnen(c, M, L, st, rest, uhr, versatz, zuschau) {
     const O = ORT[ort], W = M.W, H = M.H, laenge = st.strecke.laenge, fern = zuschau >= 0, me = st.pferde[fern ? zuschau : st.ich];
     if (!boegen || !kopf) return { ich: null };
@@ -205,7 +247,13 @@
       for (let i = 2; i < rand.length; i += 2) c.lineTo(rand[i], rand[i + 1]);
       c.fill();
     };
-    for (let i = Math.floor(kam / 8); i * 8 - kam < 130; i++) { const a = Math.max(2, i * 8 - kam), b = (i + 1) * 8 - kam; if (b > a) matte(LINKS, RECHTS, a, b, O.band[i & 1]); }
+    if (O.band) for (let i = Math.floor(kam / 8); i * 8 - kam < 130; i++) {
+      const a = i * 8 - kam, b = a + 8, von = Math.max(2, a), farbe = O.band[i & 1];
+      if (b <= von) continue;
+      // nah am Pferd läuft der Übergang in drei Stufen aus, weiter weg sieht man ihn nicht
+      if (a > 45) { matte(LINKS, RECHTS, von, b, farbe); continue; }
+      c.globalAlpha = 0.34; for (const e of [0.7, 0.35, 0]) if (b + e - Math.max(2, a - e) > 0) matte(LINKS, RECHTS, Math.max(2, a - e), b + e, farbe); c.globalAlpha = 1;
+    } else spuren(c, O.spur, kam, sx, sy);
     const naechste = R.naechste(st, me);
     if (naechste && !fern && !me.sprung && !me.raus && st.stufe !== 'schwer') streifen(matte, naechste.x - R.SPRUNG.VOR + ZEIG - kam, R.HUERDEN[st.stufe], seite, st.stufe === 'leicht');
 

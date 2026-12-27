@@ -24,7 +24,8 @@ Rennen.Umschau = (function () {
     'uniform vec3 C, vorn, rechts, dunkel, wand[6], decke[6];',
     'uniform vec2 weite; uniform float zeit, eis; uniform vec3 ton[7];',
     'uniform vec4 lage[4]; uniform vec4 art[4];',          // lage: Mitte z, Breite, Hoehe, Fuss; art: Seite, Spiegel, Deckung
-    'uniform sampler2D b0, b1, b2, b3;',
+    'uniform sampler2D b0, b1, b2, b3, wandbild;',
+    'uniform vec4 gemalt; uniform vec2 lampe;',            // gemalte Waende: Laenge des Wandbilds (0 = keine), Versatz rechts, Grundlicht, Wandmalerei; Lampen: Abstand, Lage
     'const float H = 1.75, K = 1.0115, R = 1.1685;',
     'float zz(vec2 p){ p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',
     'vec2 zz2(vec2 p){ return vec2(zz(p), zz(p + 57.3)); }',
@@ -57,34 +58,37 @@ Rennen.Umschau = (function () {
     '    c = mix(mix(c, ton[6] * (0.8 + 0.4 * r), 1.0 - smoothstep(0.99, 1.01, ax)), c, eis);',
     '    c *= 1.0 - 0.2 * sp * eis; c = mix(c, ton[2], (1.0 - 0.5 * eis) * (1.0 - smoothstep(0.02, 0.06, abs(ax - 1.04))));',
     '    float gl1 = zz(floor(P.xz * 60.0)); c += eis * step(0.988, gl1) * nah * (0.35 + 0.35 * sin(zeit * 0.9 + gl1 * 900.0));',
+    '    if (gemalt.x > 0.0 && ax > 1.07) c = texture2D(wandbild, vec2(P.z / gemalt.x + 0.3, mix(0.38, 0.62, (ax - 1.07) / (H - 1.07)))).rgb;',
     '    c *= 0.62 + 0.38 * smoothstep(0.0, 0.5, H - ax);',
     '  } else {',
     '    float se = P.x < 0.0 ? -1.0 : 1.0; vec2 p = vec2(P.z * 0.95 + se * 31.7, s * 1.25);',
     '    vec3 v = platten(p); vec2 id = v.yz; float z1 = zz(id + 3.1), z2 = zz(id + 9.7);',
     '    float fein = rausch(vec2(P.z, s) * 7.0) * 0.6 + rausch(vec2(P.z, s) * 23.0) * 0.4;',
     '    c = farbeAus(z1, id.y > 0.5); c *= 0.82 + 0.3 * z2 + mix(0.7, 0.22, eis) * (fein - 0.5);',
+    '    if (gemalt.x > 0.0) c = texture2D(wandbild, vec2(P.z / gemalt.x + (se > 0.0 ? gemalt.y : 0.0), 1.0 - clamp(s / 3.29, 0.004, 0.996))).rgb;',
     // Tiefe: eine zweite, verschobene Lage Platten scheint durch
     '    vec3 tief = platten(p * 1.7 + vec2(d.z * se, d.y) * 0.9 / max(abs(d.x), 0.35) + 4.0);',
     '    c += eis * vec3(0.10, 0.20, 0.24) * (1.0 - smoothstep(0.0, 0.09, tief.x)) * 0.6 * nah;',
     '    c = mix(c, vec3(0.36, 0.25, 0.62), 0.22 * eis * smoothstep(0.55, 0.0, P.y));',
     // die Szenen: Blick weiter bis zur Ebene hinter der Wand
     '    float drin = 0.0; vec2 knick = (vec2(z1, z2) - 0.5) * 0.012 * eis;',
-    '    if (d.x * se > 0.0) { float tt = (se * (H + ' + TIEFE.toFixed(2) + ') - C.x) / d.x; vec3 B = C + d * tt; float fern = exp(-tt * 0.05);',
+    '    if (d.x * se > 0.0) { float tt = (se * (H + (gemalt.w > 0.5 ? 0.0 : ' + TIEFE.toFixed(2) + ')) - C.x) / d.x; vec3 B = C + d * tt; float fern = exp(-tt * 0.05);',
     '      for (int i = 0; i < 4; i++) { if (art[i].x * se < 0.5) continue; vec4 l = lage[i];',
     '        vec2 u = vec2(-se * (B.z - l.x) / l.y + 0.5, (B.y - l.w) / l.z);',
     '        vec2 m = (u - 0.5) * 2.0; float hof = 1.0 - smoothstep(0.25, 1.35, length(m * vec2(0.95, 0.85)));',
-    '        c = mix(c, ton[4], hof * mix(0.8, 0.62, eis) * art[i].z * fern);',
+    '        if (gemalt.w < 0.5) c = mix(c, ton[4], hof * mix(0.8, 0.62, eis) * art[i].z * fern);',
     '        u += knick; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) continue;',
     '        if (art[i].y > 0.5) u.x = 1.0 - u.x; vec4 f = bild(i, vec2(u.x, 1.0 - u.y));',
-    '        c = mix(c, f.rgb / max(f.a, 0.004), f.a * 0.96 * art[i].z); drin = f.a; } }',
+    '        vec3 fb = f.rgb / max(f.a, 0.004); c = gemalt.w > 0.5 ? c * mix(vec3(1.0), fb, f.a * 0.9 * art[i].z) : mix(c, fb, f.a * 0.96 * art[i].z); drin = f.a; } }',
     // Oberflaeche davor: Kanten, Reif, Glanz
     '    float kante = 1.0 - smoothstep(0.006, 0.028 + t * 0.003, v.x);',
-    '    c = mix(c, ton[3], kante * mix(0.6 - 0.6 * drin, 0.42 - 0.26 * drin, eis));',
+    '    if (gemalt.x == 0.0) c = mix(c, ton[3], kante * mix(0.6 - 0.6 * drin, 0.42 - 0.26 * drin, eis));',
     '    float reif = smoothstep(0.62, 0.95, rausch(vec2(P.z, s) * 2.3 + 11.0)) * fein; c += eis * vec3(0.16, 0.2, 0.22) * reif * 0.55;',
     '    vec3 nn = normalize(vec3(-se * 1.0, oben ? -0.8 : 0.0, 0.0) + (vec3(z1, z2, zz(id + 21.0)) - 0.5) * 0.7);',
     '    float gz = pow(max(dot(reflect(d, nn), normalize(vec3(-d.x, 0.25, -d.z))), 0.0), 18.0); c += vec3(0.55, 0.75, 0.85) * gz * 0.16 * eis;',
     '    c *= 0.78 + 0.3 * smoothstep(0.0, 0.7, P.y);',
     '  }',
+    '  if (gemalt.x > 0.0) { float lz = (fract((P.z + lampe.y) / lampe.x + 0.5) - 0.5) * lampe.x; c *= min(1.1, gemalt.z + 0.55 * exp(-lz * lz * 2.0)); }',
     '  vec3 ferne = mix(dunkel, ton[5], 0.45 * pow(max(abs(d.z), 0.0), 24.0));',
     '  c = mix(ferne, c, neb); c *= 1.06 - 0.16 * dot(q, q) * 0.5;',
     '  gl_FragColor = vec4(c, 1.0); }'
@@ -147,6 +151,24 @@ Rennen.Umschau = (function () {
       .forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
     t.breite = b.naturalWidth; t.hoehe = b.naturalHeight;
     return (texturen[pfad] = t);
+  }
+
+  // Wandbild: auf 2048 x 1024 gebracht, denn nur solche Groessen duerfen sich in WebGL 1 wiederholen; mit Verkleinerungen gegen Flimmern
+  function wandTextur(pfad) {
+    var k = 'wand:' + pfad, b, c, t;
+    if (texturen[k]) return texturen[k];
+    b = Rennen.Bilder.holen(pfad);
+    if (!b) return null;
+    c = document.createElement('canvas'); c.width = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)); c.height = c.width / 2;
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    [[gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+      .forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
+    return (texturen[k] = t);
   }
 
   function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16) / 255; }); }
@@ -270,7 +292,7 @@ Rennen.Umschau = (function () {
     var ende = tu.laenge * F;
     S.kz = Math.max(0.5, Math.min(ende - 0.5, S.kz));
     S.stand = Math.max(S.bilder[0].z, Math.min(S.bilder[S.bilder.length - 1].z, S.kz + S.rollt * 0.5));
-    S.schmuck = schmuck(ende);
+    S.schmuck = D.gemalt ? lampen(strecke, tu) : schmuck(ende);
     an = true;
     wurzel.hidden = false;
     document.getElementById('zurueck').style.visibility = 'hidden';      // je Bildschirm genau ein Zurueck-Knopf
@@ -291,6 +313,18 @@ Rennen.Umschau = (function () {
     ['umschau-links', 'umschau-rechts'].forEach(function (k) { el[k].classList.remove('an'); });
     for (var k in texturen) gl.deleteTexture(texturen[k]);
     texturen = {};
+  }
+
+  // Gemalte Waende: dieselben Lampen wie im Rennen (tunnelwand.js), nie vor einem Bild
+  function lampen(strecke, tu) {
+    var l = Rennen.Tunnelwand.lampen({ strecke: strecke }, tu), liste = [], i, s, z;
+    for (i in l) {
+      if (Math.abs(l[i]) !== 1) continue;
+      s = l[i]; z = i * S.F;
+      if (S.bilder.every(function (o) { return o.seite !== s || Math.abs(o.z - z) > o.b / 2 + 0.3; }))
+        liste.push({ bild: S.D.kristalle[0], x: s * 1.5, y: -0.02, z: z, h: 0.5, unten: true, seite: s });
+    }
+    return liste;
   }
 
   // Kristalle am Rand und Zapfen am Gewoelbe, nie vor einem Bild
@@ -364,6 +398,12 @@ Rennen.Umschau = (function () {
       gl.bindTexture(gl.TEXTURE_2D, tex[i] || tex[0]);
       gl.uniform1i(u('b' + i), i);
     }
+    var G = D.gemalt, wandTex = G && wandTextur(G.wand), abstand = Rennen.Tunnelwand.LAMPE;
+    gl.activeTexture(gl.TEXTURE0 + PLAETZE);
+    gl.bindTexture(gl.TEXTURE_2D, wandTex || tex[0]);
+    gl.uniform1i(u('wandbild'), PLAETZE);
+    gl.uniform4f(u('gemalt'), wandTex ? G.laenge * S.F : 0, G && G.versatz || 0, 0.62, wandTex && G.malerei ? 1 : 0);
+    gl.uniform2f(u('lampe'), abstand * S.F, (S.tu.von % abstand) * S.F);
     gl.uniform4fv(u('lage[0]'), lage); gl.uniform4fv(u('art[0]'), art);
     gl.uniform3f(u('C'), S.kx, S.ky, S.kz);
     gl.uniform3f(u('vorn'), sx, 0, cz); gl.uniform3f(u('rechts'), cz, 0, -sx);

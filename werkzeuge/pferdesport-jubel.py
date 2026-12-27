@@ -95,8 +95,30 @@ def platz(spur, hall):
     return np.tanh(aus * 0.1 / 0.7) * 0.7                                   # etwa -20 dB, Spitzen weich begrenzt
 
 
-def schreiben(name, spur):
-    kreis = np.concatenate([spur, spur[:, :2 * SR]], axis=1)                 # 14 s aus dem Kreis
+def zieljubel():
+    """Einmaliger Ausbruch, wenn der Sieger im Ziel ist: alle rufen fast zugleich los, dazu Pfiffe und schneller Beifall; klingt in 8 s aus"""
+    a = np.zeros((2, N))
+    for _ in range(64):                                                       # der gemeinsame Aufschrei
+        f, l, s = person(); v = [('a', 'a'), ('u', 'a'), ('o', 'o'), ('i', 'a'), ('e', 'e')][z.integers(5)]
+        legen(a, stimme(z.uniform(1.2, 2.6), f * z.uniform(1.4, 1.8), v[0], v[1], z.uniform(4, 9), True), 0.02 + abs(z.normal(0, 0.16)), l, s)
+    for _ in range(110):                                                      # danach einzelne Freudenrufe, immer weniger
+        f, l, s = person(); v = RUFE[z.integers(len(RUFE))]
+        legen(a, stimme(z.uniform(0.4, 1.4), f * z.uniform(1.3, 1.75), v[0], v[1], z.uniform(4, 9), True), 0.7 + 5.2 * z.random() ** 1.5, l * 0.9, s)
+    a /= np.sqrt(np.mean(a[:, :4 * SR] ** 2))
+    for _ in range(9):                                                        # Pfiffe auf den Fingern
+        d = z.uniform(0.35, 0.7); u = np.arange(int(d * SR)) / SR / d; f = z.uniform(1500, 2100) * (1 + 0.35 * np.sin(np.pi * u) ** 2)
+        legen(a, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * u) ** 0.5, z.uniform(0.4, 4.5), z.uniform(0.25, 0.5), z.uniform(0.1, 0.9))
+    for _ in range(46):                                                       # schneller Beifall
+        _, l, s = person(); t = z.uniform(0.1, 0.7); ende = z.uniform(4.5, 7)
+        while t < ende: klatscher(1.5 * z.uniform(0.6, 1), l, s, t, a); t += z.normal(0.19, 0.015)
+    t = np.arange(N) / SR
+    a *= np.interp(t, [0, 0.05, 2.8, 5, 7.2, 12], [0.6, 1, 1, 0.6, 0.0, 0.0])
+    a = platz(a, 0.4); a *= 0.14 / np.sqrt(np.mean(a[:, :3 * SR] ** 2)); a = np.tanh(a / 0.75) * 0.75
+    return a * np.interp(t, [0, 0.01, 7.2, 8, 12], [0, 1, 1, 0, 0])
+
+
+def schreiben(name, spur, einmal=False):
+    kreis = spur[:, :8 * SR] if einmal else np.concatenate([spur, spur[:, :2 * SR]], axis=1)      # 14 s aus dem Kreis
     pcm = (np.clip(kreis.T, -1, 1) * 32767).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '80k', '-map_metadata', '-1', os.path.join(ZIEL, name)], input=pcm, check=True)
 
@@ -130,13 +152,23 @@ def pruefen():
         e = np.sqrt(np.convolve(m[a:b] ** 2, np.ones(SR // 5) / (SR // 5), 'valid')); sag('gleichmäßig genug, keine Löcher', e.min() > 0.4 * e.mean() and e.max() < 2 * e.mean(), '%.2f bis %.2f' % (e.min() / e.mean(), e.max() / e.mean()))
         h = np.sqrt((m[a:b][:(b - a) // 640 * 640].reshape(-1, 640) ** 2).mean(1)); h -= h.mean(); k = np.array([np.corrcoef(h, np.roll(h, i))[0, 1] for i in range(50, 301)])
         sag('innerhalb der 12 s wiederholt sich nichts hörbar', k.max() < 0.6, 'höchste Ähnlichkeit %.2f' % k.max())
+    x = lesen('zieljubel.mp3'); m = x.mean(0); P = np.abs(np.fft.rfft(m)) ** 2; f = np.fft.rfftfreq(len(m), 1 / SR); teil = lambda a, b: P[(f >= a) & (f < b)].sum() / P.sum()
+    laut = lambda a, b: np.sqrt(np.mean(m[int(a * SR):int(b * SR)] ** 2)); jub = lesen('jubel.mp3').mean(0)
+    print('--- zieljubel.mp3', os.path.getsize(os.path.join(ZIEL, 'zieljubel.mp3')) // 1024, 'KB, %.2f s' % (len(m) / SR))
+    sag('bricht sofort los', laut(0.25, 0.75) > 0.6 * laut(1, 2.5), '%.2f' % (laut(0.25, 0.75) / laut(1, 2.5)))
+    sag('klingt von selbst aus', laut(7.7, 7.95) < 0.05 * laut(1, 2.5), '%.3f' % (laut(7.7, 7.95) / laut(1, 2.5)))
+    sag('Stimmen mit Tonhöhe, kaum Zischen', zackig(m[:4 * SR]) < 0.75 * zackig(alt) and teil(4000, 16000) < 0.03 and teil(200, 2500) > 0.8, '%.2f, über 4000 Hz %.2f %%' % (zackig(m[:4 * SR]), 100 * teil(4000, 16000)))
+    misch = 0.9 * x[:, :3 * SR] + 0.54 * lesen('jubel.mp3')[:, SR:4 * SR]                          # im Spiel zusammen mit dem Jubel der Zielgeraden
+    sag('deutlich lauter als der Jubel davor', 0.9 * laut(0.4, 2.5) > 1.5 * 0.48 * np.sqrt(np.mean(jub ** 2)), '%.1f-fach' % (0.9 * laut(0.4, 2.5) / (0.48 * np.sqrt(np.mean(jub ** 2)))))
+    sag('zusammen nicht übersteuert', np.abs(misch).max() < 0.98, 'Spitze %.2f' % np.abs(misch).max())
     print('GESAMT: ' + ('OK' if gut else 'FEHLER')); return gut
 
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    if sys.argv[1:] != ['pruefen']:
+    if sys.argv[1:] == ['ziel']: schreiben('zieljubel.mp3', zieljubel(), True)          # nur den Jubel im Ziel neu erzeugen
+    elif sys.argv[1:] != ['pruefen']:
         a = np.zeros((2, N)); gemurmel(a, 26); a /= np.sqrt(np.mean(a ** 2)); r = np.zeros((2, N)); rufen(r, 7, (1.2, 4)); a += 0.75 * r / np.sqrt(np.mean(r ** 2))
         klatschen(a, 18, 2.2, 26); schreiben('publikum.mp3', platz(a, 0.45))
-        a = np.zeros((2, N)); rufen(a, 46, (0.1, 0.9)); a /= np.sqrt(np.mean(a ** 2)); klatschen(a, 26, 1.3, 0); klatschen(a, 14, 1.6, 26); schreiben('jubel.mp3', platz(a, 0.42))
+        a = np.zeros((2, N)); rufen(a, 46, (0.1, 0.9)); a /= np.sqrt(np.mean(a ** 2)); klatschen(a, 26, 1.3, 0); klatschen(a, 14, 1.6, 26); schreiben('jubel.mp3', platz(a, 0.42)); schreiben('zieljubel.mp3', zieljubel(), True)
     sys.exit(0 if pruefen() else 1)

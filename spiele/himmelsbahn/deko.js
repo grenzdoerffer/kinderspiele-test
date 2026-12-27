@@ -29,6 +29,45 @@
       c.putImageData(bild, 0, 0);
     });
   }
+  // Tunnelwände: je Welt ein gemaltes Bild, quer einmal um die Röhre, längs alle 24 m wiederholt. glut = wie stark es aus sich selbst leuchtet, ring = Meter zwischen den Leuchtringen
+  const WAND = {
+    neon: { glut: 0.9, ring: 24, malen: (c, q, r) => {
+      grund(c, q, '#171b30', '#222848', r, 8); [['#19e3ff', 0], ['#ff2fa8', 1]].forEach(([f, v]) => { c.strokeStyle = f; c.lineWidth = 3; c.globalAlpha = 0.8; for (let i = 0; i < 7; i++) { let x = (i + 0.5 * v + 0.2) * q / 7, y = 0; c.beginPath(); c.moveTo(x, 0); const s = (r() < 0.5 ? -1 : 1) * 22, a = 60 + r() * 150; c.lineTo(x, a); c.lineTo(x + s, a + 22); c.lineTo(x + s, a + 150); c.lineTo(x, a + 172); c.lineTo(x, q); c.stroke(); c.fillStyle = f; c.fillRect(x + s - 6, a + 80, 12, 12); } c.globalAlpha = 1; }); } },
+    weltraum: { glut: 0.45, ring: 24, malen: (c, q, r) => {
+      grund(c, q, '#4d566c', '#717c94', r, 8); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (r() < 0.3) { const x = i * 64 + 14, y = j * 64 + 20; c.fillStyle = '#1b2130'; c.fillRect(x, y, 36, 24); for (let k = 0; k < 3; k++) { c.fillStyle = ['#8fd0ff', '#ffd98a', '#39415a'][r() * 3 | 0]; c.fillRect(x + 5 + k * 10, y + 7, 6, 10); } } } },
+    stahlwerk: { glut: 0.4, ring: 24, malen: (c, q, r) => {
+      grund(c, q, '#43464c', '#5f6067', r, 4); for (let i = 0; i < 26; i++) { const x = r() * q, y = (r() * 4 | 0) * 128 + 4, l = 40 + r() * 80, v = c.createLinearGradient(0, y, 0, y + l); v.addColorStop(0, 'rgba(150,72,26,.6)'); v.addColorStop(1, 'rgba(150,72,26,0)'); c.fillStyle = v; c.fillRect(x, y, 5 + r() * 20, l); }
+      c.fillStyle = '#9a9da4'; for (let i = 0; i < 4; i++) for (let k = 0; k < 16; k++) { c.fillRect(k * 32 + 13, i * 128 + 10, 6, 6); c.fillRect(i * 128 + 10, k * 32 + 13, 6, 6); } } },
+    tiefsee: { glut: 0.75, ring: 24, malen: (c, q, r) => {
+      c.fillStyle = '#0d4a66'; c.fillRect(0, 0, q, q); netzlicht(c, q, r, 'rgba(110,225,235,.34)', 60, 3); for (let i = 0; i < 70; i++) { c.strokeStyle = 'rgba(200,250,255,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(8 + r() * (q - 16), 8 + r() * (q - 16), 2 + r() * 6, 0, 7); c.stroke(); }
+      c.fillStyle = '#08293c'; for (let i = 0; i <= 8; i++) c.fillRect(i * q / 8 - 5, 0, 10, q); c.fillRect(0, 0, q, 10); c.fillRect(0, q / 2, q, 10); } },
+    eis: { glut: 0.3, ring: 48, malen: (c, q, r) => {
+      facetten(c, q, r, ['#6fb4d2', '#8ccbe2', '#a5dbec', '#5a9fc2', '#7cc0da'], 7, 'rgba(240,252,255,.55)'); } },
+    kristall: { glut: 0.5, ring: 48, malen: (c, q, r) => {
+      facetten(c, q, r, ['#2b2052', '#3a2a72', '#4a358e', '#241a45', '#2c4f80', '#5a3a9c'], 8, 'rgba(170,140,255,.5)'); } },
+    dschungel: { glut: 0.3, malen: (c, q, r) => { steine(c, q, r, ['#5c604c', '#6b6e58', '#50543f', '#747660']); for (let i = 0; i < 90; i++) klecks(c, q, r, 'rgba(70,122,46,.4)', 10 + r() * 26); } },
+    grusel: { glut: 0.3, malen: (c, q, r) => { steine(c, q, r, ['#343c3e', '#3f484a', '#2b3234', '#474f50']); for (let i = 0; i < 40; i++) klecks(c, q, r, 'rgba(50,90,70,.3)', 10 + r() * 24); } }
+  };
+  // Platten mit Fugen, n je Seite
+  function grund(c, q, f1, f2, r, n) { const g = q / n, a = new T.Color(f1), b = new T.Color(f2); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { c.fillStyle = '#' + a.clone().lerp(b, r()).getHexString(); c.fillRect(i * g, j * g, g, g); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(i * g + 2, j * g + 2, g - 4, 2); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(i * g, j * g, g, 2); c.fillRect(i * g, j * g, 2, g); } }
+  // Verzogenes Gitter, das an allen Rändern wieder zusammenpasst
+  function gitter(q, r, n, zack) { const p = []; for (let j = 0; j < n; j++) { p.push([]); for (let i = 0; i < n; i++) p[j].push([(r() - 0.5) * zack * q / n, (r() - 0.5) * zack * q / n]); } return (i, j) => { const v = p[(j + n) % n][(i + n) % n]; return [i * q / n + v[0], j * q / n + v[1]]; }; }
+  function facetten(c, q, r, farben, n, kante) {
+    const G = gitter(q, r, n, 0.75), F2 = []; for (let i = 0; i < n * n * 2; i++) F2.push(farben[r() * farben.length | 0]); c.strokeStyle = kante; c.lineWidth = 2; c.lineJoin = 'round';
+    for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const a = G(i, j), b = G(i + 1, j), d = G(i, j + 1), e = G(i + 1, j + 1), k = (((j + n) % n) * n + (i + n) % n) * 2; [[a, b, d], [b, e, d]].forEach((t, z) => { c.fillStyle = F2[k + z]; c.beginPath(); t.forEach((v, m) => c[m ? 'lineTo' : 'moveTo'](v[0], v[1])); c.closePath(); c.fill(); c.stroke(); }); }
+  }
+  function netzlicht(c, q, r, farbe, zahl, breit) { const n = Math.round(Math.sqrt(zahl)), G = gitter(q, r, n, 0.9); c.strokeStyle = farbe; for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) [[1, 0], [0, 1]].forEach(([x, y]) => { const a = G(i, j), b = G(i + x, j + y); c.lineWidth = breit + (((i + n) * 7 + (j + n) * 3) % n) * 0.6; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2 + y * 14, (a[1] + b[1]) / 2 + x * 14, b[0], b[1]); c.stroke(); }); }
+  function steine(c, q, r, farben) {
+    c.fillStyle = '#15191a'; c.fillRect(0, 0, q, q); const n = 8, h = q / n;
+    for (let j = 0; j < n; j++) { let x = 0; while (x < q) { const b = Math.min(q - x, 44 + r() * 50); if (b < 12) break; c.fillStyle = farben[r() * farben.length | 0]; c.beginPath(); const R = 7, x1 = x + 2, y1 = j * h + 2, x2 = x + b - 2, y2 = (j + 1) * h - 2; c.moveTo(x1 + R, y1); c.arcTo(x2, y1, x2, y2, R); c.arcTo(x2, y2, x1, y2, R); c.arcTo(x1, y2, x1, y1, R); c.arcTo(x1, y1, x2, y1, R); c.fill(); c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(x1 + R, y1, x2 - x1 - 2 * R, 4); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x1 + R, y2 - 6, x2 - x1 - 2 * R, 6); x += b; } }
+    for (let i = 0; i < 900; i++) { c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.14)'; c.fillRect(r() * q, r() * q, 2 + r() * 4, 2 + r() * 3); }
+  }
+  function klecks(c, q, r, farbe, m) { const x = m + r() * (q - 2 * m), y = m + r() * (q - 2 * m), v = c.createRadialGradient(x, y, 0, x, y, m); v.addColorStop(0, farbe); v.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = v; c.fillRect(x - m, y - m, 2 * m, 2 * m); }
+  function wandStoff(name) {
+    const A = WAND[name]; if (!A) return null;
+    const bild = leinwand(512, 512, (c, q) => A.malen(c, q, zufall(11)), true); bild.repeat.y = 16 / 24;
+    const s = new T.MeshLambertMaterial({ map: bild, side: T.DoubleSide, emissiveMap: bild }); s.emissive.set('#ffffff').multiplyScalar(A.glut); return s;
+  }
   function belag(name, W) {
     const A = W.strasse;
     const n = rauschen(256, 21, 6), r = zufall(3);
@@ -203,13 +242,14 @@
     b.punkte.forEach(q => tore.push(tor(q.s))); tor(b.ziel, true);
 
     // ---------- Tunnel ----------
+    const wand = b.tunnels.length ? wandStoff(name) : null, ringe = wand && WAND[name].ring || 24;
     b.tunnels.forEach(t => {
       const v = Math.round(t.von * 2), e = Math.round(t.bis * 2), form = []; for (let i = 0; i <= 14; i++) { const a = -0.12 + i / 14 * (Math.PI + 0.24); form.push([Math.cos(a), Math.cos(a) * 1.6, Math.sin(a) * 8.6]); }
-      for (let i = v; i < e; i += 120) { const q = topf(); band(q, i, Math.min(e, i + 120), form, W.roehre ? (k, j) => (k >> 3) % 2 ? W.roehre[0] : W.roehre[1] : name === 'grusel' ? (k, j) => ((k >> 2) + j) % 2 ? '#34393a' : '#24292b' : (k, j) => (k >> 3) % 2 ? '#1a1f33' : '#232a45'); netz(q, gruft ? RAUH : METALL); }
+      for (let i = v; i < e; i += 120) { const q = topf(); if (wand) { band(q, i, Math.min(e, i + 120), form, '#fff', true); netz(q, wand); continue; } band(q, i, Math.min(e, i + 120), form, W.roehre ? (k, j) => (k >> 3) % 2 ? W.roehre[0] : W.roehre[1] : name === 'grusel' ? (k, j) => ((k >> 2) + j) % 2 ? '#34393a' : '#24292b' : (k, j) => (k >> 3) % 2 ? '#1a1f33' : '#232a45'); netz(q, gruft ? RAUH : METALL); }
       const L = topf(), bogen = topf(), glanz = [];
-      for (let i = v + 4; i < e - 4; i += gruft ? 44 : 24) {
+      for (let i = v + 4; i < e - 4; i += gruft ? 44 : ringe) {
         if (gruft) { band(bogen, i, i + 3, form.map(q => [q[0] * 0.96, q[1] * 0.6, q[2] * 0.96]), '#565c5c'); [-1, 1].forEach(s => { const p = S.ort(b, i / 2 + 6, s * (b.breite[i] / 2 + 0.8), 3); glanz.push([...p, '#ff8a2c']); }); }
-        else band(L, i, i + 1, form.map(q => [q[0] * 0.975, q[1] * 0.6, q[2] * 0.97]), (i / 24 | 0) % 2 ? W.kante : W.kante2);
+        else band(L, i, i + 1, form.map(q => [q[0] * 0.975, q[1] * 0.6, q[2] * 0.97]), (i / ringe | 0) % 2 ? W.kante : W.kante2);
       }
       netz(bogen, RAUH); netz(L, leit); if (glanz.length) { anmelden(hoefe(glanz, 5)); viele(new Bau().rohr('#2a2118', 0.09, 0.05, 1, [0, -0.6, 0]).leucht('#ffc266', new T.ConeGeometry(0.17, 0.55, 6), [0, 0.1, 0]).fertig(), glanz.map(q => matrix(q[0], q[1], q[2]))); }
     });

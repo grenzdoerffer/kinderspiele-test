@@ -11,6 +11,8 @@ S = {
   'weihnachten': ([['oben', 0.0, 0.95, 0, 400, H]], 1.6, None),
   'haushalt': ([['oben2', 0.0, 1, 0, 318, 446], ['oben', 0.0, 1, 460, 318, 906], ['oben3', 0.0, 1, 920, 318, H]], 3, None),
   'tiere': ([['oben', 0.0, 0.95, 0, 400, H]], 1.6, None),
+  'burg': ([['oben', 0.0, 0.95, 0, 420, H]], 1.6, None),
+  'weltraum': ([['oben', 0.0, 0.95, 0, 400, H]], 1.6, None),
   'strand': ([['oben', 0.0, 0.93, 0, 430, H]], 1.6, None),
 }
 def boden(im, teil, h):       # Boden verkleinert und gespiegelt aneinandergelegt, damit Steine und Gras zur Größe der Leute passen

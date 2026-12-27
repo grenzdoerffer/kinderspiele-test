@@ -17,6 +17,10 @@
 - Zuschauer im Pferderennen (`spiele/pferdesport/klang/*.mp3`): selbst berechnet mit `werkzeuge/pferdesport-jubel.py`, keine Aufnahme, keine fremden Klänge.
 - Galopprennen (`renn-*.webp`: Pferde mit Reiterin, Trikots, Pferde von hinten, Landschaften und Böden für die Sicht aus dem Sattel, Hürden und springende Pferde vom Hindernisrennen): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0) auf dem eigenen PC, Dezember 2026. Die Töne werden im Code erzeugt.
 
+## Orca-Sprung (spiele/orca/bilder/)
+
+- Inseln, Riffe, Tang, Seegras, Meeresboden und Wolken: selbst erzeugt mit Z-Image-Turbo (Apache 2.0) auf dem eigenen PC, Dezember 2026; freigestellt.
+
 ## Fahrzeuge mit Fahrer und Salto-Bilder im Rennspiel (spiele/rennen/bilder/)
 
 - Gokarts, Traktoren, Schneemobile, Buggys (mit Fahrer) und die Salto-Bilder (salto-*.webp): selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (beide Apache 2.0), Dezember 2026.
@@ -140,6 +144,8 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 - KI-generiert mit Googles Bildgenerator Gemini nach eigenem Konzept, Dezember 2026. Keine Rechte Dritter bekannt.
 - Panorama, Rand-Objekte, Hindernisse und Raumschiffe; die Schiffe sind eigene Entwuerfe ohne Vorbild aus Film oder Spiel. Zugeschnitten, freigestellt und verkleinert (tools/bilder-verarbeiten.py).
 
+- Geparktes Raumschiff im Tunnel (tunnel-ufo.webp): selbst erzeugt mit Z-Image-Turbo (Apache 2.0), eigener Entwurf, freigestellt.
+
 ## Tauchboote der drei Unterwasserwelten (spiele/rennen/bilder/tauchboote/)
 
 - Selbst erzeugt mit Z-Image-Turbo und Wan 2.2 (Salto-Ansichten), beide Apache 2.0, Dezember 2026. Eigene Entwuerfe ohne Vorbild aus Film oder Spiel.
@@ -149,6 +155,8 @@ Alle Stücke sind gemeinfrei. Übernommen sind nur Töne und Längen, die Melodi
 
 - KI-generiert mit Googles Bildgenerator Gemini nach eigenem Konzept, Dezember 2026. Keine Rechte Dritter bekannt.
 - Panorama, Rand-Objekte, Tiere, Hindernisse, Gokarts und Traktoren (keine Markenfahrzeuge); zugeschnitten, freigestellt und verkleinert (tools/bilder-verarbeiten.py).
+
+- Fahrbahn (feldweg.webp): Bodenbilder selbst erzeugt mit Z-Image-Turbo (Apache 2.0), Kiesel, Spuren und Ränder selbst berechnet.
 
 ## Bilder der Rennwelt "Hochstadt" (spiele/rennen/bilder/hochstadt/)
 
@@ -210,10 +218,6 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 ## Wimmelbild (spiele/wimmelbild/)
 
 - Alle Figuren, Dinge und Hintergründe selbst mit lokaler Bild-KI (Z-Image Turbo) erzeugt, freigestellt und vom Spiel zusammengesetzt; die Töne im Code erzeugt.
-
-## Lichter aus (spiele/lichteraus/)
-
-- Alle Bilder samt Kachel (kachel.webp) sind selbst im Code gezeichnet, die Töne im Code erzeugt.
 
 ## Leitungen verbinden (spiele/leitungen/)
 

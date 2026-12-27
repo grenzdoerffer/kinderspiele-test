@@ -2,7 +2,7 @@
 # Zurück, Ergebnis, Rekord, die drei Bildebenen und die Nähte der Landschaft.
 # Aufruf:  python werkzeuge/pferderennen-oberflaeche-pruefen.py [--bilder ORDNER]   -> muss "GESAMT: OK" melden
 # Mit --bilder werden Bildschirmfotos von Startbild, Rennen, Endspurt, Ziel und Ergebnis abgelegt.
-import html, os, pathlib, re, shutil, subprocess, sys, tempfile
+import concurrent.futures, html, os, pathlib, re, shutil, subprocess, sys, tempfile
 sys.stdout.reconfigure(encoding='utf-8')
 
 wurzel = pathlib.Path(__file__).resolve().parent.parent
@@ -223,6 +223,18 @@ L.push(__err.length?'FEHLER Seite: '+__err.join('; '):'ok    keine Fehlermeldung
 const p=document.createElement('pre'); p.id='aus'; p.textContent=L.join('\n'); document.body.appendChild(p);
 })();
 """
+ZIELJUBEL = GEMEINSAM + r"""
+(async()=>{try{ bild(3); const wann=[]; const alt=Ton.siegerjubel; Ton.siegerjubel=()=>{wann.push([Z().t,Math.min(...Z().pferde.map(p=>p.zeit===null?999:p.zeit)),Z().pferde[0].zeit===null]);alt();};
+for(const [st,gas] of [['mittel',false],['mittel',true]]){ wann.length=0; stufe(st); await start(null,'park'); bild(170); an=false;
+ for(let i=0;i<9000&&T().phase()!=='ergebnis';i++){if(gas&&T().phase()==='lauf')reiten();bild(1);}
+ sag('Publikum bricht genau einmal in Jubel aus, wenn der Sieger im Ziel ist'+(gas?'':', auch wenn man selbst noch reitet'), wann.length===1&&Math.abs(wann[0][0]-wann[0][1])<0.06&&(gas||wann[0][2]), wann.map(w=>w[0].toFixed(2)+' s, Sieger '+w[1].toFixed(2)+' s').join());
+ $('renn-zurueck').click(); }
+wann.length=0; stufe('mittel'); await start(null,'park'); bild(170); while(Z().pferde[0].x<600)bild(1); sag('vor dem Ziel kein Siegerjubel', wann.length===0); $('renn-ende').click();
+}catch(x){L.push('FEHLER '+x.stack)}
+L.push(__err.length?'FEHLER Seite: '+__err.join('; '):'ok    keine Fehlermeldungen');
+const p=document.createElement('pre'); p.id='aus'; p.textContent=L.join('\n'); document.body.appendChild(p);
+})();
+"""
 FOTO = GEMEINSAM + r"""
 (async()=>{
 bild(3); auswahl(); kachel('pferd','fuchs').click(); kachel('trikot','gelb').click(); $('renn-menue').click(); stufe('schwer');
@@ -245,7 +257,7 @@ def seite(ordner, skript):
 def lauf(ordner, adresse, groesse, *extra):
     return subprocess.run([browser, '--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', '--virtual-time-budget=600000',
                            '--user-data-dir=' + str(pathlib.Path(ordner, 'profil')), '--window-size=%d,%d' % (groesse[0] + 16, groesse[1] + 95), *extra, adresse],
-                          capture_output=True, timeout=280)
+                          capture_output=True, timeout=560)
 
 bilder = pathlib.Path(sys.argv[sys.argv.index('--bilder') + 1]).resolve() if '--bilder' in sys.argv else None
 alles = True
@@ -253,18 +265,20 @@ with tempfile.TemporaryDirectory(prefix='renntest-', ignore_cleanup_errors=True)
     # Die Zahlen sind die Größe der Seite (das Fenster ohne Oberfläche bekommt einen Rand dazu).
     groessen = [('Tablet quer', (1180, 820)), ('Handy quer', (844, 390))]
     if '--nur-bilder' not in sys.argv:
-        for name, groesse in groessen + [('kleines Handy quer', (667, 375)), ('PC', (1920, 1000))]:
-            d = lauf(ordner, seite(ordner, PROBE), groesse, '--dump-dom').stdout.decode('utf-8', 'replace')
+        klein = ('kleines Handy quer', (667, 375))
+        plan = [('Oberfläche', PROBE, *g) for g in groessen + [klein, ('PC', (1920, 1000))]] + [('Aus dem Sattel', SATTEL, *g) for g in groessen] + [('Hindernisrennen', HINDERNIS, *g) for g in groessen + [klein]] + [('Zieljubel', ZIELJUBEL, *klein)]
+        if '--nur' in sys.argv:                    # nur ein Teil, z. B. --nur Zieljubel
+            plan = [p for p in plan if p[0] == sys.argv[sys.argv.index('--nur') + 1]]
+
+        def einer(p):                              # jeder Durchgang mit eigenem Ordner, drei gleichzeitig
+            eigener = tempfile.mkdtemp(dir=ordner)
+            d = lauf(eigener, seite(eigener, p[1]), p[3], '--dump-dom').stdout.decode('utf-8', 'replace')
             m = re.search(r'<pre id="aus">(.*?)</pre>', d, re.S)
-            text = html.unescape(m.group(1)) if m else 'FEHLER keine Ausgabe'
-            alles &= 'FEHLER' not in text
-            print('--- %s ---\n%s' % (name, text), flush=True)
-        for was, probe, name, groesse in [('Aus dem Sattel', SATTEL, *g) for g in groessen] + [('Hindernisrennen', HINDERNIS, *g) for g in groessen + [('kleines Handy quer', (667, 375))]]:
-            d = lauf(ordner, seite(ordner, probe), groesse, '--dump-dom').stdout.decode('utf-8', 'replace')
-            m = re.search(r'<pre id="aus">(.*?)</pre>', d, re.S)
-            text = html.unescape(m.group(1)) if m else 'FEHLER keine Ausgabe'
-            alles &= 'FEHLER' not in text
-            print('--- %s, %s ---\n%s' % (was, name, text), flush=True)
+            return html.unescape(m.group(1)) if m else 'FEHLER keine Ausgabe'
+        with concurrent.futures.ThreadPoolExecutor(3) as gruppe:
+            for p, text in zip(plan, gruppe.map(einer, plan)):
+                alles &= 'FEHLER' not in text
+                print('--- %s, %s ---\n%s' % (p[0], p[2], text), flush=True)
     if bilder:
         bilder.mkdir(parents=True, exist_ok=True)
         for name, groesse in groessen:

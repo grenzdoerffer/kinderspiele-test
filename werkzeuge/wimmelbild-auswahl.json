@@ -76,5 +76,19 @@
  "strand/boot": "12-0",
  "strand/sandburg": "12-0",
  "strand/robbe": "12-0",
- "strand/s14": "12-0"
+ "strand/s14": "12-0",
+ "burg/hintergrund": "99-0",
+ "weltraum/hintergrund": "99-0",
+ "burg/tor": "12-0",
+ "burg/helmz": "12-0",
+ "burg/kessel": "12-0",
+ "burg/kugeln": "12-0",
+ "burg/wuerfelb": "12-0",
+ "burg/butter": "12-0",
+ "weltraum/q09": "14-0",
+ "weltraum/q15": "13-0",
+ "weltraum/q18": "13-0",
+ "weltraum/q26": "14-0",
+ "weltraum/joystick": "13-0",
+ "weltraum/batterie": "13-0"
 }

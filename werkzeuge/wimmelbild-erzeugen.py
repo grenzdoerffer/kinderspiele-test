@@ -24,17 +24,18 @@ for teil in ('', '-haeuser', '-oben', '-oben2', '-oben3'):
 for d in kat.SZENEN[szene]:
     if 'von' not in d and (not nur or d['id'] in nur):
         gross = d['art'] == 'g'; liste.append((d['id'], kat.STIL % (d['text'], d['grund']), 1024 if gross else 768, 1024 if gross else 768))
-offen = []
-for name, t, b, h in liste:
-    if (ziel / f"{name}-{opt['--saat']}-0.png").exists(): continue
-    offen.append((name, auftrag(name, t, b, h, 1 if b > 1100 else opt['--n'], opt['--saat'])))
-t0 = time.time()
-for name, i in offen:
-    while True:
-        h = json.loads(ruf('/history/' + i))
-        if i in h: break
-        time.sleep(0.5)
-    if h[i]['status']['status_str'] == 'error': print('FEHLER', name); continue
-    for k, f in enumerate(h[i]['outputs']['raus']['images']):
-        (ziel / f"{name}-{opt['--saat']}-{k}.png").write_bytes(ruf('/view?' + urllib.parse.urlencode({'filename': f['filename'], 'subfolder': f['subfolder'], 'type': 'output'})))
-print(len(offen), 'Aufträge in', round(time.time() - t0), 's')
+offen = [(n, t, b, h) for n, t, b, h in liste if not (ziel / f"{n}-{opt['--saat']}-0.png").exists()]
+def frei():                                                          # Grafikkarte wird geteilt: hinten anstellen, nur Fantasiepferde haben Vorrang
+    q = json.loads(ruf('/queue')); return 'fantasiepferde' not in json.dumps(q['queue_running'] + q['queue_pending'])
+t0 = time.time(); gewartet = 0
+for s in range(0, len(offen), 3):                                    # kleine Gruppen, damit andere dazwischenkommen
+    while not vorn and not frei(): time.sleep(1); gewartet += 1
+    for name, i in [(n, auftrag(n, t, b, h, 1 if b > 1100 else opt['--n'], opt['--saat'])) for n, t, b, h in offen[s:s + 3]]:
+        while True:
+            h = json.loads(ruf('/history/' + i))
+            if i in h: break
+            time.sleep(0.3)
+        if h[i]['status']['status_str'] == 'error': print('FEHLER', name); continue
+        for k, f in enumerate(h[i]['outputs']['raus']['images']):
+            (ziel / f"{name}-{opt['--saat']}-{k}.png").write_bytes(ruf('/view?' + urllib.parse.urlencode({'filename': f['filename'], 'subfolder': f['subfolder'], 'type': 'output'})))
+print(len(offen), 'Aufträge in', round(time.time() - t0), 's, davon gewartet', gewartet, 's')

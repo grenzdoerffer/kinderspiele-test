@@ -62,10 +62,31 @@
     }
   }
 
+  // Wie sich der Körper bewegt (nur Darstellung, die Regeln kennen das nicht):
+  // Er liegt immer auf seinem Weg, wie ein Zug in der Kurve; die Biegung federt träge nach.
+  // Mit Hoch schlägt die Schwanzflosse kräftiger, am kräftigsten kurz vor dem Absprung; in der Luft ist sie fast ruhig.
+  function koerper(b, st, dt) {
+    const k = b.koerper || (b.koerper = { phase: 0, schlag: 0.2, biegung: 0, tempo: 0, brust: 0, ort: st.ort, stoss: 0 });
+    const wasser = st.ort === 'wasser', luft = st.ort === 'luft', gas = wasser && st.k && st.k.hoch;
+    if (k.ort !== st.ort) { if (wasser && k.ort === 'luft') k.stoss = 1; k.ort = st.ort; }   // eingetaucht: ein, zwei kräftige Schläge
+    k.stoss = Math.max(0, k.stoss - dt * 1.6);
+    const auf = gas ? klemmen(Math.sin(st.kurs) * 1.4, 0, 1) * klemmen((st.y + 8) / 5, 0, 1) : 0;
+    const schlag = luft ? 0.07 : st.ort === 'lauf' ? 0.6 : klemmen(0.16 + st.tempo * 0.008 + (gas ? 0.14 : 0) + auf * 0.2 + k.stoss * 0.25, 0, 0.72);
+    k.schlag = nah(k.schlag, schlag, luft ? 7 : 5, dt);
+    k.phase += dt * (luft ? 2.6 : 3 + st.tempo * 0.33 + (gas ? 1.6 : 0) + auf * 2);
+    const r = st.vx >= 0 ? 1 : -1;
+    const dreht = luft ? klemmen(Math.abs(st.versatzTempo) / 5, 0, 1) : 0;
+    const soll = wasser ? -0.27 * st.dreh : luft ? r * 0.42 * (1 - dreht) - st.versatzTempo * 0.1 : 0;
+    k.tempo += (110 * (klemmen(soll, -0.95, 0.95) - k.biegung) - 15 * k.tempo) * dt;
+    k.biegung += k.tempo * dt;
+    k.brust = nah(k.brust, wasser ? klemmen(st.dreh * 0.35, -1, 1) : luft ? 0.5 * dreht + Math.sin(k.phase) * 0.2 : 0.4, 6, dt);
+  }
+
   // Zeit läuft weiter: Kamera folgt weich und zoomt bei hohen Sprüngen heraus.
   function weiter(b, st, dt) {
     b.t += dt;
     b.wackel = Math.max(0, (b.wackel || 0) - dt);
+    koerper(b, st, dt);
     const hoch = Math.max(0, st.y);
     const soll = 15 + hoch * 0.9 + (st.ort === 'wasser' ? st.tempo * 0.12 : 0);
     b.hoehe = nah(b.hoehe, soll, soll > b.hoehe ? 3.2 : 1.6, dt);
@@ -114,6 +135,31 @@
 
   function welle(x, t) { return Math.sin(x * 0.55 + t * 1.6) * 0.13 + Math.sin(x * 1.3 - t * 2.3) * 0.06; }
 
+  // ---------- Gemalte Bilder ----------
+  // Selbst erzeugt, siehe LIZENZEN.md. Bis eines geladen ist, fehlt es einfach, das Spiel läuft trotzdem.
+  const ANHANG = (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0];
+  const bilder = {};
+  ['insel-a', 'insel-b', 'insel-c', 'riff-a', 'riff-b', 'riff-c', 'tang-a', 'tang-b', 'boden', 'wolke-a', 'wolke-b'].forEach(function (n) {
+    const i = new Image();
+    i.src = (wurzel.ORCA_BILDER && wurzel.ORCA_BILDER[n]) || 'bilder/' + n + '.webp' + ANHANG;
+    bilder[n] = i;
+  });
+  // Bild mit der Unterkante auf (x, y), breit in Pixeln; neigung schert oben zur Seite (Tang in der Strömung)
+  function stellen(c, name, x, y, breit, spiegel, neigung) {
+    const i = bilder[name];
+    if (!i.complete || !i.naturalWidth) return;
+    const hoch = breit * i.naturalHeight / i.naturalWidth;
+    c.save();
+    c.transform(spiegel ? -1 : 1, 0, neigung || 0, 1, x, y);
+    c.drawImage(i, -breit / 2, -hoch, breit, hoch);
+    c.restore();
+  }
+  // Alle Plätze im Abstand weit durchgehen, die zu sehen sind; tiefe < 1 = weiter weg
+  function plaetze(v, b, weit, tiefe, rand, fn) {
+    const halb = v.W / 2 / v.m + rand, m = b.kx * tiefe;
+    for (let i = Math.floor((m - halb) / weit); i <= Math.ceil((m + halb) / weit); i++) fn(i, v.W / 2 + (i * weit + (hasch(i + weit) - 0.5) * weit * 0.45 - m) * v.m);
+  }
+
   function himmel(c, v, b) {
     const flaeche = v.py(0);
     if (flaeche <= 0) return;
@@ -157,33 +203,22 @@
     }
     // Sonne
     const sx = v.W * 0.82, sy = v.py(9.5);
-    c.fillStyle = 'rgba(255,240,170,0.35)'; c.beginPath(); c.arc(sx, sy, v.m * 1.7, 0, TAU); c.fill();
-    c.fillStyle = '#ffe680'; c.beginPath(); c.arc(sx, sy, v.m * 1.05, 0, TAU); c.fill();
-    // Ferne Inseln
-    c.fillStyle = 'rgba(90,150,185,0.55)';
-    const abstand = 46;
-    const links = Math.floor((b.kx * 0.8 - v.W / v.m) / abstand), rechts = Math.ceil((b.kx * 0.8 + v.W / v.m) / abstand);
-    for (let i = links; i <= rechts; i++) {
-      const xx = v.W / 2 + (i * abstand + hasch(i) * 20 - b.kx * 0.8) * v.m;
-      const br = (5 + hasch(i + 7) * 6) * v.m;
-      c.beginPath(); c.moveTo(xx - br, flaeche); c.quadraticCurveTo(xx - br * 0.2, flaeche - br * 0.55, xx + br * 0.1, flaeche - br * 0.28); c.quadraticCurveTo(xx + br * 0.5, flaeche - br * 0.45, xx + br, flaeche); c.fill();
-    }
-    // Wolken in zwei Ebenen
+    const so = c.createRadialGradient(sx, sy, v.m * 0.5, sx, sy, v.m * 3.6);
+    so.addColorStop(0, 'rgba(255,252,225,1)'); so.addColorStop(0.16, 'rgba(255,240,170,0.95)'); so.addColorStop(0.26, 'rgba(255,236,170,0.4)'); so.addColorStop(1, 'rgba(255,240,190,0)');
+    c.fillStyle = so; c.beginPath(); c.arc(sx, sy, v.m * 3.6, 0, TAU); c.fill();
+    // Wolken in zwei Ebenen, davor die ferne Küste
     for (let ebene = 0; ebene < 2; ebene++) {
-      const tiefe = ebene ? 0.75 : 0.45, weit = ebene ? 19 : 27;
-      const von = Math.floor((b.kx * tiefe - v.W / v.m) / weit) - 1, bis = Math.ceil((b.kx * tiefe + v.W / v.m) / weit) + 1;
-      c.fillStyle = ebene ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.6)';
-      for (let i = von; i <= bis; i++) {
-        const x = v.W / 2 + (i * weit + hasch(i + ebene * 50) * 12 - b.kx * tiefe) * v.m;
-        const y = v.py(6 + hasch(i * 7 + ebene) * 7);
-        const r = (0.6 + hasch(i + 3) * 0.6) * v.m;
-        c.beginPath();
-        c.ellipse(x, y, r * 2.2, r * 0.7, 0, 0, TAU);
-        c.ellipse(x - r * 0.8, y - r * 0.4, r, r * 0.85, 0, 0, TAU);
-        c.ellipse(x + r * 0.5, y - r * 0.6, r * 1.15, r, 0, 0, TAU);
-        c.fill();
-      }
+      c.globalAlpha = ebene ? 0.95 : 0.6;
+      plaetze(v, b, ebene ? 21 : 16, ebene ? 0.4 : 0.2, 8, function (i, x) {
+        stellen(c, hasch(i * 3 + ebene) < 0.5 ? 'wolke-a' : 'wolke-b', x, v.py(5.5 + hasch(i * 7 + ebene) * 7), (4.5 + hasch(i + 3) * 4) * (ebene ? 1.15 : 0.8) * v.m, hasch(i + 60) < 0.5);
+      });
     }
+    c.globalAlpha = 1;
+    const INSELN = ['insel-a', 'insel-b', 'insel-c'];
+    plaetze(v, b, 27, 0.3, 14, function (i, x) {
+      const n = ((i % 3) + 3) % 3;
+      stellen(c, INSELN[n], x, flaeche + v.m * 0.3, (n === 2 ? 11 : 18 + hasch(i + 7) * 6) * v.m, hasch(i + 80) < 0.5);
+    });
   }
 
   function meer(c, v, b) {
@@ -228,21 +263,35 @@
       }
     }
 
-    // Meeresboden mit Pflanzen
+    // Meeresboden: hinten ein fernes Riff im Dunst, dann Tang, Sand und Riffe
     const boden = v.py(O.GRUND - 2);
-    if (boden < v.H + 3 * v.m) {
-      const pw = 2.3, p0 = Math.floor((b.kx - v.W / v.m) / pw) - 1, p1 = Math.ceil((b.kx + v.W / v.m) / pw) + 1;
-      c.lineCap = 'round';
-      for (let i = p0; i <= p1; i++) {
-        const x = v.px(i * pw + hasch(i) * 1.5), h = (1 + hasch(i + 4) * 2.6) * v.m;
-        c.strokeStyle = hasch(i + 5) < 0.6 ? '#1f8a6a' : '#b5597a';
-        c.lineWidth = 0.22 * v.m;
-        c.beginPath(); c.moveTo(x, boden); c.quadraticCurveTo(x + Math.sin(b.t + i) * 0.7 * v.m, boden - h * 0.5, x + Math.sin(b.t + i + 1.4) * 0.6 * v.m, boden - h); c.stroke();
+    if (boden < v.H + 9 * v.m) {
+      const RIFFE = ['riff-a', 'riff-b', 'riff-c'];
+      c.globalAlpha = 0.38;
+      plaetze(v, b, 9, 0.6, 6, function (i, x) { stellen(c, RIFFE[Math.floor(hasch(i + 11) * 3)], x, boden + 0.3 * v.m, (6 + hasch(i + 12) * 4) * v.m, hasch(i + 13) < 0.5); });
+      c.globalAlpha = 1;
+      const tang = function (weit, tiefe, versatz) {
+        plaetze(v, b, weit, tiefe, 4, function (i, x) {
+          const a = hasch(i + versatz) < 0.55;
+          stellen(c, a ? 'tang-a' : 'tang-b', x, boden + 0.5 * v.m, (a ? 1.9 : 1.7) * (0.75 + hasch(i + versatz + 5) * 0.6) * v.m, hasch(i + versatz + 9) < 0.5, Math.sin(b.t * 0.9 + i * 1.7) * 0.13);
+        });
+      };
+      tang(3.7, 1, 40);
+      const sand = bilder.boden;
+      if (sand.complete && sand.naturalWidth) {
+        const br = 15 * v.m, ho = br * sand.naturalHeight / sand.naturalWidth, oben = boden - 0.5 * v.m;
+        const s0 = Math.floor(v.wx(0) / 15), s1 = Math.floor(v.wx(v.W) / 15);
+        for (let i = s0; i <= s1; i++) {                 // jede zweite Kachel gespiegelt: ohne Naht
+          c.save(); c.translate(v.px(i * 15), 0);
+          if (i & 1) { c.translate(br, 0); c.scale(-1, 1); }
+          c.drawImage(sand, -0.5, oben, br + 1, ho); c.restore();
+        }
       }
-      c.fillStyle = '#c7a867';
-      c.beginPath(); c.moveTo(0, v.H);
-      for (let px = 0; px <= v.W + 20; px += 20) c.lineTo(px, boden - Math.sin(v.wx(px) * 0.4) * 0.3 * v.m);
-      c.lineTo(v.W, v.H); c.fill();
+      plaetze(v, b, 12.5, 1, 6, function (i, x) { stellen(c, RIFFE[((i % 3) + 3) % 3], x, boden + 0.75 * v.m, (5 + hasch(i + 22) * 3) * v.m, hasch(i + 23) < 0.5); });
+      // Wasser davor: je tiefer, desto blauer
+      const tg = c.createLinearGradient(0, v.py(O.GRUND + 5), 0, v.py(O.GRUND - 5));
+      tg.addColorStop(0, 'rgba(12,66,115,0)'); tg.addColorStop(1, 'rgba(8,44,92,0.55)');
+      c.fillStyle = tg; c.fillRect(0, v.py(O.GRUND + 5), v.W, v.H);
     }
   }
 
@@ -303,12 +352,13 @@
     meer(c, v, b);
     ringe(c, v, st, b, false);
     const x = b.alt.x + (st.x - b.alt.x) * k, y = b.alt.y + (st.y - b.alt.y) * k;
+    const kp = b.koerper || { phase: st.schwanz, schlag: 0.2, biegung: 0, brust: 0 };
     Figur.zeichnen(c, {
       x: v.px(x), y: v.py(y), mass: v.m,
-      winkel: zwischen(b.alt.winkel, st.winkel, k) + Math.sin(b.t * 34) * 0.3 * Math.min(1, st.schuettel || 0),
+      winkel: zwischen(b.alt.winkel, st.winkel, k) + Math.sin(b.t * 34) * 0.3 * Math.min(1, st.schuettel || 0)
+        + (st.ort === 'wasser' ? Math.sin(kp.phase - 0.8) * kp.schlag * 0.08 : 0),    // der ganze Körper wiegt mit dem Schlag
       rolle: zwischen(b.alt.rolle, st.rolle, k),
-      biegung: st.biegung, phase: st.schwanz,
-      schlag: st.ort === 'luft' ? 0.12 : st.ort === 'lauf' ? 0.55 : klemmen(0.18 + st.tempo * 0.012, 0, 0.45)
+      biegung: kp.biegung, phase: kp.phase, schlag: kp.schlag, brust: kp.brust
     });
     ringe(c, v, st, b, true);
     oberflaeche(c, v, b);

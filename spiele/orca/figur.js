@@ -8,7 +8,7 @@
       laenge: 4.4,
       // Halbe Dicke entlang des Körpers, von der Nase (0) bis zum Schwanzansatz (1)
       profil: [[0, 0.02], [0.03, 0.27], [0.09, 0.43], [0.18, 0.55], [0.32, 0.64], [0.46, 0.63], [0.62, 0.48], [0.76, 0.29], [0.88, 0.15], [1, 0.1]],
-      haut: '#16213a', glanz: '#3d5178', bauch: '#f7fbff', fleck: '#ffffff', sattel: '#8fa0bd',
+      haut: '#16213a', hell: '#3b4f78', dunkel: '#0b1122', bauchSchatten: '#a9bfd8', glanz: '#3d5178', bauch: '#f7fbff', fleck: '#ffffff', sattel: '#8fa0bd',
       finne: 0.98, brust: 0.95
     }
   };
@@ -25,15 +25,17 @@
 
   const N = 30;
 
-  // Rückgrat: Punkte mit Richtung. Körper-x zeigt zur Nase, Körper-y zum Rücken (bei Rolle 0).
+  // Rückgrat: der ganze Körper liegt auf einem Bogen, Kopf und Schwanz zur selben Seite (biegung negativ: beide hoch).
+  // Punkte mit Richtung. Körper-x zeigt zur Nase, Körper-y zum Rücken (bei Rolle 0).
   function rueckgrat(f, biegung, phase, schlag) {
     const L = f.laenge, punkte = [];
     let x = 0, y = 0, a = 0;
     for (let i = 0; i <= N; i++) {
       const u = i / N;
       punkte.push({ x: x, y: y, a: a, u: u });
-      const hinten = Math.max(0, u - 0.25);
-      a = biegung * hinten * hinten * 1.9 + Math.sin(phase - u * 3.4) * schlag * hinten * hinten * 1.25;
+      const hinten = Math.max(0, u - 0.25), vorn = Math.max(0, 0.4 - u) / 0.4;
+      a = biegung * hinten * hinten * 1.9 + Math.sin(phase - u * 3.4) * schlag * hinten * hinten * 1.35
+        - biegung * vorn * vorn * 0.55 + Math.sin(phase + 1.2) * schlag * vorn * 0.1;   // der Kopf geht mit
       x -= Math.cos(a) * L / N;
       y -= Math.sin(a) * L / N;
     }
@@ -89,9 +91,9 @@
     c.scale(o.mass, -o.mass);
     c.lineJoin = 'round'; c.lineCap = 'round';
 
-    // Schwanzflosse: schlägt mit; bei seitlicher Lage schmaler
+    // Schwanzflosse: liegt quer zum Körper, von der Seite also schmal; bei gerolltem Körper sieht man sie breit
     const ende = rg[N];
-    const breit = 0.62 + 0.38 * Math.abs(Math.cos(rolle)) ;
+    const breit = 0.5 + 0.42 * Math.abs(Math.sin(rolle)) + 0.2 * Math.abs(Math.cos(o.phase - 3.4)) * Math.min(1, o.schlag * 2);
     c.save();
     c.translate(ende.x, ende.y);
     c.rotate(ende.a + Math.sin(o.phase - 4.4) * o.schlag * 0.55);
@@ -127,7 +129,7 @@
       const d = dicke(f.profil, 0.27);
       const a = an(rg, 0.22, hoch * d * 0.62), b = an(rg, 0.34, hoch * d * 0.7);
       const lang = hoch * f.brust * (1 + Math.sin(o.phase * 0.5) * 0.08);
-      const s = an(rg, 0.44, hoch * d * 0.75 + lang * 0.8);
+      const s = an(rg, 0.44 + (o.brust || 0) * 0.07, hoch * d * 0.75 + lang * (0.8 - Math.abs(o.brust || 0) * 0.15));
       const k1 = an(rg, 0.24, hoch * d + lang * 0.7), k2 = an(rg, 0.40, hoch * d + lang * 0.2);
       c.fillStyle = vorn ? f.haut : '#0c1324';
       c.beginPath();
@@ -147,14 +149,20 @@
       for (let i = N; i >= 0; i--) { const p = an(rg, i / N, -dicke(f.profil, i / N)); c.lineTo(p.x, p.y); }
       c.closePath();
     }
-    umriss(); c.fillStyle = f.haut; c.fill();
+    umriss();
+    const licht = Math.cos(o.winkel) >= 0 ? 1 : -1;      // Licht kommt immer von oben
+    const hg = c.createLinearGradient(0, 0.7 * licht, 0, -0.7 * licht);
+    hg.addColorStop(0, f.hell); hg.addColorStop(0.35, f.haut); hg.addColorStop(1, f.dunkel);
+    c.fillStyle = hg; c.fill();
     c.save();
     umriss(); c.clip();
 
     // Heller Bauch mit dem typischen Zipfel zur Flanke
     const bauch = streifen(-Math.PI / 2 + rolle, 1.12);
     if (bauch) {
-      c.fillStyle = f.bauch;
+      const bg = c.createLinearGradient(0, 0.45 * licht, 0, -0.62 * licht);
+      bg.addColorStop(0, f.bauch); bg.addColorStop(0.55, f.bauch); bg.addColorStop(1, f.bauchSchatten);
+      c.fillStyle = bg;
       band(c, f, rg, 0.0, 0.8, function (u, k) {
         const zipfel = Math.exp(-Math.pow((u - 0.63) / 0.085, 2)) * 0.6;
         const rand = Math.max(0, Math.min(1, (0.8 - u) / 0.1));
@@ -201,15 +209,19 @@
     });
     // Glanz auf der jeweils oberen Seite (oben in der Welt)
     const oben = Math.cos(o.winkel) >= 0 ? 1 : -1;
-    c.strokeStyle = f.glanz; c.lineWidth = 0.11; c.globalAlpha = 0.8;
+    c.strokeStyle = f.glanz; c.globalAlpha = 0.3;
+    [0.26, 0.12].forEach(function (breite) {
+    c.lineWidth = breite;
     c.beginPath();
     for (let i = 0; i <= 14; i++) {
       const u = 0.1 + 0.55 * i / 14, p = an(rg, u, oben * dicke(f.profil, u) * 0.72);
       c[i ? 'lineTo' : 'moveTo'](p.x, p.y);
     }
-    c.stroke(); c.globalAlpha = 1;
+    c.stroke();
+    });
+    c.globalAlpha = 1;
     c.restore();
-    umriss(); c.strokeStyle = 'rgba(150,185,235,0.5)'; c.lineWidth = 0.045; c.stroke();
+    umriss(); c.strokeStyle = 'rgba(150,185,235,0.35)'; c.lineWidth = 0.035; c.stroke();
 
     brustFlosse(1, true); brustFlosse(-1, true);
     c.restore();

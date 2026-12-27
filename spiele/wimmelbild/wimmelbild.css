@@ -13,7 +13,7 @@ h1, h2, p { margin: 0; }
 #start-schirm { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: min(26px, 3vh);
   padding: calc(var(--so) + 14px) calc(var(--sr) + 16px) calc(var(--su) + 10px) calc(var(--sl) + 16px); }
 #start-schirm h1 { font-size: min(4rem, 8.5vw, 13vmin); line-height: 1.05; font-weight: 900; color: var(--rot); padding: 0 var(--zk-breite); }
-#szenen { display: grid; grid-template-columns: repeat(4, var(--karte)); justify-content: center; gap: 14px; --karte: min(270px, 21.5vw, 34vh); }
+#szenen { display: grid; grid-template-columns: repeat(5, var(--karte)); justify-content: center; gap: 14px; --karte: min(270px, 17.5vw, 34vh); }
 #szenen button { min-width: 0; padding: 5px 5px 8px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 rgba(74, 47, 29, 0.22); font-size: 1.25rem; line-height: 1.15; }
 #szenen img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 15px; margin-bottom: 6px; }
 #szenen .an { box-shadow: 0 0 0 5px var(--rot), 0 8px 0 rgba(74, 47, 29, 0.3); }
@@ -24,13 +24,13 @@ h1, h2, p { margin: 0; }
 .version { font-size: 0.8rem; opacity: 0.6; }
 @media (max-height: 480px) and (orientation: landscape) {
   #start-schirm { gap: 10px; }
-  #szenen { --karte: min(21vw, 39vh); gap: 9px; } #szenen button { font-size: 0.95rem; padding: 4px 4px 4px; border-radius: 14px; } #szenen img { aspect-ratio: 2.1 / 1; margin-bottom: 2px; border-radius: 11px; }
+  #szenen { --karte: min(17vw, 39vh); gap: 9px; } #szenen button { font-size: 0.95rem; padding: 4px 4px 4px; border-radius: 14px; } #szenen img { aspect-ratio: 2.1 / 1; margin-bottom: 2px; border-radius: 11px; }
   #start-schirm h1 { font-size: 2.2rem; line-height: 56px; } #stufen button { min-height: 58px; font-size: 1.2rem; } #stufen small { font-size: 0.8rem; }
 }
-@media (min-width: 481px) and (orientation: portrait) { #szenen { grid-template-columns: repeat(2, var(--karte)); --karte: min(43vw, 23vh); } }
+@media (min-width: 481px) and (orientation: portrait) { #szenen { grid-template-columns: repeat(2, var(--karte)); --karte: min(43vw, 18.5vh); } }
 @media (max-width: 480px) and (orientation: portrait) {
   #start-schirm { padding-top: calc(var(--so) + 78px); gap: 14px; } #start-schirm h1 { padding: 0; }
-  #szenen { grid-template-columns: repeat(2, var(--karte)); --karte: min(43vw, 18vh); gap: 10px; } #szenen button { font-size: 1.05rem; } #stufen button { font-size: 1.2rem; } #stufen small { font-size: 0.8rem; }
+  #szenen { grid-template-columns: repeat(3, 1fr); width: 100%; gap: 9px; } #szenen button { font-size: 0.9rem; } #szenen button:last-child { grid-column: 2; } #stufen button { font-size: 1.2rem; } #stufen small { font-size: 0.8rem; }
 }
 
 /* Suchbild */
@@ -57,5 +57,5 @@ h1, h2, p { margin: 0; }
 @media (max-height: 480px) { #fertig { padding: 12px 20px; gap: 8px; top: 40%; } #fertig h2 { font-size: 1.5rem; } #nochmal-knopf, #ansehen-knopf { min-height: 46px; font-size: 1.1rem; } }
 @media (max-width: 480px) { #hinweis { left: 126px; right: 108px; padding: 8px 12px; font-size: 1rem; } #suchliste button { font-size: 0.66rem; } }
 @media (max-height: 480px) { #rechts { flex-direction: row-reverse; } #hinweis { left: 134px; right: 232px; } }
-@media (max-width: 480px) and (max-height: 700px) and (orientation: portrait) { #szenen { grid-template-columns: repeat(3, 1fr); width: 100%; gap: 8px; } #szenen button { font-size: 0.9rem; } #start-schirm { gap: 10px; } }
+@media (max-width: 480px) and (max-height: 700px) and (orientation: portrait) { #szenen { grid-template-columns: repeat(3, 1fr); width: 100%; gap: 8px; } #szenen button { font-size: 0.85rem; padding-bottom: 5px; } #szenen img { aspect-ratio: 2.1 / 1; margin-bottom: 3px; } #start-schirm { gap: 10px; } }
 @media (max-height: 360px) { #start-schirm { padding-top: calc(var(--so) + 8px); } #start-schirm h1 { line-height: 56px; } #szenen img { aspect-ratio: 2.5 / 1; } #start-schirm { gap: 7px; } #fertig { width: min(320px, calc(100vw - 360px)); top: 38%; padding: 8px 14px; gap: 6px; } #fertig h2 { font-size: 1.25rem; } #fertig p { font-size: 1rem; } }

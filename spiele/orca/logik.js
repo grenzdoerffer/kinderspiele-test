@@ -246,6 +246,9 @@
     return { vor: vor, sinn: -vor * r };
   };
 
+  // Eine ganze Drehung beginnt und endet weich, in der Mitte ist sie am schnellsten.
+  const weichDrehen = function (p) { return p - 0.4 * Math.sin(TAU * p) / TAU; };
+
   // Ganze Drehungen: Schraube immer, auf Leicht auch Salto und Beides.
   function ganzeDrehung(st, e, dt, halten) {
     const ganz = function (a) { return st.stufe.auto || a === 'schraube'; };
@@ -262,9 +265,10 @@
     const dauer = DREHZEIT[t.art], fehlt = (1 - t.p) * dauer;
     const eile = klemmen(fehlt / Math.max(0.05, zeitBisWasser(st) - 0.1), 1, st.stufe.eile);
     const d = Math.min(1 - t.p, dt * eile / dauer);
+    const w = weichDrehen(t.p + d) - weichDrehen(t.p);
     t.p += d;
-    if (t.art !== 'schraube') { st.winkel += t.sinn * TAU * d; st.versatzTempo = t.sinn * TAU * d / dt; }
-    if (t.art !== 'salto') st.schraube += (t.roll || 1) * TAU * d;
+    if (t.art !== 'schraube') { st.winkel += t.sinn * TAU * w; st.versatzTempo = t.sinn * TAU * w / dt; }
+    if (t.art !== 'salto') st.schraube += (t.roll || 1) * TAU * w;
     if (t.p >= 1 - 1e-9) {
       st.trick = null;
       zaehlen(st, t);

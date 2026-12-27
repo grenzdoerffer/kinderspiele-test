@@ -85,5 +85,9 @@
     mehr: ['akazie', 'palme', 'bambus', 'giraffe', 'elefant', 'wasserloch', 'akazie', 'bambus', 'palme', 'affenfels'], fuell: 190 });
   S.strand = land({ name: 'Strand', leiste: '#69bcd0', grund: [232, 212, 160], boeden: [[530, 1586]], reihen: [720, 930, 1145, 1365, 1575], see: { teile: ['segel', 'segel2', 'kutter1'], y: [250, 400], faktor: 0.6 }, nurSee: 'hai2',
     beiwerk: ['moewe1', 'strandlaeufer', 'moewe1'], mehr: ['strandkorb', 'strandkorb2', 'sonnen1', 'sonnen2', 'strandkorb', 'strandkorb2', 'sonnen1', 'sonnen2', 'palme2', 'surfstand', 'palme2', 'burg'], fuell: 210, klein: 40 });
+  S.burg = land({ name: 'Ritterburg', leiste: '#d9b27a', grund: [226, 205, 165], boeden: [[520, 1586]], reihen: [710, 925, 1140, 1360, 1575], beiwerk: ['rabe', 'huhn', 'taube', 'hase', 'rabe'], klein: 34,
+    mehr: ['zelt1', 'zelt2', 'tafel', 'karren', 'baumb', 'zelt1', 'zelt2', 'baumb', 'bergfried', 'tribuene', 'karren', 'stall'], fuell: 210 });
+  S.weltraum = land({ name: 'Weltraum', leiste: '#8f86c4', grund: [190, 180, 205], boeden: [[500, 1586]], reihen, beiwerk: ['schleim', 'wurm', 'sternvogel', 'schleim'], klein: 34,
+    mehr: ['rakete1', 'rakete2', 'rakete3', 'rover', 'krater', 'krater', 'solar', 'tank', 'krater', 'solar', 'fahre', 'ufo', 'kioskw'], fuell: 210 });
   g.WimmelSzenen = S;
 })(typeof window === 'undefined' ? globalThis : window);

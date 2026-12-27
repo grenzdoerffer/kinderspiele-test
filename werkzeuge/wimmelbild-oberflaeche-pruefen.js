@@ -34,8 +34,8 @@ const bis = async (x, t) => { for (let i = 0; i < 100; i++) { if (await js(x)) r
       await cdp('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 0, right: 0, bottom: 0, ...rand } });
       await cdp('Page.navigate', { url: basis + 'spiele/wimmelbild/' }); await bis('document.readyState==="complete" && !!window.WimmelTest', 'Startbild'); await warte(300); await foto('0-start');
       soll(await js('document.documentElement.scrollWidth<=innerWidth'), 'Startbild zu breit');
-      let runde = 0; const alleSz = ['markt', 'wasser', 'hafen', 'garten', 'weihnachten', 'haushalt', 'tiere', 'strand'], nrG = GROESSEN.findIndex(g => g[2] === name);
-      const runden = [[alleSz[nrG], 'leicht'], [alleSz[(nrG + 2) % 8], 'schwer'], [alleSz[(nrG + 5) % 8], 'mittel']];
+      let runde = 0; const alleSz = ['markt', 'wasser', 'hafen', 'garten', 'weihnachten', 'haushalt', 'tiere', 'strand', 'burg', 'weltraum'], nrG = GROESSEN.findIndex(g => g[2] === name);
+      const runden = [[alleSz[nrG], 'leicht'], [alleSz[(nrG + 4) % 10], 'schwer'], [alleSz[(nrG + 7) % 10], 'mittel']];
       for (const [sz, st] of runden) {
         await knopf(`[data-szene=${sz}]`); await knopf(`[data-stufe=${st}]`); await bis('WimmelTest.zustand().da', 'Bild'); await warte(2300); await foto(++runde + '-' + sz + '-' + st);
         const l = await js(`(()=>{const c=document.getElementById('suchliste').getBoundingClientRect(),b=[...document.querySelectorAll('#suchliste button')].map(e=>e.getBoundingClientRect());return{n:b.length,innen:b.every(r=>r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=c.top),klein:Math.min(...b.map(r=>Math.min(r.width,r.height))),hoch:c.height/innerHeight}})()`);

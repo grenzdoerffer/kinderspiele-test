@@ -172,6 +172,9 @@ Rennen.Landschaften.sommerwald = {
     blinker: { x: 0.35, y: 0.45 }
   },
 
+  // Gemalter Feldweg (belag.js); die Farben in "piste" gelten weiter in der Ferne
+  belag: { bild: 'bilder/sommerwald/feldweg.webp', breit: 1.3, laenge: 52 },
+
   // Feldweg statt Asphalt: Spurrillen, Kiesflecken, Grasbueschel am Rand, weisse Leitpfosten
   piste: {
     rille: '#80552f',

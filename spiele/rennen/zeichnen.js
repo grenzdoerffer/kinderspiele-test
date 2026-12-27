@@ -453,6 +453,8 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   }
   if (this.daten.wiese && w1 > 8) this.wiesenFlecken(x1, y1, w1, x2, y2, w2, teil.index, this.daten.wiese.farben);
 
+  var belag = this.daten.belag ? Rennen.Belag.zeichne(this, x1, y1, w1, x2, y2, w2, teil.index, 1) : 0;      // gemalte Fahrbahn (belag.js)
+
   if (P && P.neon) this.neonLinien(x1, y1, w1, x2, y2, w2, teil, P.neon);
   if (HS) {
     this.nassSpiegel(x1, y1, w1, x2, y2, w2, teil.index, HS);
@@ -462,14 +464,16 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
 
   // gestrichelte Spurlinien
   var l1, l2, lx1, lx2, sp, sb1, sb2;
-  if (P && w1 > 6) {   // Pistenspuren statt Spurlinien
+  if (P && w1 > 6 && belag < 1) {   // Pistenspuren statt Spurlinien
     var u, pb = P.rillenBreite;
     for (sp = 0; sp < P.rillen.length; sp++) {
       u = P.rillen[sp];
+      if (belag) ctx.globalAlpha = 1 - belag;
       this.polygon(x1 + w1 * (u - pb), y1, x1 + w1 * (u + pb), y1, x2 + w2 * (u + pb), y2, x2 + w2 * (u - pb), y2, P.rille);
+      ctx.globalAlpha = 1;
     }
   }
-  if (P && P.kies && w1 > 24) this.kiesFlecken(x1, y1, w1, x2, y2, w2, teil.index, P.kies);
+  if (P && P.kies && w1 > 24 && !belag) this.kiesFlecken(x1, y1, w1, x2, y2, w2, teil.index, P.kies);
   if (P && P.bueschel && w1 > 12) this.grasBueschel(x1, y1, w1, x2, y2, w2, teil.index, P.bueschel);
   if (hell && !P && HS) Rennen.Hochstrasse.spuren(ctx, x1, y1, w1, x2, y2, w2, HS.neon);
   if (this.daten.platten && w1 > 9) this.platten(x1, y1, w1, x2, y2, w2, teil.index, this.daten.platten);
@@ -784,6 +788,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
     if (rahmen) { ctx.save(); ctx.beginPath(); ctx.rect(rahmen[0], rahmen[1], rahmen[2], rahmen[3]); ctx.clip(); }
     var frei = this.daten.hochstrasse && Rennen.Hochstrasse.ohneFahrbahn(ctx, spaeter, B, H);
     this.zeitBild = z.zeitGesamt;
+    this.belagTempo = 0.4 * z.tempo / 60 / S.segLaenge;      // so viele Teilstuecke verwischt der Boden
     this.zeichneHintergrund(z);
     if (this.daten.stadt) this.zeichneStadt(basis, tiefe);
     if (S.tempel) Rennen.Tempelberg.tempel(this, basis, basisAnteil, autoY, tiefe);

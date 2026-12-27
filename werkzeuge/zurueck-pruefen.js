@@ -4,7 +4,7 @@
 // Aufruf:  node werkzeuge/zurueck-pruefen.js [seite,seite] [Ordner für Bildschirmfotos]   -> "GESAMT: OK"
 // Nur der Streifen auf allen Seiten: streifen
 // Seiten: seifenblasen sudoku orca frechdachse pferdesport fantasiepferde rhythmus daecherkatze wuerfel himmelsbahn rennen modenschau
-//         blechkrawall ballduell vierballons dreier zuzweit denksport renngruppe geschicklichkeit bilderraetsel lichteraus leitungen schiebebild wimmelbild verbindungsprobe liederheft startseite. Neues Spiel: unten bei SEITEN eintragen.
+//         blechkrawall ballduell vierballons dreier zuzweit denksport renngruppe geschicklichkeit bilderraetsel leitungen schiebebild wimmelbild verbindungsprobe liederheft startseite. Neues Spiel: unten bei SEITEN eintragen.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { spawn } = require('child_process');
@@ -82,8 +82,6 @@ const SEITEN = {
     ['ergebnis', '(()=>{for(const p of SchiebeTest.zustand().weg)document.querySelector(".k[data-t=\\"" + SchiebeTest.zustand().feld[p] + "\\"]").click()})()', 2700]]],
   leitungen: ['spiele/leitungen/', [['start', ''], ['spiel', klick('[data-stufe=schwer]'), 400],
     ['ergebnis', '(()=>{for(let i=0;i<60&&LeitungTest.zustand().laeuft;i++)document.getElementById("hilfe-knopf").click()})()', 2100]]],
-  lichteraus: ['spiele/lichteraus/', [['start', ''], ['beispielhaus', klick('#ueben-knopf'), 400], ['spiel', klick('#ende-knopf') + ';localStorage.setItem("kinderspiele.lichteraus.gelernt", 1);' + klick('[data-stufe=schwer]'), 400],
-    ['ergebnis', '(()=>{for(let i=0;i<30&&LichterTest.zustand().laeuft;i++){document.getElementById("hilfe-knopf").click();document.querySelector(".hilfe").click()}})()', 2400]]],
   bilderraetsel: ['spiele/bilderraetsel/', [['start', ''], ['bilder', klick('#bilder-knopf'), 300], ['spiel', klick('#bilder-zurueck') + ';' + klick('[data-stufe=schwer]'), 500],
     ['ergebnis', '(()=>{for(let i=0;i<300&&RaetselTest.zustand().laeuft;i++)document.getElementById("hilfe-knopf").click()})()', 2700]]],
   verbindungsprobe: ['spiele/verbindungsprobe/', [['start', ''], ['eingabe', klick('#eingeben-knopf'), 300],

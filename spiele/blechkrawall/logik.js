@@ -288,6 +288,10 @@
     if (k === 'sprung') springe(s, i); else if (k === 'spezial') BK.Spezial.starte(s, i, melde); else starteAngriff(s, i, k);
   }
 
+  // Knopf vormerken. Beim Menschen bleibt ein vorgemerkter Spezialangriff stehen, auch wenn er schnell weiter Schlag oder Tritt tippt.
+  const wartetSpezial = (s, i) => s.kaempfer[i].puffer === 'spezial' && mensch(s, i) && BK.Spezial.bereit(s.kaempfer[i]);
+  function merkeKnopf(s, i, k) { if (!wartetSpezial(s, i)) s.kaempfer[i].puffer = k; }
+
   function steuere(s, i, ein, dt) {
     const W = BK.WERTE, f = s.kaempfer[i], g = s.kaempfer[1 - i], R = rob(f);
     const h = ein || {};
@@ -297,12 +301,13 @@
     // neu gedrückte Knöpfe
     for (const k of h.drueck || []) {
       if (f.aktion === 'sitzen' || (k === 'spezial' && !BK.Spezial.bereit(f))) continue;
+      if (frei(f) && f.y <= 0 && wartetSpezial(s, i)) break;      // der vorgemerkte Spezialangriff ist jetzt dran
       if (frei(f) && (f.y <= 0 || k === 'schlag' || k === 'tritt')) {
         tue(s, i, k, h.hoch);
       } else if (k === 'sprung' && h.hoch && angriff(f) && f.y <= 0 && f.t <= W.absprung && f.t < f.tHit) {
         springe(s, i); f.ausSprung = true;      // Knopf und "hoch" fast gleichzeitig: der eben begonnene Angriff geht mit in die Luft
       } else if (restZeit(f) <= W.puffer + 1e-9 || (k === 'spezial' && (frei(f) || angriff(f)))) {
-        f.puffer = k;       // Spezial wird auch während eines Schlags gemerkt, damit der Tipp nicht verloren geht
+        merkeKnopf(s, i, k);  // Spezial wird auch während eines Schlags gemerkt, damit der Tipp nicht verloren geht
       }
     }
     // gepufferten Knopf ausführen
@@ -419,7 +424,7 @@
       s.still -= dt;
       [ein, ein2].forEach((e, i) => {
         const f = s.kaempfer[i];
-        for (const k of (e && e.drueck) || []) if (f.aktion !== 'sitzen' && (restZeit(f) <= W.puffer + 1e-9 || (frei(f) && k !== 'sprung'))) f.puffer = k;
+        for (const k of (e && e.drueck) || []) if (f.aktion !== 'sitzen' && (restZeit(f) <= W.puffer + 1e-9 || (frei(f) && k !== 'sprung'))) merkeKnopf(s, i, k);
       });
       return;
     }

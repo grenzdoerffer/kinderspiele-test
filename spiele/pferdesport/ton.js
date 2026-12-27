@@ -52,8 +52,9 @@
   }
   // Zuschauer: zwei Klänge aus werkzeuge/pferdesport-jubel.py (12 s, ohne Naht wiederholbar). Erst Stimmengewirr mit gemeinsamem
   // Klatschen, zum Ziel hin kommt der laute Jubel dazu. Geladen wird vor dem Rennen; fehlt eine Datei, bleibt es still.
-  const DATEIEN = ['klang/publikum.mp3?v=202612271832', 'klang/jubel.mp3?v=202612271832'];
-  let klang = [], jubel = null;
+  // Der dritte Klang läuft einmal, wenn der Sieger im Ziel ist: Das Publikum bricht in Jubel aus.
+  const DATEIEN = ['klang/publikum.mp3?v=202612271853', 'klang/jubel.mp3?v=202612271853', 'klang/zieljubel.mp3?v=202612271853'];
+  let klang = [], jubel = null, sieg = null;
   function publikumLaden() {
     if (!audio) return;
     DATEIEN.forEach(function (datei, i) {
@@ -70,7 +71,7 @@
     const t = audio.currentTime;
     if (!jubel) {
       const stelle = Math.random() * 11;
-      jubel = klang.map(function (b) {
+      jubel = klang.slice(0, 2).map(function (b) {
         const q = audio.createBufferSource(), g = audio.createGain();
         q.buffer = b; q.loop = true; q.loopStart = 1; q.loopEnd = 13;
         g.gain.value = 0;
@@ -84,7 +85,16 @@
       jubel[i].g.gain.setTargetAtTime(w, t, 0.4);
     });
   }
+  function siegerjubel() {
+    if (!audio || !klang[2] || !klang[2].duration || sieg) return;
+    const q = audio.createBufferSource(), g = audio.createGain();
+    q.buffer = klang[2]; g.gain.value = 0.9; q.connect(g); g.connect(audio.destination);
+    sieg = { q: q, g: g }; q.onended = function () { if (sieg && sieg.q === q) sieg = null; };
+    q.start();
+  }
+  // langsam: Das Rennen ist aus, der Jubel für den Sieger klingt von selbst aus. Sonst (Pause, Zurück, neues Rennen) hört alles sofort auf.
   function jubelAus(langsam) {
+    if (sieg && !langsam) { try { sieg.g.gain.setTargetAtTime(0, audio.currentTime, 0.06); sieg.q.stop(audio.currentTime + 0.4); } catch (e) { /* schon aus */ } sieg = null; }
     if (!jubel) return;
     const t = audio.currentTime;
     jubel.forEach(function (j) { try { j.g.gain.cancelScheduledValues(t); j.g.gain.setTargetAtTime(0, t, langsam ? 0.9 : 0.06); j.q.stop(t + (langsam ? 5 : 0.4)); } catch (e) { /* schon aus */ } });
@@ -93,8 +103,8 @@
 
   wurzel.Ton = {
     wecken: wecken,
-    feld: feld, publikumLaden: publikumLaden, jubelAn: jubelAn, jubelAus: jubelAus,
-    publikum: function () { return { geladen: klang.map(function (b) { return b && b.duration || 0; }), laut: jubel ? jubel.map(function (j) { return j.g.gain.value; }) : [] }; },
+    feld: feld, publikumLaden: publikumLaden, jubelAn: jubelAn, jubelAus: jubelAus, siegerjubel: siegerjubel,
+    publikum: function () { return { geladen: klang.map(function (b) { return b && b.duration || 0; }), sieger: !!sieg, laut: jubel ? jubel.map(function (j) { return j.g.gain.value; }) : [] }; },
     zaehl: function (los) { ton(los ? 880 : 440, los ? 880 : 440, los ? 0.5 : 0.18, 0.18, 0, 'triangle'); },
     belegt: function () { ton(180, 140, 0.12, 0.15, 0, 'square'); },
     huf: huf,

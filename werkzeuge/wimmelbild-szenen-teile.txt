@@ -363,3 +363,168 @@ schatz|54|z*|Kokosdrink|a coconut drink with straw and small yellow umbrella
 =hafen segel segel2 kutter1 moewe1 moewe2 pelikan boje netzkescher
 =wasser seestern muschel schnecke krabbe flaschenpost truhe anker rettungsring einsiedler perle ring hut
 =garten drachen
+
+[burg]
+bergfried|400|g||a tall round grey beige stone castle tower with a pointed red roof and small windows, front view, bold outline
+tor|330|g||a narrow freestanding castle gate tower of beige stone with an open wooden gate and a raised portcullis, nothing left and right of it, front view, bold outline
+schmiede|250|g||a small open medieval blacksmith workshop hut with thatched roof, anvil and stone forge, front view
+zelt1|270|g||a round medieval tournament tent with red and yellow stripes and a flag, front view
+zelt2|270|g||a round medieval tournament tent with blue and white stripes and a flag, front view
+kapelle|320|g||a small stone chapel with a brown roof and a bell, front view, bold outline
+brunnen2|190|g||a round stone water well with a small wooden roof and a bucket, front view
+stall|240|g||a wooden medieval stable with thatched roof and hay, front view
+katapult|210|g||a big wooden medieval catapult, side view
+tafel|140|g||a long wooden feast table with roast chicken, bread, grapes and candles not lit, front view
+tribuene|240|g||a wooden tournament grandstand with red cloth roof and empty benches, front view
+thron|210|g||a big golden throne with red cushions on a small stone step, front view
+karren|140|g||a wooden medieval cart loaded with hay, side view
+baumb|320|g||a big old oak tree with green leaves
+k01|138|p|König|a friendly king with golden crown, red robe with white fur collar and brown beard, full body
+k02|134|p||a queen with golden crown and a long dark blue dress, full body
+k03|138|p||a knight in silver armor holding a tall red banner, bold outline, full body@g
+k04|138|p||a knight in dark armor with a blue feather on the helmet holding a wooden lance, bold outline, full body@g
+k05|180|p||a knight in armor riding a brown horse with a red and yellow blanket, side view, full body@g
+k06|180|p||a knight in armor riding a white horse with a blue blanket, side view, full body, bold outline@g
+k07|134|p|Hofnarr|a jester in a red and yellow costume with a bell hat juggling, full body
+k08|136|p|Schmied|a strong bald blacksmith with brown leather apron and a big hammer, brown trousers, full body
+k09|138|p|Magier|a wizard with long white beard, dark blue robe with stars and pointed hat holding a wooden staff, full body
+k10|134|p||a princess with a pointed yellow hat with veil and a long yellow dress, full body
+k11|136|p||an archer man in a green tunic and brown trousers shooting with a bow, full body
+k12|136|p||a monk in a brown robe carrying a big book, full body
+k13|134|p||a medieval maid in a blue dress and white apron carrying a jug, full body
+k14|136|p||a medieval farmer in a beige tunic and brown trousers with a pitchfork, full body
+k15|100|p||a page boy in a red tunic and blue tights carrying a cushion, full body
+k16|134|p||a medieval woman in a red dress and white cap with a basket of bread, full body
+k17|136|p||a castle guard with a halberd, blue and yellow tunic and iron helmet, full body
+k18|136|p||a herald in a red and yellow tunic blowing a long trumpet with a banner, full body
+k19|100|p||a boy with a wooden toy sword and paper helmet, green tunic, brown trousers, full body
+k20|134|p||a medieval washer woman in a brown dress with a wooden tub of laundry, full body
+k21|136|p||a medieval cook with a big belly, white apron and a large pot, brown trousers, full body
+k22|100|p||a medieval girl in an orange dress with a flower wreath dancing, full body
+k23|136|p||a minstrel in a green and red costume with feather hat singing, full body
+k24|136|p||a medieval merchant with a turquoise robe and a chest on his back, full body
+k25|120|p||two medieval children in brown and blue clothes playing with a wooden hoop, full body
+k26|136|p||a falconer man in a brown coat with a falcon on his glove, full body
+k27|134|p||an old medieval woman in a dark green cloak with a walking stick, full body
+k28|136|p||a stonemason man with beige shirt and brown trousers carrying a stone block, full body
+k29|134|p||a medieval lady in a dark red dress with a fan, full body
+k30|136|p||a medieval drummer man in blue and red clothes with a cap marching, no drum, full body
+k31|136|p||a man in a brown tunic rolling a wooden barrel, side view, full body
+k32|134|p||a medieval mother in a blue dress holding a small child by the hand, full body
+burgdrache|170|t|Drache|a friendly small green dragon with little wings sitting, side view
+gespenst|84|t|Gespenst|a friendly white ghost with a surprised face, bold dark outline@g
+einhorn|140|t|Einhorn|a white unicorn with golden horn and blue mane, side view, bold outline@g
+rabe|34|t||a black raven, side view
+ratte|28|t|Ratte|a small brown rat with long tail, side view@g
+heu|54|f||a small stack of hay
+strohb|44|f||a rectangular straw bale
+wappen|70|f||a small red and yellow pennant flag on a wooden pole
+kanne|40|f||a brown clay jug
+kugeln|34|f||a small pile of plain light grey round stone cannon balls, bold outline@g
+fackel|66|f||a wooden torch on a stand, not lit, no flame
+zuber|40|f||a wooden wash tub with water
+aepfel|36|f||a wooden bowl full of red apples
+kelch|38|z|Kelch|a golden goblet with red gems
+laute|58|z*|Laute|a wooden medieval lute
+helmz|40|z|Hufeisen|a U-shaped iron horseshoe, one single closed curved piece, open at the top, dark grey, bold outline@g
+schriftrolle|40|z|Schriftrolle|an old rolled parchment scroll with a red wax seal, no text
+armbrust|46|z|Armbrust|a wooden crossbow
+kessel|50|z*|Hexenkessel|a black witch cauldron with bubbling red soup, bold outline@g
+kristall|40|z|Kristallkugel|a light blue crystal ball on a golden stand@g
+wuerfelb|36|z|Geldbeutel|a brown leather pouch with plain gold coins spilling out, coins without any symbols
+fliegen|38|z|Schachfigur|a black wooden chess knight horse figure
+morgen|46|z|Pfeilköcher|a brown leather quiver full of arrows with red feathers
+tintenfass|36|z|Tintenfass|a dark blue ink bottle with a white feather quill
+trank|38|z|Zaubertrank|a round glass bottle with red magic potion and a cork
+schwertst|60|z*|Schwert im Stein|a sword stuck in a grey stone@g
+butter|34|z|Käse|a yellow wedge of cheese with holes@g
+handsch|36|z|Kerzenständer|a golden candlestick with three white candles, not lit, no flame
+=markt schwein ziege esel huhn hahn gans hund3 katze2 eule frosch schluessel laterne schaukelpferd spiegel sack fass kiste1 korb1 igel taube
+=wasser truhe harfe glocke sanduhr amphore ring
+=garten drachen bienenkorb schubkarre hase pfau
+=haushalt besen
+=tiere fleder
+
+[weltraum]
+rakete1|420|g||a big red and white cartoon rocket standing upright on fins, front view
+rakete2|380|g||a big blue and yellow cartoon rocket standing upright on landing legs, front view
+rakete3|330|g||a small orange round retro rocket standing upright on three legs, front view
+ufo|190|g||a silver blue flying saucer with a glass dome standing on three legs, front view, bold outline@g
+kuppel|230|g||a space station dome building with round windows and a door, white and orange, front view, bold outline@g
+halle|260|g||a futuristic space train station entrance building, teal and orange, big glass door, no text, front view
+turmw|380|g||a futuristic space control tower with big windows and antennas, white and blue, front view, bold outline@g
+schuessel|230|g||a big white satellite dish on a stand, bold outline@g
+rover|140|g||a yellow six wheeled moon rover vehicle with antenna, side view
+fahre|170|g||a small green space shuttle bus with round windows and landing skids, side view
+kioskw|220|g||a small futuristic snack kiosk with yellow and blue awning and drinks, no text, front view
+kran2|330|g||an orange robotic crane arm on a platform, side view
+tank|210|g||two tall blue fuel tanks with orange pipes, front view
+krater|80|g||a small round moon crater with a raised rim, light brown, seen slightly from above
+solar|150|g||a blue solar panel on a metal stand, front view, bold outline
+q01|136|p||an astronaut in a white space suit with blue stripes waving, helmet with glass visor, bold outline, full body@g
+q02|136|p||an astronaut in an orange space suit without helmet carrying the helmet under the arm, full body
+q03|136|p||an astronaut in a yellow space suit with a tool box, helmet, full body
+q04|136|p||an astronaut woman in a red space suit pointing up, full body
+q05|100|p||a child in a blue space suit jumping, helmet, full body
+q06|136|p||a space mechanic man in dark blue overalls and orange cap with a big wrench, full body
+q07|134|p||a space pilot woman in a dark blue uniform with cap and a small suitcase, full body
+q08|136|p||a scientist with white lab coat, dark blue trousers and glasses holding a tablet, full body
+q09|110|p||a small brown furry alien with a long snout, two eyes, striped green and white sweater and big orange feet, full body
+q10|130|p||a tall thin blue alien with antennas and a yellow coat, full body
+q11|90|p||a round orange alien with four arms and blue trousers waving, full body
+q12|120|p||a friendly turquoise alien with one big eye and a red dress, full body
+q13|110|p||a yellow furry alien with small horns carrying a brown suitcase, full body
+q14|100|p||a red alien child with big ears and a blue shirt holding a green balloon, full body
+q15|130|p||two light blue long-necked alien parents with leaf-shaped ears and a small light blue alien child between them, orange and brown patterned clothes, full body
+q16|120|p|Putzroboter|a boxy light blue cleaning robot with a broom and wheels, front view
+q17|136|p||a tall silver and red humanoid robot walking, bold outline, full body@g
+q18|90|p||a small red round-bodied robot made of riveted metal plates with a square screen face and one wheel, full body
+q19|120|p|Kellnerroboter|a brass colored waiter robot with a bow tie carrying a tray with drinks, full body
+q20|136|p||a space tourist man with hawaiian shirt in blue, beige shorts, glass helmet and camera, full body
+q21|134|p||a grandmother in a turquoise space suit with a knitted scarf, full body
+q22|136|p||an astronaut in a white space suit pushing a trolley full of suitcases, side view, bold outline, full body@g
+q23|136|p||a space station conductor in a red uniform with cap and whistle, full body
+q24|100|p||a girl in an orange space suit with braids reading a map, full body
+q25|136|p||an astronaut in a green space suit planting a small blue flag, full body
+q26|120|p||an old turquoise snail alien with a yellow flowered hat, a brown shell and a walking stick, full body
+q27|136|p||a man in a yellow safety vest, dark blue trousers and headphones waving two orange signal sticks, full body
+q28|134|p||two astronauts in blue and orange space suits shaking hands, full body
+q29|110|p||a blue octopus alien with a hat walking on tentacles, full body
+q30|134|p||a woman in a dark red space suit taking a photo with a phone, full body
+q31|100|p||a boy in a yellow space suit riding a hover scooter, side view, full body
+q32|136|p||a cook alien with green skin, white chef hat and white apron with a soup pot, full body
+mondkalb|110|t|Mondkuh|a funny cow with orange spots wearing a glass space helmet, side view, bold outline@g
+allhund|66|t|Weltraumhund|a small brown dog in a blue space suit with glass helmet, side view
+allkatze|60|t|Weltraumkatze|an orange cat in a white space suit with glass helmet, sitting, bold outline@g
+schleim|40|t||a small friendly green slime blob creature with two eyes
+wurm|60|t||a funny orange space worm with one eye coming out of the ground
+sternvogel|36|t||a small round blue alien bird with yellow beak and antennas
+mstein|46|f||a group of brown moon rocks
+kristalle|60|f||a cluster of turquoise crystals
+kapsel|54|f||an orange metal storage barrel with a yellow stripe
+box|46|f||a blue futuristic cargo crate
+box2|44|f||a yellow futuristic cargo crate
+gepaeck|44|f||a stack of two brown and red travel suitcases
+allpflanze|66|f||a strange alien plant with orange round flowers and blue stems
+pylon|36|f||an orange and white traffic cone
+sauer|52|f||two green oxygen bottles with a yellow valve
+sitz|60|f||a red futuristic waiting bench with metal legs
+allpilz|44|f||two yellow alien mushrooms with blue dots
+teleskop|64|z*|Teleskop|a brass telescope on a wooden tripod
+strahler|34|z|Fernbedienung|a dark blue remote control with colorful buttons
+mond|42|z|Mondlampe|a yellow crescent moon with a smiling face
+stern2|38|z|Stern|a shiny golden five pointed star
+satellit|50|z*|Satellit|a small satellite with two blue solar wings, golden body
+batterie|34|z|Batterie|a yellow battery with a red top end, bold outline@g
+magnet|36|z|Magnet|a red horseshoe magnet with white tips
+zahnrad|36|z|Zahnrad|a single golden gear wheel
+schraube|32|z|Schraubenzieher|a screwdriver with a red handle
+kopfh|38|z|Kopfhörer|a pair of big yellow headphones
+meteor|40|z|Donut|a donut with blue icing and colorful sprinkles
+allei|42|z*|Alien-Ei|a big turquoise egg with orange spots, slightly cracked
+walkie|40|z|Funkgerät|a yellow walkie talkie with antenna
+joystick|36|z|Joystick|a red arcade joystick with a yellow ball on a thick stick on a square red base, one connected object, bold outline@g
+=markt teddy gitarre wecker globus kaktus ente fussball teekanne schirm rollschuh buch zylinder kreisel
+=haushalt toaster telefon hamster
+=wasser gluehbirne schallplatte wuerfel sanduhr kompass
+=hafen radio taschenlampe thermos

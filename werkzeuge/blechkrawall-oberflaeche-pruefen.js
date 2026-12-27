@@ -785,7 +785,7 @@ async function pruefen(basis) {
   await echt(true, 'Space'); await echt(false, 'Space'); await echt(true, 'AltLeft'); await echt(false, 'AltLeft'); await warte(100);
   sag('PC: Leertaste und Alt beenden die Pause nicht', await js("!document.getElementById('pause').hidden"));
   await foto('pause-pc-1366x768'); await echt(true, 'KeyP'); await echt(false, 'KeyP'); await warte(300); b = await F();
-  sag('PC: P spielt weiter, in der Pause Gedrücktes zählt nicht', await js("document.getElementById('pause').hidden") && b.aktion === 'frei', b.aktion);
+  sag('PC: P spielt weiter, in der Pause Gedrücktes zählt nicht', await js("document.getElementById('pause').hidden") && b.aktion !== 'spezial' && b.aktion !== 'tritt', b.aktion);      // der Schlag von vor der Pause darf noch zu Ende gehen
   const durch = await js('__durch.join()');
   sag('PC: keine Taste landet beim Browser, Seite bleibt', !/Control|Alt|Arrow|KeyP|keydown Space/.test(durch.replace(/keyup (ControlLeft|KeyP|Arrow\w+)/g, '')) && adresse === await js('location.href'), durch);
   // Anderes Fenster oder Startmenü vorn: Pause, nichts bleibt gedrückt

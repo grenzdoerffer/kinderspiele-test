@@ -200,6 +200,25 @@ for (const a of ARTEN) {
   sag(rob(a).name + ': Schlag und Tritt zählen im ganzen Sprung, beim Absprung und kurz davor', !fehlt.length, fehlt.join(', '));
 }
 
+// ---- 5b2. Spezial während eines Angriffs gedrückt, danach schnell weiter getippt: Er kommt trotzdem ----
+{
+  const schlecht = []; let faelle = 0;
+  for (const a of Object.keys(BK.ROBOTER)) for (const w of [0, 1]) for (const art of ['schlag', 'tritt']) for (const pause of [3, 6, 9, 14]) {
+    const s = L.neuDuell(a, a, 7, null); s.phase = 'kampf'; s.gefahr = null;
+    const f = s.kaempfer[w]; s.kaempfer[0].x = -300; s.kaempfer[1].x = 300; f.funken = W.funkenVoll;
+    let kam = false; faelle++;
+    for (let n = 0; n < 180; n++) {
+      const e = { links: false, rechts: false, hoch: false, runter: false, drueck: [] }, leer = { links: false, rechts: false, hoch: false, runter: false, drueck: [] };
+      if (n % pause === 0) e.drueck.push(art);
+      if (n === 4) e.drueck.push('spezial');
+      L.schritt(s, w ? leer : e, w ? e : leer); s.ereignisse.length = 0;
+      if (f.aktion === 'spezial') kam = true;
+    }
+    if (!kam) schlecht.push([a, w, art, pause].join(' '));
+  }
+  sag('Spezial geht beim schnellen Weitertippen nicht verloren (' + faelle + ' Fälle)', !schlecht.length, schlecht.slice(0, 5).join(', '));
+}
+
 // ---- 5c. Sprungangriffe abwehren ----
 // w (0 oder 1) wird von einem Sprung mit Tritt getroffen und drückt "art" so viele Sekunden vor dem Treffer (null: gar nicht)
 function ansprung(a, b, w, stufe, vor, art, tTreffer, mehr) {

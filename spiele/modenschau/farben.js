@@ -452,10 +452,18 @@ var FARBEN = {
     ['Türkis', '#3d9a9d', 'acc-herzbrille-rot--tuerkis.webp']
   ],
   'acc-katzenbrille-schwarz.webp': [
-    ['Schwarz', '#2a3030', 'acc-katzenbrille-schwarz.webp']
+    ['Schwarz', '#2a3030', 'acc-katzenbrille-schwarz.webp'],
+    ['Rot', '#b3202c', 'acc-katzenbrille-schwarz--rot.webp'],
+    ['Blau', '#2c56a8', 'acc-katzenbrille-schwarz--blau.webp'],
+    ['Rosa', '#e58bab', 'acc-katzenbrille-schwarz--rosa.webp'],
+    ['Weiß', '#eee9e4', 'acc-katzenbrille-schwarz--weiss.webp']
   ],
   'acc-fliegerbrille.webp': [
-    ['Gold', '#c79a52', 'acc-fliegerbrille.webp']
+    ['Gold', '#c79a52', 'acc-fliegerbrille.webp'],
+    ['Blau', '#3f6fb0', 'acc-fliegerbrille--blau.webp'],
+    ['Rosa', '#b8558a', 'acc-fliegerbrille--rosa.webp'],
+    ['Violett', '#6a47a8', 'acc-fliegerbrille--violett.webp'],
+    ['Grün', '#3b8a5c', 'acc-fliegerbrille--gruen.webp']
   ],
   'acc-collier-saphir.webp': [
     ['Saphir', '#163572', 'acc-collier-saphir.webp'],
