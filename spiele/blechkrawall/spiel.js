@@ -478,7 +478,7 @@
     anhalten: () => pause.anhalten(),
     schluss: raeumeAb,
     ergebnis: () => { if (duell && spiel) ergebnisZuZweit(); },
-    start: () => { location.href = '../../zuzweit/index.html?v=202612271541'; }
+    start: () => { location.href = '../../zuzweit/index.html?v=202612271552'; }
   });
 
   const klick = (id, tue) => $(id).addEventListener('click', tue);
@@ -490,7 +490,7 @@
   klick('frei-knopf', () => { arena = loseArena(); zeige('gegner-schirm'); });
   klick('werkstatt-knopf', () => { werk = roboter; zeige('werk-schirm'); });
   // Zurück: immer genau eine Stufe
-  klick('menue-knopf', () => { location.href = '../../index.html?v=202612271541'; });
+  klick('menue-knopf', () => { location.href = '../../index.html?v=202612271552'; });
   klick('gegner-zurueck', () => zeige('start-schirm'));
   klick('vor-zurueck', () => zeige('start-schirm'));
   klick('geschichte-zurueck', () => zeige('start-schirm'));

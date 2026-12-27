@@ -420,7 +420,7 @@
   $('loeschen-knopf').addEventListener('click', loeschen);
   $('hilfe-knopf').addEventListener('click', hilfe);
   $('menue-knopf').addEventListener('click', function () {
-    window.location.href = '../../denksport/index.html?v=202612271541';
+    window.location.href = '../../denksport/index.html?v=202612271552';
   });
 
   // --- Initialisierung ---

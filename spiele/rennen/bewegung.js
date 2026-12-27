@@ -63,7 +63,7 @@ Rennen.Bewegung = {
     ctx.save();
     if (typ.schatten && anteil > 0.98) {          // Schatten am Boden, damit nichts zu schweben scheint
       ctx.fillStyle = 'rgba(80,38,14,0.32)';
-      ctx.beginPath(); ctx.ellipse(x, y - h * 0.01, w * 0.42, Math.max(1, w * 0.045), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + (typ.schatten === true ? 0 : typ.schatten * w * (L.spiegel ? -1 : 1)), y - h * 0.01, w * (typ.schatten === true ? 0.42 : 0.33), Math.max(1, w * 0.045), 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.translate(x, y - L.hoch * einheit);
     if (L.dreh) { ctx.translate(0, -h / 2); ctx.rotate(L.dreh); ctx.translate(0, h / 2); }
