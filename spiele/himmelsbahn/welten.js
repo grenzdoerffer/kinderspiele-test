@@ -130,6 +130,25 @@
   // Klappen im Eis und im Weltraum bleiben aus Stahl, wie in deko.js
 
   // ---------- Umgebungen ----------
+  // Tiere, die neben der Bahn an festen Orten ihre Kreise ziehen. Die Nase des Modells zeigt nach -z und immer in Flug- oder Schwimmrichtung.
+  function schwarm(b, m, q) {
+    const f = w.Strecke.neuerRahmen(), o = new T.Object3D(), r = zufall(9), e = Array.from({ length: q.gruppen * q.je }, () => [r(), r() - 0.5, r() - 0.5]); m.frustumCulled = false; m.userData.nase = -1;
+    return (uhr, z) => {
+      const s0 = z ? z.s : 40 + uhr * 11 % (b.laenge - 260), w0 = Math.floor((s0 - 60) / q.abstand);
+      for (let j = 0; j < q.gruppen; j++) {
+        const n = w0 + (((j - w0) % q.gruppen) + q.gruppen) % q.gruppen, s = n * q.abstand, da = s > 1 && s < b.laenge - 2, dreh = n % 3 ? 1 : -1, bahn = q.radius[0] + (n * 7 % 5) / 4 * q.radius[1];
+        if (da) w.Strecke.rahmen(b, s, f);
+        const x = da && (n % 2 ? 1 : -1) * (f.breite / 2 + q.seite[0] + (n * 3 % 4) / 3 * q.seite[1]), y = q.hoch[0] + (n * 5 % 4) / 3 * q.hoch[1];
+        for (let i = 0; i < q.je; i++) {
+          const k = j * q.je + i, a = dreh * uhr * q.tempo / bahn + n * 2.1 + e[k][0] * q.lang, d = bahn + e[k][1] * 3;
+          if (!da) o.position.set(0, -999, 0);
+          else { o.position.set(f.p[0] + f.r[0] * x + Math.cos(a) * d, f.p[1] + y + e[k][2] * 4 + Math.sin(uhr + k) * q.wippen, f.p[2] + f.r[2] * x + Math.sin(a) * d); o.rotation.set(0, Math.atan2(dreh * Math.sin(a), -dreh * Math.cos(a)), q.neigung ? dreh * q.neigung : 0); }
+          o.scale.set(...q.form(k, uhr)); o.updateMatrix(); m.setMatrixAt(k, o.matrix);
+        }
+      }
+      m.instanceMatrix.needsUpdate = true;
+    };
+  }
   // Teilchen rund um die Kamera: Schnee, Funken, Blasen, Regen
   function flocken(K, n, farbe, groesse, v, box, deck) {
     const r = zufall(77), e = Array.from({ length: n }, () => [r() * box, r() * box, r() * box, 0.6 + r() * 0.8]), g = new T.BufferGeometry(), p = new Float32Array(n * 3); g.setAttribute('position', new T.BufferAttribute(p, 3));
@@ -195,8 +214,9 @@
       entlang(38, 14, 32, (x, y, z) => { if (frei(x, z, 12)) leucht.push([x, y - 7 + r() * 18, z, ['#26ffd2', '#ff7ae0', '#ffe14d'][(r() * 3) | 0]]); }); for (let i = 0; i < leucht.length; i += 14) K.anmelden(K.hoefe(leucht.slice(i, i + 14), 8));
       K.ueberbau(180, bogenAus(st => { [-6, -2, 2, 6].forEach(z => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI, b = (i + 1) / 12 * Math.PI, q = 12.5 - Math.abs(z) * 0.25; st.strebe('#d8dccb', 0.62 - Math.abs(i - 5.5) * 0.03, [Math.cos(a) * q, Math.sin(a) * q - 1.5, z], [Math.cos(b) * q, Math.sin(b) * q - 1.5, z]); } }); for (let i = 0; i < 7; i++) st.form('#c3c8b5', new T.BoxGeometry(2, 1.5, 1.5), [0, 11.4, -9 + i * 3], [0.1, 0, 0]); }), RAUH);
       // Fischschwärme
-      const fi = new Bau().form('#ffb648', new T.SphereGeometry(0.5, 8, 6), [0, 0, 0], null, [0.36, 0.62, 1.3], true).form('#ff7a3a', new T.ConeGeometry(0.42, 0.6, 4), [0, 0, 0.85], [-Math.PI / 2, 0, 0], [0.25, 1, 1]).fertig().k, N = 60, fm = new T.InstancedMesh(fi, new T.MeshLambertMaterial({ vertexColors: true, emissive: '#7a3a12' }), N); fm.frustumCulled = false; K.welt.add(fm); const o = new T.Object3D(), fd = Array.from({ length: N }, (_, i) => [i % 5, r() * 6.28, r() * 5, (r() - 0.5) * 7]);
-      K.lebendig.push((uhr, z, kam, vorn) => { fd.forEach((e, i) => { const s = e[0], a = uhr * (0.25 + s * 0.05) * (s % 2 ? 1 : -1) + s * 1.3 + e[1] * 0.12, d = 20 + s * 8 + e[2]; o.position.set(vorn.x + Math.cos(a) * d, vorn.y + 3 + s * 3 + e[3] * 0.6 + Math.sin(uhr + i) * 0.5, vorn.z + Math.sin(a) * d); o.rotation.set(0, s % 2 ? -a : -a + Math.PI, 0); o.scale.setScalar(0.8 + (i % 3) * 0.2); o.updateMatrix(); fm.setMatrixAt(i, o.matrix); }); fm.instanceMatrix.needsUpdate = true; });
+      const fi = new Bau().form('#ffb648', new T.SphereGeometry(0.5, 8, 6), [0, 0, 0], null, [0.36, 0.62, 1.3], true).form('#ff7a3a', new T.ConeGeometry(0.42, 0.6, 4), [0, 0, 0.85], [-Math.PI / 2, 0, 0], [0.25, 1, 1]).fertig().k;
+      const fm = new T.InstancedMesh(fi, new T.MeshLambertMaterial({ vertexColors: true, emissive: '#7a3a12' }), 132); K.welt.add(fm);
+      K.lebendig.push(schwarm(K.b, fm, { gruppen: 11, je: 12, abstand: 34, seite: [13, 12], hoch: [1.5, 9], radius: [5, 6], tempo: 4.5, lang: 1, wippen: 0.4, form: i => { const g = 0.8 + (i % 3) * 0.2; return [g, g, g]; } }));
       // Lichtstrahlen von oben
       const lt = leinwand(64, 128, (c, b, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(190,250,255,.5)'); g.addColorStop(1, 'rgba(190,250,255,0)'); c.fillStyle = g; c.fillRect(0, 0, b, h); const s = c.createLinearGradient(0, 0, b, 0); s.addColorStop(0, 'rgba(0,0,0,1)'); s.addColorStop(0.5, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,1)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = s; c.fillRect(0, 0, b, h); });
       for (let i = 0; i < 7; i++) { const m = new T.Mesh(new T.PlaneGeometry(16 + i * 3, 150), new T.MeshBasicMaterial({ map: lt, transparent: true, opacity: 0.45, depthWrite: false, fog: false, blending: T.AdditiveBlending, side: T.DoubleSide })); m.rotation.z = 0.25; const a = i * 0.9 + 0.3; m.rotation.y = -a; folge(K, m, Math.sin(a) * 95, 45, -Math.cos(a) * 95); }
@@ -278,5 +298,5 @@
     }
   };
 
-  w.Welten = { WELTEN: W, HAUT: HAUT, UMGEBUNG: UMGEBUNG, brocken: brocken, schlag: schlag };
+  w.Welten = { WELTEN: W, HAUT: HAUT, UMGEBUNG: UMGEBUNG, brocken: brocken, schlag: schlag, schwarm: schwarm };
 })(window);

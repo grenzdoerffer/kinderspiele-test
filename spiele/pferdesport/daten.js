@@ -15,7 +15,11 @@
   const ORTE = [
     { id: 'turnier', name: 'Turnierplatz' },
     { id: 'strand', name: 'Strand' },
-    { id: 'winter', name: 'Winterwald' }
+    { id: 'winter', name: 'Winterwald' },
+    { id: 'rom', name: 'Pinienpark', vorbild: 'Rom' },
+    { id: 'palmen', name: 'Palmenstrand', vorbild: 'Miami Beach' },
+    { id: 'berg', name: 'Bergwiese', vorbild: 'Calgary' },
+    { id: 'halle', name: 'Abendhalle', vorbild: 'Stuttgart', karte: 'karte_halle' }
   ];
   const STUFEN = [
     { id: 'leicht', name: 'Leicht' },

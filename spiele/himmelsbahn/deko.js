@@ -211,7 +211,7 @@
     const schub = leinwand(128, 128, (c, q) => { c.fillStyle = '#0c0f16'; c.fillRect(0, 0, q, q); c.fillStyle = W.kante; [0, 64].forEach(y => { c.beginPath(); c.moveTo(10, y + 46); c.lineTo(64, y + 6); c.lineTo(118, y + 46); c.lineTo(118, y + 60); c.lineTo(64, y + 22); c.lineTo(10, y + 60); c.fill(); }); }, true); schub.repeat.y = 2;
     const schubStoff = new T.MeshBasicMaterial({ map: schub, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
     lebendig.push(uhr => { schub.offset.y = -(uhr * 1.8 % 1); });
-    b.schub.forEach(q => { for (let j = 0; j < 4; j++) { const m = new T.Mesh(new T.PlaneGeometry(q.b, q.l / 4 + 0.02).rotateX(-Math.PI / 2), schubStoff); aufBahn(m, q.s + q.l / 8 * (2 * j + 1), q.x, 0.07); anmelden(m); } });
+    b.schub.filter(q => !b.platten.some(p => p.art === 'fahrt' && q.s > p.s && q.s < p.s + p.l)).forEach(q => { for (let j = 0; j < 4; j++) { const m = new T.Mesh(new T.PlaneGeometry(q.b, q.l / 4 + 0.02).rotateX(-Math.PI / 2), schubStoff); aufBahn(m, q.s + q.l / 8 * (2 * j + 1), q.x, 0.07); anmelden(m); } });
     // ---------- Sprungrampen und ihre Landestelle ----------
     b.absprung.forEach(q => {
       const w = Math.atan2(q.hoch, q.l), lang = Math.hypot(q.hoch, q.l), st = new Bau(), h = q.b / 2, z0 = q.l / 2;
@@ -254,7 +254,7 @@
       netz(bogen, RAUH); netz(L, leit); if (glanz.length) { anmelden(hoefe(glanz, 5)); viele(new Bau().rohr('#2a2118', 0.09, 0.05, 1, [0, -0.6, 0]).leucht('#ffc266', new T.ConeGeometry(0.17, 0.55, 6), [0, 0.1, 0]).fertig(), glanz.map(q => matrix(q[0], q[1], q[2]))); }
     });
 
-    hindernisse(); kristalle(); wippen(); zielwaende();
+    hindernisse(); kristalle(); wippen(); zielwaende(); platten(); rinnen(); wogen(); scheiben(); schuesse();
 
     // ---------- Wippen: Brett auf einem Bock, die Neigung kommt aus der Fahrt ----------
     function wippen() {
@@ -275,6 +275,113 @@
         const d = gruppe(br.fertig(), holz ? RAUH : METALL); d.position.y = hoch; g.add(gruppe(st.fertig(), holz ? RAUH : METALL), d);
         aufBahn(g, q.s + q.l / 2, 0, 0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: 30 });
         lebendig.push((uhr, z) => { if (g.visible) d.rotation.x = z && z.wippen && z.wippen[i] ? z.wippen[i].a : q.neigung; });
+      });
+    }
+    // ---------- Platten in einer Lücke: Falltüren, verschwindende Platten, Lavaschollen, Weggabelung, fahrende Plattformen ----------
+    // Geschlossener Klotz entlang der Bahn zwischen den Reihen i und e, x in Metern
+    function klotz(T2, i, e, v, n, o, u, farbe) {
+      band(T2, i, e, [[0, v, o], [0, n, o]], farbe); band(T2, i, e, [[0, n, o], [0, n, u]], farbe); band(T2, i, e, [[0, n, u], [0, v, u]], farbe); band(T2, i, e, [[0, v, u], [0, v, o]], farbe);
+      const c = new T.Color(farbe); [i, e].forEach((k, z) => { const a = T2.p.length / 3; [[v, o], [n, o], [n, u], [v, u]].forEach(([x, y]) => { for (let m = 0; m < 3; m++) { T2.p.push(b.p[3 * k + m] + b.r[3 * k + m] * x + b.u[3 * k + m] * y); T2.n.push(0); } T2.c.push(c.r, c.g, c.b); if (T2.t.length) T2.t.push(0, 0); }); if (z) T2.i.push(a, a + 1, a + 2, a, a + 2, a + 3); else T2.i.push(a, a + 2, a + 1, a, a + 3, a + 2); });
+    }
+    function form(q, stoff) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(q.c, 3)); if (q.t.length) g.setAttribute('uv', new T.Float32BufferAttribute(q.t, 2)); g.setIndex(q.i); g.computeVertexNormals(); return new T.Mesh(g, stoff); }
+    function gruppeBei(s, r, ...teile) { const g = new T.Group(); g.add(...teile); welt.add(g); sicht.push({ m: g, p: new T.Vector3(...S.ort(b, s, 0, 0)), r: r }); return g; }
+    function platten() {
+      if (!b.platten.length) return;
+      const kiesel = fahr.clone(), warn = new T.MeshBasicMaterial({ color: '#ff5fa8', toneMapped: false });
+      kiesel.color.set('#c9b2ff'); let lavaBis = -1;
+      b.platten.forEach(q => {
+        const i = Math.round(q.s / b.DS), e = Math.round((q.s + q.l) / b.DS), mitte = q.s + q.l / 2, L = topf(), K = topf(), O = topf(), rot = '#ff3b30', hell = q.x;
+        const saum = (farbe, y) => { [[q.von, 0.22], [q.bis, -0.22]].forEach(([x, d]) => band(L, i, e, d > 0 ? [[0, x, y], [0, x + d, y]] : [[0, x + d, y], [0, x, y]], farbe)); band(L, i, i + 1, [[0, q.von, y], [0, q.bis, y]], farbe); band(L, e - 1, e, [[0, q.von, y], [0, q.bis, y]], farbe); };
+        if (q.art === 'tuer') {
+          const innen = Math.abs(q.von) < 0.01, h = q.bis - q.von, angel = innen ? q.bis : q.von, st = new Bau(), g = new T.Group(), d = new T.Group(), m = innen ? -h / 2 : h / 2;
+          for (let k = 0; k < 8; k++) st.kasten(['#5b4634', '#4c3a2c', '#665040'][k % 3], h - 0.08, 0.2, q.l / 8 - 0.06, [m, -0.1, q.l / 2 - (k + 0.5) * q.l / 8]);
+          [-0.32, 0.32].forEach(v => st.kasten('#26282b', 0.35, 0.08, q.l - 0.2, [m + v * h, 0.02, 0]));
+          if (q.auf) { [-1, 1].forEach(v => { st.licht(rot, h - 0.3, 0.06, 0.22, [m, 0.06, v * (q.l / 2 - 0.25)]); st.licht(rot, 0.22, 0.06, q.l - 0.4, [m + v * (h / 2 - 0.2), 0.06, 0]); }); }
+          d.add(gruppe(st.fertig(), RAUH)); d.position.x = angel; g.add(d); aufBahn(g, mitte, 0, 0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: 12 });
+          if (q.auf) lebendig.push((uhr, z) => { if (g.visible) d.rotation.z = (innen ? 1 : -1) * 1.5 * (z ? F.tuerAuf(q, z.s) : 0); });
+          return;
+        }
+        if (q.art === 'weg') {
+          saum('#4c3f86', -0.45); const v2 = q.von + 0.12, n2 = q.bis - 0.12, R2 = topf(); band(O, i, e, [[0, v2, 0], [0, (v2 + n2) / 2, 0], [0, n2, 0]], '#fff', true); klotz(R2, i, e, v2, n2, -0.03, -0.4, '#6d58c0');
+          [[v2, 0.16], [n2, -0.16]].forEach(([x, d]) => band(R2, i, e, d > 0 ? [[0, x, 0.03], [0, x + d, 0.03]] : [[0, x + d, 0.03], [0, x, 0.03]], W.kante)); [i, e - 1].forEach(k => band(R2, k, k + 1, [[0, v2, 0.02], [0, n2, 0.02]], W.kante));
+          const m = form(O, kiesel), rahm = form(R2, leit), g = gruppeBei(mitte, 10, m, rahm, form(L, leit));
+          lebendig.push(uhr => { if (!g.visible) return; const c = F.wegDa(q, uhr), faellt = Math.sin(q.tempo * uhr + q.phase) > 0; m.visible = rahm.visible = c >= F.WEG_AB; m.material = faellt && c < 0.15 && uhr * 7 % 1 < 0.5 ? warn : kiesel; });
+          return;
+        }
+        if (q.art === 'scholle') {
+          klotz(K, i, e, q.von, q.bis, 0, -1.3, q.nr % 2 ? '#4a3a36' : '#55433d'); klotz(K, i + 2, e - 3, q.von + 0.7, q.bis - 0.7, 0.02, -0.6, '#6a554c'); saum('#ff8a2c', 0.03);
+          const g = gruppeBei(mitte, 14, form(K, RAUH), form(L, leit)), u = rahmen(mitte).u;
+          lebendig.push((uhr, z) => { if (!g.visible) return; const t = F.einsinken(z && z.last && z.last[q.nr] || 0), h = t > 6 ? -40 : 0.3 * Math.sin(1.4 * uhr + q.phase) - t; g.position.set(u[0] * h, u[1] * h, u[2] * h); });
+          if (q.s > lavaBis + 12) {                 // Lava unter der ganzen Reihe
+            let k = i; while (k < b.n - 1 && b.luecke[k]) k++; lavaBis = k * b.DS; const G = topf(), n2 = rauschen(64, 5, 4);
+            band(G, Math.max(0, i - 10), k + 6, [-1.9, -1.3, -0.8, -0.3, 0.2, 0.7, 1.2, 1.9].map(x => [x, 0, -2.6]), (m, j) => { const w2 = n2[(m >> 2 & 63) * 64 + (j * 9 & 63)]; return w2 > 0.58 ? '#ffb02e' : w2 > 0.47 ? '#ff6a14' : w2 > 0.38 ? '#d63a08' : '#7a1c06'; }); netz(G, leit);
+          } else lavaBis = Math.max(lavaBis, q.s + q.l);
+          return;
+        }
+        // Weggabelung und fahrende Plattform
+        band(O, i, e, [[0, q.von, 0], [0, (q.von + q.bis) / 2, 0], [0, q.bis, 0]], '#fff', true); klotz(K, i, e, q.von - 0.25, q.bis + 0.25, -0.03, -0.8, W.stahl);
+        const schmal = q.bis - q.von < 6; [[q.von - 0.25, W.kante2], [q.bis, W.kante]].forEach(([x, f]) => band(L, i, e, [[0, x, 0.06], [0, x + 0.25, 0.06]], schmal ? W.kristall : f));
+        [i, e - 1].forEach(k => band(L, k, k + 1, [[0, q.von, 0.02], [0, q.bis, 0.02]], schmal ? W.kristall : W.kante2));
+        if (q.art === 'fest') { netz(O, fahr); netz(K, METALL); netz(L, leit); return; }
+        for (let k = i + 6; k < e - 6; k += 16) [-0.6, 0.6].forEach(x => band(L, k, k + 5, [[0, x * q.bis - 0.9, -0.85], [0, x * q.bis + 0.9, -0.85]], W.kristall));
+        const g = gruppeBei(mitte, 34, form(O, fahr), form(K, METALL), form(L, leit)), r2 = rahmen(mitte).r;
+        b.schub.filter(p => p.s > q.s && p.s < q.s + q.l).forEach(p => { p.nr = q; for (let j = 0; j < 4; j++) { const m = new T.Mesh(new T.PlaneGeometry(p.b, p.l / 4 + 0.02).rotateX(-Math.PI / 2), schubStoff); aufBahn(m, p.s + p.l / 8 * (2 * j + 1), p.x, 0.07); g.add(m); } });
+        lebendig.push(uhr => { if (g.visible) { const m = F.plattenX(q, uhr); g.position.set(r2[0] * m, r2[1] * m, r2[2] * m); } });
+      });
+    }
+    // ---------- Bobbahn: gewölbte Rinne mit hohen Wänden ----------
+    function rinnen() {
+      b.rinnen.forEach(q => {
+        const v = Math.round(q.von / b.DS), n = Math.round(q.bis / b.DS), N = 12, hoehe = (i, x) => 0.43 * b.breite[i] / 2 * F.nahAm(i * b.DS, q.von, q.bis, 16) * x * x;
+        for (let a = v; a < n; a += 160) {
+          const e = Math.min(n, a + 160), O = topf(), L = topf(), K = topf();
+          const schale = (T2, i0, i1, x0, x1, m, tief, farbe, uv) => { const st = T2.p.length / 3; for (let i = i0, z = 0; i <= i1; i++, z++) { const h = b.breite[i] / 2; for (let j = 0; j <= m; j++) { const x = x0 + (x1 - x0) * j / m, y = hoehe(i, x) + tief; for (let k = 0; k < 3; k++) { T2.p.push(b.p[3 * i + k] + b.r[3 * i + k] * x * h + b.u[3 * i + k] * y); T2.n.push(0); } const c = new T.Color(farbe); T2.c.push(c.r, c.g, c.b); if (uv) T2.t.push(j / m, i * b.DS / 16); } if (z) for (let j = 0; j < m; j++) { const p = st + (z - 1) * (m + 1) + j, d = p + m + 1; T2.i.push(p, p + 1, d, p + 1, d + 1, d); } } };
+          schale(O, a, e, -1, 1, N, 0, '#fff', true); [-1, 1].forEach(s => { schale(L, a, e, s * 1.0, s * 1.05, 1, 0.06, s > 0 ? W.kante : W.kante2); });
+          for (let i = a; i < e - 2; i += 20) schale(K, i, i + 2, -1.03, 1.03, N, -0.3, W.stahl);
+          netz(O, fahr); netz(L, leit); netz(K, METALL);
+        }
+      });
+    }
+    // ---------- Wogende Straße: Punkte werden jedes Bild neu gesetzt ----------
+    function wogen() {
+      const X = [[-1, -0.7], [-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0], [1, -0.7]], LX = [[-1.05, 0.05], [-0.98, 0.09], [0.98, 0.09], [1.05, 0.05]], M = X.length;
+      b.wogen.forEach(q => {
+        const v = Math.round(q.von / b.DS), n = Math.round((q.bis - q.von) / 2), O = topf(), L = topf(), c1 = new T.Color(W.kante2), c2 = new T.Color(W.kante);
+        for (let z = 0; z <= n; z++) { const i = v + z * 4; X.forEach(([x], j) => { O.p.push(0, 0, 0); O.c.push(1, 1, 1); O.t.push((x + 1) / 2, i * b.DS / 16); if (z && j) { const p = (z - 1) * M + j - 1; O.i.push(p, p + 1, p + M, p + 1, p + M + 1, p + M); } }); LX.forEach((e, j) => { L.p.push(0, 0, 0); const c = j < 2 ? c1 : c2; L.c.push(c.r, c.g, c.b); if (z && j % 2) { const p = (z - 1) * 4 + j - 1; L.i.push(p, p + 1, p + 4, p + 1, p + 5, p + 4); } }); }
+        const mo = form(O, fahr), ml = form(L, leit), po = mo.geometry.attributes.position, no = mo.geometry.attributes.normal, pl = ml.geometry.attributes.position; mo.frustumCulled = ml.frustumCulled = false;
+        const g = gruppeBei((q.von + q.bis) / 2, (q.bis - q.von) / 2 + 10, mo, ml);
+        const setzen = uhr => { for (let z = 0; z <= n; z++) {
+          const i = Math.min(b.n - 1, v + z * 4), s = i * b.DS, h = b.breite[i] / 2, e = F.nahAm(s, q.von, q.bis, 24), w2 = F.woge(q, s, uhr), k0 = Math.tan(w2.q) * e, a = e * w2.a, hh = e * w2.h;
+          const setze = (P, idx, x, y) => { const X2 = x * h, Y = y + hh + X2 * k0; P.setXYZ(idx, b.p[3 * i] + b.r[3 * i] * X2 + b.u[3 * i] * Y, b.p[3 * i + 1] + b.r[3 * i + 1] * X2 + b.u[3 * i + 1] * Y, b.p[3 * i + 2] + b.r[3 * i + 2] * X2 + b.u[3 * i + 2] * Y); };
+          X.forEach(([x, y], j) => { setze(po, z * M + j, x, y); no.setXYZ(z * M + j, b.u[3 * i] - b.t[3 * i] * a - b.r[3 * i] * k0, b.u[3 * i + 1] - b.t[3 * i + 1] * a - b.r[3 * i + 1] * k0, b.u[3 * i + 2] - b.t[3 * i + 2] * a - b.r[3 * i + 2] * k0); }); LX.forEach(([x, y], j) => setze(pl, z * 4 + j, x, y));
+        } po.needsUpdate = no.needsUpdate = pl.needsUpdate = true; };
+        setzen(0); lebendig.push(uhr => { if (g.visible) setzen(uhr); });
+      });
+    }
+    // ---------- Drehscheiben ----------
+    function scheiben() {
+      b.scheiben.forEach(q => {
+        const st = new Bau(), d = new T.Group(), g = new T.Group(), v = Math.sign(q.tempo);
+        st.rohr('#4b4f57', q.r, q.r, 0.16, [0, 0, 0], null, 40).rohr('#6a6f79', q.r * 0.86, q.r * 0.86, 0.17, [0, 0.01, 0], null, 40).rohr('#3a3d44', q.r * 0.24, q.r * 0.24, 0.19, [0, 0.02, 0], null, 20);
+        for (let k = 0; k < 12; k++) { const w2 = k * Math.PI / 6; st.kasten('#565a63', 0.12, 0.05, q.r * 0.56, [Math.sin(w2) * q.r * 0.55, 0.11, Math.cos(w2) * q.r * 0.55], [0, w2, 0]); }
+        for (let k = 0; k < 24; k++) { const w2 = k * Math.PI / 12; st[k % 2 ? 'kasten' : 'licht'](k % 2 ? '#16181c' : '#ffb400', q.r * 0.24, 0.06, 0.8, [Math.sin(w2) * q.r * 0.93, 0.1, Math.cos(w2) * q.r * 0.93], [0, w2, 0]); }
+        // Pfeile in Drehrichtung
+        for (let k = 0; k < 4; k++) { const w2 = k * Math.PI / 2 + 0.26; [-1, 1].forEach(e => st.licht('#ffffff', 0.3, 0.06, 1.5, [Math.sin(w2) * (q.r * 0.6) + Math.cos(w2) * 0 + Math.sin(w2) * e * 0.5, 0.14, Math.cos(w2) * (q.r * 0.6) + Math.cos(w2) * e * 0.5], [0, w2 + Math.PI / 2 + v * e * 0.75, 0])); }
+        d.add(gruppe(st.fertig(), METALL)); g.add(d); aufBahn(g, q.s, 0, 0.0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: q.r });
+        lebendig.push(uhr => { if (g.visible) d.rotation.y = -(q.tempo * uhr) % (Math.PI * 2); });
+      });
+    }
+    // ---------- Abschussrampen: Pfeile auf ganzer Breite und Leuchtbögen, durch die ein Licht läuft ----------
+    function schuesse() {
+      b.schuesse.forEach(q => {
+        for (let j = 0; j < 16; j++) { const s = q.s + (j + 0.5) * (q.l + 16) / 16, m = new T.Mesh(new T.PlaneGeometry(b.breite[Math.round(s * 2)] * 0.7, (q.l + 16) / 16 + 0.03).rotateX(-Math.PI / 2), schubStoff); aufBahn(m, s, 0, 0.08); anmelden(m); }
+        for (let k = 0; k < 6; k++) {
+          const s = q.s + k * 7.5, h = b.breite[Math.round(s * 2)] / 2 + 0.7, st = new Bau(), g = new T.Group(), stoff = new T.MeshBasicMaterial({ color: W.kante, toneMapped: false });
+          [-1, 1].forEach(e => st.kasten('#5b6472', 0.5, 6, 0.6, [e * h, 2.6, 0])); st.kasten('#5b6472', 2 * h + 0.5, 0.6, 0.6, [0, 5.8, 0]); g.add(gruppe(st.fertig()));
+          [[0.16, 5.4, -h + 0.3, 2.7], [0.16, 5.4, h - 0.3, 2.7], [2 * h - 0.6, 0.16, 0, 5.42]].forEach(([bb, hh, x, y]) => { const m = new T.Mesh(new T.BoxGeometry(bb, hh, 0.7), stoff); m.position.set(x, y, 0); g.add(m); });
+          aufBahn(g, s, 0, 0); welt.add(g); sicht.push({ m: g, p: g.position.clone(), r: 14 });
+          lebendig.push(uhr => { if (g.visible) stoff.color.set((uhr * 9 - k) % 6 < 1.6 && uhr * 9 > k ? '#ffffff' : W.kante); });
+        }
       });
     }
     // ---------- Zielwand mit Loch, im Dschungel ein steinernes Gesicht mit offenem Maul ----------
@@ -351,7 +458,7 @@
           lebendig.push(uhr => { if (!g.visible) return; const k = F.koepfe(h, uhr)[0]; d.position.set(k.x, 1.25, 0); if (art === 'rollt') { d.rotation.z = -k.x / 1.3; d.rotation.y = 0.3; } else if (art === 'dreht') d.rotation.z = -uhr * 9; else if (art === 'taumelt') d.rotation.set(uhr * 0.9 + i, uhr * 0.7, 0); else d.rotation.y = -Math.PI / 2 * Math.max(-1, Math.min(1, k.vx * 0.5)) + Math.sin(uhr * 7 + i) * 0.12; });
         } else if (h.art === 'rolle') {
           const g = new T.Group(), d = gruppe(modell('rolle', haut.rolle || (st => w.Welten.brocken(st, '#6d6a66', '#4a4744', 5, 1.5))), haut.rolle && haut.rolle.stoff || RAUH), sch = new T.Mesh(new T.CircleGeometry(1.7, 20).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.45, depthWrite: false })); g.add(d, sch); welt.add(g); sch.position.y = 0.07 - 1.5; let alt = -1;
-          lebendig.push((uhr, z) => { const k = F.koepfe(h, uhr)[0]; if (z && Math.abs(k.s - z.s) > 260) { g.visible = false; return; } g.visible = true; aufBahn(g, k.s, h.x, 1.5); d.rotation.x = k.s / 1.5; });
+          lebendig.push((uhr, z) => { const k = F.koepfe(h, uhr)[0]; if (z && Math.abs(k.s - z.s) > 260) { g.visible = false; return; } g.visible = true; aufBahn(g, k.s, h.x, 1.5); d.rotation.x = -k.s / 1.5; });
         } else if (h.art === 'klappe') {
           const g = eigen(h), st = new Bau(), arm = new T.Group(); g.position.set(...S.ort(b, h.s - h.lang * 0.5, 0, 0)); (haut.pfosten || (q => q.rohr('#4a515c', 0.6, 0.8, 2.6, [0, 1.3, 0], null, 10).licht(W.kante, 0.5, 0.12, 0.5, [0, 2.7, 0])))(st);
           const p = gruppe(st.fertig()); p.position.x = h.x; g.add(p); const am = new Bau(); (haut.klappe || ((q, l) => { q.kasten('#59616e', 0.7, 0.8, l, [0, 1.1, -l / 2]); gefahrLang(q, l); }))(am, h.lang + 0.6); arm.add(gruppe(am.fertig(), haut.klappe && haut.klappe.stoff)); arm.position.x = h.x; g.add(arm);
@@ -448,8 +555,8 @@
       lebendig.push((uhr, z, kam) => { mond.position.set(kam.x + 210, kam.y + 190, kam.z - 540); mond.lookAt(kam); hof2.position.copy(mond.position); });
       // Fledermäuse
       const fl = new T.BufferGeometry(); fl.setAttribute('position', new T.Float32BufferAttribute([0, 0, -0.4, 1.7, 0.1, -0.1, 0.5, 0, 0.5, 0, 0, -0.4, -0.5, 0, 0.5, -1.7, 0.1, -0.1, 1.7, 0.1, -0.1, 1.3, 0, 0.6, 0.5, 0, 0.5, -1.7, 0.1, -0.1, -0.5, 0, 0.5, -1.3, 0, 0.6, 0, 0, -0.5, 0.2, 0, 0.6, -0.2, 0, 0.6], 3)); fl.computeVertexNormals();
-      const fm = new T.InstancedMesh(fl, new T.MeshBasicMaterial({ color: '#050608', side: T.DoubleSide }), 26); fm.frustumCulled = false; welt.add(fm); const fd = Array.from({ length: 26 }, () => [18 + r() * 50, 5 + r() * 22, r() * 6.28, 0.25 + r() * 0.4]);
-      lebendig.push((uhr, z, kam, vorn) => { fd.forEach((e, i) => { const a = e[2] + uhr * e[3]; o3.position.set(vorn.x + Math.cos(a) * e[0], vorn.y + e[1] + Math.sin(uhr * 2 + i) * 2, vorn.z + Math.sin(a) * e[0]); o3.rotation.set(0, -a + Math.PI, 0.2); o3.scale.set(0.45 + 0.75 * Math.abs(Math.sin(uhr * 9 + i)), 1, 1.1); o3.updateMatrix(); fm.setMatrixAt(i, o3.matrix); }); fm.instanceMatrix.needsUpdate = true; });
+      const fm = new T.InstancedMesh(fl, new T.MeshBasicMaterial({ color: '#050608', side: T.DoubleSide }), 48); welt.add(fm);
+      lebendig.push(w.Welten.schwarm(b, fm, { gruppen: 8, je: 6, abstand: 44, seite: [2, 14], hoch: [8, 12], radius: [9, 9], tempo: 9, lang: 4, wippen: 1.2, neigung: 0.25, form: (i, uhr) => [0.45 + 0.75 * Math.abs(Math.sin(uhr * 9 + i)), 1, 1.1] }));
     }
 
     // ---------- Neonstadt: Hochhäuser, Leuchtreklamen, Verkehrsströme ----------

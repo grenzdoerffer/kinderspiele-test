@@ -49,10 +49,11 @@
       const marke = art + '/' + feld.id;
       if (feld.dataset.marke !== marke) {
         feld.dataset.marke = marke; feld.textContent = '';
-        feld.style.setProperty('--n', liste.length);
+        feld.style.setProperty('--n', liste.length > 6 ? Math.ceil(liste.length / 2) : liste.length); feld.classList.toggle('zweireihig', liste.length > 6);
         liste.forEach(function (e) {
           const b = document.createElement('button'), s = document.createElement('span');
           b.type = 'button'; b.className = klasse; b.dataset.id = e.id; s.textContent = e.name; b.appendChild(s);
+          if (e.zusatz) { const k = document.createElement('small'); k.textContent = e.zusatz; s.appendChild(k); }
           b.style.setProperty('--bild', 'url(' + new URL(e.url, location.href).href + ')');
           b.addEventListener('click', function () { wurzel.Ton.wecken(); tipp(e.id); });
           feld.appendChild(b);

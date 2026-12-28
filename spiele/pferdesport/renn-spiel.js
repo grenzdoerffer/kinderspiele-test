@@ -4,7 +4,7 @@
   'use strict';
   const R = window.Renn, D = window.RennDaten, Seite = window.RennBild, Sattel = window.RennSattel, B = window.RennBilder, Ton = window.Ton, Sport = window.Sport, Duell = window.RennDuell;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612280921';
+  const MENUE = '../../index.html?v=202612280944';
   const VOR = 'kinderspiele.pferdesport.galopp.', HVOR = 'kinderspiele.pferdesport.hindernis.';
 
   function lesen(k) { try { return localStorage.getItem(VOR + k); } catch (e) { return null; } }
@@ -120,7 +120,7 @@
     Sport.zeigen(''); $('renn-ergebnis').hidden = true; $('renn-leiste').hidden = true;
     $('renn-lade').hidden = false; canvas.hidden = false;
     groesse();
-    (imSattel() ? Sattel.bereit(paare, ortId(), duo.an() && !duo.erster() ? 1 : 0, hin()) : B.bereit(paare, M.s * dpr * 1.08 / D.pixelJeMeter)).then(function () {
+    (imSattel() ? Sattel.bereit(paare, ortId(), duo.an() && !duo.erster() ? 1 : 0, hin()) : B.bereit(paare, M.s * dpr * 1.08 / D.pixelJeMeter, bahn() && R.BAHNEN[bahn()].kulisse)).then(function () {
       if (nr !== ladeNr) return;
       if (duo.an()) $('renn-lade-text').textContent = 'Gleich geht es los ...';
       dann();
@@ -533,7 +533,7 @@
   Sport.menue('galopp', {
     titel: 'Galopprennen',
     stufen: R.ALLEIN.map(function (s) { return { id: s[0], name: s[1] }; }),
-    orte: D.ORTE.map(function (o) { return { id: o.id, name: o.name, url: B.url(o.bild) }; }),
+    orte: D.ORTE.map(function (o) { return { id: o.id, name: o.name, zusatz: o.vorbild, url: B.url(o.bild) }; }),
     ort: function () { return wahl.ort.id; }, stufe: function () { return wahl.stufe; },
     waehleOrt: function (id) { wahl.ort = finde(D.ORTE, id); merken('ort', id); startZeigen(); },
     waehleStufe: function (id) { wahl.stufe = id; merken('stufe', id); },

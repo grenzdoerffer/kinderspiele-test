@@ -44,7 +44,7 @@ Rennen.Tunnelwand = {
     if (D[key]) return D[key];
     var r = W.ring(D, { laenge: gross ? 1000 : 0, von: 0, glatt: true }, gross ? 500 : 0), v = [0], i, l;
     for (i = 1; i < r.length; i++) v.push(v[i - 1] + Math.sqrt(Math.pow(r[i][0] - r[i - 1][0], 2) + Math.pow(r[i][1] - r[i - 1][1], 2)));
-    l = v[v.length - 1] / 2;
+    l = D[key + 'L'] = v[v.length - 1] / 2;
     return (D[key] = v.map(function (x) { return x / l; }));
   },
 
@@ -109,6 +109,16 @@ Rennen.Tunnelwand = {
     ctx.restore();
   },
 
+  // Dieselbe Flaeche in kleinen Stuecken (laengs und hoch geteilt): nah am Auto entstehen sonst Stufen in den Linien des Bildes
+  fein: function (Z, m, p1, p2, q1, q2, u0, u1, v0, v1, w0, w1, quer) {
+    var W = Rennen.Tunnelwand, n = Math.max(1, Math.min(8, Math.ceil(Math.log(w0 / w1) / 0.05))), l, h, a = 0, b;
+    for (l = 1; l <= n; l++, a = b) {
+      b = l === n ? 1 : (w0 - 1 / ((1 - l / n) / w0 + l / n / w1)) / (w0 - w1);
+      var a1 = W.mitte(p1, q1, a), a2 = W.mitte(p2, q2, a), b1 = W.mitte(p1, q1, b), b2 = W.mitte(p2, q2, b), ua = u0 + (u1 - u0) * (l - 1) / n, ub = u0 + (u1 - u0) * l / n;
+      for (h = 0; h < quer; h++) W.flaeche(Z, m, W.mitte(a1, a2, h / quer), W.mitte(a1, a2, (h + 1) / quer), W.mitte(b1, b2, h / quer), W.mitte(b1, b2, (h + 1) / quer), ua, ub, v0 + (v1 - v0) * h / quer, v0 + (v1 - v0) * (h + 1) / quer);
+    }
+  },
+
   // Waende einer Scheibe. Gibt die beiden Querschnitte zurueck (fuer die Wandbilder)
   zeichne: function (Z, v, a, b, P, Q, nebel) {
     var W = Rennen.Tunnelwand, D = Z.daten.tunnel, G = D.gemalt, ctx = Z.ctx, t = v.teil(a), tu = t.tunnel, s0 = t.index - tu.von, s1 = s0 + b - a;
@@ -125,7 +135,8 @@ Rennen.Tunnelwand = {
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
     for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
     ctx.closePath(); ctx.fillStyle = (G.grund || ['#8a6038', '#6b4a2e'])[gross ? 1 : 0]; ctx.fill();       // Untergrund: keine feinen Fugen
-    var je = P.w < 200 && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
+    var nah = G.aufWand && P.w > 260 && P.w > Q.w;
+    var je = !nah && P.w < 200 && !(gross && P.w > 90) && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
     if (m) for (i = 0; i < n - 1; i += je) {
       var va = hoehen[i], vb = hoehen[i + je];
       if (va >= 0.999) { va = 2 - va; vb = 2 - vb; }
@@ -135,12 +146,15 @@ Rennen.Tunnelwand = {
         for (var h = 0; h < 3; h++)
           W.flaeche(Z, m, W.mitte(pp[i], pp[i + 1], h / 3), W.mitte(pp[i], pp[i + 1], (h + 1) / 3), W.mitte(qq[i], qq[i + 1], h / 3), W.mitte(qq[i], qq[i + 1], (h + 1) / 3),
             u0, u1, va + (vb - va) * h / 3, va + (vb - va) * (h + 1) / 3);
-      } else W.flaeche(Z, m, pp[i], pp[i + je], qq[i], qq[i + je], u0 + ver, u1 + ver, va, vb, je > 1 ? pp.slice(i, i + je + 1).concat(qq.slice(i, i + je + 1).reverse()) : null);
+      } else if (nah) W.fein(Z, m, pp[i], pp[i + 1], qq[i], qq[i + 1], u0 + ver, u1 + ver, va, vb, P.w, Q.w, P.w > 700 ? 2 : 1);
+      else W.flaeche(Z, m, pp[i], pp[i + je], qq[i], qq[i + je], u0 + ver, u1 + ver, va, vb, je > 1 ? pp.slice(i, i + je + 1).concat(qq.slice(i, i + je + 1).reverse()) : null);
     }
     if (boden) for (i = -1; i <= 1; i += 2) {                                         // Felsboden neben der Fahrbahn
       var rand = i < 0 ? 0 : n - 1;
-      W.flaeche(Z, boden, [P.x + i * 1.06 * P.w, P.y], pp[rand], [Q.x + i * 1.06 * Q.w, Q.y], qq[rand], u0 + 0.3, u0 + 0.3 + (s1 - s0) / G.laenge, 0.62, 0.38);
+      if (nah) W.fein(Z, boden, [P.x + i * 1.06 * P.w, P.y], pp[rand], [Q.x + i * 1.06 * Q.w, Q.y], qq[rand], u0 + 0.3, u0 + 0.3 + (s1 - s0) / G.laenge, 0.62, 0.38, P.w, Q.w, 1);
+      else W.flaeche(Z, boden, [P.x + i * 1.06 * P.w, P.y], pp[rand], [Q.x + i * 1.06 * Q.w, Q.y], qq[rand], u0 + 0.3, u0 + 0.3 + (s1 - s0) / G.laenge, 0.62, 0.38);
     }
+    if (G.aufWand && !w0 && !w1) W.aufWand(Z, tu, s0, s1, P, Q, pp, qq, hoehen);
     W.schatten(Z, tu, s0, s1, P, Q, pp, qq, Math.min(1, nebel * 1.25), D.farben.dunkel);
     ctx.globalAlpha = 0.28; ctx.fillStyle = D.farben.dunkel; ctx.beginPath();
     for (i = -1; i <= 1; i += 2) {
@@ -152,12 +166,81 @@ Rennen.Tunnelwand = {
     return [p, q];
   },
 
+  // Bilder auf der Wand (Feld "aufWand"): Sie liegen in den Wandflaechen selbst, folgen also der Woelbung und laufen mit dem Fels nach hinten.
+  // In der Laenge sind sie gestreckt, weil man sie beim Fahren schraeg von der Seite sieht. Schatten und Lampenlicht kommen danach darueber.
+  STRECKUNG: 2.6, BILD_LANG: 74, BILD_HOCH: 1.85, BILD_UNTEN: 0.12,
+  wandbilder: function (Z, tu) {
+    var M = Z.wandbilder;
+    if (!M || M.strecke !== Z.strecke || M.ctx !== Z.ctx) M = Z.wandbilder = { strecke: Z.strecke, ctx: Z.ctx, je: {} };
+    if (M.je[tu.von]) return M.je[tu.von];
+    var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, D = Z.daten.tunnel, F = Z.strecke.segLaenge / Rennen.Technik.strassenBreite, fehlt = false;
+    var out = E.szenenVon(Z.strecke, tu).map(function (sz) {
+      var o = E.motive(D)[sz.art], bild = Rennen.Bilder.holen(E.pfad(D, sz.art));
+      if (!bild) { fehlt = true; return null; }
+      var lang = Math.min(W.BILD_LANG, Math.max(46, W.BILD_HOCH * bild.naturalWidth / bild.naturalHeight * W.STRECKUNG / F));
+      var mitte = Math.max(lang / 2 + 4, Math.min(tu.laenge - lang / 2 - 4, sz.seg - tu.von));
+      var f = { von: mitte - lang / 2, bis: mitte + lang / 2, seite: sz.seite, unten: W.BILD_UNTEN, hoch: W.BILD_HOCH, dreh: (sz.seite > 0) !== !!sz.spiegel };
+      f.m = W.malen(Z, bild, f);
+      return f;
+    }).filter(Boolean);
+    if (!fehlt) M.je[tu.von] = out;
+    return out;
+  },
+
+  // Ein Motiv mit genau dem Fels, auf dem es liegt: Risse und Koernung gehen durch die Farbe hindurch. Einmal gezeichnet und gemerkt
+  malen: function (Z, bild, f) {
+    var W = Rennen.Tunnelwand, D = Z.daten.tunnel, G = D.gemalt, fels = Rennen.Bilder.holen(G.wand), B = 1024, H = 512, L = (W.hoehen(D, false), D._vGangL);
+    function neu() { var c = document.createElement('canvas'); c.width = B; c.height = H; return c; }
+    var c = neu(), x = c.getContext('2d'), s = neu(), y = s.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.save(); if (f.dreh) { x.translate(B, 0); x.scale(-1, 1); }
+    x.drawImage(bild, B * 0.02, H * 0.02, B * 0.96, H * 0.96); x.restore();
+    if (fels) {
+      var jeSeg = B / (f.bis - f.von), breit = G.laenge * jeSeg, hoch = L / f.hoch * H, oben = H - hoch + f.unten / f.hoch * H, i;
+      var ab = -(((f.von / G.laenge + (f.seite > 0 ? G.versatz || 0 : 0)) % 1) * breit);
+      for (i = ab; i < B; i += breit) y.drawImage(fels, i, oben, breit + 1, hoch);
+      y.globalCompositeOperation = 'color-dodge'; y.fillStyle = 'rgb(158,158,158)'; y.fillRect(0, 0, B, H);        // heller: nur Risse und Koernung sollen die Farbe abdunkeln
+      y.globalCompositeOperation = 'destination-in'; y.drawImage(c, 0, 0);
+      x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.1; x.fillStyle = D.farben.wand[3]; x.fillRect(0, 0, B, H); x.globalAlpha = 1;      // Farbe etwas matter
+      x.globalCompositeOperation = 'multiply'; x.drawImage(s, 0, 0);
+    }
+    return { bild: c, w: B, h: H, fuellung: Z.ctx.createPattern(c, 'repeat') };
+  },
+
+  aufWand: function (Z, tu, s0, s1, P, Q, pp, qq, hoehen) {
+    var W = Rennen.Tunnelwand, ctx = Z.ctx, L = Z.daten.tunnel._vGangL, n = pp.length;
+    W.wandbilder(Z, tu).forEach(function (o) {
+      var a = Math.max(s0, o.von), b = Math.min(s1, o.bis), i, k;
+      if (b - a < 0.01) return;
+      function anteil(s) { var t = (s - s0) / (s1 - s0), w; if (P.w === Q.w) return t; w = 1 / ((1 - t) / P.w + t / Q.w); return (P.w - w) / (P.w - Q.w); }
+      // nah am Auto feiner geteilt (laengs und hoch), sonst entstehen Stufen in den Linien
+      var wa = 1 / ((1 - (a - s0) / (s1 - s0)) / P.w + (a - s0) / (s1 - s0) / Q.w), wb = 1 / ((1 - (b - s0) / (s1 - s0)) / P.w + (b - s0) / (s1 - s0) / Q.w);
+      var laengs = Math.max(1, Math.min(10, Math.ceil(Math.log(wa / wb) / 0.035 * Math.min(1, wa / 500)))), quer = wa > 700 ? 3 : wa > 300 ? 2 : 1, l, h;
+      ctx.globalAlpha = 0.95;
+      for (k = 0; k < (n - 1) / 2; k++) {
+        i = o.seite < 0 ? k : n - 1 - k;
+        var j = o.seite < 0 ? k + 1 : i - 1, va = (hoehen[k] * L - o.unten) / o.hoch, vb = (hoehen[k + 1] * L - o.unten) / o.hoch;
+        if (vb <= 0 || va >= 1) continue;
+        var c = Math.max(0, -va / (vb - va)), d = Math.min(1, (1 - va) / (vb - va));
+        var p1 = W.mitte(pp[i], pp[j], c), p2 = W.mitte(pp[i], pp[j], d), q1 = W.mitte(qq[i], qq[j], c), q2 = W.mitte(qq[i], qq[j], d);
+        var v0 = Math.max(0, va), v1 = Math.min(1, vb);
+        for (l = 0; l < laengs; l++) {
+          var sa = a + (b - a) * l / laengs, sb = a + (b - a) * (l + 1) / laengs, fa = anteil(sa), fb = anteil(sb);
+          var a1 = W.mitte(p1, q1, fa), a2 = W.mitte(p2, q2, fa), b1 = W.mitte(p1, q1, fb), b2 = W.mitte(p2, q2, fb);
+          for (h = 0; h < quer; h++) W.flaeche(Z, o.m, W.mitte(a1, a2, h / quer), W.mitte(a1, a2, (h + 1) / quer), W.mitte(b1, b2, h / quer), W.mitte(b1, b2, (h + 1) / quer),
+            (sa - o.von) / (o.bis - o.von), (sb - o.von) / (o.bis - o.von), v0 + (v1 - v0) * h / quer, v0 + (v1 - v0) * (h + 1) / quer);
+        }
+      }
+      ctx.globalAlpha = 1;
+    });
+  },
+
   // Schatten und Lichtkreise einer Scheibe. Wo sich die Helligkeit aendert, wird sie in feine Streifen geteilt (weicher Verlauf).
   // Zwischenstellen: auf dem Bildschirm ist alles linear in 1/z, also in der Breite w.
   schatten: function (Z, tu, s0, s1, P, Q, pp, qq, klar, dunkel) {
     var W = Rennen.Tunnelwand, n = pp.length, D = Z.daten.tunnel, h0 = W.licht(tu, s0, D), h1 = W.licht(tu, s1, D), hm = W.licht(tu, (s0 + s1) / 2, D);
     var teile = Math.max(1, Math.min(5, Math.ceil((Math.abs(h0 - hm) + Math.abs(h1 - hm)) / 0.04))), k, i, t, f, vorn, hinten, l;
-    if (P.w < 200) teile = Math.min(teile, P.w < 60 ? 1 : 2);             // in der Ferne reicht ein grober Verlauf
+    if (P.w < 200 && !D.gemalt.malerei) teile = Math.min(teile, P.w < 60 ? 1 : 2);             // in der Ferne reicht ein grober Verlauf
     function schnitt(t) {
       var w = 1 / ((1 - t) / P.w + t / Q.w), f = P.w === Q.w ? 0 : (P.w - w) / (P.w - Q.w), out = [];
       for (i = 0; i < n; i++) out.push([pp[i][0] + (qq[i][0] - pp[i][0]) * f, pp[i][1] + (qq[i][1] - pp[i][1]) * f]);
@@ -208,7 +291,12 @@ Rennen.Tunnelwand = {
       ctx.beginPath(); ctx.moveTo(A.r[i][0], A.r[i][1]); ctx.lineTo(A.r[j][0], A.r[j][1]); ctx.lineTo(B.r[j][0], B.r[j][1]); ctx.lineTo(B.r[i][0], B.r[i][1]); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 0.55 * staerke;
-    if (h > 0) ctx.drawImage(Rennen.Eistunnel.schein(Z), 0, 30, 64, 4, A.x + (seite * 1.1 - 1.7) * A.w, B.y, 3.4 * A.w, h);
+    if (h > 0 && Z.daten.tunnel.gemalt.aufWand) {                 // nur auf dem Boden: sonst liefe der Schein in Stufen ueber den Wandfuss
+      var sch = Rennen.Eistunnel.schein(Z), l = Z.wandbilder || (Z.wandbilder = {}), x0 = A.x + (seite * 1.1 - 1.7) * A.w;
+      if (l.scheinCtx !== ctx || l.scheinBild !== sch) { l.schein = ctx.createPattern(sch, 'repeat'); l.scheinCtx = ctx; l.scheinBild = sch; }
+      ctx.beginPath(); ctx.moveTo(A.r[0][0], A.y); ctx.lineTo(A.r[m - 1][0], A.y); ctx.lineTo(B.r[m - 1][0], B.y); ctx.lineTo(B.r[0][0], B.y); ctx.closePath();
+      ctx.save(); ctx.transform(3.4 * A.w / 64, 0, 0, h / 4, x0, B.y - 30 * h / 4); ctx.fillStyle = l.schein; ctx.fill(); ctx.restore();
+    } else if (h > 0) ctx.drawImage(Rennen.Eistunnel.schein(Z), 0, 30, 64, 4, A.x + (seite * 1.1 - 1.7) * A.w, B.y, 3.4 * A.w, h);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   },
 

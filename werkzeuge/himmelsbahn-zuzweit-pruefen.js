@@ -31,7 +31,7 @@ async function abgefangen(s, e) {
     const datei = path.join(WURZEL, p);
     if (!fs.existsSync(datei)) return antwort(404, {}, 'fehlt');
     let inhalt = fs.readFileSync(datei);
-    if (altesSpiel === s && p.endsWith('himmelsbahn/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612280921');
+    if (altesSpiel === s && p.endsWith('himmelsbahn/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612280944');
     return antwort(200, { 'Content-Type': TYP[datei.split('.').pop()] || 'application/octet-stream' }, inhalt);
   }
   if (url.origin === 'https://verbinden.spiele-ag.de') { const a = await anPhp(e.request); delete a.kopf['content-length']; delete a.kopf.connection; return antwort(a.status, a.kopf, a.koerper); }
@@ -162,12 +162,24 @@ async function lauf() {
     await a.js('Himmelsbahn.pruefer(null)'); await b.js('Himmelsbahn.pruefer(null)');
     await a.tipp('#ende'); await b.tipp('#ende'); await zurWahl2(a, b); await a.tipp('#wahl-zurueck');
   }
-  for (const n of ['neon', 'flipper']) {
+  for (const n of ['neon', 'vulkan']) {
     await a.bisDa('strecke-' + n); await a.tipp('#strecke-' + n); await a.bisDa('stufe-mittel'); await warte(200); await a.tipp('#stufe-mittel');
     ok(await imRennen(a) && await imRennen(b), n + ', Mittel: beide fahren'); await warte(4000); await a.foto('12-' + n); await b.foto('12-' + n + '-handy');
     await b.js('Himmelsbahn.versetze(Himmelsbahn.bahn().loop.findIndex(x=>x)*Himmelsbahn.bahn().DS-12)'); await a.js('Himmelsbahn.versetze(Himmelsbahn.bahn().loop.findIndex(x=>x)*Himmelsbahn.bahn().DS-28)'); await warte(1300); await a.foto('13-' + n + '-looping');
     ok(!await a.js('Himmelsbahn.zahlen().calls > 900'), n + ': ' + JSON.stringify(await a.js('Himmelsbahn.zahlen()')));
     await a.tipp('#ende'); await b.tipp('#ende'); await zurWahl2(a, b); await a.tipp('#wahl-zurueck');
+  }
+  // Teile mit eigenem Boden: Beide fahren darüber und sehen das andere Fahrzeug in der richtigen Höhe
+  for (const [n, art] of [['eis', 'rinnen'], ['tiefsee', 'wogen'], ['vulkan', 'platten'], ['weltraum', 'platten'], ['stahlwerk', 'scheiben']]) {
+    await a.bisDa('strecke-' + n); await a.tipp('#strecke-' + n); await a.bisDa('stufe-leicht'); await warte(200); await a.tipp('#stufe-leicht'); await imRennen(a); await imRennen(b); await warte(1500);
+    const lauf = (f, von) => f.js(`(()=>{window.__eigen=[];window.__er=[];const q0=Himmelsbahn.bahn().${art}[0],v=q0.von&&'${art}'!=='platten'?q0.von:q0.s-(q0.r||0),l=q0.bis&&'${art}'!=='platten'?q0.bis-q0.von:(q0.l||2*q0.r);window.__bis=v+l;Himmelsbahn.versetze(v-(q0.art==='fahrt'?82:20)-${von});Himmelsbahn.pruefer((z,e)=>{const b=z.bahn;let bx=0,bw=1e9;const h=z.f.breite/2-1.2;for(let i=-6;i<=6;i++){const x=i/6*h;let w=Math.abs(x-z.x)*.4;for(let t=.1;t<2;t+=.13)if([-5,0,5].every(d=>Fahrt.loch(b,z.s+z.vs*t+d,x,z.uhr+t,z)))w+=40;if(w<bw){bw=w;bx=x;}}e.gas=!z.fertig;e.bremse=false;e.lenk=Math.max(-1,Math.min(1,((bx-z.x-z.vx*.35)*.12-z.psi)*5));const ort=(P,f)=>P[1],r=z.fremd;if(z.s>v&&z.s<v+l&&z.modus==='bahn')__eigen.push([z.s,z.P[1]]);if(r&&r.modus==='bahn'&&r.s>v+3&&r.s<v+l-3)__er.push([r.s,r.P[1]]);})})()`);
+    await lauf(b, 0); await lauf(a, 14); await warte(900); await a.foto('19-' + n); await b.foto('19-' + n + '-handy');
+    ok(await a.bis('Himmelsbahn.stand().s > __bis + 10', 15000) && await b.bis('Himmelsbahn.stand().s > __bis + 10', 15000), n + ', ' + art + ': beide kommen hinüber, Stürze ' + await a.js('Himmelsbahn.stand().stuerze') + ' / ' + await b.js('Himmelsbahn.stand().stuerze'));
+    for (const [sieht, faehrt, name] of [[a, b, 'Gerät 1'], [b, a, 'Gerät 2']]) {
+      const er = await sieht.js('__er'), ei = await faehrt.js('__eigen'); let m = 0; er.forEach(([s, h]) => { const q2 = ei.reduce((p, q) => Math.abs(q[0] - s) < Math.abs(p[0] - s) ? q : p, [1e9, 0]); m = Math.max(m, Math.abs(q2[1] - h)); });
+      ok(er.length > 2 && m < 1.2, name + ' sieht das andere Fahrzeug dort, Höhe höchstens ' + m.toFixed(2) + ' m anders (' + er.length + ' Bilder)');
+    }
+    await a.js('Himmelsbahn.pruefer(null)'); await b.js('Himmelsbahn.pruefer(null)'); await a.tipp('#ende'); await b.tipp('#ende'); await zurWahl2(a, b); await a.tipp('#wahl-zurueck');
   }
   { // Wippe und Zielwand: Beide sehen das andere Fahrzeug auf demselben Brett und beide kommen durchs Loch
     await a.bisDa('strecke-dschungel'); await a.tipp('#strecke-dschungel'); await a.bisDa('stufe-leicht'); await warte(200); await a.tipp('#stufe-leicht'); await imRennen(a); await imRennen(b); await warte(1500);

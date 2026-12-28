@@ -173,7 +173,7 @@ Rennen.Fahrzeuge = (function () {
       var quelle = !spieler && holen(F.farbig[F.mischen ? farbe % F.farbig.length : farbe]);
       if (!quelle) {
         var grau = holen(F.grau), maske = holen(F.maske);
-        quelle = grau && maske && faerben(grau, maske, Rennen.Autos.FARBEN[farbe].oben);
+        quelle = grau && maske && faerben(grau, maske, farbe === 0 && F.rot || Rennen.Autos.FARBEN[farbe].oben);
       }
       if (!quelle) return null;
       var c = setzen(quelle, F.mischen ? F.stauchen : 1, F, F.breite);

@@ -79,7 +79,7 @@ Rennen.KunstBild = (function () {
     var key = S.grau + farbe;
     if (key !== blattKey) {
       if (blatt) blatt.width = blatt.height = 0;                        // alten Bildspeicher gleich freigeben
-      blatt = Rennen.Fahrzeuge.faerben(grau, maske, Rennen.Autos.FARBEN[farbe].oben);
+      blatt = Rennen.Fahrzeuge.faerben(grau, maske, farbe === 0 && F.rot || Rennen.Autos.FARBEN[farbe].oben);
       blattKey = blatt ? key : '';
     }
     return blatt;

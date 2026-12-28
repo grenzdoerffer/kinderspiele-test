@@ -61,6 +61,15 @@ for (const stufe of STUFEN) {
   const st = ritt(KURSE[0], 'mittel', false, { kurz: true }, 200).st;
   sag('hohe Hindernisse brauchen langes Halten', st.abwurf >= 4, st.abwurf + ' Abwürfe beim Tippen');
 }
+{ // Lenkhilfe: nur in Leicht, hilft einer langsamen Hand deutlich, reitet aber nicht von selbst
+  const spaet = (stufe, ohne) => { let f = 0, fertig = 0; saat = 5; KURSE.forEach(k => { const st = R.neu(k, stufe, false, zufall), e = st.ein, q = []; let bis = 0, ri = 0;
+    for (let t = 0; !st.aus && t < 160; t += 1 / 60) { const P = st.weg.P, p = P[Math.min(P.length - 1, st.wegI + Math.round((2.2 + st.v * 0.55) * 2))]; q.push(R.kurz(Math.atan2(p[0] - st.x, p[1] - st.y) - st.a)); const w = q.length > 21 ? q.shift() : 0, r = Math.abs(w) > 0.14 ? Math.sign(w) : 0;
+      if (t > bis && r !== ri) { ri = r; bis = t + 0.2; } reiter(st, {}); e.li = !ohne && ri < 0 ? 1 : 0; e.re = !ohne && ri > 0 ? 1 : 0; R.weiter(st, 1 / 60); st.ev.length = 0; }
+    f += st.abwurf + st.scheuen; fertig += st.aus ? 1 : 0; }); return { f, fertig }; };
+  const l = spaet('leicht'), m = spaet('mittel'), o = spaet('leicht', true);
+  sag('Leicht verzeiht spätes Lenken (0,35 s), Mittel deutlich weniger', l.fertig >= 6 && l.f < m.f, 'Leicht ' + l.fertig + ' von 7 im Ziel, ' + l.f + ' Fehler; Mittel ' + m.fertig + ' von 7, ' + m.f);
+  sag('Leicht: ohne selbst zu lenken kommt niemand ins Ziel', o.fertig === 0, o.fertig + ' von 7');
+}
 { // Tempo und Lenkung
   const st = R.neu(KURSE[0], 'mittel', false, zufall); st.x = 20; st.y = 24; st.a = 0; st.hs.forEach(o => { o.x = -90; });
   R.weiter(st, 1); sag('ohne Knopf bleibt das Pferd stehen', st.v === 0);

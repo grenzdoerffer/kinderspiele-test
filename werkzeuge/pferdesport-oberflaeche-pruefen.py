@@ -43,11 +43,11 @@ const eng=l=>l.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientH
 const sichtbarOk=(was,l)=>{sag(was+' passt ins Fenster '+innerWidth+'x'+innerHeight+', nichts überlappt',l.every(drin)&&!paare(l).length,l.filter(e=>!drin(e)).map(name).join(',')+' '+paare(l).join(' '));const k=eng(l.filter(e=>e.tagName==='BUTTON'));sag(was+': Text passt in die Knöpfe, alles mindestens 44 px hoch',!k,k);};
 sag('Zuerst nur die Sportarten', !$('haupt').hidden&&$('ort-schirm').hidden&&[...document.querySelectorAll('.sportkarte')].map(b=>b.textContent.trim()).join()==='Springreiten,Galopprennen,Hindernisrennen,Fantasiepferde');
 sichtbarOk('Sportarten',[$('menue-knopf'),$('haupt').querySelector('h1'),...document.querySelectorAll('.sportkarte'),$('haupt').querySelector('.version')]);
-$('sport-galopp').click(); sag('Galopprennen zeigt seine Orte', $('ort-titel').textContent==='Galopprennen'&&$('orte').children.length===5); $('ort-zurueck').click();
+$('sport-galopp').click(); sag('Galopprennen zeigt seine Orte', $('ort-titel').textContent==='Galopprennen'&&$('orte').children.length===10); $('ort-zurueck').click();
 sag('Zurück von den Orten führt zu den Sportarten', !$('haupt').hidden&&$('ort-schirm').hidden);
 $('sport-springen').click();
 sichtbarOk('Orte',[$('ort-zurueck'),$('ort-titel'),$('aussehen-knopf'),...$('stufen').children,...$('orte').children,$('tipp')]);
-sag('Erklärung steht vor dem ersten Ritt da, voreingestellt ist Leicht, drei Orte', !$('tipp').hidden&&!$('tipp-text').hidden&&$('rekord').textContent==='noch kein Rekord'&&stufe('leicht').classList.contains('gewaehlt')&&$('orte').children.length===3&&T.phase()==='start');
+sag('Erklärung steht vor dem ersten Ritt da, voreingestellt ist Leicht, sieben Orte', !$('tipp').hidden&&!$('tipp-text').hidden&&$('rekord').textContent==='noch kein Rekord'&&stufe('leicht').classList.contains('gewaehlt')&&$('orte').children.length===7&&T.phase()==='start');
 $('aussehen-knopf').click();
 sag('"Pferd und Farbe" öffnet die Auswahl', $('ort-schirm').hidden&&!$('start-schirm').hidden&&$('renn-start').hidden);
 const startTeile=[...document.querySelectorAll('.figur'),$('wahl-zurueck'),$('start-schirm').querySelector('h1')];
@@ -99,6 +99,7 @@ sag('Ortswahl zeigt den Rekord, die Erklärung ist weg', $('rekord').textContent
 stufe('schwer').click(); sag('Stufe wählen: eigener Rekord, gemerkt', $('rekord').textContent==='noch kein Rekord'&&localStorage.getItem(S+'springen.stufe')==='schwer');
 figur('pferd','schimmel').click(); await start(null,'winter'); bild(3);
 sag('anderer Ort: der alte ist freigegeben, die Stufe gilt', Z().stufe==='schwer'&&RittBild.geladen().includes('tanne')&&!RittBild.geladen().includes('fern_strand')&&RittBild.fehler()===0);
+for(const o of ['rom','palmen','berg','halle']){$('ende-knopf').click();await start(null,o);bild(3);sag('Ort '+o+' lädt und zeichnet ohne Fehler',T.wahl().ort===o&&T.phase()==='spiel'&&RittBild.fehler()===0&&RittBild.geladen().filter(k=>k.startsWith('fern_')).length===1,RittBild.geladen().length+' Bilder');}
 $('ende-knopf').click(); Sport.waehlen('galopp'); sag('Galopprennen gibt die Bilder frei', !RittBild.geladen().includes('sicht')&&RittBild.fehler()===0);
 Sport.waehlen('springen'); await start(); bild(3); sag('und zurück geht es wieder', T.phase()==='spiel'&&RittBild.geladen().includes('sicht')&&RittBild.fehler()===0); $('ende-knopf').click();
 sag('Das Wort iPad kommt nicht vor', !/ipad/i.test([...document.querySelectorAll('.schirm,#quer-hinweis')].map(e=>e.textContent).join(' ')));

@@ -135,7 +135,12 @@
   // Das andere Fahrzeug steht auf demselben Brett wie im eigenen Bild
   function aufWippe(z, q) {
     if (q.modus !== 'bahn') return;
-    const i = brettBei(z.bahn, q.s); if (i < 0) return;
+    const i = brettBei(z.bahn, q.s);
+    if (i < 0) {
+      const p = z.bahn.sonder[q.f.i] && boden(z.bahn, q.s, q.x, z.uhr, z, 0.6); if (!p) return;
+      for (let k = 0; k < 3; k++) q.P[k] += q.f.u[k] * (p.h - q.h);
+      q.h = p.h; kippen(q.f, p.a, p.h); neigen(q.f, p.q, q.x, p.h); return;
+    }
     const w = z.bahn.wippen[i], a = z.wippen[i].a, h = brettHoehe(w, a, q.s);
     for (let k = 0; k < 3; k++) q.P[k] += q.f.u[k] * (h - q.h);
     q.h = h; kippen(q.f, a, h);
@@ -143,12 +148,54 @@
   // Mitte der Zielwand zur Zeit t
   const wandOrt = (q, t) => q.weite * Math.sin(q.tempo * t + q.phase);
 
+  // ---------- Eigener Boden: Platten, Bobbahn, wogende Straße ----------
+  const nahAm = (s, a, b, w) => { const q = Math.max(0, Math.min(1, Math.min(s - a, b - s) / w)); return q * q * (3 - 2 * q); };
+  // Wie weit eine Falltür offen ist (0 bis 1): Sie klappt auf, wenn der Wagen näher als 38 m ist
+  const tuerAuf = (q, s) => q.auf ? grenze((38 - (q.s - s)) / 13, 0, 1) : 0;
+  const plattenX = (q, t) => q.art === 'fahrt' ? q.weite * Math.sin(q.tempo * t + q.phase) : 0;
+  const wegDa = (q, t) => Math.cos(q.tempo * t + q.phase);          // unter WEG_AB ist die Platte verschwunden
+  const WEG_AB = -0.7;
+  const einsinken = d => 1.15 * Math.max(0, d - 0.35) ** 2;
+  // Boden an der Stelle s, x zur Zeit t: { h, a (Neigung längs), q (Neigung quer), vx, p }, null wenn dort nichts ist
+  function boden(b, s, x, t, z, spiel) {
+    for (const q of b.rinnen) if (s >= q.von && s <= q.bis) {
+      const halb = b.breite[Math.floor(s / b.DS)] / 2, r = grenze(x / halb, -1, 1), H = 0.43 * halb * nahAm(s, q.von, q.bis, 16);
+      return { h: H * r * r, a: 0, q: Math.atan(2 * H * r / halb), vx: 0, rinne: true };
+    }
+    for (const q of b.wogen) if (s >= q.von && s <= q.bis) {
+      const halb = b.breite[Math.floor(s / b.DS)] / 2; if (Math.abs(x) > halb + spiel) return null;
+      const e = nahAm(s, q.von, q.bis, 24), w = woge(q, s, t);
+      return { h: e * (w.h + x * Math.tan(w.q)), a: Math.atan(e * w.a), q: e * w.q, vx: 0 };
+    }
+    for (const q of b.fach[Math.floor(s / 8)] || []) {
+      if (s < q.s || s > q.s + q.l) continue;
+      const m = plattenX(q, t); if (x < q.von + m - spiel || x > q.bis + m + spiel) continue;
+      if (q.art === 'tuer' && tuerAuf(q, z ? z.s : s) > 0.4) continue;
+      if (q.art === 'weg' && wegDa(q, t) < WEG_AB) continue;
+      const tief = q.art === 'scholle' ? einsinken(z && z.last[q.nr] || 0) : 0; if (tief > 2) continue;
+      return { h: q.art === 'scholle' ? 0.3 * Math.sin(1.4 * t + q.phase) - tief : 0, a: 0, q: 0, vx: q.art === 'fahrt' ? q.weite * q.tempo * Math.cos(q.tempo * t + q.phase) : 0, p: q };
+    }
+    return null;
+  }
+  // Welle längs und seitliches Neigen an der Stelle s zur Zeit t
+  function woge(q, s, t) {
+    const k = 2 * Math.PI / 46, p = k * (s - q.von - 11 * t) + q.nr, r = 2 * Math.PI / 63 * (s - q.von) - 1.1 * t;
+    return { h: q.hoch * Math.sin(p), a: q.hoch * k * Math.cos(p), q: q.neig * Math.sin(r) };
+  }
+  // Neigt den Querschnitt quer, der Ort des Wagens bleibt gleich
+  function neigen(f, w, x, h) {
+    const c = Math.cos(w), q = Math.sin(w);
+    for (let k = 0; k < 3; k++) { const r = f.r[k], u = f.u[k]; f.r[k] = r * c + u * q; f.u[k] = u * c - r * q; f.p[k] += (r - f.r[k]) * x + (u - f.u[k]) * h; }
+  }
+  // Für Prüffahrer: liegt an dieser Stelle eine Plattenreihe, aber keine Platte unter x?
+  const loch = (b, s, x, t, z) => !!(b.fach[Math.floor(s / 8)] || []).some(q => s >= q.s && s <= q.s + q.l) && !boden(b, s, x, t, z, -1);
+
   function neu(bahn, art) {
     const W = WAGEN[art], R = bahn.regeln, f = S.neuerRahmen(), G = bahn.g || G0, haft = W.haft * (bahn.haft || 1);
     const z = {
       modus: 'bahn', s: bahn.start, x: 0, h: 0, vs: 0, vx: 0, psi: 0, lenk: 0, tempo: 0, quer: 0, turbo: 0,
       P: [0, 0, 0], V: [0, 0, 0], zeit: 0, uhr: 0, kaputt: {}, punkt: -1, fallzeit: 0, ruhe: 0, sterne: bahn.sterne.map(() => false),
-      gesammelt: 0, stuerze: 0, fertig: false, rutsch: 0, schutz: 0, drueber: false, luftzeit: 0, frei: false, ab: 0, hAlt: 0, wippen: bahn.wippen.map(w => ({ a: w.neigung, v: 0 })), brett: -1, fremd: null, blick: 0, rampe: null, f: f, art: art, bahn: bahn, ereignisse: []
+      gesammelt: 0, stuerze: 0, fertig: false, rutsch: 0, schutz: 0, drueber: false, luftzeit: 0, frei: false, ab: 0, hAlt: 0, wippen: bahn.wippen.map(w => ({ a: w.neigung, v: 0 })), brett: -1, platte: false, hP: 0, last: {}, fremd: null, blick: 0, rampe: null, f: f, art: art, bahn: bahn, ereignisse: []
     };
     const melde = (n, wert) => z.ereignisse.push({ n: n, wert: wert });
 
@@ -161,7 +208,7 @@
     function abheben(hoch) {
       inWelt();
       for (let k = 0; k < 3; k++) z.V[k] += f.u[k] * hoch;
-      z.modus = 'luft'; z.brett = -1; z.luftzeit = 0; z.frei = false; z.ab = z.s; z.hAlt = z.h; z.blick = 0; z.rampe = null;
+      z.modus = 'luft'; z.brett = -1; z.platte = false; z.luftzeit = 0; z.frei = false; z.ab = z.s; z.hAlt = z.h; z.blick = 0; z.rampe = null;
     }
     // Neben der Straße: Liegt eine andere darunter, fliegt der Wagen weiter, sonst ist es ein Sturz
     function verfehlt(grund) {
@@ -181,12 +228,13 @@
     }
     function fallen(grund) {
       if (z.modus === 'bahn') inWelt();
-      z.modus = 'fall'; z.brett = -1; z.fallzeit = 0; z.frei = false; z.rampe = null; z.stuerze++;
+      if (grund === 'luecke' && bahn.sonder[f.i]) grund = 'loch';
+      z.modus = 'fall'; z.brett = -1; z.platte = false; z.fallzeit = 0; z.frei = false; z.rampe = null; z.stuerze++;
       melde('sturz', grund);
     }
     function zurueckAufDieBahn() {
       z.s = z.punkt < 0 ? bahn.start : bahn.punkte[z.punkt].s;
-      z.x = z.h = z.vx = z.psi = z.lenk = z.turbo = 0;
+      z.x = z.h = z.vx = z.psi = z.lenk = z.turbo = 0; z.last = {};
       z.vs = z.punkt < 0 ? 0 : 14;
       z.modus = 'bahn'; z.ruhe = 1; z.rutsch = 0; z.schutz = 2; z.drueber = false;
       S.rahmen(bahn, z.s, f); inWelt();
@@ -227,6 +275,9 @@
         else if (z.x > q.von * f.breite / 2 && z.x < q.bis * f.breite / 2) z.vs += (q.kraft > 0 ? Math.max(0, 36 - z.vs) * 1.4 : -Math.max(0, z.vs - 13) * 1.3) * dt;
       }
 
+      // Drehscheiben nehmen den Wagen mit, die Abschussrampe reißt ihn nach vorn
+      for (const q of bahn.scheiben) { const d = z.s - q.s; if (d * d + z.x * z.x < q.r * q.r) { z.s -= q.tempo * z.x * dt; z.x += q.tempo * d * dt; z.psi += q.tempo * 0.3 * dt; } }
+      for (const q of bahn.schuesse) if (z.s > q.s && z.s < q.s + q.l + 20 && z.vs > 1) { if (z.s < q.s + 3 && z.vs < 45) melde('schuss'); z.vs += Math.max(0, 54 - z.vs) * 5 * dt; z.turbo = 0; }
       z.s += z.vs * dt / Math.max(0.4, 1 - f.kg * z.x);
       z.x += z.vx * dt;
       if (z.s < 2) { z.s = 2; z.vs = Math.max(0, z.vs); }
@@ -248,6 +299,16 @@
       if (q0 && !z.rampe) { z.h = q0.hoch * grenze((z.s - q0.s) / q0.l, 0, 1); return abheben(0); }
       const halb = f.breite / 2;
       if (bahn.rand[f.i]) { anschlag(halb); if (z.modus !== 'bahn') return; }
+      if (bahn.sonder[f.i] || z.platte) {
+        const p = boden(bahn, z.s, z.x, z.uhr, z, 0.3);
+        if (p) {
+          if (p.rinne) { anschlag(halb); if (z.modus !== 'bahn') return; }
+          z.x += p.vx * dt; if (p.p && p.p.art === 'scholle') z.last[p.p.nr] = (z.last[p.p.nr] || 0) + dt;
+          z.hP = z.platte ? z.hP + (p.h - z.hP) * Math.min(1, 25 * dt) : p.h; z.platte = true;
+          z.h = z.hP; kippen(f, p.a, z.h); neigen(f, p.q, z.x, z.h); return;
+        }
+        if (z.platte) { z.platte = false; if (z.hP > 0.35 || bahn.luecke[f.i]) { z.h = z.hP; return abheben(0); } }
+      }
       const i = brettBei(bahn, z.s), alt = z.brett;
       if (i >= 0) {
         const w = bahn.wippen[i], q = z.wippen[i], h = brettHoehe(w, q.a, z.s);
@@ -285,6 +346,7 @@
       z.lenk += grenze(e.lenk - z.lenk, -7 * dt, 7 * dt);
       z.psi *= Math.exp(-1.5 * dt);
       z.V[1] -= G * dt;
+      if (!z.frei) for (const q of bahn.zonen) if (q.art === 'wind' && z.s > q.s && z.s < q.s + q.l) for (let k = 0; k < 3; k++) z.V[k] += f.r[k] * q.kraft * dt;
       const von = z.P.slice();
       if (z.frei) {                                  // im freien Flug lenkt man quer zur Flugrichtung
         const l = Math.hypot(z.V[0], z.V[2]) || 1, a = -z.V[2] / l, b = z.V[0] / l;
@@ -331,7 +393,12 @@
           melde('landung', Math.min(12, Math.max(3, -mal(z.V, f.u)))); z.modus = 'bahn'; z.brett = i; z.h = z.brettH = h; z.drueber = false; kippen(f, q.a, h); return;
         }
       }
-      if (bahn.luecke[f.i]) { if (z.h < -9) verfehlt('luecke'); return; }
+      const p = bahn.sonder[f.i] ? boden(bahn, z.s, z.x, z.uhr, z, 0.3) : null;
+      if (p && z.h <= p.h && z.h > p.h - 1.8) {
+        const hinab = -mal(z.V, f.u); if (hinab > 2.5) melde('landung', Math.min(12, hinab));
+        z.modus = 'bahn'; z.platte = true; z.h = z.hP = p.h; z.drueber = false; kippen(f, p.a, p.h); neigen(f, p.q, z.x, p.h); return;
+      }
+      if (bahn.luecke[f.i]) { if (z.h < (bahn.sonder[f.i] ? -5 : -9)) verfehlt('luecke'); return; }
       if (z.h > 0) return;
       const hinab = mal(z.V, f.u);
       if (z.h > -1.8 && Math.abs(z.x) < halb + 0.3) {
@@ -458,5 +525,5 @@
     return z;
   }
 
-  w.Fahrt = { neu: neu, koepfe: koepfe, flugziel: flugziel, beruehrung: beruehrung, aufprall: aufprall, trennen: trennen, aufWippe: aufWippe, brettHoehe: brettHoehe, wandOrt: wandOrt, WAGEN: WAGEN };
+  w.Fahrt = { neu: neu, koepfe: koepfe, flugziel: flugziel, beruehrung: beruehrung, aufprall: aufprall, trennen: trennen, aufWippe: aufWippe, brettHoehe: brettHoehe, wandOrt: wandOrt, boden: boden, loch: loch, woge: woge, tuerAuf: tuerAuf, plattenX: plattenX, wegDa: wegDa, WEG_AB: WEG_AB, einsinken: einsinken, nahAm: nahAm, WAGEN: WAGEN };
 })(typeof window === 'undefined' ? globalThis : window);

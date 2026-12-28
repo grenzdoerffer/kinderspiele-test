@@ -2,9 +2,9 @@
 // eingefärbtem Trikot, verkleinert auf den Maßstab), im Rennen wird nichts nachgeladen.
 (function (wurzel) {
   'use strict';
-  const D = wurzel.RennDaten, V = '?v=202612280921';
+  const D = wurzel.RennDaten, V = '?v=202612280944';
   const URL = function (name) { return 'bilder/' + name + '.webp' + V; };
-  const UMGEBUNG = ['renn-sattel-fern_park', 'renn-sattel-gras1', 'renn-sattel-baum0', 'renn-sattel-baum1', 'renn-sattel-busch'];
+  const GRUND = ['renn-sattel-fern_park', 'renn-sattel-gras1', 'renn-sattel-baum0', 'renn-sattel-baum1', 'renn-sattel-busch'];
   let umgebung = {}, pferde = null, nummer = 0;
 
   function laden(name) {
@@ -62,10 +62,14 @@
   }
 
   // paare: sechs { pferd, trikot } (Objekte aus RennDaten), das eigene zuerst. k = Gerätepixel je Bildpixel.
-  function bereit(paare, k) {
+  // kulisse: Name aus RennBild.KULISSEN, ihre Bilder werden nur für diese Bahn geladen
+  function bereit(paare, k, kulisse) {
+    const dazu = kulisse ? wurzel.RennBild.KULISSEN[kulisse].bilder.map(function (n) { return 'kulisse-' + kulisse + '-' + n; }) : [];
+    Object.keys(umgebung).forEach(function (n) { if (n.indexOf('kulisse-') === 0 && dazu.indexOf(n) < 0) delete umgebung[n]; });
+    const UMGEBUNG = GRUND.concat(dazu);
     k = Math.max(0.35, Math.min(1, Math.round(k * 20) / 20));
     const schluessel = paare.map(function (p) { return p.pferd.id + '-' + p.trikot.id; }).join(',') + '/' + k;
-    if (pferde && pferde.schluessel === schluessel && umgebung['renn-sattel-gras1']) return Promise.resolve();
+    if (pferde && pferde.schluessel === schluessel && UMGEBUNG.every(function (n) { return umgebung[n]; })) return Promise.resolve();
     const nr = ++nummer;
     if (pferde) pferde.boegen.forEach(function (b) { b.cv.width = 0; b.cv.height = 0; });
     pferde = null;

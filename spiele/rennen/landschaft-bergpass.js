@@ -96,6 +96,7 @@ Rennen.Landschaften.bergpass = {
     breite: 100,
     bremse: [[-0.35, 0.6, 7], [0.35, 0.6, 7]],
     flammen: { x: 26, y: -14 },
+    rot: '#dc1c24',                 // kraeftiges Rallye-Rot (sonst gilt die Farbe aus autos.js)
     grau: 'bilder/bergpass/rallye-grau.webp',
     maske: 'bilder/bergpass/rallye-maske.webp',
     farbig: ['bilder/bergpass/rallye-rot.webp', 'bilder/bergpass/rallye-blau.webp', 'bilder/bergpass/rallye-gelb.webp'],

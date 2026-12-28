@@ -72,6 +72,10 @@ h1 { margin: 0; font-size: min(3.2rem, 10vh); color: var(--gruen); font-family: 
 /* Fantasiepferde: eigene Seite, Bild füllt die Karte */
 a.sportkarte { display: block; color: inherit; font-weight: 700; text-align: center; text-decoration: none; }
 .ortkarte span { font-size: min(1.6rem, 6.5vh, 2.6vw, 13vw / var(--n)); }
+#orte.zweireihig { grid-auto-rows: minmax(0, 1fr); min-height: 150px; }
+.zweireihig .ortkarte span { font-size: min(1.4rem, 4.2vh, 9.4vw / var(--n)); line-height: 1.12; padding: 0.22em 0.2em; }
+.ortkarte small { display: block; font-size: 0.72em; font-weight: 600; opacity: 0.92; }
+#orte.zweireihig .ortkarte::before { bottom: 0; background-position: 50% 45%; }
 .sportkarte img, .sportkarte canvas { position: absolute; left: 3%; width: 94%; top: 6%; height: calc(94% - min(3.4rem, 13vh)); object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 6px rgba(40,30,10,0.45)); pointer-events: none; }
 .sportkarte.foto img { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 12%; filter: none; }
 .sportkarte:active, .ortkarte:active { transform: translateY(3px); }
@@ -151,6 +155,7 @@ dd { margin: 0; font-size: min(2.4rem, 8.5vh); font-weight: 800; font-variant-nu
 @media (max-height: 340px) {
   .figur { height: 22vh; min-height: 64px; }
   #ort-schirm .tipp { font-size: 0.7rem; }
+  #orte.zweireihig { min-height: 104px; }
   #wahl { gap: 0.3rem; }
 }
 .zurueck-knopf { --zk-grund: var(--tafel); --zk-farbe: var(--gruen); --zk-rand: 2px solid var(--gold); --zk-schatten: 0 4px 10px rgba(40,30,15,0.3); }

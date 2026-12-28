@@ -61,6 +61,7 @@
     hammer: () => { ton(180, 50, 0.35, 0.5); ton(520, 140, 0.4, 0.18, 'triangle', 0.02); },
     landung: v => { ton(120, 45, 0.18, Math.min(0.4, 0.08 + v * 0.02)); },
     wippe: v => { ton(170, 60, 0.2, Math.min(0.45, 0.2 + v * 0.08)); ton(95, 50, 0.3, 0.3, 'triangle', 0.02); },
+    schuss: () => { hauch(200, 4200, 0.9, 0.45); ton(90, 420, 0.45, 0.35); ton(300, 1200, 0.5, 0.12, 'triangle', 0.05); },
     treffer: () => { hauch(500, 3400, 0.6, 0.3); [659, 988, 1319].forEach((h, i) => ton(h, h, 0.26, 0.15, 'triangle', i * 0.06)); },
     schubs: wucht => { const l = Math.min(0.5, 0.16 + (wucht || 0) * 0.03); ton(150, 55, 0.18, l); ton(420, 190, 0.12, l * 0.45, 'triangle'); },
     planke: () => { ton(240, 90, 0.3, 0.3); ton(760, 380, 0.22, 0.12, 'triangle', 0.03); },

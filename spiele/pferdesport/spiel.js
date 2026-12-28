@@ -4,7 +4,7 @@
   'use strict';
   const R = window.Ritt, D = window.Daten, Bild = window.RittBild, Ton = window.Ton, Sport = window.Sport;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612280921';
+  const MENUE = '../../index.html?v=202612280944';
   const VOR = 'kinderspiele.pferdesport.';
   const MESSEN = /[?&]messen\b/.test(location.search);
 
@@ -276,8 +276,8 @@
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
 
   // ---------- Startbild und Auswahl ----------
-  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612280921'; };
-  const ortUrl = function (ort) { return 'bilder/ritt-fern_' + ort.id + '.webp?v=202612280921'; };
+  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612280944'; };
+  const ortUrl = function (ort) { return 'bilder/ritt-' + (ort.karte || 'fern_' + ort.id) + '.webp?v=202612280944'; };
   function auswahlBauen(feld, liste, art) {
     liste.forEach(function (eintrag) {
       const b = document.createElement('button');
@@ -308,7 +308,7 @@
 
   Sport.menue('springen', {
     titel: 'Springreiten', stufen: D.STUFEN,
-    orte: D.ORTE.map(function (o) { return { id: o.id, name: o.name, url: ortUrl(o) }; }),
+    orte: D.ORTE.map(function (o) { return { id: o.id, name: o.name, zusatz: o.vorbild, url: ortUrl(o) }; }),
     ort: function () { return wahl.ort.id; }, stufe: function () { return wahl.stufe.id; },
     waehleOrt: function (id) { wahl.ort = finde(D.ORTE, id); merken(VOR + 'ort', id); auswahlZeichnen(); },
     waehleStufe: function (id) { wahl.stufe = finde(D.STUFEN, id); merken(VOR + 'springen.stufe', id); },

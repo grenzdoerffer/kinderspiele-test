@@ -27,7 +27,11 @@
       { id: 'strand', name: 'Strand', bild: 'renn-sattel-fern_strand' },
       { id: 'winter', name: 'Winter', bild: 'renn-sattel-fern_winter' },
       { id: 'seite', name: 'Von oben', bild: 'renn-oben' },
-      { id: 'huegel', name: 'Hügelbahn', bild: 'renn-oben', bahn: 'huegel' }     // echter Verlauf aus renn-bahnen.js, auch von schräg oben
+      { id: 'huegel', name: 'Hügelbahn', bild: 'renn-bahn-huegel', bahn: 'huegel', vorbild: 'Epsom, England' },    // ab hier echter Verlauf aus renn-bahnen.js, auch von schräg oben
+      { id: 'dreieck', name: 'Dreiecksbahn', bild: 'renn-bahn-dreieck', bahn: 'dreieck', vorbild: 'Ascot, England' },
+      { id: 'parkbahn', name: 'Parkbahn', bild: 'renn-bahn-park', bahn: 'park', vorbild: 'Köln, Deutschland' },
+      { id: 'kirsche', name: 'Kirschblütenbahn', bild: 'renn-bahn-kirsche', bahn: 'kirsche', vorbild: 'Tokio, Japan' },
+      { id: 'sand', name: 'Sandbahn', bild: 'renn-bahn-sand', bahn: 'sand', vorbild: 'Louisville, USA' }
     ]
   };
 })(this);

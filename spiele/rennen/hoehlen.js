@@ -17,8 +17,8 @@
       ordner: ordner, einfahrt: { bild: 'bilder/' + ordner + '/tunnel-einfahrt.webp', links: o[0], rechts: o[1], oben: o[2] },
       zapfen: teile(zapfen), kristalle: kristalle, motive: motive, szeneAlle: 90, farben: farben
     }, k;
-    D.szenen = motive.map(function (m) { return 'bilder/' + ordner + '/tunnel-' + m.bild + '.webp'; });
     for (k in mehr) D[k] = mehr[k];
+    D.szenen = motive.map(function (m) { return 'bilder/' + ordner + (D.gemalt && D.gemalt.aufWand ? '/wand-' : '/tunnel-') + m.bild + '.webp'; });
     L[welt].tunnel = D;
   }
 
@@ -154,5 +154,5 @@
     { bild: 'bergkristall', h: 1.4, fuss: 0.15, name: 'Bergkristalle', text: 'Solche Kristalle findet man wirklich in den Alpen.' },
     { bild: 'steinboecke', h: 1.4, fuss: 0.15, name: 'Steinböcke', text: 'Steinböcke klettern an steilen Felsen.' }
   ], { halb: 1.13, hoch: 1.75, kaempfer: 0.5, saum: [[0.2, 0.05], [0.14, 0.06], [0.08, 0.08], [0.03, 0.14]], szeneErste: 30, szeneAlle: 45, einfahrt: { bild: null },
-    gemalt: { wand: 'bilder/bergpass/tunnel-fels.webp', laenge: 70, versatz: 0.37, grund: ['#77716a', '#4d4844'], licht: 0.62 } });
+    gemalt: { wand: 'bilder/bergpass/tunnel-fels.webp', aufWand: true, laenge: 70, versatz: 0.37, grund: ['#77716a', '#4d4844'], licht: 0.62 } });
 })();

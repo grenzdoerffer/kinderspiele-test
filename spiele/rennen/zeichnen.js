@@ -91,7 +91,7 @@ Rennen.Zeichner.prototype.aufraeumen = function () {
   [this.wandMuster, this.belagStufen].forEach(function (merk) {
     for (var k in merk || {}) if (merk[k] && merk[k].bild.getContext) merk[k].bild.width = merk[k].bild.height = 0;
   });
-  this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = this.schildKasten = null;
+  this.wandbilder = this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = this.schildKasten = null;
 };
 
 // Vor dem Countdown einmal unsichtbar durch alle Tunnel fahren: So sind Waende, Wandbilder und Belag schon fertig,

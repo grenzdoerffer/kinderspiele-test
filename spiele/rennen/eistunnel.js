@@ -61,7 +61,7 @@ Rennen.Eistunnel = {
   // Andere Welten (hoehlen.js) bringen eigene Bilder mit: Feld "motive" im Tunnel der Landschaft, Dateien tunnel-<bild>.webp
   motive: function (D) { return D.motive || Rennen.Eistunnel.SZENEN; },
   pfad: function (D, art) {
-    return (D.motive ? 'bilder/' + D.ordner + '/tunnel-' : 'bilder/winterberge/eisszene-') + Rennen.Eistunnel.motive(D)[art].bild + '.webp';
+    return (D.gemalt && D.gemalt.aufWand ? 'bilder/' + D.ordner + '/wand-' : D.motive ? 'bilder/' + D.ordner + '/tunnel-' : 'bilder/winterberge/eisszene-') + Rennen.Eistunnel.motive(D)[art].bild + '.webp';
   },
 
   // Welche Szene wo: fest aus der Lage der Tunnel; auf der ganzen Strecke keine doppelt, solange es noch andere gibt
@@ -382,7 +382,7 @@ Rennen.Eistunnel = {
 
     if (D.gemalt) {                                       // gemalte Waende (tunnelwand.js)
       var pq = Rennen.Tunnelwand.zeichne(Z, v, a, b, P, Q, nebel);
-      if (a < E.FERN && !D.ausleger) E.szenen(Z, v, a, b, pq[0], pq[1], P, Q);
+      if (a < E.FERN && !D.ausleger && !D.gemalt.aufWand) E.szenen(Z, v, a, b, pq[0], pq[1], P, Q);
       for (k = b - 1; k >= a; k--) Rennen.Tunnelwand.schmuck(Z, v, k);
       ctx.globalAlpha = 1;
       return;

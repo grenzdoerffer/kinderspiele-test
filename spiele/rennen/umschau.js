@@ -74,12 +74,12 @@ Rennen.Umschau = (function () {
     '    float drin = 0.0; vec2 knick = (vec2(z1, z2) - 0.5) * 0.012 * eis;',
     '    if (d.x * se > 0.0) { float tt = (se * (H + (gemalt.w > 0.5 ? 0.0 : ' + TIEFE.toFixed(2) + ')) - C.x) / d.x; vec3 B = C + d * tt; float fern = exp(-tt * 0.05);',
     '      for (int i = 0; i < 4; i++) { if (art[i].x * se < 0.5) continue; vec4 l = lage[i];',
-    '        vec2 u = vec2(-se * (B.z - l.x) / l.y + 0.5, (B.y - l.w) / l.z);',
+    '        vec2 u = gemalt.w > 1.5 ? vec2(-se * (P.z - l.x) / l.y + 0.5, (s - l.w) / l.z) : vec2(-se * (B.z - l.x) / l.y + 0.5, (B.y - l.w) / l.z);',
     '        vec2 m = (u - 0.5) * 2.0; float hof = 1.0 - smoothstep(0.25, 1.35, length(m * vec2(0.95, 0.85)));',
     '        if (gemalt.w < 0.5) c = mix(c, ton[4], hof * mix(0.8, 0.62, eis) * art[i].z * fern);',
     '        u += knick; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) continue;',
     '        if (art[i].y > 0.5) u.x = 1.0 - u.x; vec4 f = bild(i, vec2(u.x, 1.0 - u.y));',
-    '        vec3 fb = f.rgb / max(f.a, 0.004); c = gemalt.w > 0.5 ? c * mix(vec3(1.0), fb, f.a * 0.9 * art[i].z) : mix(c, fb, f.a * 0.96 * art[i].z); drin = f.a; } }',
+    '        vec3 fb = f.rgb / max(f.a, 0.004); if (gemalt.w > 1.5) { float korn = clamp(dot(c, vec3(0.33)) * 2.4, 0.3, 1.15); c = mix(c, mix(fb, vec3(0.55, 0.52, 0.48), 0.25) * korn, f.a * 0.86 * art[i].z); } else c = gemalt.w > 0.5 ? c * mix(vec3(1.0), fb, f.a * 0.9 * art[i].z) : mix(c, fb, f.a * 0.96 * art[i].z); drin = f.a; } }',
     // Oberflaeche davor: Kanten, Reif, Glanz
     '    float kante = 1.0 - smoothstep(0.006, 0.028 + t * 0.003, v.x);',
     '    if (gemalt.x == 0.0) c = mix(c, ton[3], kante * mix(0.6 - 0.6 * drin, 0.42 - 0.26 * drin, eis));',
@@ -403,7 +403,7 @@ Rennen.Umschau = (function () {
     gl.activeTexture(gl.TEXTURE0 + PLAETZE);
     gl.bindTexture(gl.TEXTURE_2D, wandTex || tex[0]);
     gl.uniform1i(u('wandbild'), PLAETZE);
-    gl.uniform4f(u('gemalt'), wandTex ? G.laenge * S.F : 0, G && G.versatz || 0, 0.62, wandTex && G.malerei ? 1 : 0);
+    gl.uniform4f(u('gemalt'), wandTex ? G.laenge * S.F : 0, G && G.versatz || 0, 0.62, wandTex ? (G.aufWand ? 2 : G.malerei ? 1 : 0) : 0);
     gl.uniform2f(u('lampe'), abstand * S.F, (S.tu.von % abstand) * S.F);
     gl.uniform4fv(u('lage[0]'), lage); gl.uniform4fv(u('art[0]'), art);
     gl.uniform3f(u('C'), S.kx, S.ky, S.kz);
