@@ -103,7 +103,10 @@ Rennen.Landschaften.korallenriff = {
   wolkenTempo: 0.0003,
 
   // "schweben": Abstand ueber dem Boden. "gross": Blickfang (nur mit Abstand, nie in Gruppen).
+  // Riesenmuschel mit dem Eibrot-Ei als Perle, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotMuschel', seite: 0, abstand: 1.4 },
   objekte: {
+    eibrotMuschel: { art: 'muschel', bild: 'bilder/korallenriff/eibrot-muschel.webp', gross: true, breite: 1.40, hoehe: 1.45, farbe: '#7d63b8', hell: '#b9a6e6', dunkel: '#3c2c66' },
     riffA: {           art: 'korallenblock', bild: 'bilder/korallenriff/riff-a.webp', breite: 2.60, hoehe: 2.29, farbe: '#e58a5a', hell: '#ffd0a8', dunkel: '#8a4a34' },
     riffB: {           art: 'korallenblock', bild: 'bilder/korallenriff/riff-b.webp', breite: 2.50, hoehe: 2.26, farbe: '#e58a5a', hell: '#ffd0a8', dunkel: '#8a4a34' },
     riffwandA: {       art: 'korallenblock', bild: 'bilder/korallenriff/riffwand-a.webp', breite: 3.40, hoehe: 0.90, farbe: '#e58a5a', hell: '#ffd0a8', dunkel: '#8a4a34' },

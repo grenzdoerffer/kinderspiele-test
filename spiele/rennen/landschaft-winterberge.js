@@ -87,7 +87,10 @@ Rennen.Landschaften.winterberge = {
   ],
   wolkenTempo: 0.0003,
 
+  // Eisskulptur mit dem Eibrot-Ei, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotEis', seite: 0, abstand: 1.35 },
   objekte: {
+    eibrotEis: { art: 'fels', bild: 'bilder/winterberge/eibrot-eis.webp', gross: true, breite: 1.25, hoehe: 1.57, farbe: '#7fb4d8', hell: '#e8f6ff', dunkel: '#3f7fae' },
     fichte:        { art: 'schneetanne', bild: 'bilder/winterberge/fichte.webp', breite: 1.05, hoehe: 1.70, stamm: '#5d4a3c', nadeln: '#2a6a58', nadelnHell: '#3f8f78', schnee: '#f7fbff' },
     fichtengruppe: { art: 'schneetanne', bild: 'bilder/winterberge/fichtengruppe.webp', breite: 1.50, hoehe: 1.50, stamm: '#5d4a3c', nadeln: '#2a6a58', nadelnHell: '#3f8f78', schnee: '#f7fbff' },
     grossefichte:  { art: 'schneetanne', bild: 'bilder/winterberge/grossefichte.webp', gross: true, breite: 1.80, hoehe: 2.15, stamm: '#5d4a3c', nadeln: '#2a6a58', nadelnHell: '#3f8f78', schnee: '#f7fbff' },

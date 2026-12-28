@@ -40,7 +40,7 @@ const foto = async n => { if (fotos) fs.writeFileSync(path.join(fotos, wo + '-' 
     // gezeigte Zahl, Körperlage, Aufschrift und Summe passen zusammen; nichts ragt hinaus oder überdeckt sich
     const passt = async (t, n) => {
       const z = await stand(); soll(z.arten.length === n, t + ': ' + z.arten.length + ' statt ' + n + ' Würfel');
-      z.werte.forEach((w, i) => soll(z.abgelesen[i].wert === w && z.abgelesen[i].gerade > 0.999, t + ': Würfel ' + i + ' zeigt ' + z.abgelesen[i].wert + ' statt ' + w));
+      z.seiten.forEach((w, i) => soll(z.abgelesen[i].wert === w && z.abgelesen[i].gerade > 0.999, t + ': Würfel ' + i + ' zeigt ' + z.abgelesen[i].wert + ' statt ' + w));
       soll(await js('document.getElementById("summe").textContent === String(Wuerfel.teile(WuerfelTest.stand().arten, WuerfelTest.stand().werte).reduce((a,b)=>a+b,0))'), t + ': Summe');
       const k = await js(`[...document.querySelectorAll('.wuerfel,header button,#summe,#wuerfeln')].filter(e=>e.offsetWidth).map(e=>{const r=e.getBoundingClientRect(),q=e.className==='wuerfel'?r.width*.1:0;return[e.id||e.textContent,r.left+q,r.top+q,r.right-q,r.bottom-q]})`);
       for (const a of k) { soll(a[1] >= -1 && a[2] >= -1 && a[3] <= innen[0] + 1 && a[4] <= innen[1] + 1, t + ': ragt hinaus ' + a); for (const b of k) if (a !== b && k.indexOf(a) < k.indexOf(b) && a[1] < b[3] - 1 && b[1] < a[3] - 1 && a[2] < b[4] - 1 && b[2] < a[4] - 1) soll(false, t + ': ' + a[0] + ' überdeckt ' + b[0]); }
@@ -65,8 +65,16 @@ const foto = async n => { if (fotos) fs.writeFileSync(path.join(fotos, wo + '-' 
       await knopf('#weitere'); await knopf('#leeren'); for (let i = 1; i <= 7; i++) await knopf('.art:nth-child(' + i + ') .plus');
       await knopf('.art:nth-child(1) .plus'); await knopf('.art:nth-child(1) .minus'); await foto('auswahl-voll'); await knopf('#los'); await ruhe(); await passt('alle Arten', 8); await foto('alle');
       await knopf('.wuerfel:nth-child(8)'); soll((await stand()).fest.slice(6).join() === 'true,true', 'Zehner und Einer halten zusammen'); await knopf('#wuerfeln'); await warte(450); await foto('alle-rollt'); await ruhe(); await passt('alle, fest', 8);
-      await cdp('Page.reload'); await warte(1000); soll((await stand()).arten.join() === 'w6,w6,w6,w6,w6,w6', 'Neustart nicht mit normalen Würfeln');
-      await knopf('#weitere'); await knopf('#zuletzt button:nth-of-type(3)'); soll((await stand()).arten.join() === 'w12', 'Zuletzt'); await knopf('#anzahl button:nth-child(2)'); soll((await stand()).arten.join() === 'w6,w6', 'zurück zu normalen');
+      // besondere Würfel
+      await knopf('#weitere'); await knopf('#leeren'); await knopf('.art:nth-child(8) .aendern'); await foto('farben'); await knopf('#seiten button:nth-child(2)'); await knopf('#palette button:nth-child(12)'); soll(await js('Wuerfel.inhalt.farbe[1]') === 'weiss', 'Farbe wählen'); await knopf('#aendern-zurueck');
+      await knopf('.art:nth-child(10) .aendern'); await js(`(()=>{const f=document.getElementById('seite-3');f.value='Pause';f.dispatchEvent(new Event('input'))})()`); await foto('eigen'); await knopf('#aendern-zurueck'); soll(await js('Wuerfel.inhalt.eigen[2]') === 'Pause', 'Beschriften');
+      for (let i = 8; i <= 11; i++) await knopf('.art:nth-child(' + i + ') .plus'); await foto('auswahl-besondere'); await knopf('#los'); await warte(450); await foto('besondere-rollt'); await ruhe();
+      { const z = await stand(); z.seiten.forEach((s, i) => soll(z.abgelesen[i].wert === s && z.abgelesen[i].gerade > 0.999, 'besondere: ' + z.arten[i] + ' falsch')); soll(z.arten.join() === 'farbe,muenze,eigen,doppel', 'besondere Arten'); soll(await js('document.getElementById("summe").textContent') === '', 'keine Summe ohne Zahlen'); }
+      for (const t of ['2 ×', '4 ×', '8 ×']) { await knopf('.wuerfel:nth-child(4)'); await ruhe(); soll(await js('document.querySelector(".wuerfel:nth-child(4)").textContent') === t, 'Verdoppeln ' + t); }
+      await knopf('.wuerfel:nth-child(1)'); await knopf('#wuerfeln'); await ruhe(); { const z = await stand(); soll(z.fest[0] && z.werte[3] === 3, 'Verdopplungswürfel bleibt liegen'); } await foto('besondere');
+      await knopf('#weitere'); await knopf('#leeren'); await knopf('.art:nth-child(9) .plus'); await knopf('#los'); await ruhe(); soll(/^(Kopf|Zahl)$/.test(await js('document.getElementById("summe").textContent')), 'Münze'); await foto('muenze');
+      await cdp('Page.reload'); await warte(1000); soll(await js('Wuerfel.inhalt.farbe[1] + Wuerfel.inhalt.eigen[2]') === 'weissPause', 'Eigenes nicht gemerkt'); soll((await stand()).arten.join() === 'w6,w6,w6,w6,w6,w6', 'Neustart nicht mit normalen Würfeln');
+      await knopf('#weitere'); await knopf('#zuletzt button:nth-of-type(4)'); soll((await stand()).arten.join() === 'zehner,einer', 'Zuletzt'); await knopf('#anzahl button:nth-child(2)'); soll((await stand()).arten.join() === 'w6,w6', 'zurück zu normalen');
     }
     if (laut.length) { fehler += laut.length; console.log('FEHLER Meldungen: ' + laut.slice(0, 5).join(' | ')); }
   } catch (e) { fehler++; console.log('FEHLER ' + wo + ': ' + e.stack); }

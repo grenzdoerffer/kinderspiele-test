@@ -66,7 +66,7 @@ const foto = async n => { if (fotos) fs.writeFileSync(path.join(fotos, wo + '-' 
         }
         await knopf('.zurueck-knopf'); await da('/index.html', 'Zurück aus ' + gruppe);
       }
-      await knopf('a[href^="zuzweit/"]'); await da('/zuzweit/index.html', 'Multiplayer'); await passt('multiplayer', 9);
+      await knopf('a[href^="zuzweit/"]'); await da('/zuzweit/index.html', 'Multiplayer'); await passt('multiplayer', 10);
       await knopf('a[href*="spiele/wuerfel/"]'); await da('/spiele/wuerfel/', 'Kachel Würfel'); await warte(600); await knopf('#menue-knopf'); await da('/zuzweit/index.html', 'Zurück aus den Würfeln'); await knopf('a[href*="spiele/rennen/"]'); await da('/spiele/rennen/', 'Rennen zu zweit'); await warte(900);
       await knopf('#zz-start-zurueck'); await da('/zuzweit/index.html', 'Zurück aus dem Rennen zu zweit'); await knopf('.zurueck-knopf'); await da('/index.html', 'Zurück aus Multiplayer');
       soll(await js('localStorage.getItem("pruefwert")') === 'bleibt', 'Speicher verändert');

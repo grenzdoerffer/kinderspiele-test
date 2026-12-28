@@ -105,7 +105,20 @@
     S.forEach((s, i) => { K.lage[K.wert[i]] = { oben: s.n, auf: s.auf }; });
   }
   const lager = {};
-  const koerper = n => lager[n] || (lager[n] = bauen(n));
+  // Münze: flache Scheibe, Seite 1 oben, Seite 2 unten; einzige Drehung in sich ist das Wenden
+  const MUENZE = { form: 2, R: 0.72, h: 0.075, r: 0.075, ecken: [[0.72, 0, 0]], gruppe: [[0, 0, 0, 1], [0, 0, 1, 0]], wert: [1, 2],
+    seiten: [{ n: [0, 1, 0], h: 0.075, auf: [0, 0, -1], ecken: [] }, { n: [0, -1, 0], h: 0.075, auf: [0, 0, -1], ecken: [] }], lage: { 1: { oben: [0, 1, 0], auf: [0, 0, -1] }, 2: { oben: [0, -1, 0], auf: [0, 0, -1] } } };
+  const koerper = n => n === 2 ? MUENZE : lager[n] || (lager[n] = bauen(n));
+  // Münzwurf: fliegt hoch, überschlägt sich, tickt noch einmal auf und kippelt aus
+  function muenzbahn(richtung) {
+    const M = MUENZE, flug = Math.round(zz(46, 54)), rest = 26, N = flug + rest, weit = zz(4.5, 6.5), hoch = zz(2.2, 3), seit = zz(-0.8, 0.8), dreh = Math.floor(zz(3, 6)) * 2 * Math.PI, schief = qachse([0, 1, 0], zz(-0.15, 0.15)), z = [];
+    for (let i = 0; i <= N; i++) {
+      const t = Math.min(1, i / flug), s = Math.max(0, (i - flug) / rest), a = i < flug ? (1 - t) * dreh + 0.3 * t : 0.3 * Math.cos(s * 13) * (1 - s) * (1 - s);
+      const y = M.h + M.R * Math.abs(Math.sin(a)) + (i < flug ? 4 * hoch * t * (1 - t) + 1.2 * (1 - t) : 0.7 * Math.max(0, s * (0.45 - s)) * 4), weg = Math.pow(1 - i / N, 1.25);
+      z.push({ p: [seit * weg, y, -richtung * weit * weg], q: qmal(schief, qachse([1, 0, 0], i === N ? 0 : a * -richtung)) });
+    }
+    return z;
+  }
 
   // Welche Zahl gilt bei dieser Lage? (oberste Seite, beim Vierer die oberste Ecke)
   function ablesen(n, q) {
@@ -158,6 +171,7 @@
   // Ein brauchbarer Wurf: endet flach, dauert angenehm lang, läuft ziemlich gerade, Zahl fast aufrecht.
   // Ergebnis: Bilder mit Ort relativ zum Endpunkt.
   function wurfbahn(n, richtung) {
+    if (n === 2) return muenzbahn(richtung);
     const K = koerper(n), eins = K.lage[1];
     for (let t = 0; t < 400; t++) {
       const b = versuch(n, richtung); if (!b || b.bilder.length < 40 || b.bilder.length > 95) continue;

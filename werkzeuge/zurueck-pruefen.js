@@ -4,7 +4,7 @@
 // Aufruf:  node werkzeuge/zurueck-pruefen.js [seite,seite] [Ordner für Bildschirmfotos]   -> "GESAMT: OK"
 // Nur der Streifen auf allen Seiten: streifen
 // Seiten: seifenblasen sudoku orca frechdachse pferdesport fantasiepferde rhythmus daecherkatze wuerfel himmelsbahn rennen modenschau
-//         blechkrawall ballduell vierballons dreier brueckenlauf zuzweit denksport renngruppe geschicklichkeit bilderraetsel leitungen schiebebild wimmelbild verbindungsprobe liederheft startseite. Neues Spiel: unten bei SEITEN eintragen.
+//         blechkrawall ballduell vierballons dreier brueckenlauf trollsalto zuzweit denksport renngruppe geschicklichkeit bilderraetsel leitungen schiebebild wimmelbild verbindungsprobe liederheft startseite. Neues Spiel: unten bei SEITEN eintragen.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { spawn } = require('child_process');
@@ -74,6 +74,7 @@ const SEITEN = {
   dreier: ['spiele/dreier/', [['start', ''], ['spiel', klick('[data-stufe=schwer]'), 500],
     ['ergebnis', klick('#ende-knopf') + ';' + klick('[data-stufe=leicht]') + ';(async()=>{for(const k of "74859"){dispatchEvent(new KeyboardEvent("keydown",{code:"Numpad"+k}));await new Promise(r=>setTimeout(r,300))}})()', 300]]],
   brueckenlauf: ['spiele/brueckenlauf/', [['start', ''], ['regeln', klick('#regeln-knopf')], ['aufstellung', klick('#zurueck') + ';' + klick('#ein')], ['spiel', klick('#los'), 600], ['koppeln', klick('#zurueck') + ';' + klick('#zwei')], ['eingabe', klick('#rechts')]]],
+  trollsalto: ['spiele/trollsalto/', [['start', '', 2500], ['regeln', klick('#punkte-knopf'), 900], ['stufen', klick('#zurueck') + ';' + klick('#allein')], ['aufstellung', klick('#zurueck') + ';' + klick('#mehrere')], ['spiel', klick('#los'), 900]]],
   wimmelbild: ['spiele/wimmelbild/', [['start', ''], ['spiel', klick('[data-stufe=leicht]'), 2500], ['ergebnis', zeig(['fertig'], [])]]],
   zuzweit: ['zuzweit/', [['auswahl', '']]],
   denksport: ['denksport/', [['auswahl', '']]],

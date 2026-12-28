@@ -4,16 +4,19 @@
   'use strict';
   const W = window.Wuerfel, K = window.Koerper, ARTEN = W.ARTEN;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../zuzweit/index.html?v=202612282109';
+  const MENUE = '../../zuzweit/index.html?v=202612282139';
   const KEY = 'kinderspiele.wuerfel.anzahl', KEY_ZULETZT = 'kinderspiele.wuerfel.zuletzt';
   // Auswahl: "hundert" sind zwei zehnseitige Würfel, die zusammen 1 bis 100 ergeben
   const WAHL = [
     { name: 'w12', text: '12 Seiten', kurz: '12er', arten: ['w12'] }, { name: 'w20', text: '20 Seiten', kurz: '20er', arten: ['w20'] },
     { name: 'w10', text: '10 Seiten', kurz: '10er', arten: ['w10'] }, { name: 'w8', text: '8 Seiten', kurz: '8er', arten: ['w8'] },
     { name: 'w4', text: '4 Seiten', kurz: '4er', arten: ['w4'] }, { name: 'w6', text: '6 Seiten', kurz: '6er', arten: ['w6'] },
-    { name: 'hundert', text: '1 bis 100', kurz: '1 bis 100', arten: ['zehner', 'einer'], hoechstens: 1 }];
+    { name: 'hundert', text: '1 bis 100', kurz: '1 bis 100', arten: ['zehner', 'einer'], hoechstens: 1 },
+    { name: 'farbe', text: 'Farben', kurz: 'Farbe', arten: ['farbe'], aendern: true, zeig: 1 }, { name: 'muenze', text: 'Münze', kurz: 'Münze', arten: ['muenze'], zeig: 1 },
+    { name: 'eigen', text: 'Eigener', kurz: 'Eigener', arten: ['eigen'], aendern: true, zeig: 1 }, { name: 'doppel', text: 'Verdoppeln', kurz: 'Verdoppeln', arten: ['doppel'], hoechstens: 1 }];
+  const KEY_INHALT = 'kinderspiele.wuerfel.inhalt';
   let n = 5, arten = [], werte = [], fest = [], plaetze = [], lagen = [], gewuerfelt = false, normal = true;
-  let lauf = null, raeumlich = false, satz = {}, zuletzt = [], bilder = null;
+  let lauf = null, raeumlich = false, satz = {}, zuletzt = [], bilder = null, doppelt = 7;
 
   function lesen(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function merken(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignorieren */ } }
@@ -26,6 +29,15 @@
   }
   try { const z = JSON.parse(lesen(KEY_ZULETZT) || '[]'); if (Array.isArray(z)) zuletzt = z.map(sauber).filter(Boolean).slice(0, 4); } catch (e) { /* ignorieren */ }
 
+  try {   // selbst gewählte Farben und Beschriftungen, nur auf diesem Gerät
+    const g = JSON.parse(lesen(KEY_INHALT) || '{}') || {};
+    if (Array.isArray(g.farbe) && g.farbe.length === 6 && g.farbe.every(function (f) { return Object.prototype.hasOwnProperty.call(W.FARBEN, f); })) W.inhalt.farbe = g.farbe;
+    if (Array.isArray(g.eigen) && g.eigen.length === 6) W.inhalt.eigen = g.eigen.map(function (t) { return String(t).slice(0, 12); });
+  } catch (e) { /* ignorieren */ }
+
+  const starr = function (i) { return !!ARTEN[arten[i]].starr; }, form = function (i) { return ARTEN[arten[i]].form; }, seite = function (i) { return W.seite(arten[i], werte[i]); };
+  // Wie viele Würfel lassen sich einzeln festhalten? (Zehner und Einer zählen als einer)
+  const einzeln = function () { return arten.filter(function (a, i) { return !starr(i) && a !== 'einer'; }).length; };
   const partner = function (i) { return arten[i] === 'zehner' ? i + 1 : arten[i] === 'einer' ? i - 1 : -1; };
 
   function beschriften(i) {
@@ -36,14 +48,15 @@
   }
 
   function texte() {
-    const t = W.teile(arten, werte), h = fest.filter(Boolean).length, m = arten.length;
+    const t = W.teile(arten, werte), w = W.worte(arten, werte), h = fest.filter(Boolean).length, m = arten.filter(function (a, i) { return !starr(i); }).length;
     const hundert = arten.length === 2 && arten[0] === 'zehner';
-    $('summe').textContent = gewuerfelt ? t.reduce(function (a, b) { return a + b; }, 0) : '';
-    $('zeile').textContent = gewuerfelt ? (hundert ? ARTEN.zehner.text(werte[0]) + ' und ' + ARTEN.einer.text(werte[1]) : t.length > 1 ? t.join(' + ') : '')
-      : (m > 1 && !hundert ? 'Würfel antippen, um ihn festzuhalten' : 'Tippen zum Würfeln');
+    $('summe').textContent = !gewuerfelt ? '' : t.length ? t.reduce(function (a, b) { return a + b; }, 0) : w.length === 1 ? w[0] : '';
+    $('summe').classList.toggle('wort', !t.length);
+    $('zeile').textContent = gewuerfelt ? (hundert ? ARTEN.zehner.text(werte[0]) + ' und ' + ARTEN.einer.text(werte[1]) : (t.length > 1 ? [t.join(' + ')] : []).concat(t.length || w.length > 1 ? w : []).join(', '))
+      : m === 0 ? 'Antippen verdoppelt' : einzeln() > 1 ? 'Nach dem Wurf: Antippen hält einen Würfel fest' : 'Tippen zum Würfeln';
     $('frei').hidden = h === 0;
     $('wuerfeln').disabled = h === m;
-    $('wuerfeln').textContent = h === m ? 'Alle festgehalten' : 'Würfeln';
+    $('wuerfeln').textContent = m && h === m ? 'Alle festgehalten' : 'Würfeln';
   }
 
   // Plätze: so viele Reihen (1 oder 2), dass die Würfel möglichst groß sind
@@ -81,8 +94,8 @@
       el.appendChild(document.createElement('span'));
       el.addEventListener('click', function () { antippen(i); });
       tisch.appendChild(el);
-      werte.push(W.wurf(ARTEN[a].seiten)); fest.push(false);
-      lagen.push(K.ruhe(ARTEN[a].form, werte[i], ((i * 37) % 5 - 2) * 0.05));
+      werte.push(starr(i) ? doppelt : W.wurf(ARTEN[a].seiten)); fest.push(false); el.classList.toggle('starr', starr(i));
+      lagen.push(K.ruhe(ARTEN[a].form, seite(i), ((i * 37) % 5 - 2) * 0.05));
       beschriften(i);
     });
     if (raeumlich) window.Bild.setzen(arten);
@@ -109,10 +122,21 @@
   // Bei einem einzigen Würfel (oder nur "1 bis 100") gibt es nichts festzuhalten: Antippen würfelt.
   function antippen(i) {
     const p = partner(i);
-    if (arten.length === 1 || (arten.length === 2 && p >= 0)) { wuerfeln(); return; }
+    if (starr(i)) { verdoppeln(i); return; }
+    if (einzeln() === 1) { wuerfeln(); return; }
     if (lauf !== null || !gewuerfelt) return;
     [i, p].forEach(function (j) { if (j < 0) return; fest[j] = !fest[j]; $('tisch').children[j].classList.toggle('fest', fest[j]); beschriften(j); });
     texte();
+  }
+  // Verdopplungswürfel: 1, 2, 4 … 64, danach wieder von vorn. Er dreht sich kurz auf die neue Zahl.
+  function verdoppeln(i) {
+    if (lauf !== null) return;
+    doppelt = werte[i] = werte[i] % 7 + 1; const von = lagen[i], nach = K.ruhe(6, seite(i), 0.06); lagen[i] = nach; beschriften(i);
+    $('ansage').textContent = 'Verdopplungswürfel: ' + ARTEN.doppel.text(werte[i]);
+    if (!raeumlich || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { liegen(); return; }
+    let t0 = null;
+    const bild = function (jetzt) { if (t0 === null) t0 = jetzt; const t = Math.min(1, (jetzt - t0) / 300); if (t >= 1) { lauf = null; liegen(); return; } lege(i, { p: [0, 0.5 + Math.sin(t * Math.PI) * 0.6, 0], q: mische(von, nach, t) }); window.Bild.malen(); lauf = requestAnimationFrame(bild); };
+    lauf = requestAnimationFrame(bild);
   }
   function freigeben() {
     if (lauf !== null) return;
@@ -126,7 +150,7 @@
     werte.forEach(function (w, i) { beschriften(i); });
     $('tisch').classList.remove('rollt', 'neu');
     texte(); liegen(); vorrat();
-    $('ansage').textContent = 'Gewürfelt: ' + W.teile(arten, werte).join(', ') + '. Summe ' + $('summe').textContent;
+    $('ansage').textContent = 'Gewürfelt: ' + $('summe').textContent + ' ' + $('zeile').textContent;
   }
 
   // Wurfbahnen aussuchen, bei denen sich die Würfel unterwegs nicht durchdringen
@@ -138,7 +162,7 @@
         const b = K.nimm(f, plaetze[i].r); if (!b) break;
         let w = 0; const start = Math.floor(Math.random() * 7), bahn = { i: i, b: b, start: start };
         aus.forEach(function (o) { for (let t = 0; t < 100; t += 3) { const x = stelle(bahn, t), y = stelle(o, t), d = Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); if (d < 1.25) w += 1.25 - d; } });
-        plaetze.forEach(function (p, j) { if (j === i || !fest[j]) return; for (let t = 0; t < 100; t += 3) { const x = stelle(bahn, t), d = Math.hypot(x[0] - p.p[0], x[1] - 0.5, x[2] - p.p[2]); if (d < 1.25) w += 1.25 - d; } });
+        plaetze.forEach(function (p, j) { if (j === i || !(fest[j] || starr(j))) return; for (let t = 0; t < 100; t += 3) { const x = stelle(bahn, t), d = Math.hypot(x[0] - p.p[0], x[1] - 0.5, x[2] - p.p[2]); if (d < 1.25) w += 1.25 - d; } });
         if (w < bw) { bw = w; best = bahn; }
       }
       if (best) aus.push(best);
@@ -149,12 +173,12 @@
 
   function wuerfeln() {
     if (lauf !== null) return;           // noch am Rollen: weiteres Tippen zählt nicht
-    const lose = fest.map(function (f, i) { return f ? -1 : i; }).filter(function (i) { return i >= 0; });
+    const lose = fest.map(function (f, i) { return f || starr(i) ? -1 : i; }).filter(function (i) { return i >= 0; });
     if (!lose.length) return;
     lose.forEach(function (i) { werte[i] = W.wurf(ARTEN[arten[i]].seiten); });   // Ergebnis steht sofort fest, die Bewegung ist nur Schau
     if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* ignorieren */ } }
     const ruhig = !raeumlich || window.matchMedia('(prefers-reduced-motion: reduce)').matches, wege = ruhig ? [] : bahnen(lose);
-    if (wege.length < lose.length) { lose.forEach(function (i) { lagen[i] = K.ruhe(ARTEN[arten[i]].form, werte[i], Math.random() * 0.2 - 0.1); }); fertig(); return; }
+    if (wege.length < lose.length) { lose.forEach(function (i) { lagen[i] = K.ruhe(form(i), seite(i), Math.random() * 0.2 - 0.1); }); fertig(); return; }
     $('summe').textContent = ''; $('zeile').textContent = ''; $('tisch').classList.add('rollt');
     let ende = 0;
     wege.forEach(function (o) {
@@ -180,7 +204,7 @@
     clearTimeout(fuellt); if (!raeumlich) return;
     fuellt = setTimeout(function () {
       if (lauf !== null) return;
-      const da = {}; for (let i = 0; i < arten.length; i++) { const f = ARTEN[arten[i]].form, k = f + '|' + plaetze[i].r; if (da[k]) continue; da[k] = 1; if (K.auffuellen(f, plaetze[i].r)) { vorrat(); return; } }
+      const da = {}; for (let i = 0; i < arten.length; i++) { const f = ARTEN[arten[i]].form, k = f + '|' + plaetze[i].r; if (da[k] || starr(i)) continue; da[k] = 1; if (K.auffuellen(f, plaetze[i].r)) { vorrat(); return; } }
     }, 15);
   }
 
@@ -189,8 +213,43 @@
   function auswahlAuf() {
     if (lauf !== null) return;
     wahl = normal ? {} : Object.assign({}, satz); geaendert = false;
-    if (!bilder && raeumlich) { try { bilder = window.Bild.bilder(WAHL); } catch (e) { bilder = {}; } WAHL.forEach(function (w, i) { if (bilder[w.name]) $('arten').children[i].querySelector('img').src = bilder[w.name]; }); }
-    $('auswahl').hidden = false; $('spiel').hidden = true; auswahlZeigen(); $('auswahl').scrollTop = 0;
+    $('auswahl').hidden = false; $('spiel').hidden = true; bilderZeigen(); auswahlZeigen(); $('auswahl').scrollTop = 0;
+  }
+  function bilderZeigen() {
+    if (bilder || !raeumlich) return;
+    try { bilder = window.Bild.bilder(WAHL); } catch (e) { bilder = {}; }
+    WAHL.forEach(function (w, i) { if (bilder[w.name]) $('arten').children[i].querySelector('img').src = bilder[w.name]; });
+  }
+  // --- Farben wählen und selbst beschriften ---
+  let was = '', platz = 0;
+  function aendernAuf(art) {
+    was = art; platz = 0; $('auswahl').hidden = true; $('aendern').hidden = false;
+    $('aendern').querySelector('h1').textContent = art === 'farbe' ? 'Farben wählen' : 'Eigener Würfel';
+    $('aendern').querySelector('p').textContent = art === 'farbe' ? 'Erst eine Seite antippen, dann die Farbe.' : 'Schreibe auf jede Seite, was du willst.';
+    aendernZeigen();
+  }
+  function aendernZeigen() {
+    const s = $('seiten'), p = $('palette'); s.textContent = p.textContent = ''; s.className = was; p.hidden = was !== 'farbe';
+    W.inhalt[was].forEach(function (x, i) {
+      if (was === 'eigen') {
+        const f = document.createElement('input'); f.type = 'text'; f.id = 'seite-' + (i + 1); f.maxLength = 12; f.value = x; f.setAttribute('aria-label', 'Seite ' + (i + 1)); f.placeholder = 'Seite ' + (i + 1); f.autocomplete = 'off'; f.spellcheck = false;
+        f.addEventListener('input', function () { W.inhalt.eigen[i] = f.value.trim().slice(0, 12); inhaltMerken(); });
+        f.addEventListener('keydown', function (e) { if (e.key === 'Enter') f.blur(); });
+        s.appendChild(f); return;
+      }
+      s.appendChild(farbknopf(x, i === platz, 'Seite ' + (i + 1) + ': ', function () { platz = i; aendernZeigen(); }));
+    });
+    if (was === 'farbe') Object.keys(W.FARBEN).forEach(function (f) { p.appendChild(farbknopf(f, false, '', function () { W.inhalt.farbe[platz] = f; inhaltMerken(); platz = (platz + 1) % 6; aendernZeigen(); })); });
+  }
+  function farbknopf(f, an, vor, tun) {
+    const b = document.createElement('button'), c = document.createElement('i'), t = document.createElement('span'); b.type = 'button'; b.className = 'farbe'; c.style.background = W.FARBEN[f][1]; t.textContent = W.FARBEN[f][0];
+    b.setAttribute('aria-label', vor + W.FARBEN[f][0]); if (vor) b.setAttribute('aria-pressed', String(an)); b.appendChild(c); b.appendChild(t); b.addEventListener('click', tun); return b;
+  }
+  function inhaltMerken() { merken(KEY_INHALT, JSON.stringify(W.inhalt)); }
+  function aendernZu() {
+    if (document.activeElement) document.activeElement.blur();
+    if (raeumlich) window.Bild.vergiss(was); bilder = null; if (!normal) geaendert = true;
+    $('aendern').hidden = true; $('auswahl').hidden = false; window.scrollTo(0, 0); bilderZeigen(); auswahlZeigen();
   }
   function auswahlZu(werfen) {
     const s = sauber(wahl);
@@ -223,10 +282,12 @@
     p.appendChild(img); p.appendChild(t); el.appendChild(p); el.appendChild(b); el.appendChild(m);
     p.addEventListener('click', function () { wahl[w.name] = (wahl[w.name] || 0) + 1; geaendert = true; auswahlZeigen(); });
     m.addEventListener('click', function () { wahl[w.name]--; if (!wahl[w.name]) delete wahl[w.name]; geaendert = true; auswahlZeigen(); });
+    if (w.aendern) { const a = document.createElement('button'); a.type = 'button'; a.className = 'aendern'; a.textContent = 'Ändern'; a.setAttribute('aria-label', w.text + ' ändern'); a.addEventListener('click', function () { aendernAuf(w.name); }); el.appendChild(a); el.classList.add('mit'); }
     $('arten').appendChild(el);
   });
   $('weitere').addEventListener('click', auswahlAuf);
   $('auswahl-zurueck').addEventListener('click', function () { auswahlZu(false); });
+  $('aendern-zurueck').addEventListener('click', aendernZu);
   $('los').addEventListener('click', function () { auswahlZu(true); });
   $('leeren').addEventListener('click', function () { wahl = {}; geaendert = true; auswahlZeigen(); });
 
@@ -245,6 +306,6 @@
   window.addEventListener('resize', anordnen);
   raeumlich = !!window.THREE && window.Bild.start($('bild'));
   document.body.classList.toggle('flach', !raeumlich);
-  window.WuerfelTest = { stand: function () { return { arten: arten, werte: werte, fest: fest, rollt: lauf !== null, abgelesen: lagen.map(function (q, i) { return K.ablesen(ARTEN[arten[i]].form, q); }) }; }, raeumlich: raeumlich };
+  window.WuerfelTest = { stand: function () { return { arten: arten, werte: werte, fest: fest, seiten: werte.map(function (w, i) { return seite(i); }), rollt: lauf !== null, abgelesen: lagen.map(function (q, i) { return K.ablesen(ARTEN[arten[i]].form, q); }) }; }, raeumlich: raeumlich };
   anzahlSetzen(n);
 })();

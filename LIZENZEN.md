@@ -260,15 +260,21 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - Autorennen, Versunkene Stadt (`tempel-podest`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Versunkene Stadt (`tunnel-mauerwerk`, `tunnel-glaskuppel`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 
+## Trollsalto (spiele/trollsalto/)
+
+- Trolle, Baumstumpf, Wald, Texturen, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder, Modelle oder Klänge.
+- `three.min.js`: three.js, MIT-Lizenz, siehe `three-LIZENZ.txt`.
+
 ## Brückenlauf (spiele/brueckenlauf/)
 
 - Brett, Figuren, Würfel, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder oder Klänge.
 - Autorennen, Versunkene Stadt (`marmor-bahn`, `marmor-platz`, `marmor-stirn`, `marmormauer`, `tunnel-mosaikwand`, `tunnel-mosaikkuppel`, `tunnel-mosaikbogen`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
 - Autorennen, Tunnel im Sommerwald und in den Winterbergen (`wand-*`, `tunnel-igelnest`, `tunnel-igelnest2`, `eiskristall-lampe`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
-- Autorennen, Eibrot (`eibrot-wagen`, `eibrot-mosaik`, `lieferwagen-eibrot`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), eigenes Logo, Schrift Patrick Hand (SIL Open Font License 1.1), nur als Bild.
+- Autorennen, Eibrot (`eibrot-wagen`, `eibrot-mosaik`, `lieferwagen-eibrot`, `eibrot-stein`, `eibrot-eis`, `eibrot-rover`, `eibrot-muschel`, `ballon-eibrot`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), eigenes Logo, Schrift Patrick Hand (SIL Open Font License 1.1) und DejaVu Sans (freie Lizenz), nur als Bild.
 - Autorennen, Versunkene Stadt (`panorama-ruinen`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Roter Planet, Tunnel (`tunnel-fremdwand`, `tunnel-fremdhalle`, `tunnel-fremdbogen`, `tunnel-fremdsaeule`, `tunnel-fremdtor`, `fremdmauer`, `windfels`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
 
 ## Würfel (ab 7.0)
 - 3D-Bibliothek three.js r160 (`three.min.js`): MIT-Lizenz, Text in `three-LIZENZ.txt`. Mitgeliefert, kein Nachladen aus dem Netz.
 - Würfelkörper, Aufschriften und Bewegung: selbst entworfen und im Code berechnet.
+- Münze, Seite "Kopf": Zeichen von Eibrot Games, nach dem Symbol der App im Code nachgezeichnet.

@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Multiplayer</title>
-<link rel="manifest" href="../manifest.json?v=202612282109">
+<link rel="manifest" href="../manifest.json?v=202612282139">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spiele">
-<link rel="apple-touch-icon" href="../icon-180.png?v=202612282109">
+<link rel="apple-touch-icon" href="../icon-180.png?v=202612282139">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="../css/leiste.css?v=202612282109">
-<link rel="stylesheet" href="../css/zurueck.css?v=202612282109">
-<link rel="stylesheet" href="../css/stil.css?v=202612282109">
+<link rel="stylesheet" href="../css/leiste.css?v=202612282139">
+<link rel="stylesheet" href="../css/zurueck.css?v=202612282139">
+<link rel="stylesheet" href="../css/stil.css?v=202612282139">
 <style>
 /* Kacheln wie auf der Startseite (css/stil.css); der Ordner heißt weiter zuzweit, damit alte Adressen gelten */
 #kacheln { --spalten: 5; --reihen: 2; padding: 0 0 14px; }
@@ -21,8 +21,15 @@
 #titel span:nth-child(6) { color: #ff5d9e; }
 #kacheln { --k: clamp(84px, min(var(--breite), var(--hoehe)), 260px); }
 @media (orientation: portrait) {
-  #kacheln { --spalten: 3; --reihen: 3; }
+  #kacheln { --spalten: 3; --reihen: 4; }
   #menue #titel { padding: 48px 0 0; font-size: clamp(1.9rem, 11vw, 7rem); }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  #kacheln { --platz: 330px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  /* kleines Handy: vier nebeneinander, damit nichts gewischt werden muss */
+  #kacheln { --spalten: 4; --reihen: 3; --rand: 1rem; --k: clamp(72px, min(var(--breite), var(--hoehe)), 260px); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   #menue #titel { font-size: 2.4rem; }
@@ -37,47 +44,51 @@
 </head>
 <body>
 <div class="ios-leiste" aria-hidden="true" style="background-color: #fbe4f3"></div>
-<a class="zurueck-knopf" href="../index.html?v=202612282109">Zurück</a>
+<a class="zurueck-knopf" href="../index.html?v=202612282139">Zurück</a>
 <main id="menue">
   <h1 id="titel" aria-label="Multiplayer"><span>M</span><span>u</span><span>l</span><span>t</span><span>i</span><span>p</span><span>l</span><span>a</span><span>y</span><span>e</span><span>r</span></h1>
 
   <!-- Neues Spiel für mehrere: einen weiteren <a class="kachel">-Block unten einfügen (wie auf der Startseite). -->
   <nav id="kacheln">
-    <a href="../spiele/ballduell/?v=202612282109" class="kachel">
-      <img src="../spiele/ballduell/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/ballduell/?v=202612282139" class="kachel">
+      <img src="../spiele/ballduell/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Ballduell</span>
     </a>
-    <a href="../spiele/rennen/?v=202612282109&zuzweit" class="kachel">
-      <img src="../spiele/rennen/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/rennen/?v=202612282139&zuzweit" class="kachel">
+      <img src="../spiele/rennen/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Rennen</span>
     </a>
-    <a href="../spiele/himmelsbahn/?v=202612282109&zuzweit" class="kachel">
-      <img src="../spiele/himmelsbahn/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/himmelsbahn/?v=202612282139&zuzweit" class="kachel">
+      <img src="../spiele/himmelsbahn/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Himmelsbahn</span>
     </a>
-    <a href="../spiele/blechkrawall/?v=202612282109&zuzweit" class="kachel">
-      <img src="../spiele/blechkrawall/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/blechkrawall/?v=202612282139&zuzweit" class="kachel">
+      <img src="../spiele/blechkrawall/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Blechkrawall</span>
     </a>
-    <a href="../spiele/pferdesport/?v=202612282109&zuzweit" class="kachel">
-      <img src="../spiele/pferdesport/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/pferdesport/?v=202612282139&zuzweit" class="kachel">
+      <img src="../spiele/pferdesport/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Pferderennen</span>
     </a>
-    <a href="../spiele/vierballons/?v=202612282109" class="kachel">
-      <img src="../spiele/vierballons/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/vierballons/?v=202612282139" class="kachel">
+      <img src="../spiele/vierballons/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Vier Ballons</span>
     </a>
-    <a href="../spiele/dreier/?v=202612282109" class="kachel">
-      <img src="../spiele/dreier/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/dreier/?v=202612282139" class="kachel">
+      <img src="../spiele/dreier/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Tic-Tac-Toe</span>
     </a>
-    <a href="../spiele/brueckenlauf/?v=202612282109" class="kachel">
-      <img src="../spiele/brueckenlauf/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/brueckenlauf/?v=202612282139" class="kachel">
+      <img src="../spiele/brueckenlauf/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Brückenlauf</span>
     </a>
-    <a href="../spiele/wuerfel/?v=202612282109" class="kachel">
-      <img src="../spiele/wuerfel/kachel.webp?v=202612282109" alt="" width="3" height="4" draggable="false">
+    <a href="../spiele/wuerfel/?v=202612282139" class="kachel">
+      <img src="../spiele/wuerfel/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
       <span class="name">Würfel</span>
+    </a>
+    <a href="../spiele/trollsalto/?v=202612282139" class="kachel">
+      <img src="../spiele/trollsalto/kachel.webp?v=202612282139" alt="" width="3" height="4" draggable="false">
+      <span class="name">Trollsalto</span>
     </a>
   </nav>
 </main>

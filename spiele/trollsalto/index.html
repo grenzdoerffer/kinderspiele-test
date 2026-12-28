@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Trollsalto</title>
+<link rel="manifest" href="../../manifest.json?v=202612282139">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trollsalto">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612282139">
+<meta name="theme-color" content="#141c10">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612282139">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612282139">
+<link rel="stylesheet" href="stil.css?v=202612282139">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #141c10"></div>
+<canvas id="buehne"></canvas>
+<div id="schilder" aria-hidden="true"><div class="schild"></div><div class="schild"></div></div>
+<button type="button" id="zurueck" class="zurueck-knopf">Zurück</button>
+
+<div id="spiel" hidden>
+  <div id="reihe"></div>
+  <div id="ansage" role="status"></div>
+  <svg id="pfeil" aria-hidden="true"><path id="pfeil-rand"/><path id="pfeil-weg"/><path id="pfeil-spitze"/></svg>
+  <div id="summe"><div id="feld-runde"><span>Diese Runde</span><b id="topf-zahl">0</b></div><i>+</i><div><span>Gesichert</span><b id="sicher-zahl">0</b></div><i>=</i><div id="feld-zusammen"><span>Zusammen</span><b id="ganz-zahl">0</b></div></div>
+  <div id="unten">
+    <button type="button" id="sichern" class="gross"><b>Sichern</b><span id="sichern-text"></span></button>
+    <button type="button" id="werfen" class="gross hell"><b>Werfen</b><span>oder Trolle zurückziehen</span></button>
+  </div>
+</div>
+
+<section id="start" class="schirm">
+  <div class="karte">
+    <h1>Trollsalto</h1>
+    <p class="satz">Wirf zwei Trolle und sammle Punkte. Es zählt, wie sie landen.</p>
+    <button type="button" id="weiterspielen" class="gross hell" hidden>Weiterspielen</button>
+    <button type="button" id="allein" class="gross"><b>Allein</b><span>gegen den Computer</span></button>
+    <button type="button" id="mehrere" class="gross"><b>Mehrere Spieler</b><span>reihum an einem Gerät</span></button>
+    <div class="paar"><button type="button" id="punkte-knopf" class="klein">Punkte und Regeln</button><button type="button" id="ton" class="klein">Ton an</button></div>
+  </div>
+</section>
+
+<section id="allein-wahl" class="schirm" hidden>
+  <div class="karte">
+    <h2>Gegen den Computer</h2>
+    <div class="zeile"><span>Ziel</span><div class="wahl ziel"></div></div>
+    <button type="button" class="gross stufe" data-stufe="leicht"><b>Leicht</b><span>Der Computer ist vorsichtig.</span></button>
+    <button type="button" class="gross stufe" data-stufe="mittel"><b>Mittel</b><span>Der Computer traut sich mehr.</span></button>
+    <button type="button" class="gross stufe" data-stufe="schwer"><b>Schwer</b><span>Der Computer rechnet genau.</span></button>
+  </div>
+</section>
+
+<section id="aufstellung" class="schirm" hidden>
+  <div class="karte">
+    <h2>Wer spielt mit?</h2>
+    <div class="zeile"><span>Ziel</span><div class="wahl ziel"></div></div>
+    <div id="liste"></div>
+    <div class="paar"><button type="button" id="dazu" class="klein">+ Spieler</button><button type="button" id="dazu-pc" class="klein">+ Computer</button></div>
+    <button type="button" id="los" class="gross hell">Start</button>
+  </div>
+</section>
+
+<section id="regeln" class="schirm" hidden>
+  <div class="karte breit">
+    <h2>Punkte</h2>
+    <div id="tabelle"></div>
+    <ul>
+      <li><b>Werfen:</b> Trolle mit dem Finger zurückziehen und loslassen. Weiter ziehen gibt mehr Kraft, zur Seite ziehen gibt Drall.</li>
+      <li>Wirf, so oft du willst. Alle Punkte dieser Runde zählen zusammen.</li>
+      <li><b>Sichern</b> schreibt dir die Runde gut. Dann ist der Nächste dran.</li>
+      <li><b>Zwei Faulpelze:</b> Die Punkte dieser Runde sind weg und dein Zug ist vorbei.</li>
+      <li><b>Kuscheln:</b> Berühren sich die Trolle am Ende, zählt der Wurf doppelt.</li>
+      <li>Wer zuerst das Ziel sichert, gewinnt.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ergebnis" class="schirm durch" hidden><div class="karte"><h2 id="sieger"></h2><div id="rang"></div><button type="button" id="nochmal" class="gross hell">Nochmal</button></div></section>
+<div id="laden">Lädt ...</div>
+<div class="version">Version 1.0</div>
+
+<script>window.TS = { DATEI: a => 'troll-' + a + '.bin?v=202612282139' };</script>
+<script src="three.min.js?v=202612282139"></script>
+<script src="logik.js?v=202612282139"></script>
+<script src="wurf.js?v=202612282139"></script>
+<script src="klang.js?v=202612282139"></script>
+<script src="figur.js?v=202612282139"></script>
+<script src="szene.js?v=202612282139"></script>
+<script src="spiel.js?v=202612282139"></script>
+</body>
+</html>

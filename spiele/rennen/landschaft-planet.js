@@ -134,7 +134,10 @@ Rennen.Landschaften.planet = {
     }
   },
 
+  // Lieferfahrzeug von Eibrot Games, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotRover', seite: 0, abstand: 1.35 },
   objekte: {
+    eibrotRover: { art: 'fels', bild: 'bilder/planet/eibrot-rover.webp', gross: true, breite: 1.70, hoehe: 1.33, farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     raketeStart:    { bild: 'bilder/planet/kupferrakete.webp', gross: true, breite: 1.75, hoehe: 3.28, bewegung: { art: 'starten', schiff: 'rakete', hub: 7 }, art: 'felsnadel', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
     gartenLandet:   { bild: 'bilder/planet/kugel-garten.webp', gross: true, breite: 2.15, hoehe: 2.43, bewegung: { schiff: 'garten', beginn: 0 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
     kugelStart:     { bild: 'bilder/planet/kugel-kupfer.webp', gross: true, breite: 2.45, hoehe: 2.54, bewegung: { schiff: 'kugel', beginn: 8.2 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },

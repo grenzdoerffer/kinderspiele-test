@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Würfel</title>
-<link rel="manifest" href="../../manifest.json?v=202612282109">
+<link rel="manifest" href="../../manifest.json?v=202612282139">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Würfel">
-<link rel="apple-touch-icon" href="../../icon-180.png?v=202612282109">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612282139">
 <meta name="theme-color" content="#154F33">
-<link rel="stylesheet" href="../../css/leiste.css?v=202612282109">
-<link rel="stylesheet" href="../../css/zurueck.css?v=202612282109">
-<link rel="stylesheet" href="wuerfel.css?v=202612282109">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612282139">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612282139">
+<link rel="stylesheet" href="wuerfel.css?v=202612282139">
 </head>
 <body>
 <div class="ios-leiste" aria-hidden="true" style="background-color: #1b5c3c"></div>
@@ -32,7 +32,7 @@
     <button type="button" id="wuerfeln" class="knopf">Würfeln</button>
     <button type="button" id="frei" class="knopf">Alle freigeben</button>
   </footer>
-  <div class="version">Version 7.0</div>
+  <div class="version">Version 7.2</div>
 </div>
 <div id="auswahl" hidden>
   <button type="button" id="auswahl-zurueck" class="zurueck-knopf">Zurück</button>
@@ -45,12 +45,19 @@
     <button type="button" id="los" class="knopf">Würfeln</button>
   </div>
 </div>
+<div id="aendern" hidden>
+  <button type="button" id="aendern-zurueck" class="zurueck-knopf">Zurück</button>
+  <h1></h1>
+  <p></p>
+  <div id="seiten"></div>
+  <div id="palette"></div>
+</div>
 <span class="sr" id="ansage" aria-live="polite"></span>
 
-<script src="three.min.js?v=202612282109"></script>
-<script src="logik.js?v=202612282109"></script>
-<script src="koerper.js?v=202612282109"></script>
-<script src="bild.js?v=202612282109"></script>
-<script src="spiel.js?v=202612282109"></script>
+<script src="three.min.js?v=202612282139"></script>
+<script src="logik.js?v=202612282139"></script>
+<script src="koerper.js?v=202612282139"></script>
+<script src="bild.js?v=202612282139"></script>
+<script src="spiel.js?v=202612282139"></script>
 </body>
 </html>

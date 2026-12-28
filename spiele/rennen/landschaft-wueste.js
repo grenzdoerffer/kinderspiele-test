@@ -97,7 +97,10 @@ Rennen.Landschaften.wueste = {
   },
 
   // bewegung und blatt: siehe bewegung.js. Entfernungen und Hoehen in halben Strassenbreiten, schnell = je Sekunde
+  // Alter Gedenkstein mit dem Eibrot-Ei, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotStein', seite: 0, abstand: 1.35 },
   objekte: {
+    eibrotStein: { art: 'fels', bild: 'bilder/wueste/eibrot-stein.webp', gross: true, breite: 0.80, hoehe: 1.81, farbe: '#b98655', hell: '#e3b985', dunkel: '#7a5330' },
     dattelpalme:    { art: 'kaktus', bild: 'bilder/wueste/dattelpalme.webp', gross: true, breite: 1.15, hoehe: 1.90, bewegung: { art: 'wiegen', staerke: 0.030, tempo: 1.3 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
     dattelpalme2:   { art: 'kaktus', bild: 'bilder/wueste/dattelpalme-b.webp', breite: 0.94, hoehe: 1.50, bewegung: { art: 'wiegen', staerke: 0.035, tempo: 1.5 }, farbe: '#4f9b4c', hell: '#8fd36f', dunkel: '#2b6532' },
     akazie:         { art: 'busch', bild: 'bilder/wueste/akazie.webp', breite: 1.19, hoehe: 0.91, bewegung: { art: 'wiegen', staerke: 0.022, tempo: 1.1 }, farbe: '#5c8a3c', hell: '#8fd36f' },

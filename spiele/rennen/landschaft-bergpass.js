@@ -80,7 +80,7 @@ Rennen.Landschaften.bergpass = {
     { bild: 'bilder/bergpass/gondel.webp', art: 'seilbahn', von: [0.930, 0.060], bis: [0.835, 0.350], gross: 0.050, anzahl: 4, tempo: 0.026 },
     { bild: 'bilder/bergpass/ballon-blau.webp', art: 'ballon', ort: 0.44, hoch: 0.30, gross: 0.100, tempo: 0.0006, hub: 0.030 },
     { bild: 'bilder/bergpass/ballon-rot.webp', art: 'ballon', ort: 0.62, hoch: 0.20, gross: 0.165, tempo: 0.0009, hub: 0.035 },
-    { bild: 'bilder/bergpass/ballon-rot.webp', art: 'ballon', ort: 0.12, hoch: 0.33, gross: 0.085, tempo: 0.0006, hub: 0.020 },
+    { bild: 'bilder/bergpass/ballon-eibrot.webp', art: 'ballon', ort: 0.12, hoch: 0.31, gross: 0.24, tempo: 0.0006, hub: 0.020, links: true },
     { bild: 'bilder/bergpass/ballon-blau.webp', art: 'ballon', ort: 0.90, hoch: 0.23, gross: 0.150, tempo: 0.0008, hub: 0.030 },
     { bild: 'bilder/bergpass/gleitschirm.webp', art: 'gleiter', ort: 0.30, hoch: 0.24, gross: 0.105, tempo: 0.0005, hub: 0.05 },
     { bild: 'bilder/bergpass/gleitschirm.webp', art: 'gleiter', ort: 0.74, hoch: 0.31, gross: 0.080, tempo: -0.0004, hub: 0.04 },

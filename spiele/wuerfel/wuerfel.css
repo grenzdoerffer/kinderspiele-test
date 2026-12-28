@@ -43,12 +43,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 
 /* Auswahl der selteneren Würfel */
 #auswahl { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px); display: flex; flex-direction: column; align-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, var(--filz) 0%, var(--filz-dunkel) 100%); }
+#auswahl, #aendern { scroll-padding-top: calc(var(--st) + var(--zk-hoehe)); }
 #auswahl > * { flex: none; }
 #auswahl button { touch-action: pan-y; }
 #auswahl h1 { margin: 0; min-height: 52px; line-height: 52px; font-size: 1.7rem; }
 #zuletzt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
 #zuletzt button { min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--wuerfel); color: #154F33; font-size: 1.1rem; }
-#arten { margin: auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 860px; }
+#arten { margin: auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 1140px; }
 .art { position: relative; }
 .art .plus { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 176px; height: 176px; padding: 6px 4px 10px; border-radius: 22px; background: rgba(255,255,255,0.11); color: var(--text); font-size: 1.2rem; }
 .art .plus:active:not(:disabled) { background: rgba(255,255,255,0.22); }
@@ -57,6 +58,21 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 .art.an .plus { box-shadow: inset 0 0 0 4px #FFD54A; opacity: 1; }
 .art b { position: absolute; left: 14px; top: 10px; font-size: 1.5rem; color: #FFD54A; pointer-events: none; }
 .art .minus { position: absolute; right: 8px; top: 8px; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--wuerfel); color: #154F33; font-size: 1.8rem; line-height: 1; }
+.art .aendern { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 120px; height: 44px; padding: 0; border-radius: 22px; background: var(--wuerfel); color: #154F33; font-size: 1.05rem; }
+.art.mit .plus { padding-bottom: 54px; } .art.mit img { width: 88px; height: 88px; }
+#aendern { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px); display: flex; flex-direction: column; align-items: center; gap: 18px; background: radial-gradient(circle at 50% 40%, var(--filz) 0%, var(--filz-dunkel) 100%); }
+#aendern > * { flex: none; }
+#aendern button { touch-action: pan-y; }
+#aendern h1 { margin: 0; min-height: 52px; line-height: 52px; font-size: 1.7rem; }
+#aendern p { margin: 0; font-size: 1.1rem; font-weight: 700; text-align: center; }
+#seiten, #palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 760px; }
+#seiten.farbe { padding: 14px; border-radius: 22px; background: rgba(0,0,0,0.18); }
+button.farbe { width: 104px; height: 104px; padding: 8px 2px 4px; border-radius: 18px; background: transparent; color: var(--text); font-size: 1rem; }
+button.farbe i { display: block; width: 62px; height: 62px; margin: 0 auto 4px; border-radius: 14px; box-shadow: 0 0 0 3px #fff, 0 4px 8px rgba(0,0,0,0.4); }
+button.farbe[aria-pressed="true"] { box-shadow: 0 0 0 4px #FFD54A; }
+#seiten.eigen { max-width: 640px; }
+#seiten input { width: 300px; max-width: 100%; height: 60px; padding: 0 16px; border: none; border-radius: 16px; background: var(--wuerfel); color: #1A1A1A; font: 700 1.3rem ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+#seiten input:focus { outline: 4px solid #FFD54A; }
 #hinweis { margin: 0; min-height: 1.4em; font-size: 1.1rem; font-weight: 700; text-align: center; }
 .unten { display: flex; gap: 14px; align-self: stretch; justify-content: center; }
 #los { flex: 1; max-width: 460px; min-height: 68px; font-size: 1.8rem; }
@@ -65,6 +81,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 
 /* Summe: groß, damit man sie auch vom Tischrand liest. Feste Höhen, damit nichts springt. */
 #summe { height: min(20vh, 28vw); line-height: min(20vh, 28vw); font-size: min(20vh, 28vw); font-weight: 900; font-variant-numeric: tabular-nums; }
+#summe.wort { font-size: min(11vh, 13vw); }
 #zeile { min-height: 1.3em; line-height: 1.3; font-size: min(2rem, 5.5vh, 5vw); font-weight: 700; text-align: center; }
 
 footer { display: flex; justify-content: center; gap: 14px; }
@@ -74,10 +91,10 @@ footer { display: flex; justify-content: center; gap: 14px; }
 .version { position: absolute; bottom: max(2px, var(--sb)); left: 0; right: 0; text-align: center; font-size: 0.7rem; opacity: 0.6; }
 
 /* oben links steht "Zurück" */
-.zurueck-knopf { --zk-farbe: #154F33; --zk-schatten: 0 4px 0 rgba(0,0,0,0.3); }
+.zurueck-knopf { z-index: 5; --zk-farbe: #154F33; --zk-schatten: 0 4px 0 rgba(0,0,0,0.3); }
 header { min-height: 54px; }
-@media (max-width: 700px) { header { padding-top: 60px; } .art .plus { width: 150px; height: 140px; } .art img { width: 96px; height: 96px; } }
-@media (max-width: 480px) { #auswahl h1 { padding-left: 120px; font-size: 1.3rem; } }
+@media (max-width: 700px) { header { padding-top: 60px; } .art .plus { width: 150px; height: 140px; } .art img { width: 96px; height: 96px; } .art.mit img { width: 66px; height: 66px; } #seiten.eigen input { width: 100%; } button.farbe { width: 92px; } }
+@media (max-width: 480px) { #auswahl h1, #aendern h1 { padding-left: 120px; font-size: 1.3rem; } }
 @media (max-width: 420px) { #anzahl button { width: 46px; height: 46px; } #anzahl { gap: 6px; } }
 @media (orientation: landscape) and (max-width: 900px) { header { padding-left: 122px; } }
 @media (orientation: landscape) and (max-height: 500px) {
