@@ -193,7 +193,7 @@ Rennen.Rennlauf = {
     auto.unverwundbar = R.schleuderZeit + R.unverwundbarDanach;
     auto.drehRichtung = ox > auto.x ? -1 : 1;
     auto.stoss = (ox > auto.x ? -1 : 1) * 0.9;
-    auto.lenkung = 0;
+    auto.lenkung = auto.lenkFahrt = 0;
     auto.turbo = 0;          // ein harter Treffer beendet den Turbo
     if (auto.istSpieler) r.ereignisse.push('hart');
   },

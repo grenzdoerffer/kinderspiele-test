@@ -109,6 +109,7 @@ Rennen.Fahren = {
       tempo: 0,
       x: startX,         // -1 bis 1 ist die Strasse
       lenkung: 0,        // geglaettete Lenkung, -1 bis 1
+      lenkFahrt: 0,      // wie schnell sie sich gerade aendert (nur Welten mit "lenkFeder")
       stoss: 0,          // seitlicher Schub durch Beruehrung
       // Waende (Landschaft mit "wand"): so lange schleift das Auto schon, so lange ist es frei, Funken (Sekunden und Seite)
       wandKontakt: 0, wandFrei: 9, wandNach: 0, funken: 0, funkSeite: 0,
@@ -181,7 +182,12 @@ Rennen.Fahren = {
     else if (z.rutschen > 0) wunsch = wunsch * 0.35 + z.rutschRichtung * 0.8 * (z.rutschen / R.rutschZeit);
     var weg = wunsch - z.lenkung;
     var maxAenderung = weich * dt;
-    z.lenkung += W.begrenze(weg, -maxAenderung, maxAenderung);
+    if (D.lenkFeder && z.schleudern <= 0 && z.rutschen <= 0) {
+      // Weich einlenken und weich zurueck (kein Ruck am Anfang und am Ende), bei jeder Bildrate gleich; Gegenlenken greift schneller
+      var fe = D.lenkFeder * (typeof eingabe.lenkAnalog === 'number' || wunsch * z.lenkung < 0 ? 1.35 : 1), sch = (z.lenkFahrt - fe * weg) * dt, ab = Math.exp(-fe * dt);
+      z.lenkFahrt = (z.lenkFahrt - fe * sch) * ab;
+      z.lenkung = W.begrenze(wunsch + (sch - weg) * ab, -1, 1);
+    } else { z.lenkFahrt = 0; z.lenkung += W.begrenze(weg, -maxAenderung, maxAenderung); }
 
     var lenkFaktor = Math.max(Math.min(tempoAnteil, 1.1), T.lenkMindest);
     z.x += z.lenkung * dt * T.lenkTempo * lenkFaktor * (inLuft ? Rennen.Rampen.LUFT_LENKEN : 1);

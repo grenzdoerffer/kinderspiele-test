@@ -271,7 +271,7 @@
 
   // ---------- Zurück, immer eine Stufe ----------
   $('zurueck').onclick = () => {
-    if (schirm === 'start') { location.href = '../../zuzweit/index.html?v=202612280813'; return; }
+    if (schirm === 'start') { location.href = '../../zuzweit/index.html?v=202612280825'; return; }
     if (schirm === 'koppeln') { if (!$('seiten').hidden) { trennen(); zeige('start'); } else koppeln(); return; }
     if (schirm === 'spiel' || schirm === 'ergebnis') {
       if (seite === 'ganz') { lauf++; S = Z = null; return zeige('start'); }
