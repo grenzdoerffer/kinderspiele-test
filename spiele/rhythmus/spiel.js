@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const MENUE = '../../index.html?v=202612280847';
+  const MENUE = '../../index.html?v=202612280857';
   const SPURFARBEN = ['#EE6C4D', '#F4B942', '#5BBF8A', '#6CB4EE', '#9B5DE5']; // orange, gelb, grün, blau, violett
   // Tasten am PC (nur zum Testen) stehen je Stufe in lieder.js (stufe.tasten).
   const PUNKTE = { super: 2, gut: 1, daneben: 0 };   // je Note, kein Serienbonus
