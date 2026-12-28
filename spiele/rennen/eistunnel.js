@@ -70,8 +70,12 @@ Rennen.Eistunnel = {
     strecke.tunnel.forEach(function (tu) {
       if (D.motive) stapel = [];                         // wenige Bilder: in jedem Tunnel von vorn, so steht keines doppelt
       var arten, out = tu.szenen = [], i, s, seite = E.zahl(tu.von, 501) < 0.5 ? -1 : 1;
+      if (D.szeneGerade) { E.gerade(strecke, tu, D).forEach(function (s, j) { nimm(s, j); }); return; }
       for (i = 0, s = D.szeneErste || E.SZENE_ERSTE; s <= tu.laenge - E.SZENE_ENDE; s += alle, i++) {
         if (D.gemalt && Math.abs(s - tu.laenge / 2) < Rennen.Tunnelwand.RAUM + 12) continue;      // im grossen Raum sind die Waende selbst bemalt
+        nimm(s, i);
+      }
+      function nimm(s, i) {
         if (!stapel.length) {
           arten = E.motive(D).map(function (x, j) { return j; });
           while (arten.length) stapel.push(arten.splice(Math.floor(E.zahl(tu.von + out.length, 510 + arten.length) * arten.length), 1)[0]);
@@ -79,6 +83,27 @@ Rennen.Eistunnel = {
         out.push({ seg: tu.von + s, art: stapel.shift(), seite: i % 2 ? -seite : seite, spiegel: E.zahl(tu.von + s, 520) < 0.5 });
       }
     });
+  },
+  // Stellen fuer Bilder, die gerade gesehen werden sollen (Feld "szeneGerade": erlaubte Kruemmung): In Kurven wuerden sie sich verziehen.
+  // Zuerst im Abstand szeneAlle; sind es in einem kurvigen Tunnel zu wenige, enger auf den geraden Stuecken.
+  gerade: function (strecke, tu, D) {
+    var E = Rennen.Eistunnel, best = 0, wert = 1e9, out;
+    function biegung(s) {
+      for (var i = s - 20, m = 0; i <= s + 20; i++) m = Math.max(m, Math.abs((strecke.teile[tu.von + i] || {}).kurve || 0));
+      return m;
+    }
+    function suche(abstand, grenze) {
+      for (var s = D.szeneErste || E.SZENE_ERSTE, r = []; s <= tu.laenge - E.SZENE_ENDE;) {
+        var k = Math.abs(s - tu.laenge / 2) < Rennen.Tunnelwand.RAUM + 22 ? 1e8 : biegung(s);
+        if (k < wert) { wert = k; best = s; }
+        if (k <= grenze) { r.push(s); s += abstand; } else s += 3;
+      }
+      return r;
+    }
+    out = suche(D.szeneAlle, D.szeneGerade);
+    if (out.length < 5) out = suche(45, D.szeneGerade);
+    for (var g = D.szeneGerade + 0.4; out.length < 3 && g < 6; g += 0.4) out = suche(45, g);      // sehr kurvig: dann die Stellen mit der kleinsten Biegung
+    return out.length ? out : [best];
   },
   szenenVon: function (strecke, tu) {
     if (!tu.szenen) Rennen.Eistunnel.reihen(strecke);

@@ -577,7 +577,8 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   } else {
     ctx.fillStyle = hell ? f.gras.hell : f.gras.dunkel;
     ctx.fillRect(0, y2, B, y1 - y2);
-    if (this.daten.boden) Rennen.Belag.daneben(this, x1, y1, w1, x2, y2, w2, teil.index, this.daten.boden);
+    // im Tunnel verdecken Waende und Tunnelboden den Sand daneben vollstaendig: nicht erst malen (Feld "ohneTunnel")
+    if (this.daten.boden && !(this.daten.boden.ohneTunnel && teil.tunnel)) Rennen.Belag.daneben(this, x1, y1, w1, x2, y2, w2, teil.index, this.daten.boden, this.daten.boden.ohneTunnel && teil.grab && Math.min(teil.grab.a + teil.grab.ha, teil.grab.b + teil.grab.hb) > 0.6);
   }
   if (HS) r1 *= 0.45, r2 *= 0.45;
 

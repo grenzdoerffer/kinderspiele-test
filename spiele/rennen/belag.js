@@ -33,9 +33,10 @@ Rennen.Belag = {
   },
 
   // Gemalter Boden neben der Strasse: dasselbe Bild nebeneinander bis zum Bildrand (D = daten.boden)
-  daneben: function (Z, x1, y1, w1, x2, y2, w2, index, D) {
+  daneben: function (Z, x1, y1, w1, x2, y2, w2, index, D, graben) {
     if (w1 < (D.von || this.AB) || y1 - y2 < 0.2) return;
     var b = 2 * D.breit, i, n = Math.ceil((Z.breite + Math.abs(x1) + Math.abs(x2)) / (w2 * b)) + 1;
+    if (graben) n = Math.min(n, 1);                    // tief im Einschnitt: weiter aussen steht die Felswand davor
     for (i = 0; i < n && x1 + (1 + i * b) * w1 < Z.breite + w1; i++) { D.mitte = 1 + D.breit + i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
     for (i = 0; i < n && x1 - (1 + i * b) * w1 > -w1; i++) { D.mitte = -1 - D.breit - i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
   },

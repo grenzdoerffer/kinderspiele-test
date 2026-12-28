@@ -83,7 +83,7 @@
   ], { klar: 0.45, freiDavor: 45, sternePruefen: true,
     // Bauwerk einer fremden Kultur: schwarzer Stein, Kupfer und tuerkises Licht; die runden Reliefs gehoeren zur Wand. In der Mitte eine Halle mit Sternkarte
     gemalt: { wand: 'bilder/planet/tunnel-fremdwand.webp', kammer: 'bilder/planet/tunnel-fremdhalle.webp', aufWand: true, mosaik: { unten: 0.70, hoch: 1.28 }, saeule: 'bilder/planet/tunnel-fremdsaeule.webp', laenge: 99, kammerLaenge: 118, versatz: 0, saeuleQuer: 2.6, saeuleAlle: 17, feinAb: 480, kurveScharf: true, grund: ['#4a4046', '#2b2a4a'], licht: 0.6, glatt: true },
-    szeneErste: 30, szeneAlle: 60,
+    szeneErste: 30, szeneAlle: 60, szeneGerade: 1.1,
     einschnitt: { wand: 'bilder/planet/fremdmauer.webp', farbe: '#8a4a30', baender: 3 },
     einfahrt: { bild: 'bilder/planet/tunnel-fremdtor.webp', links: 0.3781, rechts: 0.6306, oben: 0.2817, bogen: 'bilder/planet/tunnel-fremdbogen.webp' } });
 

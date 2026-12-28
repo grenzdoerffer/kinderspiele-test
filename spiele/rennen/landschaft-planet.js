@@ -21,7 +21,7 @@ Rennen.Landschaften.planet = {
 
   panorama: 'bilder/planet/panorama.webp',
   belag: { bild: 'bilder/planet/piste.webp', breit: 1.15, laenge: 32, von: 6, voll: 18, wisch: 0.45, klar: 1.6 },      // gemalte Metallfahrbahn (belag.js)
-  boden: { bild: 'bilder/planet/boden.webp', breit: 1.5, laenge: 60 },        // gemalter Sand links und rechts
+  boden: { bild: 'bilder/planet/boden.webp', breit: 1.5, laenge: 60, ohneTunnel: true },        // gemalter Sand links und rechts
   vorschaubild: 'bilder/planet/vorschau.webp',
   kachelbild: 'bilder/planet/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
@@ -159,7 +159,7 @@ Rennen.Landschaften.planet = {
     dornpflanze:    { bild: 'bilder/planet/dornpflanze.webp', breite: 0.75, hoehe: 0.93, art: 'kristall', farbe: '#e25ab4', hell: '#ffb4e6', dunkel: '#8a2a78', rand: '#5e1a58' },
     steinstapel:    { bild: 'bilder/planet/steinstapel.webp', breite: 0.60, hoehe: 0.85, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     aderfels:       { bild: 'bilder/planet/aderfels.webp', breite: 0.65, hoehe: 0.87, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
-    duerrfels:      { bild: 'bilder/planet/duerrfels.webp', breite: 0.80, hoehe: 1.20, art: 'felsnadel', farbe: '#8a4a3a', hell: '#c98a72', dunkel: '#4e2620' },
+    duerrfels:      { bild: 'bilder/planet/windfels.webp', breite: 0.80, hoehe: 1.20, art: 'felsnadel', farbe: '#8a4a3a', hell: '#c98a72', dunkel: '#4e2620' },
     sonde:          { bild: 'bilder/planet/sonde.webp', einzeln: true, breite: 0.65, hoehe: 0.81, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     felsbogen:      { bild: 'bilder/planet/felsbogen.webp', gross: true, breite: 3.20, hoehe: 2.60, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     kristallturm:   { bild: 'bilder/planet/kristallturm.webp', gross: true, breite: 1.15, hoehe: 1.94, art: 'kristall', farbe: '#e25ab4', hell: '#ffb4e6', dunkel: '#8a2a78', rand: '#5e1a58' },
