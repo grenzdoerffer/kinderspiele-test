@@ -25,7 +25,7 @@ Rennen.Verkehr = {
   SCHRITT: 3,              // und so dicht wird sein Weg geprueft (Teilstuecke)
   ZEIGEN: [30, 100],       // Teilstuecke vor dem Spieler: hier wird einmal je Runde ein Spurwechsel gezeigt
   AUSBLEND: 0.6,           // Sekunden, die ein sichtbares Auto am Ende seines freien Weges zum Ausblenden braucht
-  RESERVE: 32,             // Teilstuecke vor dem naechsten Hindernis, an denen der freie Weg endet (Platz zum Ausblenden)
+  RESERVE: 25,             // Teilstuecke vor dem naechsten Hindernis, an denen der freie Weg endet (Platz zum Ausblenden)
 
   // Formen und gedaempfte Farben (Aussehen: objekte.js). Bewusst anders als die Rennautos: eckig oder ruhig, blasse Farben.
   FORMEN: ['lieferwagen', 'kleinbus', 'limousine'],

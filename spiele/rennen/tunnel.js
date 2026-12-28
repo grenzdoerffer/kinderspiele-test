@@ -271,7 +271,7 @@ Rennen.Tunnel = {
     if (!v.ausfahrt) {
       // Eistunnel: was die nahe Fahrbahn gleich ohnehin deckend uebermalt, wird gar nicht erst gefuellt
       var nahe = D.form === 'bogen' && v.teil(6).p1.schirm;
-      if (D.gemalt) ctx.fillRect.apply(ctx, T.grundRahmen(Z, v)); else if (nahe && nahe.y < H) ctx.fillRect(0, 0, B, nahe.y + 1); else ctx.fillRect(0, 0, B, H);
+      if (D.gemalt && ctx !== Z.ctx2d) ctx.fillRect.apply(ctx, T.grundRahmen(Z, v)); else if (nahe && nahe.y < H) ctx.fillRect(0, 0, B, nahe.y + 1); else ctx.fillRect(0, 0, B, H);
       return;
     }
     var letztes = v.teil(v.bis - 1).p2.kamera;

@@ -17,7 +17,6 @@ Rennen.Eingabe = (function () {
   var maus = null;   // { x, y } solange die Maustaste gedrueckt ist
   var knoepfe = {};
   var felder = null;
-  var neigung = { lenk: null, gas: false, bremse: false };   // Werte der Neigungssteuerung (null = nicht benutzt)
 
   // Sprung: Auf der Rampe und in der Luft liegen statt der vier Felder die Knoepfe "Schraube" und "Salto" da.
   // Was beim Auffahren schon gehalten wird, wirkt weiter wie bisher. Ein neuer Druck auf einen Knopf lenkt, bremst und
@@ -29,7 +28,6 @@ Rennen.Eingabe = (function () {
   var tastenDruck = {};             // gedrueckte Tasten: keyCode -> Name
   var PFEILE = { links: 'schraube-links', rechts: 'schraube-rechts', gas: 'salto-vor', bremse: 'salto-rueck' };
   var sprungKnoepfe = {};
-  var LENK_AB = 0.15;               // Neigung ab hier gilt als Lenkung (fuer die Richtung der Schraube)
 
   var E = {
     sprung: false,           // Auto auf der Rampe (Sprung moeglich) oder in der Luft: die zwei Sprung-Knoepfe sind da
@@ -37,8 +35,7 @@ Rennen.Eingabe = (function () {
     kunst: [],               // frische Druecke, die das Fahren noch abholen muss (auf der Rampe: bis zum Absprung)
     richtung: 1,             // zuletzt gelenkt: -1 links, 1 rechts (Drehrichtung der Schraube)
     links: false, rechts: false, gas: false, bremse: false,
-    lenkAnalog: null,        // Zahl von -1 bis 1 bei Lenkrad-Steuerung, sonst null (dann zaehlen links und rechts)
-    modus: 'tasten',         // 'tasten', 'lenkrad' oder 'kippen'
+    lenkAnalog: null,        // stufenlose Lenkung von -1 bis 1, nur fuer die Pruefwerkzeuge (fahren.js)
 
     // Wird nach jeder Aenderung neu zusammengesetzt.
     zusammensetzen: function () {
@@ -58,12 +55,9 @@ Rennen.Eingabe = (function () {
       }
       E.links = taste.links || beruehrung.links;
       E.rechts = taste.rechts || beruehrung.rechts;
-      E.gas = taste.gas || beruehrung.gas || neigung.gas;
-      E.bremse = taste.bremse || beruehrung.bremse || neigung.bremse;
-      // Pfeiltasten gehen immer; sonst lenkt die Neigung stufenlos
-      E.lenkAnalog = (neigung.lenk !== null && !taste.links && !taste.rechts) ? neigung.lenk : null;
-      if (E.lenkAnalog !== null) { if (Math.abs(E.lenkAnalog) > LENK_AB) E.richtung = E.lenkAnalog < 0 ? -1 : 1; }
-      else if (E.links !== E.rechts) E.richtung = E.links ? -1 : 1;
+      E.gas = taste.gas || beruehrung.gas;
+      E.bremse = taste.bremse || beruehrung.bremse;
+      if (E.links !== E.rechts) E.richtung = E.links ? -1 : 1;
       var name;
       for (name in knoepfe) {
         if (knoepfe.hasOwnProperty(name)) {
@@ -74,32 +68,6 @@ Rennen.Eingabe = (function () {
           }
         }
       }
-    },
-
-    // Steuerung waehlen: 'tasten', 'lenkrad' (Drehen lenkt, Gas und Bremse als Flaechen)
-    // oder 'kippen' (Drehen lenkt, Kippen gibt Gas und bremst, keine Knoepfe).
-    setzeModus: function (modus) {
-      E.modus = modus;
-      document.getElementById('spiel').className = 'modus-' + modus;
-      E.loslassen();
-    },
-
-    // Einmal je Bild: Neigungswerte holen. imCountdown: Die Haltung gilt als Mitte.
-    bild: function (dt, imCountdown) {
-      var N = Rennen.Neigung;
-      if (E.modus === 'tasten' || !N.aktiv) {
-        if (neigung.lenk !== null || neigung.gas || neigung.bremse) {
-          neigung.lenk = null; neigung.gas = neigung.bremse = false;
-          E.zusammensetzen();
-        }
-        return;
-      }
-      if (imCountdown) N.imCountdown();
-      N.aktualisiere(dt);
-      neigung.lenk = N.lenk;
-      neigung.gas = E.modus === 'kippen' && N.gas;
-      neigung.bremse = E.modus === 'kippen' && N.bremse;
-      E.zusammensetzen();
     },
 
     // Vom Rennablauf nach jedem Schritt: sprung = Rampe (Sprung moeglich) oder Flug, luft = Flug.
@@ -178,12 +146,6 @@ Rennen.Eingabe = (function () {
 
   // Welche Flaeche liegt unter dem Punkt? ('links', 'rechts', 'gas', 'bremse' oder null)
   function flaeche(p) {
-    if (E.modus === 'kippen') return null;             // keine Flaechen
-    if (E.modus === 'lenkrad') {
-      // Untere Haelfte des Bildes: links Bremse, rechts Gas (grosse Flaechen fuer die Daumen)
-      if (p.y < window.innerHeight * 0.4) return null;
-      return p.x < window.innerWidth / 2 ? 'bremse' : 'gas';
-    }
     if (drin(felder.lenk, p.x, p.y)) {
       var mitte = (document.getElementById('knopf-links').getBoundingClientRect().right +
                    document.getElementById('knopf-rechts').getBoundingClientRect().left) / 2;
@@ -208,20 +170,14 @@ Rennen.Eingabe = (function () {
     return liste;
   }
 
-  // Ein neuer Druck waehrend des Sprungs. Tasten: auf einem der zwei Knoepfe. Neigung: irgendwo in der linken
-  // (Schraube) oder rechten Bildhaelfte (Salto). Loest das Kunststueck aus; gibt 'schraube', 'salto' oder null zurueck.
+  // Ein neuer Druck waehrend des Sprungs auf einem der zwei Knoepfe loest das Kunststueck aus; gibt 'schraube', 'salto' oder null zurueck.
   function frischerFinger(p) {
-    var knopf = null, richtung = E.richtung;
+    var knopf = null;
     if (!E.sprung) return null;
-    if (E.modus === 'tasten') {
-      felderLesen();
-      if (drin(felder.schraube, p.x, p.y)) knopf = 'schraube';
-      else if (drin(felder.salto, p.x, p.y)) knopf = 'salto';
-    } else {
-      knopf = p.x < window.innerWidth / 2 ? 'schraube' : 'salto';
-      if (E.lenkAnalog !== null && Math.abs(E.lenkAnalog) > LENK_AB) richtung = E.lenkAnalog < 0 ? -1 : 1;
-    }
-    if (knopf) E.kunst.push(knopf === 'salto' ? 'salto-vor' : richtung < 0 ? 'schraube-links' : 'schraube-rechts');
+    felderLesen();
+    if (drin(felder.schraube, p.x, p.y)) knopf = 'schraube';
+    else if (drin(felder.salto, p.x, p.y)) knopf = 'salto';
+    if (knopf) E.kunst.push(knopf === 'salto' ? 'salto-vor' : E.richtung < 0 ? 'schraube-links' : 'schraube-rechts');
     return knopf;
   }
 
@@ -238,7 +194,7 @@ Rennen.Eingabe = (function () {
     return punkte;
   }
 
-  // Bedienelemente (Zurueck, Mitte, Messzeile) sind nie ein Kunststueck
+  // Bedienelemente (Zurueck, Messzeile) sind nie ein Kunststueck
   function aufKnopf(el) {
     for (; el && el.nodeType === 1; el = el.parentNode)
       if (el.tagName === 'A' || el.tagName === 'BUTTON' || el.hasAttribute('data-klick')) return true;

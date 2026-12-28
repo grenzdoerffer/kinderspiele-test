@@ -38,8 +38,9 @@ Rennen.Planetleben = {
     }
     for (n = 0; n < N; n++) if (teile[n].bahn) raeumen(n, teile[n].bahn, M.QUER - 0.25, M.QUER + M.BREIT + 0.25);
     // Siedlungen: abwechselnd links und rechts Kuppeln und Schiffe
+    var start = Math.floor(zufall() * S.folge.length);          // jede Strecke beginnt mit einem anderen Schiff
     for (n = 70, i = 0; n < N - 60; n += Math.round(zwischen(S.schritt)), i++) {
-      var name = S.folge[i % S.folge.length], typ = daten.objekte[name];
+      var name = S.folge[(i + start) % S.folge.length], typ = daten.objekte[name];
       k = teile[n].bahn ? -teile[n].bahn : (i % 2 ? 1 : -1);
       if (!offen(n - 14, n + 6)) continue;
       var ab = zwischen(S.abstand[name] || S.abstand.sonst), g = zwischen([0.92, 1.1]), mitte = ab + typ.breite * g / 2;
@@ -50,11 +51,20 @@ Rennen.Planetleben = {
     }
   },
 
-  // Flamme oder blaues Triebwerksleuchten unter einem Schiff und Staub am Boden (x, y = Fuss des Schiffs, b = Boden, w = Breite)
-  schub: function (ctx, art, x, y, b, w, zeit, kraft) {
-    if (kraft <= 0.02) return;
-    var f = 0.9 + 0.1 * Math.sin(zeit * 47) + 0.08 * Math.sin(zeit * 31), h = w * (art === 'rakete' ? 0.95 : 0.34) * kraft * f, i, r, g;
-    var fuesse = art === 'rakete' ? [[0, 0.13]] : [[-0.16, 0.09], [0.19, 0.09]];
+  // Duesen je Schiff: [quer, halbe Breite, Hoehe ueber dem Fuss] in Schiffsbreiten; lang = Laenge der Flamme; Farben aussen und innen
+  DUESEN: {
+    rakete:    { ort: [[-0.04, 0.09, 0.15], [0.10, 0.07, 0.15]], lang: 0.95, aussen: 'rgba(255,140,40,0.85)', innen: '#fff3b0' },
+    garten:    { ort: [[0, 0.13, 0.24]], lang: 0.50, aussen: 'rgba(70,170,255,0.75)', innen: '#e6fbff' },
+    kugel:     { ort: [[0, 0.14, 0.24]], lang: 0.50, aussen: 'rgba(60,220,210,0.75)', innen: '#e2fffb' },
+    container: { ort: [[0.21, 0.05, 0.10], [0.38, 0.05, 0.10]], lang: 0.22, aussen: 'rgba(70,170,255,0.75)', innen: '#e6fbff' },
+    tor:       { ort: [[-0.26, 0.06, 0.05], [0.26, 0.06, 0.05]], lang: 0.38, aussen: 'rgba(170,90,255,0.75)', innen: '#f2e2ff' }
+  },
+
+  // Triebwerksleuchten unter einem Schiff und Staub am Boden (x, y = Fuss des Schiffs, b = Boden, w = Breite, k = -1 gespiegelt)
+  schub: function (ctx, art, x, y, b, w, zeit, kraft, k) {
+    var D = this.DUESEN[art];
+    if (kraft <= 0.02 || !D) return;
+    var f = 0.9 + 0.1 * Math.sin(zeit * 47) + 0.08 * Math.sin(zeit * 31), h = w * D.lang * kraft * f, i, r, g;
     var nah = Math.max(0, 1 - (b - y) / (w * 1.6)) * kraft;
     if (nah > 0) {                                              // Staub, der sich am Boden ausbreitet
       for (i = 0; i < 6; i++) {
@@ -64,13 +74,14 @@ Rennen.Planetleben = {
         ctx.beginPath(); ctx.ellipse(x + g, b - w * 0.05 - r * w * 0.06, w * (0.12 + r * 0.24), w * (0.06 + r * 0.09), 0, 0, 6.2832); ctx.fill();
       }
     }
-    for (i = 0; i < fuesse.length; i++) {
-      var fx = x + fuesse[i][0] * w, fw = fuesse[i][1] * w;
+    for (i = 0; i < D.ort.length; i++) {
+      var fx = x + (k || 1) * D.ort[i][0] * w, fw = D.ort[i][1] * w, fy = y - D.ort[i][2] * w;
+      var hoch = Math.min(h, b - fy + w * 0.04);              // am Boden wird die Flamme kurz
       for (r = 0; r < 2; r++) {
-        ctx.fillStyle = art === 'rakete' ? (r ? '#fff3b0' : 'rgba(255,140,40,0.85)') : (r ? '#e6fbff' : 'rgba(70,170,255,0.75)');
+        ctx.fillStyle = r ? D.innen : D.aussen;
         g = r ? 0.5 : 1;
-        ctx.beginPath(); ctx.moveTo(fx - fw * g, y); ctx.quadraticCurveTo(fx - fw * g * 0.9, y + h * g * 0.5, fx, y + h * g);
-        ctx.quadraticCurveTo(fx + fw * g * 0.9, y + h * g * 0.5, fx + fw * g, y); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(fx - fw * g, fy); ctx.quadraticCurveTo(fx - fw * g * 0.9, fy + hoch * g * 0.5, fx, fy + hoch * g);
+        ctx.quadraticCurveTo(fx + fw * g * 0.9, fy + hoch * g * 0.5, fx + fw * g, fy); ctx.fill();
       }
     }
   },
@@ -78,6 +89,7 @@ Rennen.Planetleben = {
   // Hoehe eines Schiffs neben der Strasse: es startet oder landet, waehrend man naeher kommt (d = Entfernung in Teilstuecken)
   hoehe: function (b, d, zeit) {
     var f, L = Rennen.Bewegung._lage;
+    if (b.art === 'schweben') { L.hoch = b.hub + 0.07 * Math.sin(zeit * 1.3); L.kraft = 0; return L; }
     if (b.art === 'starten') { f = Math.max(0, Math.min(1, (150 - d) / 150)); L.hoch = b.hub * f * f; L.kraft = d < 175 ? Math.min(1, (175 - d) / 20) : 0; }
     else { f = Math.max(0, Math.min(1, (d - 45) / 150)); L.hoch = b.hub * f * (0.4 + 0.6 * f); L.kraft = f > 0 ? Math.min(1, 0.35 + f * 3) : 0; }
     if (L.hoch > 0.02) L.hoch += 0.02 * Math.sin(zeit * 2.1);
@@ -90,7 +102,7 @@ Rennen.Planetleben = {
     ctx.save();
     if (clipH > 0) { ctx.beginPath(); ctx.rect(0, 0, Z.breite, unten); ctx.clip(); }
     else { ctx.fillStyle = 'rgba(40,16,14,' + (0.34 / (1 + L.hoch)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, dw * 0.42, dw * 0.05, 0, 0, 6.2832); ctx.fill(); }
-    this.schub(ctx, bew.schiff, sx, y - dh * 0.03, sy, dw, zeit, L.kraft);
+    this.schub(ctx, bew.schiff, sx, y - dh * 0.03, sy, dw, zeit, L.kraft, o.spiegel ? -1 : 1);
     Z.bildAn(typ.bild, o.spiegel, 1, sx - dw / 2, y - dh, dw, dh);
     ctx.restore();
   },
@@ -138,6 +150,11 @@ Rennen.Planetleben = {
     D.schiffe.forEach(function (s, i) {
       var typ = Z.objekte[s.objekt], p = ((zeit + s.versatz) / s.dauer) % 1, f, h, alpha, kraft;
       if (!typ) return;
+      if (s.art === 'ziehen') {                                // fliegt langsam am Himmel vorbei
+        h = s.hoehe * H; f = h / typ.verhaeltnis; p = (s.ort + zeit * s.tempo) % 1;
+        stelle(p, function (x) { Z.bildAn(typ.bild, false, 1, x - f / 2, y0 - (s.flug + 0.006 * Math.sin(zeit * 0.9 + i)) * H - h, f, h); });
+        return;
+      }
       if (s.art === 'starten') { f = Math.max(0, (p - 0.18) / 0.82); h = f * f * 0.62; alpha = Math.min(1, p / 0.05, (1 - p) / 0.10); kraft = p > 0.12 ? 1 : 0; }
       else { f = Math.max(0, 1 - p / 0.78); h = f * (0.35 + 0.65 * f) * 0.52; alpha = Math.min(1, p / 0.08, (1 - p) / 0.06); kraft = f > 0 ? 0.8 : 0; }
       var hoch = s.hoehe * H, w = hoch / typ.verhaeltnis;
@@ -151,7 +168,7 @@ Rennen.Planetleben = {
           }
         }
         ctx.globalAlpha = alpha;
-        M.schub(ctx, s.schiff, x, y - hoch * 0.03, y0, w, zeit + i, kraft);
+        M.schub(ctx, s.schiff, x, y - hoch * 0.03, y0, w, zeit + i, kraft, i % 2 === 1 ? -1 : 1);
         Z.bildAn(typ.bild, i % 2 === 1, 1, x - w / 2, y - hoch, w, hoch);
         ctx.globalAlpha = 1;
       });

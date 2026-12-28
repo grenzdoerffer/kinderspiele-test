@@ -1,5 +1,5 @@
 // Pruefwerkzeug (wird im Spiel NICHT geladen): Kunststuecke mit echten Touch-Ereignissen (Chrome ohne Fenster) in allen
-// drei Steuerungsarten auf iPad quer und Handy quer, dazu Bildfolgen von Salto und Schraube fuer alle Fahrzeuge.
+// die Tasten auf iPad quer und Handy quer, dazu Bildfolgen von Salto und Schraube fuer alle Fahrzeuge.
 // Aufruf:  node spiele/rennen/pruefen-kunststuecke-touch.js [Ordner fuer Bildschirmfotos]  -> "GESAMT: OK"
 // Mit Umgebungsvariable ALLES=1 zusaetzlich die Bildfolgen aller Fahrzeuge.
 // Live pruefen: Umgebungsvariable LIVE=https://…/ (Adresse der Startseite) setzen.
@@ -80,7 +80,7 @@ const freiVonTempo = () => js(`(()=>{const a=document.getElementById('kunst-meld
 async function steuerung(basis, w, h, gname, modus) {
   const wo = gname + ', ' + modus + ': ';
   await laden(basis, w, h, 'sommerwald');
-  await js(`Rennen.Eingabe.setzeModus('${modus}')`);
+  
   await js('bild(2)');
   const P = modus === 'tasten' ? { gas: await mitte('knopf-gas'), bremse: await mitte('knopf-bremse'), links: await mitte('knopf-links'), rechts: await mitte('knopf-rechts') }
     : { gas: [w * 0.82, h * 0.8], bremse: [w * 0.18, h * 0.8], links: [w * 0.25, h * 0.75], rechts: [w * 0.75, h * 0.75] };
@@ -208,13 +208,13 @@ async function steuerung(basis, w, h, gname, modus) {
     await js(`document.getElementById('startschirm').style.display!=='none' && !document.getElementById('spiel').classList.contains('sprung') && !Rennen.Eingabe.kunst.length`));
   await js(`document.querySelector('.welt[data-land=sommerwald]').click()`);
   await bis('Rennen.Lauf.phase==="zaehlen"', 'naechstes Rennen');
-  await js(`Rennen.Eingabe.setzeModus('${modus}')`); await js('bild(232)');
+  await js('bild(232)');
   sag(wo + 'naechstes Rennen: normale Felder', await istNormal() && !await js('Rennen.Eingabe.sprung'), await sichtbar());
 }
 
 // Bildfolgen: je Fahrzeug eine Zeile, je Kunststueck ein Blatt
 const FAHRZEUGE = [['sommerwald', 'flitzer', 'Gokart'], ['winterberge', 'flitzer', 'Schneemobil'], ['wueste', 'flitzer', 'Buggy'], ['planet', 'flitzer', 'Raumschiff'],
-  ['hochstadt', 'flitzer', 'Stadtauto'], ['versunkenestadt', 'flitzer', 'Versunkene Stadt'], ['korallenriff', 'flitzer', 'Korallenriff']];
+  ['hochstadt', 'flitzer', 'Stadtauto'], ['unterwasser', 'flitzer', 'Tauchboot'], ['versunkenestadt', 'flitzer', 'Versunkene Stadt'], ['korallenriff', 'flitzer', 'Korallenriff']];
 const ARTEN = ['salto-vor', 'salto-rueck', 'schraube-rechts', 'schraube-links'];
 async function bildfolgen(basis, w, h, gname) {
   await cdp('Page.navigate', { url: 'about:blank' });
@@ -243,7 +243,7 @@ async function bildfolgen(basis, w, h, gname) {
 
 // Fahrer in den drei Welten: alle sechs Farben (mit Bremslicht und Turbo), dazu Gegner und Verkehr im Rennen
 async function fahrer(basis, w, h, gname) {
-  for (const welt of ['sommerwald', 'winterberge', 'wueste', 'hochstadt', 'planet', 'versunkenestadt', 'korallenriff']) {
+  for (const welt of ['sommerwald', 'winterberge', 'wueste', 'hochstadt', 'planet', 'unterwasser', 'versunkenestadt', 'korallenriff']) {
     await laden(basis, w, h, welt);
     const farben = await js(`(()=>{const L=Rennen.Lauf,z=L.spieler,Z=Rennen.ZeichnerObjekt,cv=document.getElementById('buehne');
       L.gegner.length=0;L.verkehr.length=0;const bw=cv.width*0.24,bh=cv.height*0.46,B=260,H=Math.round(B*bh/bw),aus=document.createElement('canvas');aus.width=B*6;aus.height=H*3;const x=aus.getContext('2d');
@@ -307,7 +307,7 @@ async function lauf() {
     await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await cdp('Page.addScriptToEvaluateOnNewDocument', { source: VOR });
     for (const [gname, w, h] of [['ipad', 1180, 820], ['handy', 844, 390], ['klein', 667, 331]]) {
-      for (const modus of ['tasten', 'lenkrad', 'kippen']) await steuerung(basis, w, h, gname, modus);
+      for (const modus of ['tasten']) await steuerung(basis, w, h, gname, modus);
     }
     if (process.env.ALLES) {   // Bilder der Fahrzeuge (nach Aenderungen an Fahrzeugen oder Kunststuecken)
       for (const [gname, w, h] of [['ipad', 1180, 820], ['handy', 844, 390]]) { await bildfolgen(basis, w, h, gname); await fahrer(basis, w, h, gname); }

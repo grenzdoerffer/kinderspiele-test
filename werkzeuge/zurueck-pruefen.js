@@ -51,7 +51,7 @@ const SEITEN = {
     ['abgestuerzt', zeig(['aus-schirm'], ['ziel-schirm'])]]],
   wuerfel: ['spiele/wuerfel/', [['spiel', ''], ['sechs', '[...document.querySelectorAll("#anzahl button")].pop().click()', 900]]],
   himmelsbahn: ['spiele/himmelsbahn/', [['start', '', 3500], ['wahl', klick('[data-strecke=grusel]'), 1500], ['spiel', klick('[data-stufe=leicht]'), 1500], ['ergebnis', zeig(['ergebnis'], ['spiel'])]]],
-  rennen: ['spiele/rennen/', [['start', '', 1500], ['einstellungen', klick('#pille-steuer'), 500],
+  rennen: ['spiele/rennen/', [['start', '', 1500], ['einstellungen', klick('#pille-auto'), 500],
     ['laden', 'document.getElementById("einstellfenster").style.display="none";document.getElementById("ladeschirm").style.display="flex"'],
     ['rennen', 'document.getElementById("ladeschirm").style.display="none";' + klick('.welt'), 6000],
     ['umschauen', 'document.getElementById("zurueck").style.visibility="hidden";document.getElementById("umschau").hidden=false;document.getElementById("umschau").classList.add("da")', 700],

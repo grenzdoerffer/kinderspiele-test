@@ -144,7 +144,7 @@ Rennen.Gegner = {
     else if (gap < -B.innen) { f = Math.min(1, (-gap - B.innen) / (B.aussen - B.innen)); cruise *= 1 + B.aufholen * f; }
     // Kehren: weit genug vorausschauen, um rechtzeitig zu bremsen
     cruise *= Rennen.Fahren.hangFaktor(r.strecke, r.strecke.ziellinie * r.strecke.segLaenge + g.weg);     // Steigung wie beim Spieler
-    var ziel = Math.min(cruise, Rennen.Gegner.kurvenTempo(r, g, r.strecke.daten.wand ? 70 : 50, R.gegnerKurve));
+    var ziel = Math.min(cruise, Rennen.Gegner.kurvenTempo(r, g, r.strecke.daten.wand ? 70 : 22, R.gegnerKurve));
     // Auto direkt davor: nicht auffahren
     for (i = 0; i < r.autos.length; i++) {
       a = r.autos[i];
@@ -159,13 +159,13 @@ Rennen.Gegner = {
       return;
     }
     // Verkehrsauto direkt davor (oder in der Spur, in die es wechselt): nicht auffahren
-    var V = r.verkehr, laenge = r.strecke.laenge, bremsweg = 2600 * Math.pow(hoechst / 12000, 2);      // waechst mit dem Quadrat des Tempos
+    var V = r.verkehr, laenge = r.strecke.laenge;
     if (V) for (i = 0; i < V.length; i++) {
       a = V[i];
       if (!a.aktiv || a.deck < 1) continue;
       d = a.weg - g.weg;
       d -= laenge * Math.round(d / laenge);
-      if (d > 0 && d < bremsweg && (g.x > Math.min(a.x, a.xZiel) - 0.30 && g.x < Math.max(a.x, a.xZiel) + 0.30)) ziel = Math.min(ziel, a.tempo * 0.92);
+      if (d > 0 && d < 2600 && (g.x > Math.min(a.x, a.xZiel) - 0.30 && g.x < Math.max(a.x, a.xZiel) + 0.30)) ziel = Math.min(ziel, a.tempo * 0.92);
     }
     g.zielTempo = ziel;
     g.zielX = Rennen.Gegner.waehleSpur(r, g, { sicht: R.gegnerSicht, uebersehen: g.uebersehen });

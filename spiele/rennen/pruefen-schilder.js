@@ -1,7 +1,7 @@
 // Pruefwerkzeug (wird im Spiel NICHT geladen): prueft die Kurvenschilder (schilder.js).
 // Aufruf (im Projektordner):   node spiele/rennen/pruefen-schilder.js [Schritt=1: jede Nummer]
 // Je Streckennummer (mit ihrer Welt) wird nachgerechnet, unabhaengig von schilder.js:
-//   1. jede Kurve hat genau ein Schild, Geraden keines, 60 Teilstuecke vor Kurvenbeginn (scharfe Kurven 90),
+//   1. jede Kurve hat genau ein Schild, Geraden keines, 60 Teilstuecke vor Kurvenbeginn,
 //      mit richtiger Richtung, richtiger Pfeilzahl (ab Staerke 4 zwei) und auf der kurvenaeusseren Seite;
 //   2. Verlauf, Hindernisse und Sterne sind dieselben wie ohne Schilder;
 //   3. bei den Randobjekten fehlen hoechstens welche dicht vor einem Schild auf dessen Seite, sonst ist alles gleich,
@@ -48,7 +48,7 @@ nummern.forEach(nr => {
   daten.abschnitte.forEach(a => {
     if (a[3] !== 0) {
       staerken.add(Math.abs(a[3]));
-      soll.set((start - (!daten.wand && Math.abs(a[3]) >= 4 ? 90 : 60) + N) % N, { richtung: a[3] > 0 ? 1 : -1, seite: a[3] > 0 ? -1 : 1, scharf: Math.abs(a[3]) >= 4, start: start });
+      soll.set((start - 60 + N) % N, { richtung: a[3] > 0 ? 1 : -1, seite: a[3] > 0 ? -1 : 1, scharf: Math.abs(a[3]) >= 4, start: start });
       // am angekuendigten Kurvenbeginn faengt die Kurve wirklich an
       const k = mit.teile[(start + Math.floor(a[0] / 2)) % N].kurve;
       if (k * a[3] <= 0) fail(tag + 'Kurve bei ' + start + ' passt nicht zum Abschnitt');

@@ -35,7 +35,6 @@ function welt(alt) {
     .forEach(d => vm.runInContext(lies(d + '.js'), umfeld, { filename: d }));
   const R = umfeld.Rennen;
   R.Eingabe.start();
-  R.Eingabe.setzeModus('tasten');
 
   const ereignis = (ziel, art, daten) => (horcher[ziel + art] || []).forEach(f => f(Object.assign({ type: art, preventDefault() {}, target: element('buehne') }, daten)));
   const finger = new Map();
@@ -196,28 +195,6 @@ const still = E => !E.links && !E.rechts && !E.gas && !E.bremse && !E.sprung && 
     w.taste('keyup', code);
     sag('Pfeiltaste ' + code + ' = ' + soll, ist === soll && !nach, ist);
   }
-
-  // Neigung: links tippen = Schraube (Richtung nach der Lenkung), rechts tippen = Salto vorwaerts; auch auf der Rampe
-  for (const modus of ['lenkrad', 'kippen']) {
-    for (const [lenk, punkt, soll] of [[0, [200, 300], 'schraube-rechts'], [-0.5, [200, 700], 'schraube-links'], [0.5, [200, 700], 'schraube-rechts'], [0, [900, 300], 'salto-vor'], [-1, [900, 700], 'salto-vor']]) {
-      for (const wo of ['Rampe', 'Luft']) {
-        w = welt(); p = rennen(w); w.E.setzeModus(modus);
-        let ist = null;
-        if (wo === 'Rampe') { bisRampe(w, p); w.E.lenkAnalog = lenk; w.ab(8, punkt); }
-        const bremst = w.E.bremse;
-        fliege(w, p, 1 / 60, t => {
-          if (wo === 'Luft' && zeitpunkt(t, 0.2, 1 / 60)) { w.E.lenkAnalog = lenk; w.ab(8, punkt); }
-          if (zeitpunkt(t, 0.3, 1 / 60)) ist = art(p);
-        });
-        sag(modus + ', ' + wo + ': Tippen x=' + punkt[0] + ', Lenkung ' + lenk + ' = ' + soll, ist === soll && !bremst && !w.E.bremse, ist);
-        w.los(8);
-        if (!still(w.E)) sag(modus + ': haengt', false);
-      }
-    }
-    w = welt(); p = rennen(w); w.E.setzeModus(modus);
-    const e2 = fliege(w, p, 1 / 60, () => { w.E.lenkAnalog = 1; });
-    sag(modus + ': Neigen allein loest nichts aus', !e2.meldungen.includes('kunst'));
-  }
 }
 
 // --- 3. Im Spiel --------------------------------------------------------------------------------
@@ -239,7 +216,7 @@ const still = E => !E.links && !E.rechts && !E.gas && !E.bremse && !E.sprung && 
     Math.round(e.vor.tempo) + ' -> ' + Math.round(direkt));
   sag('Wackler: kein Schleudern, kein Unfall', p.z.schleudern === 0 && p.z.rutschen === 0);
   w.los(1);                                                  // ohne Gas rollt das Auto nur aus
-  const ausrollen = w.R.Technik.ausrollen * w.R.Technik.fahrenNormal.rollen;
+  const ausrollen = w.R.Technik.ausrollen;
   for (let i = 0; i < 42; i++) w.R.Rennlauf.aktualisiere(p.lauf, w.E, 1 / 60);
   sag('Wackler: danach kein weiterer Abzug, nach 0,6 s vorbei', Math.abs(p.z.tempo - (direkt + ausrollen * 0.7)) < Math.abs(ausrollen) * 0.05 && p.z.wackler === 0);
   w.ab(2, 'links'); const x0 = p.z.x; for (let i = 0; i < 20; i++) w.R.Rennlauf.aktualisiere(p.lauf, w.E, 1 / 60);
@@ -265,12 +242,7 @@ const still = E => !E.links && !E.rechts && !E.gas && !E.bremse && !E.sprung && 
 
   // ohne Druecken derselbe Sprung wie vorher
   function bahn(alt, bild, tempo) {
-    const v = welt(alt), spur = [];
-    if (!alt) {          // Fahrwerte von damals (120 km/h, seit 11.8 sind es 140), damit nur der Sprung verglichen wird
-      const T = v.R.Technik; T.kmh = 120; T.tempoSetzen(120); v.R.Schwierigkeit.stufen.mittel.fliehkraft = 0.33;
-      Object.assign(T.fahrenNormal, { rollen: 1, bremseStart: 1, bremseVoll: 1, bremseAnlauf: 1 });
-    }
-    const q = rennen(v, tempo);
+    const v = welt(alt), q = rennen(v, tempo), spur = [];
     v.ab(1, 'gas'); v.ab(2, 'rechts');   // bis einschliesslich Landung
     for (let i = 0, war = false; i < 4 / bild && !(war && !q.z.flug); i++) {
       war = !!q.z.flug;

@@ -62,22 +62,6 @@ button { border: none; font-family: inherit; font-size: inherit; font-weight: 70
   font-variant-numeric: tabular-nums;
 }
 #fps.aus { opacity: 0.4; }
-#sensor {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
-  padding: 6px 12px; font-size: 11px; line-height: 1.3; color: #fff; text-align: center;
-  max-width: max(160px, calc(100vw - 92vmin - 80px)); pointer-events: none;
-  background: rgba(0,0,0,0.5); border-radius: 10px;
-  font-variant-numeric: tabular-nums; display: none;
-}
-#kontrollhinweis {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  top: calc(var(--oben) + 56px); z-index: 4;
-  display: none; align-items: center; gap: 14px;
-  padding: 10px 14px; font-size: 16px; font-weight: 700; color: #1d2a3a;
-  background: #ffd84d; border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-}
-#kontrollhinweis button { min-width: 56px; min-height: 44px; font-size: 16px; font-weight: 800; border: 0; border-radius: 10px; background: #fff; color: #1d2a3a; }
 
 /* Bedienflaechen */
 #lenkpad {
@@ -153,7 +137,6 @@ button { border: none; font-family: inherit; font-size: inherit; font-weight: 70
 .sprungknopf.an { background: #ff7a00; border-color: #fff; box-shadow: inset 0 0 0 4px #1d2a3a; }
 #sprung-schraube { left: calc(env(safe-area-inset-left, 0px) + 18px); width: calc(42vmin + 14px); }
 #sprung-salto { right: calc(env(safe-area-inset-right, 0px) + 18px); width: calc(44vmin + 14px); }
-.modus-lenkrad .sprungknopf { height: 40vmin; }
 #kunst-meldung {
   position: absolute; left: 0; right: 0; top: calc(24% + 9vmin);
   text-align: center; color: #ffd84d; font-size: 6vmin; font-weight: 800;
@@ -263,10 +246,8 @@ a.gross {
   }
 @media (min-height: 560px) and (max-aspect-ratio: 16/10) {
   html #startschirm button.gross { min-height: calc(12 * var(--e)); min-width: calc(28 * var(--e)); font-size: calc(6 * var(--e)); }
-  html #startschirm .wahl { width: calc(21 * var(--e)); }
   html #startschirm #kopf { gap: calc(2.4 * var(--e)); }
   html #startschirm #kopf button.gross { min-width: calc(20 * var(--e)); }
-  html #startschirm .wahl b { font-size: calc(2.9 * var(--e)); }
 }
 @media (pointer: coarse) { .hinweis-pc { display: none !important; } }
 @media (pointer: coarse) and (min-height: 560px) and (max-aspect-ratio: 16/10) { #startschirm { --e: 1.1vmin; } }
@@ -283,9 +264,9 @@ a.gross {
 }
 #startschirm .hinweis-rennen, #startschirm .hinweis-pc { font-size: max(11px, calc(2.8 * var(--e))); margin: 0; max-width: none; }
 #startspalten { display: flex; gap: calc(4 * var(--e)); align-items: flex-start; justify-content: center; }
-#garage-spalte, #steuer-spalte { display: flex; flex-direction: column; align-items: center; }
+#garage-spalte { display: flex; flex-direction: column; align-items: center; }
 #startspalten h2 { font-size: max(12px, calc(3.2 * var(--e))); margin: 0 0 calc(1 * var(--e)); font-weight: 800; }
-#garage, #steuerwahl { display: flex; gap: calc(1.6 * var(--e)); justify-content: center; }
+#garage { display: flex; gap: calc(1.6 * var(--e)); justify-content: center; }
 
 /* Garage */
 .platz {
@@ -302,30 +283,10 @@ button.klein {
   background: #fff; color: #3D5A80; font-size: max(13px, calc(3 * var(--e)));
 }
 
-/* Steuerung waehlen */
-.wahl {
-  width: calc(17 * var(--e)); padding: calc(1 * var(--e)) calc(0.8 * var(--e)) calc(1.2 * var(--e)); border-radius: calc(2.4 * var(--e));
-  background: rgba(255,255,255,0.1); color: #fff; font-weight: 400;
-  border: calc(0.5 * var(--e)) solid rgba(255,255,255,0.35);
-  display: flex; flex-direction: column; align-items: center; gap: calc(0.5 * var(--e));
-}
-.wahl svg { width: 100%; height: auto; display: block; }
-.wahl b { font-size: max(11px, calc(2.7 * var(--e))); font-weight: 800; line-height: 1.1; }
-.wahl.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; }
-/* Lenkung: ruhig / normal / flott (nur bei den Steuerungen mit Neigung) */
-#lenkstufe { display: none; align-items: center; justify-content: center; gap: calc(1.6 * var(--e)); margin-top: calc(1 * var(--e)); }
-.stufe-name { font-weight: 800; font-size: max(13px, calc(3 * var(--e))); color: #fff; }
-.stufe {
-  min-width: calc(16 * var(--e)); min-height: max(44px, calc(6.8 * var(--e))); padding: 0 calc(2 * var(--e)); border-radius: calc(2.4 * var(--e));
-  background: rgba(255,255,255,0.1); color: #fff; font-weight: 800; font-size: max(14px, calc(3.2 * var(--e)));
-  border: calc(0.5 * var(--e)) solid rgba(255,255,255,0.35);
-}
-.stufe.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; }
 /* Landschaft waehlen: Sommerwald, Winterberge, Wueste am Abend, Zufall */
 #kopf { flex-wrap: wrap; justify-content: center; }
 /* Die Landschaft steht neben "Los" in der Kopfzeile (spart Hoehe), Bild ueber dem Namen. Wird es zu eng, rutscht sie in eine eigene Zeile. */
 #landschaftzeile { display: flex; align-items: center; justify-content: center; gap: calc(1.2 * var(--e)); }
-#landschaftzeile .stufe-name { display: none; }
 .land {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   min-height: max(56px, calc(8 * var(--e))); padding: calc(0.4 * var(--e)) calc(1.2 * var(--e));
@@ -343,46 +304,11 @@ button.klein {
   .land b { font-size: 10px; white-space: normal; }
 }
 .land.gewaehlt { background: rgba(255,255,255,0.28); border-color: #ffd84d; box-shadow: 0 0 0 calc(0.5 * var(--e)) #ffd84d; }
-.hinweis-steuerung { color: #fff; font-size: max(11px, calc(2.6 * var(--e))) !important; margin: calc(1 * var(--e)) 0 0 !important; max-width: calc(62 * var(--e)) !important; min-height: 2.4em; }
-.hinweis-drehsperre { display: none; font-size: max(11px, calc(2.4 * var(--e))) !important; opacity: 0.85; margin: 0 !important; max-width: none !important; }
 .hinweis-status { color: #ffd84d; font-weight: 700; margin: 0 !important; font-size: max(12px, calc(2.8 * var(--e))) !important; min-height: 1.2em; }
 #startschirm button.gross:disabled { opacity: 0.6; }
 .hinweis-status:empty { display: none; }
 
 
-/* Steuerung im Rennen: Tasten, Lenkrad oder Kippen */
-#mitte, #lenkanzeige, #haltetext { display: none; }
-.modus-lenkrad #mitte, .modus-kippen #mitte {
-  display: block; position: absolute;
-  top: calc(var(--oben) + 14px);                       /* neben "Zurueck", nicht darunter (dort steht das Lenkrad-Bild) */
-  left: calc(env(safe-area-inset-left, 0px) + 130px);
-  min-width: 56px; min-height: 56px; padding: 0.4rem 1.2rem;
-  border-radius: 0.6rem; background: rgba(255,255,255,0.85); color: #3D5A80; font-size: 1rem;
-}
-.modus-lenkrad #lenkpad, .modus-kippen #lenkpad, .modus-kippen #pedalpad { display: none; }
-.modus-lenkrad #pedalpad { left: calc(env(safe-area-inset-left, 0px) + 18px); justify-content: space-between; align-items: flex-end; }
-.modus-lenkrad #knopf-bremse { width: 30vmin; height: 34vmin; font-size: 4.4vmin; }
-.modus-lenkrad #knopf-gas { width: 36vmin; height: 40vmin; font-size: 5.6vmin; }
-.modus-lenkrad #lenkanzeige, .modus-kippen #lenkanzeige {
-  display: block; position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 22px); top: 42%;
-  width: 14vmin; height: 14vmin; pointer-events: none;
-}
-#lenkanzeige svg { width: 100%; height: 100%; display: block; }
-#kipp-gas, #kipp-bremse {
-  position: absolute; left: 50%; width: 5vmin; height: 2.4vmin; margin-left: -2.5vmin;
-  border-radius: 1vmin; opacity: 0.25;
-}
-#kipp-gas { top: -3.4vmin; background: #8dff9a; }
-#kipp-bremse { bottom: -3.4vmin; background: #ff8a80; }
-.modus-lenkrad #kipp-gas, .modus-lenkrad #kipp-bremse { display: none; }
-#kipp-gas.an, #kipp-bremse.an { opacity: 1; }
-#haltetext {
-  position: absolute; left: 0; right: 0; top: 46%;
-  text-align: center; color: #fff; font-size: 4.6vmin; font-weight: 800;
-  text-shadow: 0 3px 10px rgba(0,0,0,0.55); pointer-events: none;
-}
-.modus-lenkrad #haltetext.sichtbar, .modus-kippen #haltetext.sichtbar { display: block; }
 #meldung.lang { font-size: 4.2vmin; padding: 0 6vmin; top: 52%; }
 
 
@@ -440,7 +366,7 @@ button.klein {
   #start-pillen { flex-basis: 100%; }
 }
 
-/* Fenster "Auto und Steuerung" */
+/* Fenster "Meine Farbe" */
 #einstellfenster {
   display: none; z-index: 5; --e: 1.1vmin; justify-content: flex-start; align-items: stretch; text-align: left; overflow-y: auto; overflow-x: hidden;
   background: linear-gradient(#27346A, #10163A); padding: calc(var(--oben) + 14px) clamp(14px, 3.4vw, 44px) 28px; gap: 16px;
@@ -451,20 +377,11 @@ button.klein {
 #ein-inhalt { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 980px; margin: 0 auto; }
 #einstellfenster h2 { font-size: clamp(18px, 2.3vw, 26px); font-weight: 900; margin: 0 0 8px; color: #fff; }
 #einstellfenster section { display: block; }
-#einstellfenster #garage, #einstellfenster #steuerwahl { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; }
+#einstellfenster #garage { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; }
 #einstellfenster .platz { width: 190px; border-radius: 24px; padding: 8px; }
 #einstellfenster .platz span { font-size: 16px; }
-#einstellfenster .platz.gewaehlt, #einstellfenster .wahl.gewaehlt { background: rgba(255,138,43,0.22); border-color: #FF8A2B; box-shadow: 0 0 0 3px #FF8A2B; }
+#einstellfenster .platz.gewaehlt { background: rgba(255,138,43,0.22); border-color: #FF8A2B; box-shadow: 0 0 0 3px #FF8A2B; }
 #einstellfenster button.klein { margin: 0; min-height: 56px; padding: 0 24px; font-size: 18px; border-radius: 28px; font-weight: 800; }
-#einstellfenster .wahl { width: 270px; min-height: 56px; padding: 10px 12px 12px; border-radius: 24px; gap: 6px; }
-#einstellfenster .wahl b { font-size: 20px; }
-#einstellfenster .wahl span { font-size: 14px; color: #B7C2E6; line-height: 1.3; }
-#einstellfenster .hinweis-steuerung { display: none; }
-#einstellfenster #lenkstufe { display: none; flex-wrap: wrap; justify-content: flex-start; gap: 12px; margin-top: 16px; align-items: center; }
-#einstellfenster .stufe-name { font-size: 18px; color: #fff; }
-#einstellfenster .stufe { min-height: 56px; min-width: 110px; font-size: 18px; border-radius: 28px; }
-#einstellfenster .stufe.gewaehlt { background: rgba(255,138,43,0.22); border-color: #FF8A2B; box-shadow: 0 0 0 3px #FF8A2B; }
-#einstellfenster .hinweis-drehsperre { display: none; font-size: 15px !important; color: #B7C2E6; margin: 12px 0 0 !important; max-width: none !important; }
 /* Farben: grosse runde Knoepfe, die gewaehlte mit Ring und Haken */
 #farb-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 20px; }
 #farben { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -485,7 +402,6 @@ button.klein {
   #einstellfenster { padding-bottom: 14px; }
   #einstellfenster #ein-inhalt { gap: 14px; }
   #einstellfenster .platz { width: 164px; }
-  #einstellfenster .wahl { width: 238px; }
   #farb-zeile { margin-top: 14px; }
   #zuruecksetzen-zeile { margin-top: 0; padding-top: 12px; }
 }

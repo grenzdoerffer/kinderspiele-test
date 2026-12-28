@@ -54,14 +54,11 @@ Rennen.Technik = (function () {
   // Eigene Fahrwerte einer Welt (Landschaft mit "fahren", bisher nur der Bergpass): Anteil der Beschleunigung, weiche
   // Lenkung, Bremse (je Sekunde vom Hoechsttempo: von "bremseStart" in "bremseAnlauf" Sekunden auf "bremseVoll").
   // Ohne Angabe gilt das hier. Die Fliehkraft einer Welt setzt inhalte.js in die Regeln (so rechnen auch die Gegner damit).
-  // rollen: wie stark das Auto ohne Gas langsamer wird (Anteil von "ausrollen"). Wenig, damit vor scharfen Kurven (>>) nur
-  // die Bremse hilft. Mit Tempo und Fliehkraft (schwierigkeit.js) zusammen berechnet: Gas wegnehmen reicht fuer ">", nicht fuer ">>".
-  // Die Bremse packt nach und nach zu (wie am Bergpass). warn...: ab wann die Tempoanzeige orange wird (siehe zuSchnell).
-  t.fahrenNormal = { beschleunigung: 1, rollen: 0.4, lenkWeich: t.lenkWeich, bremseStart: 0.35, bremseVoll: 0.7, bremseAnlauf: 0.6,
-                     warnAb: 1, warnBremse: 0.38, warnWeit: 100 };
-  // Hoechsttempo einer Welt in km/h (Landschaft mit "fahren.kmh", sonst 140). 120 km/h sind 60 Teilstuecke je Sekunde.
+  // rollen: wie stark das Auto ohne Gas langsamer wird (Anteil von "ausrollen")
+  t.fahrenNormal = { beschleunigung: 1, rollen: 1, lenkWeich: t.lenkWeich, bremseStart: 1, bremseVoll: 1, bremseAnlauf: 1 };
+  // Hoechsttempo einer Welt in km/h (Landschaft mit "fahren.kmh", sonst 120). 120 km/h sind 60 Teilstuecke je Sekunde.
   // Gas, Bremse und Ausrollen sind Anteile davon, wachsen also mit.
-  t.kmh = 140;
+  t.kmh = 120;
   t.tempoSetzen = function (kmh) {
     t.hoechstKmh = kmh;
     t.hoechstTempo = t.segmentLaenge * kmh / 2;
@@ -304,11 +301,11 @@ Rennen.Fahren = {
     schleift(bremse);
   },
 
-  // Zu schnell fuer die naechste scharfe Kurve? (Die Tempoanzeige wird dann orange.)
+  // Zu schnell fuer die naechste scharfe Kurve? (nur Welten mit eigenen Fahrwerten; die Tempoanzeige wird dann orange.)
   // Wahr, sobald es Zeit zum Bremsen ist, und solange man in der Kurve schneller ist, als die Lenkung halten kann.
   zuSchnell: function (z) {
-    var S = z.strecke, D = S.daten.fahren || Rennen.Technik.fahrenNormal, h = Rennen.Technik.hoechstTempo, N = S.teile.length, L = S.segLaenge, n0, k, g;
-    if (z.flug) return false;
+    var S = z.strecke, D = S.daten.fahren, h = Rennen.Technik.hoechstTempo, N = S.teile.length, L = S.segLaenge, n0, k, g;
+    if (!D || z.flug) return false;
     n0 = Math.floor(z.position / L + Rennen.Technik.autoZ / L);
     for (k = 0; k <= D.warnWeit; k++) {
       g = D.warnAb / (Math.abs(S.teile[(n0 + k) % N].kurve) * z.regeln.fliehkraft + 1e-6) * h;

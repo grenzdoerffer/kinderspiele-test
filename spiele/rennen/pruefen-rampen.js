@@ -117,7 +117,7 @@ if (lenk.x > 0.45) fail('in der Luft zu viel Lenkwirkung: ' + lenk.x);
 console.log('Langsam ' + Math.round(lang.weite) + ', Turbo ' + Math.round(turbo.weite) + ', Lenken im Flug hoechstens ' + lenk.x.toFixed(2));
 
 // --- 3. Testrennen ---
-let spruenge = 0, sterne = 0, ueberRampe = 0, haengt = 0, laengste = 0, hartNachLandung = 0, proben = 0;
+let spruenge = 0, sterne = 0, ueberRampe = 0, haengt = 0, hartNachLandung = 0, proben = 0;
 for (let i = 0; i < rennen; i++) {
   const nr = nummern[(i * 131) % nummern.length], a = streckeFuer(nr, i % 11), s = a.s, N = s.teile.length, L = s.segLaenge;
   const r = R.Rennlauf.neu(s, a.regeln, 500 + i), z = r.spieler, f = R.Sim.fahrer.mittel();
@@ -145,7 +145,7 @@ for (let i = 0; i < rennen; i++) {
         if (d < -100 || d > P.LAENGE * L) continue;
         proben++;
         if (Math.abs(c.x - p.x) < P.HALB + T.autoHalb - 0.01) ueberRampe++;
-        if (c.art !== 'verkehr' && c.tempo < 0.25 * T.hoechstTempo && r.zeit > 8) { c.steht = (c.steht || 0) + 1; laengste = Math.max(laengste, c.steht); if (c.steht > 150) haengt++; } else c.steht = 0;      // kurz langsam nach einem Auffahrunfall ist kein Haengen
+        if (c.art !== 'verkehr' && c.tempo < 0.25 * T.hoechstTempo && r.zeit > 8) haengt++;
       }
     }
   }
@@ -153,7 +153,6 @@ for (let i = 0; i < rennen; i++) {
   spruenge += z.spruenge;
 }
 if (ueberRampe) fail('Gegner oder Verkehr ueber einer Rampe: ' + ueberRampe + ' Bilder');
-console.log('Laengste langsame Vorbeifahrt an einer Rampe: ' + (laengste / 60).toFixed(1) + ' s');
 if (haengt) fail('Gegner haengt an einer Rampe: ' + haengt + ' Bilder');
 if (hartNachLandung) fail('harter Treffer direkt nach der Landung: ' + hartNachLandung);
 console.log(rennen + ' Testrennen: ' + spruenge + ' Spruenge, Autos an den Rampen vorbei (Messpunkte) ' + proben);

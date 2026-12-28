@@ -108,25 +108,33 @@ Rennen.Landschaften.planet = {
 
   // Leben neben der Strasse und am Horizont (planetleben.js)
   siedlung: {
-    folge: ['raketeStart', 'wohnkuppel', 'frachterLandet', 'kuppeldorf', 'raketeLandet', 'wohnkuppelB', 'frachterStart', 'kuppeldorfB'],
+    folge: ['raketeStart', 'wohnkuppel', 'gartenLandet', 'kuppeldorf', 'ringplanetSchwebt', 'wohnkuppelB', 'containerStart', 'kuppeldorfB', 'kugelStart', 'wohnkuppel',
+      'rochenSchwebt', 'kuppeldorf', 'torLandet', 'wohnkuppelB', 'perlenSchwebt', 'kuppeldorfB', 'kristallSchwebt'],
     schritt: [95, 150],
-    abstand: { sonst: [1.7, 2.6], raketeStart: [2.2, 3.4], raketeLandet: [2.2, 3.4], frachterStart: [1.9, 2.8], frachterLandet: [1.9, 2.8] },
+    abstand: { sonst: [1.7, 2.6], raketeStart: [2.0, 3.0], ringplanetSchwebt: [1.5, 2.2], rochenSchwebt: [1.5, 2.2], perlenSchwebt: [1.5, 2.2], kristallSchwebt: [1.8, 2.6] },
     bahn: { stelze: '#4a3a44', stelzeHell: '#7c6470', schiene: '#a99aa2', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#efe6d4', schuerze: '#5d5a68', streifen: '#e0682e',
       fenster: '#ffd98a', rahmen: '#cfc4b4', scheibe: '#23303f', dach: '#c9bfae', heck: '#b9ad9c' },
     horizont: {
       kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.050 }, { objekt: 'kuppeldorf', ort: 0.47, hoehe: 0.042 }, { objekt: 'wohnkuppel', ort: 0.73, hoehe: 0.050 }],
-      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.30, hoehe: 0.095, dauer: 13, versatz: 9 },
-                { objekt: 'frachterLandet', schiff: 'frachter', art: 'landen', ort: 0.53, hoehe: 0.050, dauer: 15, versatz: 4 },
-                { objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.80, hoehe: 0.080, dauer: 17, versatz: 2 },
-                { objekt: 'raketeLandet', schiff: 'rakete', art: 'landen', ort: 0.06, hoehe: 0.085, dauer: 16, versatz: 11 }]
+      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.30, hoehe: 0.105, dauer: 13, versatz: 9 },
+                { objekt: 'gartenLandet', schiff: 'garten', art: 'landen', ort: 0.53, hoehe: 0.075, dauer: 15, versatz: 4 },
+                { objekt: 'containerStart', schiff: 'container', art: 'starten', ort: 0.80, hoehe: 0.050, dauer: 17, versatz: 2 },
+                { objekt: 'kugelStart', schiff: 'kugel', art: 'landen', ort: 0.06, hoehe: 0.075, dauer: 16, versatz: 11 },
+                { objekt: 'rochenSchwebt', schiff: 'rochen', art: 'ziehen', ort: 0.15, hoehe: 0.060, flug: 0.27, tempo: 0.016 },
+                { objekt: 'perlenSchwebt', schiff: 'perlen', art: 'ziehen', ort: 0.62, hoehe: 0.050, flug: 0.20, tempo: 0.007 }]
     }
   },
 
   objekte: {
-    raketeStart:    { bild: 'bilder/planet/rakete.webp', gross: true, breite: 1.45, hoehe: 2.78, bewegung: { art: 'starten', schiff: 'rakete', hub: 7 }, art: 'felsnadel', farbe: '#d8c8a8', hell: '#fff0d0', dunkel: '#8a4a2a' },
-    raketeLandet:   { bild: 'bilder/planet/rakete.webp', gross: true, breite: 1.45, hoehe: 2.78, bewegung: { art: 'landen', schiff: 'rakete', hub: 6 }, art: 'felsnadel', farbe: '#d8c8a8', hell: '#fff0d0', dunkel: '#8a4a2a' },
-    frachterStart:  { bild: 'bilder/planet/frachter.webp', gross: true, breite: 2.50, hoehe: 1.73, bewegung: { art: 'starten', schiff: 'frachter', hub: 6 }, art: 'fels', farbe: '#6fa8a0', hell: '#c8e0d0', dunkel: '#3a5f5e' },
-    frachterLandet: { bild: 'bilder/planet/frachter-c.webp', gross: true, breite: 2.50, hoehe: 1.80, bewegung: { art: 'landen', schiff: 'frachter', hub: 5 }, art: 'fels', farbe: '#6fa8a0', hell: '#c8e0d0', dunkel: '#3a5f5e' },
+    raketeStart:    { bild: 'bilder/planet/kupferrakete.webp', gross: true, breite: 1.75, hoehe: 3.28, bewegung: { art: 'starten', schiff: 'rakete', hub: 7 }, art: 'felsnadel', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    gartenLandet:   { bild: 'bilder/planet/kugel-garten.webp', gross: true, breite: 2.15, hoehe: 2.43, bewegung: { art: 'landen', schiff: 'garten', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    kugelStart:     { bild: 'bilder/planet/kugel-kupfer.webp', gross: true, breite: 2.45, hoehe: 2.54, bewegung: { art: 'starten', schiff: 'kugel', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    containerStart: { bild: 'bilder/planet/containerfrachter.webp', gross: true, breite: 4.30, hoehe: 1.76, bewegung: { art: 'starten', schiff: 'container', hub: 5 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    torLandet:      { bild: 'bilder/planet/torschiff.webp', gross: true, breite: 2.60, hoehe: 3.08, bewegung: { art: 'landen', schiff: 'tor', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    ringplanetSchwebt: { bild: 'bilder/planet/ringplanet-schiff.webp', gross: true, breite: 3.50, hoehe: 1.84, bewegung: { art: 'schweben', schiff: 'ringplanet', hub: 0.75 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    rochenSchwebt:  { bild: 'bilder/planet/rochengleiter.webp', gross: true, breite: 3.00, hoehe: 1.50, bewegung: { art: 'schweben', schiff: 'rochen', hub: 0.9 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    perlenSchwebt:  { bild: 'bilder/planet/perlenschiff.webp', gross: true, breite: 3.40, hoehe: 1.55, bewegung: { art: 'schweben', schiff: 'perlen', hub: 0.8 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    kristallSchwebt: { bild: 'bilder/planet/kristallschiff.webp', gross: true, breite: 0.78, hoehe: 2.64, bewegung: { art: 'schweben', schiff: 'kristall', hub: 0.35 }, art: 'felsnadel', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
     wohnkuppel:     { bild: 'bilder/planet/wohnkuppel.webp', gross: true, breite: 4.60, hoehe: 2.00, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     wohnkuppelB:    { bild: 'bilder/planet/wohnkuppel-b.webp', gross: true, breite: 5.00, hoehe: 1.95, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     kuppeldorf:     { bild: 'bilder/planet/kuppeldorf.webp', gross: true, breite: 4.40, hoehe: 1.51, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },

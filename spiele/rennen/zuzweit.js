@@ -7,7 +7,7 @@ var Rennen = window.Rennen || {};
 window.Rennen = Rennen;
 
 // spiel: { farbe(), laden(nummer, fertig), ladeText(text), ladenAus(), aufstellen(nummer, plaetze, ich) -> Abdruck, losfahren(),
-//          weltwahl(an, text), menueZu(), pauseAn(), pauseWeiter(), fernWeg(nr), meldung(text), ergebnis(), neigung(), startbild(), wuerfeln(), lauf() }
+//          weltwahl(an, text), menueZu(), pauseAn(), pauseWeiter(), fernWeg(nr), meldung(text), ergebnis(), startbild(), wuerfeln(), lauf() }
 Rennen.ZuZweit = (function () {
   var GERAETE = 2;               // die Verbindung kann bis zu vier
   var VORLAUF = 800;             // Millisekunden zwischen Startsignal und Countdown
@@ -436,7 +436,6 @@ Rennen.ZuZweit = (function () {
     }
     function verbinden() {
       if (eingabe.length !== 4 || suche) return;
-      spiel.neigung();                    // Erlaubnis fuer Lenkrad und Kippen: nur direkt nach einem Tipp moeglich
       var meine = verbindungNeu();
       suche = true;
       zeigeEingabe();
@@ -444,7 +443,6 @@ Rennen.ZuZweit = (function () {
     }
 
     el('zz-erstellen').addEventListener('click', function () {
-      spiel.neigung();
       var meine = verbindungNeu();
       el('zz-code-zahl').textContent = '····';
       el('zz-code-text').textContent = 'Einen Moment …';
@@ -476,7 +474,7 @@ Rennen.ZuZweit = (function () {
       else if (ev.key === 'Enter') { ev.preventDefault(); verbinden(); }
     });
     el('zz-start-zurueck').addEventListener('click', function () {
-      if (vonAuswahl) { location.href = '../../zuzweit/index.html?v=202612281138'; return; }
+      if (vonAuswahl) { location.href = '../../zuzweit/index.html?v=202612281314'; return; }
       zeige('');
       spiel.startbild();
     });

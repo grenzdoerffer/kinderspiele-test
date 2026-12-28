@@ -88,7 +88,7 @@ for (let k = 0; k < nummern; k++) {
   const e = s.erlaubt.filter(x => x).length; erlaubtAnteil.push(e / N);
   const reg2 = R.Niveau.regeln(R.Schwierigkeit.niveau.start);
   // Die bequeme Durchfahrt (durchfahrtBequem) nimmt an engen Stellen Hindernisse heraus: hoechstens 4 je Runde
-  if (s.ereignisse.length < regeln.hindernisseProRunde - (regeln.durchfahrtBequem ? 6 : 0)) fail(tag + 'nur ' + s.ereignisse.length + ' von ' + regeln.hindernisseProRunde + ' Hindernissen');
+  if (s.ereignisse.length < regeln.hindernisseProRunde - (regeln.durchfahrtBequem ? 4 : 0)) fail(tag + 'nur ' + s.ereignisse.length + ' von ' + regeln.hindernisseProRunde + ' Hindernissen');
   sterne.push(s.sterne.length);
   if (s.sterne.length < sommerSterne * 0.9 || s.sterne.length > sommerSterne * 1.1) fail(tag + s.sterne.length + ' Sterne (Sommer ' + sommerSterne + ')');
   const pr = R.Inhalte.pruefen(s);
@@ -140,7 +140,6 @@ function solo(S, d) {
   R.Rennlauf.starten(r);
   let t = 0;
   while (r.phase !== 'ziel' && t < 600) {
-    const g = R.Gegner.kurvenTempo(r, z, 70, 0.93); e.gas = z.tempo < g; e.bremse = z.tempo > g + 300;      // vor scharfen Kurven bremsen
     const dx = 0 - z.x; e.links = dx < -0.05; e.rechts = dx > 0.05;
     R.Rennlauf.aktualisiere(r, e, 1 / 60); t += 1 / 60;
   }
