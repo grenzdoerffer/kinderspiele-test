@@ -28,14 +28,13 @@
     decke: ['#553a26', '#5f432b', '#4c3422', '#68492f', '#5a3f31', '#503622'],
     kante: '#3a2616', boden: '#7d6a3c', bogen: ['#ffcf7a', '#fff0c4']
   }, [
-    { bild: 'fuchsbau', h: 1.5, fuss: 0.25, name: 'Fuchsfamilie', text: 'Im Bau schlafen die kleinen Füchse sicher und warm.' },
-    { bild: 'dachse', h: 1.6, fuss: 0.2, name: 'Dachse', text: 'Dachse graben große Baue mit vielen Gängen.' },
-    { bild: 'maeuse', h: 1.5, fuss: 0.25, name: 'Mäuse mit Vorrat', text: 'Nüsse und Körner sind der Vorrat für den Winter.' },
-    { bild: 'igel', h: 1.5, fuss: 0.25, name: 'Igel', text: 'Im Winter schlafen Igel gut versteckt im Laub.' },
-    { bild: 'eulen', h: 1.7, fuss: 0.3, name: 'Eulen', text: 'Eulen fliegen fast ohne Geräusch.' }
+    { bild: 'dachs', h: 1.2, fuss: 0, wandHoch: 1.15, streckung: 1.5, name: 'Dachs', text: 'Dachse graben große Baue mit vielen Gängen.' },
+    { bild: 'fuchs', h: 1.2, fuss: 0, wandHoch: 1.15, streckung: 1.5, name: 'Kleiner Fuchs', text: 'Im Bau schlafen die kleinen Füchse sicher und warm.' },
+    { bild: 'dachse', h: 1.2, fuss: 0, wandHoch: 1.15, streckung: 1.5, name: 'Junge Dachse', text: 'Dachse polstern ihren Bau mit trockenem Laub.' },
+    { bild: 'dachs2', h: 1.2, fuss: 0, wandHoch: 1.15, streckung: 1.5, name: 'Dachs', text: 'Dachse kommen meist erst in der Dämmerung heraus.' }
   ], {
-    klar: 0.45,
-    gemalt: { wand: 'bilder/sommerwald/tunnel-erdwand.webp', kammer: 'bilder/sommerwald/tunnel-wurzelhalle.webp', saeule: 'bilder/sommerwald/tunnel-wurzelsaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#5a4028', '#3d2a1a'], licht: 0.62 }
+    klar: 0.45, szeneAlle: 60,
+    gemalt: { aufWand: true, eingelassen: true, amBoden: { bilder: ['bilder/sommerwald/tunnel-igelnest.webp', 'bilder/sommerwald/tunnel-igelnest2.webp'], alle: 48, hoch: 0.24 }, wand: 'bilder/sommerwald/tunnel-erdwand.webp', kammer: 'bilder/sommerwald/tunnel-wurzelhalle.webp', saeule: 'bilder/sommerwald/tunnel-wurzelsaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#5a4028', '#3d2a1a'], licht: 0.62 }
   });
 
   // Wueste: alte unterirdische Wasserleitung (Mauersteine, Rinne mit Wasser, Lichtschaechte in der Decke, Wurzeln)

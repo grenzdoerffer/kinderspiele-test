@@ -81,9 +81,22 @@ Rennen.Eistunnel = {
           arten = E.motive(D).map(function (x, j) { return j; });
           while (arten.length) stapel.push(arten.splice(Math.floor(E.zahl(tu.von + out.length, 510 + arten.length) * arten.length), 1)[0]);
         }
+        if (D.gemalt && D.gemalt.eingelassen) s = E.ohneLampe(strecke, tu, s, i % 2 ? -seite : seite);
         out.push({ seg: tu.von + s, art: stapel.shift(), seite: i % 2 ? -seite : seite, spiegel: E.zahl(tu.von + s, 520) < 0.5 });
       }
     });
+  },
+
+  // Ein eingelassenes Bild so verschieben (hoechstens 20 Teilstuecke), dass davor auf derselben Seite moeglichst lange keine Lampe steht
+  ohneLampe: function (strecke, tu, s, seite) {
+    var l = Rennen.Tunnelwand.lampen({ strecke: strecke }, tu), best = s, wert = -1, d, i, frei;
+    for (d = 0; d <= 40; d++) {
+      i = s + (d % 2 ? 1 : -1) * Math.ceil(d / 2);
+      if (i < 24 || i > tu.laenge - 26 || Math.abs(i - tu.laenge / 2) < Rennen.Tunnelwand.RAUM + 12) continue;
+      for (frei = -14; frei < 45 && l[i - frei] !== seite; frei++);
+      if (frei > wert) { wert = frei; best = i; }
+    }
+    return best;
   },
   // Stellen fuer Bilder, die gerade gesehen werden sollen (Feld "szeneGerade": erlaubte Kruemmung): In Kurven wuerden sie sich verziehen.
   // Zuerst im Abstand szeneAlle; sind es in einem kurvigen Tunnel zu wenige, enger auf den geraden Stuecken.

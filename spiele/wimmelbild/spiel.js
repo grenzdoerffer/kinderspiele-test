@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = i => document.getElementById(i), L = window.WimmelLogik, S = window.WimmelSzenen, T = window.WimmelTon, DATEN = window.WimmelDaten = {};
-  const V = '?v=202612282013', B = L.B, H = L.H, cv = $('bild'), cx = cv.getContext('2d'), wartezeit = 2600;
+  const V = '?v=202612282022', B = L.B, H = L.H, cv = $('bild'), cx = cv.getContext('2d'), wartezeit = 2600;
   let szene = 'markt', stufe = null, bild = null, bilder = {}, gefunden = new Set(), tipps = 0, tippRing = null, fertig = false;
   let breite = 0, hoehe = 0, dpr = 1, zoom = 1, ox = 0, oy = 0, flug = null, wellen = [], rahmen = 0, hTimer = 0, lauf = 0, leiste = 0;
   const merke = { lies(k) { try { return localStorage.getItem('kinderspiele.wimmelbild.' + k); } catch (e) { return null; } }, setze(k, w) { try { localStorage.setItem('kinderspiele.wimmelbild.' + k, w); } catch (e) { } } };

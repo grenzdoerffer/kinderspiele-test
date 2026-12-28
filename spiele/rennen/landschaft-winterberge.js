@@ -116,12 +116,23 @@ Rennen.Landschaften.winterberge = {
     sternePruefen: true,
     einfahrt: { bild: 'bilder/winterberge/eisberg-einfahrt.webp', links: 0.3527, rechts: 0.6664, oben: 0.7333 },
     // Waende aus Gletschereis, in der Mitte eine Eishalle (tunnelwand.js)
-    gemalt: { wand: 'bilder/winterberge/tunnel-eiswand.webp', kammer: 'bilder/winterberge/tunnel-eishalle.webp', saeule: 'bilder/winterberge/tunnel-eissaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#4f9cc4', '#2f6f9c'], licht: 0.62 },
+    gemalt: { aufWand: true, eingelassen: true, imEis: true, wand: 'bilder/winterberge/tunnel-eiswand.webp', kammer: 'bilder/winterberge/tunnel-eishalle.webp', saeule: 'bilder/winterberge/tunnel-eissaeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#4f9cc4', '#2f6f9c'], licht: 0.62 },
     zapfen: [1, 2, 3, 4, 5].map(function (n) { return 'bilder/winterberge/eiszapfen-' + n + '.webp'; }),
-    kristalle: [1, 2, 3, 4, 5].map(function (n) { return 'bilder/winterberge/eiskristall-' + n + '.webp'; }),
+    kristalle: ['bilder/winterberge/eiskristall-lampe.webp'],
     // Urzeittiere im Eis: unbewegte Szenen und Funde (eistunnel.js, umschau.js)
-    szenen: ['duell', 'mammut', 'jagd', 'flieger', 'schwanzhieb', 'langhals', 'fossilien',
-      'baeren', 'mammutherde', 'nest', 'pinguine', 'urpferde', 'riesenhirsch', 'woelfe', 'libellen', 'flugzeug', 'ski', 'kinderfund', 'rucksack', 'schiff', 'kristalle', 'truhe'].map(function (n) { return 'bilder/winterberge/eisszene-' + n + '.webp'; }),
+    ordner: 'winterberge', szeneErste: 30, szeneAlle: 45,
+    motive: [
+      { bild: 'trex', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Raubsaurier', text: 'Der Tyrannosaurus hatte Zähne so lang wie Bananen.' },
+      { bild: 'dreihorn', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Dreihorn', text: 'Mit seinen Hörnern konnte sich das Dreihorn gut wehren.' },
+      { bild: 'langhals', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Langhals', text: 'Mit dem langen Hals kam er an Blätter hoch oben.' },
+      { bild: 'flugsaurier', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Flugsaurier', text: 'Flugsaurier waren keine Vögel. Ihre Flügel waren aus Haut.' },
+      { bild: 'raptoren', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Kleine Raubsaurier', text: 'Sie liefen schnell auf zwei Beinen.' },
+      { bild: 'mammut', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Mammut', text: 'Das dicke Fell hielt die Mammuts in der Eiszeit warm.' },
+      { bild: 'flugzeug', h: 1.85, fuss: 0.12, wandHoch: 1.5, wandUnten: 0.02, streckung: 1.6, name: 'Flugzeug im Eis', text: '1946 musste ein Flugzeug auf einem Gletscher in der Schweiz notlanden. Alle wurden gerettet.' },
+      { bild: 'schiff', h: 1.85, fuss: 0.12, wandHoch: 1.4, wandUnten: 0.1, streckung: 1.6, tief: true, name: 'Drachenschiff', text: 'Das ist erfunden. Aber wer weiß, was noch alles im Eis steckt?' },
+      { bild: 'kristalle', h: 1.85, fuss: 0.12, wandHoch: 1.35, wandUnten: 0.02, streckung: 1.6, name: 'Kristalle', text: 'Manche Kristalle wachsen viele Tausend Jahre lang.' }
+    ],
+    szenen: ['trex', 'dreihorn', 'langhals', 'flugsaurier', 'raptoren', 'mammut', 'flugzeug', 'schiff', 'kristalle'].map(function (n) { return 'bilder/winterberge/wand-' + n + '.webp'; }),
     bilder: null,
     farben: {
       dunkel: '#2a2270', fassade: '#8fd4ea', ausfahrt: '#eefaff',

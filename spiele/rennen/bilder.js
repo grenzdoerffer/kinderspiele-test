@@ -71,7 +71,7 @@ Rennen.Bilder = (function () {
       for (var o in L.objekte) if (L.objekte[o].fluegel) liste.push(L.objekte[o].fluegel.bild);
       if (L.bergBilder) liste = liste.concat(L.bergBilder);
       if (L.tempelberg) liste.push(L.tempelberg.tempel, L.tempelberg.saeule, L.tempelberg.schale, L.tempelberg.podest, L.tempelberg.statue, L.tempelberg.bahn.bild, L.tempelberg.platz.bild, L.tempelberg.stirnBild);
-      if (L.tunnel) liste = liste.concat([L.tunnel.einfahrt.bild, L.tunnel.einfahrt.bogen, L.tunnel.einschnitt && L.tunnel.einschnitt.wand].concat(L.tunnel.gemalt ? [L.tunnel.gemalt.wand, L.tunnel.gemalt.kammer, L.tunnel.gemalt.saeule] : []), L.tunnel.zapfen || [], L.tunnel.kristalle || [], L.tunnel.szenen || []);
+      if (L.tunnel) liste = liste.concat([L.tunnel.einfahrt.bild, L.tunnel.einfahrt.bogen, L.tunnel.einschnitt && L.tunnel.einschnitt.wand].concat(L.tunnel.gemalt ? [L.tunnel.gemalt.wand, L.tunnel.gemalt.kammer, L.tunnel.gemalt.saeule].concat(L.tunnel.gemalt.amBoden ? L.tunnel.gemalt.amBoden.bilder : []) : []), L.tunnel.zapfen || [], L.tunnel.kristalle || [], L.tunnel.szenen || []);
       var F = L.fahrzeuge;
       if (F) liste = liste.concat([F.grau, F.maske], F.farbig, F.verkehr, F.salto ? [F.salto.grau, F.salto.maske] : []);
       return ohneDoppelte(liste);

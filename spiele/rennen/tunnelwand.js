@@ -187,10 +187,10 @@ Rennen.Tunnelwand = {
     var out = E.szenenVon(Z.strecke, tu).map(function (sz) {
       var o = E.motive(D)[sz.art], bild = Rennen.Bilder.holen(E.pfad(D, sz.art));
       if (!bild) { fehlt = true; return null; }
-      var MO = D.gemalt.mosaik, hochB = MO ? MO.hoch : W.BILD_HOCH;
-      var lang = Math.min(W.BILD_LANG, Math.max(MO ? 0 : 46, hochB * bild.naturalWidth / bild.naturalHeight * W.STRECKUNG / F));
+      var MO = D.gemalt.mosaik, hochB = MO ? MO.hoch : o.wandHoch || W.BILD_HOCH;
+      var lang = Math.min(W.BILD_LANG, Math.max(MO || o.wandHoch ? 0 : 46, hochB * bild.naturalWidth / bild.naturalHeight * (o.streckung || W.STRECKUNG) / F));
       var mitte = Math.max(lang / 2 + 4, Math.min(tu.laenge - lang / 2 - 4, sz.seg - tu.von));
-      var f = { von: mitte - lang / 2, bis: mitte + lang / 2, seite: sz.seite, unten: MO ? MO.unten : W.BILD_UNTEN, hoch: hochB, dreh: (sz.seite > 0) !== !!sz.spiegel };
+      var f = { von: mitte - lang / 2, bis: mitte + lang / 2, seite: sz.seite, unten: MO ? MO.unten : o.wandHoch ? o.wandUnten || 0 : W.BILD_UNTEN, hoch: hochB, dreh: (sz.seite > 0) !== !!sz.spiegel, tief: o.tief };
       f.m = W.malen(Z, bild, f);
       return f;
     }).filter(Boolean);
@@ -206,17 +206,33 @@ Rennen.Tunnelwand = {
     x.imageSmoothingQuality = 'high';
     x.save(); if (f.dreh) { x.translate(B, 0); x.scale(-1, 1); }
     if (G.mosaik) { x.drawImage(bild, 0, 0, B, H); x.restore(); return { bild: c, w: B, h: H, fuellung: Z.ctx.createPattern(c, 'repeat') }; }      // Mosaik: ist schon Teil der Wand
+    if (G.eingelassen) {                                           // Erdloecher: Raender laufen im Bild selbst weich in die Wand aus
+      x.drawImage(bild, 0, 0, B, H); x.restore();
+      if (f.tief && fels) {                                        // im Eis eingefroren: die Eisadern der Wand laufen vor dem Tier weiter
+        W.felsHinter(y, fels, f, G, L, B, H);
+        x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.1; x.drawImage(s, 0, 0); x.globalAlpha = 1;
+        y.globalCompositeOperation = 'multiply'; y.drawImage(s, 0, 0); y.drawImage(s, 0, 0);
+        y.globalCompositeOperation = 'destination-in'; y.drawImage(c, 0, 0);
+        x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.5; x.drawImage(s, 0, 0); x.globalAlpha = 1;
+      }
+      return { bild: c, w: B, h: H, fuellung: Z.ctx.createPattern(c, 'repeat') };
+    }
     x.drawImage(bild, B * 0.02, H * 0.02, B * 0.96, H * 0.96); x.restore();
     if (fels) {
-      var jeSeg = B / (f.bis - f.von), breit = G.laenge * jeSeg, hoch = L / f.hoch * H, oben = H - hoch + f.unten / f.hoch * H, i;
-      var ab = -(((f.von / G.laenge + (f.seite > 0 ? G.versatz || 0 : 0)) % 1) * breit);
-      for (i = ab; i < B; i += breit) y.drawImage(fels, i, oben, breit + 1, hoch);
+      W.felsHinter(y, fels, f, G, L, B, H);
       y.globalCompositeOperation = 'color-dodge'; y.fillStyle = 'rgb(158,158,158)'; y.fillRect(0, 0, B, H);        // heller: nur Risse und Koernung sollen die Farbe abdunkeln
       y.globalCompositeOperation = 'destination-in'; y.drawImage(c, 0, 0);
       x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.1; x.fillStyle = D.farben.wand[3]; x.fillRect(0, 0, B, H); x.globalAlpha = 1;      // Farbe etwas matter
       x.globalCompositeOperation = 'multiply'; x.drawImage(s, 0, 0);
     }
     return { bild: c, w: B, h: H, fuellung: Z.ctx.createPattern(c, 'repeat') };
+  },
+
+  // Der Ausschnitt der Wand, auf dem ein Bild liegt
+  felsHinter: function (y, fels, f, G, L, B, H) {
+    var jeSeg = B / (f.bis - f.von), breit = G.laenge * jeSeg, hoch = L / f.hoch * H, oben = H - hoch + f.unten / f.hoch * H, i;
+    var ab = -(((f.von / G.laenge + (f.seite > 0 ? G.versatz || 0 : 0)) % 1) * breit);
+    for (i = ab; i < B; i += breit) y.drawImage(fels, i, oben, breit + 1, hoch);
   },
 
   aufWand: function (Z, tu, s0, s1, P, Q, pp, qq, hoehen) {
@@ -228,7 +244,7 @@ Rennen.Tunnelwand = {
       // nah am Auto feiner geteilt (laengs und hoch), sonst entstehen Stufen in den Linien
       var wa = 1 / ((1 - (a - s0) / (s1 - s0)) / P.w + (a - s0) / (s1 - s0) / Q.w), wb = 1 / ((1 - (b - s0) / (s1 - s0)) / P.w + (b - s0) / (s1 - s0) / Q.w);
       var laengs = Math.max(1, Math.min(10, Math.ceil(Math.log(wa / wb) / 0.035 * Math.min(1, wa / 500)))), quer = wa > 700 ? 3 : wa > 300 ? 2 : 1, l, h;
-      ctx.globalAlpha = Z.daten.tunnel.gemalt.mosaik ? 1 : 0.95;
+      ctx.globalAlpha = Z.daten.tunnel.gemalt.mosaik || Z.daten.tunnel.gemalt.eingelassen ? 1 : 0.95;
       for (k = 0; k < (n - 1) / 2; k++) {
         i = o.seite < 0 ? k : n - 1 - k;
         var j = o.seite < 0 ? k + 1 : i - 1, va = (hoehen[k] * L - o.unten) / o.hoch, vb = (hoehen[k + 1] * L - o.unten) / o.hoch;
@@ -356,12 +372,28 @@ Rennen.Tunnelwand = {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   },
 
+  // Kleine Dinge am Fuss der Wand (Feld "amBoden"): nie an einer Lampe, vor einem Wandbild oder wo sie die Sicht stoeren
+  amBoden: function (Z, tu, A) {
+    if (tu.amBoden) return tu.amBoden;
+    var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, out = tu.amBoden = {}, lampen = W.lampen(Z, tu), szenen = E.szenenVon(Z.strecke, tu), s, k, seite, nr = 0, frei;
+    for (s = 22; s < tu.laenge - 15; s++) {
+      seite = nr % 2 ? 1 : -1; frei = true;
+      for (k = -7; k <= 7; k++) if (lampen[s + k]) frei = false;
+      if (Z.strecke.teile[tu.von + s].kristallZu & (seite < 0 ? 1 : 2)) frei = false;
+      szenen.forEach(function (o) { if (o.seite === seite && Math.abs(o.seg - tu.von - s) < 24) frei = false; });
+      if (!frei) continue;
+      out[s] = { bild: A.bilder[nr % A.bilder.length], seite: seite, spiegel: E.zahl(tu.von, s) < 0.5 };
+      nr++; s += A.alle;
+    }
+    return out;
+  },
+
   // Lampen und die Saeulen im grossen Raum
   schmuck: function (Z, v, k) {
     var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, T = Rennen.Tunnel, D = Z.daten.tunnel, G = D.gemalt, t = v.teil(k), tu = t.tunnel, s = t.index - tu.von;
     var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s, D), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % (G.saeuleAlle || W.SAEULE_ALLE) === 0;
-    var schild = D.ausleger && W.schildBei(Z, tu)[s];
-    if (!lampe && !saeule && !schild) return;
+    var schild = D.ausleger && W.schildBei(Z, tu)[s], tier = G.amBoden && !w && !lampe && W.amBoden(Z, tu, G.amBoden)[s];
+    if (!lampe && !saeule && !schild && !tier) return;
     var kam = t.p1.kamera;
     if (kam.z <= T.NAH) return;
     var R = T.punkt(Z, kam, kam, 0, v.tiefe), ctx = Z.ctx, i, x, hell = Math.min(1, t.nebel * 1.6);
@@ -370,6 +402,7 @@ Rennen.Tunnelwand = {
       x = R.x + i * (G.saeuleQuer || W.SAEULE_QUER) * R.w;
       E.stueck(Z, Rennen.Bilder.holen(G.saeule), x, R.y, W.SAEULE_HOCH * R.w, true, i > 0, hell);
     }
+    if (tier) E.stueck(Z, Rennen.Bilder.holen(tier.bild), R.x + tier.seite * (D.halb - 0.16) * R.w, R.y, G.amBoden.hoch * R.w, true, tier.spiegel, hell);
     if (schild) W.ausleger(Z, t, schild, R, v.tiefe, hell);
     if (!lampe) return;
     var seite = lampe > 0 ? 1 : -1, wand = D.halb + W.WEITER * w, schein = E.schein(Z);

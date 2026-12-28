@@ -412,7 +412,7 @@ Rennen.Umschau = (function () {
     gl.uniform3f(u('vorn'), sx, 0, cz); gl.uniform3f(u('rechts'), cz, 0, -sx);
     gl.uniform2f(u('weite'), wx, wy); gl.uniform1f(u('zeit'), jetzt / 1000 % 1000);
     gl.uniform3fv(u('dunkel'), dunkel);
-    var fels = !!D.motive, L = S.daten.farben, hof = fels ? D.farben.schein.split(',').map(function (x) { return x / 255; }) : [0.62, 0.90, 0.98];
+    var fels = !!D.motive && !(D.gemalt && D.gemalt.imEis), L = S.daten.farben, hof = fels ? D.farben.schein.split(',').map(function (x) { return x / 255; }) : [0.62, 0.90, 0.98];
     gl.uniform1f(u('eis'), fels ? 0 : 1);
     gl.uniform3fv(u('ton[0]'), [].concat.apply([], fels ? [rgb(F.boden).map(function (x) { return x * 0.75; }), rgb(F.boden), rgb(L.randstein.hell), rgb(F.kante), hof, hof, rgb(L.strasse.hell)]
       : [[0.62, 0.72, 0.89], [0.86, 0.93, 1], [0.42, 0.55, 0.75], [0.86, 0.97, 1], hof, [0.42, 0.66, 0.92], [0, 0, 0]]));
