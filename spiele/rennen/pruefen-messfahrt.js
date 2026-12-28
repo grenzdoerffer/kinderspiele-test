@@ -2,7 +2,7 @@
 // Seite: pruefen-messfahrt.html (aus index.html erzeugt mit  python spiele/rennen/pruefen-messfahrt-bauen.py)
 (function () {
   'use strict';
-  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.8';
+  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.9';
   var i, alle = document.body.children;
   function el(t, stil, text) { var e = document.createElement(t); e.style.cssText = stil; if (text) e.textContent = text; document.body.appendChild(e); return e; }
   var kinder = [];
@@ -26,7 +26,7 @@
   }
   function menue(hinweis) {
     tafel.style.display = 'block'; halt.style.display = 'none'; zeile.style.display = 'none';
-    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.23</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa vier Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
+    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.24</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa fünf Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
       (hinweis ? '<p style="color:#b00020;margin:4px 0 8px">' + hinweis + '</p>' : '') + '<div id="mf-tasten"></div>' + (ergebnis.length ? tabelle(ergebnis) : '') +
       '<div style="margin-top:8px;font-size:15px">Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
     function taste(text, id, gross, was) {
@@ -39,7 +39,7 @@
     if (ergebnis.length && fehlt.length) taste('Nur die fehlenden messen', 'mf-rest', true, function () { los(fehlt); });
     document.getElementById('mf-tasten').appendChild(document.createElement('br'));
     function kurz(v) { return v[0].replace(VOLLNAME, ''); }
-    var namen = []; LISTE.forEach(function (v) { if (namen.indexOf(kurz(v)) < 0) namen.push(kurz(v)); });
+    var namen = []; LISTE.forEach(function (v) { if (v[0].indexOf(KONTROLLE) && namen.indexOf(kurz(v)) < 0) namen.push(kurz(v)); });
     namen.forEach(function (n) { taste(n, '', false, function () { los(LISTE.filter(function (v) { return kurz(v) === n; })); }); });
   }
   function los(liste) { plan = liste; letzterFehler = ''; tafel.style.display = 'none'; zeile.style.display = 'block'; stelle = 0; naechste(0); }
@@ -80,10 +80,12 @@
 
   // art 'dauer': freie Fahrt mit Tempo 120, zaehlt Stillstaende. 'tunnel' und 'runde': feste Stellen, wartet auf jedes fertig gemalte Bild.
   // (Der Browser legt Zeichenbefehle nur in eine Schlange; ohne Warten sieht man nicht, wie lange das Malen wirklich dauert.)
-  var VOLL = 2048, GANZ = schirm > VOLL ? schirm : 2360, jetztWelt = 0, VOLLNAME = ', volle Schärfe', LISTE = [['Fahrt', 'dauer', NUMMER, GANZ]];      // Name, Art, Strecke, Bildbreite
-  [['Bergpass', NUMMER], ['Wüste', 3015], ['Winterberge', 3002], ['Sommerwald', 3300], ['Versunkene Stadt', 8535], ['Hochstadt', 11501], ['Roter Planet', 3007], ['Korallenriff', 10001]].forEach(function (w) {
+  var VOLL = 2048, GANZ = schirm > VOLL ? schirm : 2360, jetztWelt = 0, VOLLNAME = ', volle Schärfe', KONTROLLE = 'Kontrolle ', LISTE = [[KONTROLLE + 'Anfang', 'tunnel', NUMMER, VOLL], ['Fahrt', 'dauer', NUMMER, GANZ]];      // Name, Art, Strecke, Bildbreite
+  [['Bergpass', NUMMER], ['Wüste', 3015], ['Winterberge', 3002], ['Sommerwald', 3300], ['Versunkene Stadt', 8535], ['Hochstadt', 11501], ['Roter Planet', 3007], ['Korallenriff', 10001]].forEach(function (w, k) {
+    if (k === 4) LISTE.push([KONTROLLE + 'Mitte', 'tunnel', NUMMER, VOLL]);      // dieselbe Szene am Anfang, in der Mitte und am Ende: zeigt, ob das iPad unterwegs langsamer wird
     [['', VOLL], [VOLLNAME, GANZ]].forEach(function (g) { ['tunnel', 'runde'].forEach(function (a) { LISTE.push([w[0] + g[0], a, w[1], g[1]]); }); });      // jede Welt in beiden Schaerfen, ohne neu zu laden
   });
+  LISTE.push([KONTROLLE + 'Ende', 'tunnel', NUMMER, VOLL]);
   function merken(offen) { try { localStorage.setItem(MERK, JSON.stringify({ offen: offen, werte: ergebnis })); } catch (e) {} }
 
   var probe = document.createElement('canvas'), px; probe.width = probe.height = 1; px = probe.getContext('2d');
@@ -144,9 +146,10 @@
   }
 
   function tabelle(w) {
-    var s = 'padding:2px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '';
+    var s = 'padding:2px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '', gleich = [];
     (w || []).forEach(function (z) {
-      if (z[1] === 'dauer') { kopf = 'Bergpass 14.23, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
+      if (z[0].indexOf(KONTROLLE) === 0) { gleich.push(z[0].slice(KONTROLLE.length) + ' ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms' : z[3])); return; }
+      if (z[1] === 'dauer') { kopf = 'Bergpass 14.24, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
       if (!je[z[0]]) zeilen.push(je[z[0]] = { name: z[0], breite: z[2] });
       je[z[0]][z[1]] = z;
     });
@@ -156,7 +159,7 @@
       if (!z[3].toFixed) return zelle(z[3]) + zelle(z[4]);
       return zelle(z[3].toFixed(1), false, z[3] <= 12 ? '#1f8a4c' : z[3] <= 16 ? '#a86400' : '#b00020') + zelle(Math.round(z[4]) + ' bei ' + z[5]);
     }
-    return '<div style="margin:4px 0 8px">' + kopf + '</div><table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' +
+    return '<div style="margin:4px 0 8px">' + kopf + (gleich.length ? '<br>Immer dieselbe Szene: ' + gleich.join(', ') : '') + '</div><table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' +
       ['Welt', 'Breite', 'Tunnel ms', 'längstes', 'Runde ms', 'längstes', 'Rechnen'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
       zeilen.map(function (o) { var r = o.runde; return '<tr>' + zelle(o.name, true) + zelle(o.breite) + werte(o.tunnel) + werte(r) + zelle(r && r[6].toFixed ? r[6].toFixed(1) : '') + '</tr>'; }).join('') + '</table>';
   }

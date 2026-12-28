@@ -136,7 +136,10 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   }
   var wand = this.ctx !== this.ctx2d && this.hangBilder && this.hangBilder.wand;
   if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, false); }); });
-  if (stift && this.ctx === stift) { stift.schaerfe = 1; stift.abwarten(); Z.zeichne(lauf.spieler, lauf); }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
+  if (stift && this.ctx === stift) {
+    stift.schaerfe = 1; sp.position = 7; sp.turboAnteil = 1; Z.zeichne(sp, lauf);                // auch der Turbo-Rand liegt dann bereit: sonst hakt es beim ersten Turbo
+    stift.abwarten(); Z.zeichne(lauf.spieler, lauf);
+  }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
   if (this.daten.boden) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.boden.bild, a, b);
   if (this.strecke.tempel) Rennen.Tempelberg.vorbereiten(this);
