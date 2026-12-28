@@ -96,7 +96,11 @@ Rennen.Landschaften.versunkenestadt = {
   tempelberg: {
     tempel: 'bilder/versunkene-stadt/tempel-kuppel.webp', breite: 6.8,
     saeule: 'bilder/versunkene-stadt/tempel-saeule.webp', schale: 'bilder/versunkene-stadt/tempel-schale.webp', podest: 'bilder/versunkene-stadt/tempel-podest.webp',
-    farben: { stufe: '#b9d3c6', stufeB: '#aecabd', stirn: '#6f9a92', kante: '#e6f3e4', platte: '#b3cfc1', platteB: '#8fb3a8', bahn: '#7fa19c', bahnB: '#769893', schatten: '#1f4a4c', fugeHell: '#93b5a9', goldDunkel: '#a88738', wange: '#8fb5aa', wangeB: '#7fa69c',
+    statue: 'bilder/versunkene-stadt/statue.webp', stirnBild: 'bilder/versunkene-stadt/marmor-stirn.webp',
+    // gemalter Boden (belag.js): Fahrbahn mit Wellenmosaik, daneben Schachbrett mit Kraken
+    bahn: { bild: 'bilder/versunkene-stadt/marmor-bahn.webp', breit: 1.15, laenge: 48, wisch: 0.35, ab: 1, fein: true },
+    platz: { bild: 'bilder/versunkene-stadt/marmor-platz.webp', breit: 1.25, laenge: 50, wisch: 0.35, ab: 1, fein: true },
+    farben: { stufe: '#b9d3c6', stufeB: '#aecabd', stirn: '#6f9a92', kante: '#e6f3e4', platte: '#a3c2b4', platteB: '#7da79c', bahn: '#80998f', bahnB: '#7a938a', schatten: '#1f4a4c', fugeHell: '#93b5a9', goldDunkel: '#a88738', wange: '#8fb5aa', wangeB: '#7fa69c',
       fuge: '#58807b', gold: '#d9b45a', balken: '#c4dccf', balkenUnten: '#6d948c' }
   },
 

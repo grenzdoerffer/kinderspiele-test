@@ -3,7 +3,7 @@
   'use strict';
   const W = window.Wuerfel;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612281314';
+  const MENUE = '../../index.html?v=202612281324';
   const KEY = 'kinderspiele.wuerfel.anzahl';
   // Augen im 3x3-Raster:  0 1 2 / 3 4 5 / 6 7 8
   const AUGEN = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };

@@ -255,3 +255,4 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 ## Brückenlauf (spiele/brueckenlauf/)
 
 - Brett, Figuren, Würfel, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder oder Klänge.
+- Autorennen, Versunkene Stadt (`marmor-bahn`, `marmor-platz`, `marmor-stirn`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.

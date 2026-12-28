@@ -134,6 +134,7 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, false); }); });
   if (stift && this.ctx === stift) { stift.schaerfe = 1; stift.abwarten(); Z.zeichne(lauf.spieler, lauf); }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
+  if (this.strecke.tempel) Rennen.Tempelberg.vorbereiten(this);
 };
 
 // Bilder der Randobjekte, Hindernisse und Sterne der Landschaft (aus den Daten der Landschaft)
@@ -936,7 +937,6 @@ Rennen.Zeichner.prototype.male = function (z, r) {
     this.panoramaTief = S.tempel ? Rennen.Tempelberg.senkung(this, autoTeil.index + autoAnteil, autoY, tiefe) : 0;
     this.zeichneHintergrund(z);
     if (this.daten.stadt) this.zeichneStadt(basis, tiefe);
-    if (S.tempel) Rennen.Tempelberg.tempel(this, basis, basisAnteil, autoY, tiefe);
     if (frei) ctx.restore();
     if (tv) TN.sockel(this, tv);
     if (rahmen) ctx.restore();
@@ -1014,7 +1014,7 @@ Rennen.Zeichner.prototype.male = function (z, r) {
     if (this.daten.luftverkehr) Rennen.Himmelsleben.spur(this, t, tiefe, zeit);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
-      for (i = 0; !t.tunnel && !t.frei && !t.berg && i < t.objekte.length; i++) {
+      for (i = 0; !t.tunnel && !t.frei && !t.berg && !t.bergFrei && i < t.objekte.length; i++) {
         o = t.objekte[i];
         // welche Objekte ausgeduennt werden, folgt fest aus ihrer Lage (keine Zufallszahl, kein Flackern)
         grenze = duenn && !this.daten.objekte[o.name].gross && (Math.abs(o.versatz) * 97.13) % 1 < duenn.anteil ? duenn.ab : sicht;

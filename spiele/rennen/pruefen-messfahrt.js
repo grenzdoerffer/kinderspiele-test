@@ -26,7 +26,7 @@
   }
   function menue(hinweis) {
     tafel.style.display = 'block'; halt.style.display = 'none'; zeile.style.display = 'none';
-    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.17</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa drei Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
+    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.18</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa drei Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
       (hinweis ? '<p style="color:#b00020;margin:4px 0 8px">' + hinweis + '</p>' : '') + '<div id="mf-tasten"></div>' + (ergebnis.length ? tabelle(ergebnis) : '') +
       '<div style="margin-top:8px;font-size:15px">Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
     function taste(text, id, gross, was) {
@@ -143,7 +143,7 @@
   function tabelle(w) {
     var s = 'padding:4px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '';
     (w || []).forEach(function (z) {
-      if (z[1] === 'dauer') { kopf = 'Bergpass 14.17, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
+      if (z[1] === 'dauer') { kopf = 'Bergpass 14.18, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
       if (!je[z[0]]) zeilen.push(je[z[0]] = { name: z[0], breite: z[2] });
       je[z[0]][z[1]] = z;
     });
