@@ -12,6 +12,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.versunkenestadt = {
 
   name: 'Versunkene Stadt',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'stein',   // Material der Kurvenschilder (schilder.js)
 
   panorama: 'bilder/versunkene-stadt/panorama-stadt.webp',

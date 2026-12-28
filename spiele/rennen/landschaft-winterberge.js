@@ -10,6 +10,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.winterberge = {
 
   name: 'Winterberge',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'winterholz',   // Material der Kurvenschilder (schilder.js)
 
   panorama: 'bilder/winterberge/panorama.webp',

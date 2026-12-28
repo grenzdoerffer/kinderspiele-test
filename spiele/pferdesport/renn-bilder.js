@@ -2,7 +2,7 @@
 // eingefärbtem Trikot, verkleinert auf den Maßstab), im Rennen wird nichts nachgeladen.
 (function (wurzel) {
   'use strict';
-  const D = wurzel.RennDaten, V = '?v=202612280944';
+  const D = wurzel.RennDaten, V = '?v=202612280952';
   const URL = function (name) { return 'bilder/' + name + '.webp' + V; };
   const GRUND = ['renn-sattel-fern_park', 'renn-sattel-gras1', 'renn-sattel-baum0', 'renn-sattel-baum1', 'renn-sattel-busch'];
   let umgebung = {}, pferde = null, nummer = 0;

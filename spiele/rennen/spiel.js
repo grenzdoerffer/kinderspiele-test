@@ -59,38 +59,35 @@
 
   // Innere Zeichenbreite (die Hoehe folgt dem Bildschirm): so fein wie der Bildschirm, hoechstens 2048. Wird das Bild im
   // Rennen zu langsam, geht es von selbst eine Stufe herunter und bleibt dort (auch beim naechsten Mal, nur auf diesem Geraet).
-  var BREITEN = [2048, 1600, 1280, 1024], BREITE_SCHLUESSEL = 'kinderspiele.rennen.bildbreite.2';
-  var BILDBREITE = (function () {
+  // Zwei Saetze: "normal" und "scharf" (Welten mit "scharf: true", die der Grafikchip malt; 1600 aus Messungen mit 1024 und 2048 am iPad 11 geschaetzt, siehe Messfahrt).
+  var BREITEN = [2048, 1600, 1280, 1024];
+  function breitenSatz(schluessel, hoechstens) {
     var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0, merk = 0;
-    try { merk = parseInt(localStorage.getItem(BREITE_SCHLUESSEL), 10) || 0; } catch (e) {}
-    while (i < BREITEN.length - 1 && (BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
-    return BREITEN[i];
-  })();
-  var CHIPBREITE = (function () {                 // wenn der Grafikchip malt: volle Schaerfe, er regelt sie selbst (gl-leinwand.js, regeln)
-    var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0;
-    while (i < BREITEN.length - 1 && BREITEN[i] > w * 1.12) i++;
-    return BREITEN[i];
-  })();
-  function bildBreite() { return zeichner.ctx === zeichner.ctx2d ? BILDBREITE : CHIPBREITE; }
-  var tempoMess = { n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
+    try { merk = parseInt(localStorage.getItem(schluessel), 10) || 0; } catch (e) {}
+    while (i < BREITEN.length - 1 && (BREITEN[i] > hoechstens || BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
+    return { breite: BREITEN[i], schluessel: schluessel, n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
+  }
+  var NORMAL = breitenSatz('kinderspiele.rennen.bildbreite.2', 2048), SCHARF = breitenSatz('kinderspiele.rennen.bildbreite.scharf.1', 1600);
+  function satz() { return zeichner.ctx !== zeichner.ctx2d && zeichner.daten.scharf ? SCHARF : NORMAL; }
+  function bildBreite() { return satz().breite; }
 
   // Alle 90 Bilder: mittlerer Abstand zwischen zwei Bildern. Zweimal nacheinander unter etwa 50 Bildern je Sekunde: eine Stufe
   // groeber. Hilft das nicht (Stromsparmodus mit 30 Bildern), zurueck zur feineren Stufe und dabei bleiben.
   function breiteAnpassen(dt) {
-    var M = tempoMess, mittel, i = BREITEN.indexOf(BILDBREITE);
+    var M = satz(), mittel, i = BREITEN.indexOf(M.breite);
     if (M.fest || dt <= 0 || dt > 0.1) return;
     M.n++; M.summe += dt;
     if (M.n < 90) return;
     mittel = M.summe / M.n; M.n = 0; M.summe = 0;
     if (M.vorher) {
-      if (mittel > M.vorher * 0.92) { BILDBREITE = BREITEN[i - 1]; M.fest = true; anzeigeAendern(); return; }
+      if (mittel > M.vorher * 0.92) { M.breite = BREITEN[i - 1]; M.fest = true; anzeigeAendern(); return; }
       M.vorher = 0;
-      try { localStorage.setItem(BREITE_SCHLUESSEL, String(BILDBREITE)); } catch (e) {}
+      try { localStorage.setItem(M.schluessel, String(M.breite)); } catch (e) {}
     }
     M.langsam = mittel > 0.0205 ? M.langsam + 1 : 0;
     if (M.langsam < 2 || i >= BREITEN.length - 1) return;
     M.langsam = 0; M.vorher = mittel;
-    BILDBREITE = BREITEN[i + 1];
+    M.breite = BREITEN[i + 1];
     anzeigeAendern();
   }
   var laeuft = false;             // nach "Los"
@@ -413,7 +410,7 @@
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
           ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
           (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '') +
-          (zeichner.ctx === zeichner.ctx2d ? ', alte Art' + (Rennen.GLLeinwand.grund ? ' (' + Rennen.GLLeinwand.grund + ')' : '') : ', neue Art, Schaerfe ' + Math.round(zeichner.ctx.schaerfe * 100) + ' % (tiefste ' + Math.round(zeichner.ctx.regel.tief * 100) + ' %)') + ', Breite ' + bildBreite() + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') + (fps.lahm ? ', langsamste Stelle ' + fps.lahm.wert + ' Bilder/s bei ' + fps.lahm.ort : '') +
+          (zeichner.ctx === zeichner.ctx2d ? ', alte Art' + (Rennen.GLLeinwand.grund ? ' (' + Rennen.GLLeinwand.grund + ')' : '') : ', neue Art') + ', Breite ' + bildBreite() + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') + (fps.lahm ? ', langsamste Stelle ' + fps.lahm.wert + ' Bilder/s bei ' + fps.lahm.ort : '') +
           (fps.fehler ? ', FEHLER ' + fps.fehler : '') + (messAlt ? ' | davor: ' + messAlt : '');
         if (laeuft) try { localStorage.setItem(MESS_SCHLUESSEL, elFps.textContent.split(' | davor')[0]); } catch (e) {}
       }
@@ -529,7 +526,7 @@
     if (zeichner.breite !== bildBreite()) anzeigeAendern();      // andere Zeichenart (neue Welt oder Rueckfall)
     zeichner.zeichne(lauf.spieler, lauf);
     anzeigen(jetzt);
-    if (laeuft && quer && !document.hidden) { if (zeichner.ctx === zeichner.ctx2d) breiteAnpassen(echt); else zeichner.ctx.regeln(echt); }
+    if (laeuft && quer && !document.hidden) breiteAnpassen(echt);
     var rechnen = performance.now() - beginn;
     if (rechnen > fps.rechnen) fps.rechnen = rechnen;
     bildratePruefen(jetzt, echt);

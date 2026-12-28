@@ -65,7 +65,6 @@ Rennen.Hangtunnel = {
     });
     var drin = ts.filter(function (t) { return t.v.innen; })[0];
     if (drin) {
-      Z.imTunnel = true;
       // von innen: draussen ist nur durch die Ausfahrt zu sehen
       v = drin.v;
       if (v.ausfahrt) {

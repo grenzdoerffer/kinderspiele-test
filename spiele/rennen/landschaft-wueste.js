@@ -11,6 +11,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.wueste = {
 
   name: 'Wüste am Abend',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'blech',   // Material der Kurvenschilder (schilder.js)
 
   fein: true,       // feinere Zeichenbreite (spiel.js, BREITEN)

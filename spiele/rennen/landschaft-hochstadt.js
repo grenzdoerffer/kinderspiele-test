@@ -18,6 +18,7 @@ Rennen.Landschaften.hochstadt = (function () {
   return {
 
     name: 'Hochstadt',
+    schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
     schild: 'neon',   // Material der Kurvenschilder und Rampen
 
     // Kleines Bild fuer den Knopf auf dem Startbild (Innenteil einer SVG, Flaeche 60 x 50)

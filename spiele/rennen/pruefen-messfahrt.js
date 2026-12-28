@@ -3,7 +3,7 @@
 // Seite: pruefen-messfahrt.html (aus index.html erzeugt mit  python spiele/rennen/pruefen-messfahrt-bauen.py)
 (function () {
   'use strict';
-  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.4';
+  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.5';
   var i, alle = document.body.children;
   function el(t, stil, text) { var e = document.createElement(t); e.style.cssText = stil; if (text) e.textContent = text; document.body.appendChild(e); return e; }
   var kinder = [];
@@ -39,11 +39,11 @@
 
   // art 'dauer': freie Fahrt mit Tempo 120, zaehlt Stillstaende. 'echt': feste Bilder, wartet auf jedes fertig gemalte Bild.
   // (Der Browser legt Zeichenbefehle nur in eine Schlange; ohne Warten sieht man nicht, wie lange das Malen wirklich dauert.)
-  var WEG = [900, 2700], TU = [1200, 1360], FREI = [1420, 1620], VOLL = Math.max(1024, Math.min(2048, schirm));      // Tunnel: 1161 bis 1389
-  var LISTE = [
-    ['Fahrt 30 Sekunden, wie im Spiel', 'dauer', WEG, 1], ['Tunnel: volle Schärfe', 'echt', TU, 1], ['Tunnel: wie im Spiel', 'echt', TU, 0.8], ['Tunnel: halbe Schärfe', 'echt', TU, 0.5],
-    ['Draußen: volle Schärfe', 'echt', FREI, 1]
-  ];
+  var WEG = [900, 2700], TU = [1200, 1360], FREI = [1420, 1620], VOLL = 1600;      // Tunnel: 1161 bis 1389
+  var LISTE = [                                       // Name, Art, Strecke, Bildbreite, ohne Wandbilder
+    ['Fahrt 30 Sekunden, wie im Spiel', 'dauer', WEG, 1600], ['Tunnel: neue Probe', 'echt', TU, 1600], ['Tunnel: ohne Wandbilder', 'echt', TU, 1600, 1],
+    ['Tunnel: grob', 'echt', TU, 1024], ['Tunnel: ganz fein', 'echt', TU, 2048], ['Draußen: neue Probe', 'echt', FREI, 1600], ['Draußen: ganz fein', 'echt', FREI, 2048]
+  ], WAND = R.Tunnelwand.aufWand;
   function merken(offen) { try { localStorage.setItem(MERK, JSON.stringify({ offen: offen, werte: ergebnis })); } catch (e) {} }
 
   var probe = document.createElement('canvas'), px; probe.width = probe.height = 1; px = probe.getContext('2d');
@@ -54,10 +54,10 @@
   }
   function naechste(n) {
     if (n >= LISTE.length) { merken(''); fertig(); return; }
-    var V = LISTE[n], dauer = V[1] === 'dauer', b = VOLL;
+    var V = LISTE[n], dauer = V[1] === 'dauer', b = V[3];
     merken(V[0]);
     zeile.textContent = 'Messung ' + (n + 1) + ' von ' + LISTE.length + ': ' + V[0];
-    Z = ZN; halt.style.display = 'block'; if (Z.ctx.regel) Z.ctx.schaerfe = V[3];
+    Z = ZN; halt.style.display = 'block'; R.Tunnelwand.aufWand = V[4] ? function () {} : WAND;
     if (Z.ctx === Z.ctx2d) { ergebnis.push([V[0], 'geht nicht', '-', '-', R.GLLeinwand.grund, '-']); naechste(n + 1); return; }
     if (Z.breite !== b) { Z.groesse(b, Math.round(b * innerHeight / innerWidth)); Z.probefahrt(L); }
     function bild(p) { fahre(V[2][0] + (V[2][1] - V[2][0]) * p); }
@@ -70,12 +70,12 @@
         if (!t0) t0 = vorher = jetzt;
         var weg = (jetzt - t0) / 1000 * 60, w = V[2][1] - V[2][0], hier = Math.round(V[2][0] + weg % w), d = jetzt - vorher;
         if (d > 0) zeit.push(d); if (d > lang) { lang = d; ort = hier; } if (d > 60) { still++; stand += d; } vorher = jetzt;
-        if (jetzt - t0 > 30000) { weiter([V[0], (mittel()).toFixed(1), Math.round(lang) + (lang > 60 ? ' bei ' + ort : ''), Math.round(Z.ctx.regel.tief * 100) + ' %', still + (still ? ' (' + (stand / 1000).toFixed(1) + ' s)' : ''), (rech / zeit.length).toFixed(1)]); return; }
-        if (d > 0) Z.ctx.regeln(d / 1000); bild(weg % w / w); rech += performance.now() - a;
+        if (jetzt - t0 > 30000) { weiter([V[0], (mittel()).toFixed(1), Math.round(lang) + (lang > 60 ? ' bei ' + ort : ''), b, still + (still ? ' (' + (stand / 1000).toFixed(1) + ' s)' : ''), (rech / zeit.length).toFixed(1)]); return; }
+        bild(weg % w / w); rech += performance.now() - a;
       } else {
         bild(Math.max(0, nr) / BILDER); m = performance.now(); warten();
         if (nr >= 0) { rech += m - a; m = performance.now() - a; zeit.push(m); if (m > lang) lang = m; }
-        if (++nr >= BILDER) { weiter([V[0], mittel().toFixed(1), Math.round(lang), Math.round(V[3] * 100) + ' %', '', (rech / BILDER).toFixed(1)]); return; }
+        if (++nr >= BILDER) { weiter([V[0], mittel().toFixed(1), Math.round(lang), b, '', (rech / BILDER).toFixed(1)]); return; }
       }
       requestAnimationFrame(lauf);
     });
@@ -91,14 +91,14 @@
 
   function tabelle(w) {
     var s = 'padding:3px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right';
-    return '<table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' + ['Bergpass, scharf', 'ms je Bild', 'längstes ms', 'Schärfe', 'Stillstände', 'Rechnen ms'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
+    return '<table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' + ['Bergpass, 14.6', 'ms je Bild', 'längstes ms', 'Breite', 'Stillstände', 'Rechnen ms'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
       w.map(function (z) { var f = z[1] <= 17 ? '#1f8a4c' : z[1] <= 25 ? '#a86400' : '#b00020'; return '<tr>' + z.map(function (t, k) { return '<td style="' + s + (k ? '' : ';text-align:left') + (k === 1 ? ';font-size:21px;color:' + f : '') + '">' + t + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   }
   function fertig() {
     c.style.display = halt.style.display = 'none'; zeile.style.display = 'none'; kinder.forEach(function (k) { k.style.display = 'none'; });
     tafel.style.display = 'block';
     tafel.innerHTML = '<div style="font-size:24px;margin-bottom:6px">Fertig. Bitte diese Tabelle fotografieren.</div>' + tabelle(ergebnis) +
-      '<div style="margin-top:8px;font-size:16px">Bildbreite ' + VOLL + ', Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
+      '<div style="margin-top:8px;font-size:16px">Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
     window.messfahrtFertig = ergebnis;
   }
   start();

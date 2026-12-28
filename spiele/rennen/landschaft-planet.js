@@ -13,6 +13,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.planet = {
 
   name: 'Roter Planet',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'neon',   // Material der Kurvenschilder (schilder.js)
 
   // Kleines Bild fuer den Knopf auf dem Startbild (Innenteil einer SVG, Flaeche 60 x 50)

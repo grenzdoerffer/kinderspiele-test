@@ -2,7 +2,7 @@
 // Alle Flaechen eines Bildes werden gesammelt und in wenigen grossen Paketen uebergeben, alle Bilder liegen im Grafikspeicher.
 // Der Zeichencode der Welten bleibt dadurch gleich. Nach jedem Bild muss fertig() aufgerufen werden.
 // Mindestversion: Safari ab 15 (WebGL 2). Aeltere Geraete, Fehler oder ein Verlust des Grafikspeichers: zeichnen.js nimmt die 2D-Leinwand.
-// Kann: Wege (Linien, Bogen), fill (auch evenodd), stroke, clip, Muster (wiederholt), Verlaeufe, drawImage, 'source-over' und 'lighter'.
+// Kann: Wege (Linien, Bogen), fill (auch evenodd), stroke, clip, Muster (wiederholt), Verlaeufe, drawImage, 'source-over', 'lighter' und 'multiply'.
 // Kann nicht: Text, Schatten, getImageData, andere Mischarten.
 (function () {
   'use strict';
@@ -67,57 +67,19 @@
     this.weiss = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.weiss);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    // Gemalt wird in ein eigenes Bild (vierfach geglaettet) und von dort auf die Leinwand. So laesst sich die Schaerfe von Bild zu Bild
-    // stufenlos aendern, ohne dass die Leinwand oder ein Bild neu angelegt wird.
-    this.endPr = gl.createProgram();
-    gl.attachShader(this.endPr, sh(gl.VERTEX_SHADER, '#version 300 es\nuniform vec2 s;out vec2 v;void main(){vec2 q=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);v=q*s;gl_Position=vec4(q*2.-1.,0.,1.);}'));
-    gl.attachShader(this.endPr, sh(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;in vec2 v;uniform sampler2D b;uniform vec2 h;out vec4 o;void main(){o=vec4(texture(b,min(v,h)).rgb,1.);}')); gl.linkProgram(this.endPr);
-    if (!gl.getProgramParameter(this.endPr, gl.LINK_STATUS)) throw new Error('GL: Ausgabe');
-    this.endS = gl.getUniformLocation(this.endPr, 's'); this.endH = gl.getUniformLocation(this.endPr, 'h'); this.leer = gl.createVertexArray(); this.pr = pr;
-    this.schaerfe = 1; this.ziel = 1; this.regel = { grenze: 1, n: 0, werte: [], ruhe: 0, versuche: 0, fest: false, tief: 1 };
+    this.schaerfe = 1;                                       // unter 1: nur eine Ecke der Leinwand bemalen (zum Vorladen, nicht zum Zeigen)
     this.neu();
-  };
-
-  P.flaechen = function (B, H) {                             // Zwischenbild in Leinwandgroesse
-    var gl = this.gl, f = this.zw, n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
-    if (f && f.B === B && f.H === H) return f;
-    if (f) { gl.deleteFramebuffer(f.roh); gl.deleteFramebuffer(f.glatt); gl.deleteRenderbuffer(f.r); gl.deleteRenderbuffer(f.s); gl.deleteTexture(f.t); }
-    f = this.zw = { B: B, H: H, roh: gl.createFramebuffer(), glatt: gl.createFramebuffer(), r: gl.createRenderbuffer(), s: gl.createRenderbuffer(), t: gl.createTexture() };
-    gl.bindRenderbuffer(gl.RENDERBUFFER, f.r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, B, H);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, f.s); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH24_STENCIL8, B, H);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f.roh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, f.r); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, f.s);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('GL: Zwischenbild');
-    gl.bindTexture(gl.TEXTURE_2D, f.t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, B, H);
-    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (o) { gl.texParameteri(gl.TEXTURE_2D, o[0], o[1]); });
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f.glatt); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.t, 0);
-    return f;
-  };
-
-  // Schaerfe nachfuehren (einmal je Bild, dt in Sekunden). ziel: Vorgabe der Stelle (im Tunnel wird vieles uebermalt: weniger).
-  // Kommen trotzdem Bilder zu spaet, sinkt die Grenze; laeuft es laenger ruhig, steigt sie vorsichtig wieder (hoechstens dreimal).
-  P.regeln = function (dt) {
-    var R = this.regel, w, mitte, spaet, soll;
-    if (dt > 0 && dt < 0.1) R.werte.push(dt * 1000);
-    if (R.werte.length >= 30) {
-      w = R.werte.sort(function (a, b) { return a - b; }); mitte = w[15]; spaet = w.filter(function (x) { return x > Math.max(20, mitte * 1.5); }).length; R.werte = [];
-      if (!R.fest && (mitte > 20 || spaet >= 4)) {
-        if (R.grenze <= 0.5) { if (mitte > 20 && ++R.n > 2) { R.fest = true; R.grenze = 0.8; } }       // hilft nicht (Stromsparmodus): mittlere Schaerfe behalten
-        else R.grenze = Math.max(0.5, R.grenze - 0.1);
-        R.ruhe = 0;
-      } else if (!spaet && ++R.ruhe >= 12 && R.grenze < 1 && !R.fest && R.versuche < 3) { R.grenze = Math.min(1, R.grenze + 0.1); R.ruhe = 0; R.versuche++; }
-    }
-    soll = Math.min(this.ziel, R.grenze);
-    this.schaerfe += Math.max(-0.008, Math.min(0.004, soll - this.schaerfe));          // unmerklich: hoechstens 0,8 % je Bild
-    R.tief = Math.min(R.tief, this.schaerfe);
   };
 
   // --- Zustand ---
   var FELDER = ['fillStyle', 'strokeStyle', 'globalAlpha', 'lineWidth', 'lineCap', 'lineJoin', 'globalCompositeOperation'];
-  P.save = function () { var s = { m: this.m.slice(), k: this.schnitte.length }, i; for (i = 0; i < FELDER.length; i++) s[FELDER[i]] = this[FELDER[i]]; this.stapel.push(s); };
+  P.save = function () { var s = { m: this.m.slice(), k: this.schnitte.length, r: this.schere }, i; for (i = 0; i < FELDER.length; i++) s[FELDER[i]] = this[FELDER[i]]; this.stapel.push(s); };
   P.restore = function () {
     var s = this.stapel.pop(), i; if (!s) return;
     this.m = s.m; for (i = 0; i < FELDER.length; i++) this[FELDER[i]] = s[FELDER[i]];
+    var schere = this.schere; this.schere = s.r;
     if (s.k < this.schnitte.length) { this.schnitte.length = s.k; this.paket('zurueck', s.k); this.n4(0, 0, this.canvas.width, 0, this.canvas.width, this.canvas.height, 0, this.canvas.height); this.paket('normal', s.k); }
+    else if (schere !== s.r) this.paket('normal', s.k);
   };
   P.setTransform = function (a, b, c, d, e, f) { var m = this.m; m[0] = a; m[1] = b; m[2] = c; m[3] = d; m[4] = e; m[5] = f; };
   P.resetTransform = function () { this.setTransform(1, 0, 0, 1, 0, 0); };
@@ -234,10 +196,15 @@
   };
 
   // --- Pakete und Ecken ---
-  P.neu = function () { this.n = 0; this.pakete = [{ art: 'normal', k: 0, von: 0, t: null }]; this.schnitte = []; this.stapel = []; this.geladen = 0; };
+  P.neu = function () { this.n = 0; this.pakete = [{ art: 'normal', k: 0, von: 0, t: null }]; this.schnitte = []; this.stapel = []; this.schere = null; this.geladen = 0; };
   P.paket = function (art, k) {
     var p = this.pakete[this.pakete.length - 1];
-    if (p.von === this.n) { p.art = art; p.k = k; p.t = null; } else this.pakete.push({ art: art, k: k, von: this.n, t: null });
+    if (p.von === this.n) { p.art = art; p.k = k; p.t = null; p.mal = false; p.r = this.schere; } else this.pakete.push({ art: art, k: k, von: this.n, t: null, r: this.schere });
+  };
+  // 'multiply' braucht eine andere Verrechnung im Grafikchip: eigenes Paket
+  P.mischen = function () {
+    var p = this.pakete[this.pakete.length - 1], mal = this.globalCompositeOperation === 'multiply';
+    if (!!p.mal !== mal) { this.paket(p.art, p.k); this.pakete[this.pakete.length - 1].mal = mal; }
   };
   P.ecke = function (x, y) {
     var o = this.n * JE, F = this.F, q = this.uv; if (this.n >= HOECHST) throw new Error('GL: zu viele Ecken');
@@ -325,12 +292,24 @@
   P.fill = function (regel) {
     var i, B = this.canvas.width, H = this.canvas.height, l;
     if (this.sub.length === 1 && ausserhalb(this.sub[0], B, H)) return;
+    this.mischen();
     if (!this.sub.length || !this.fuellung(this.fillStyle)) return;
     if (regel === 'evenodd' && this.sub.length > 1) { this.schablone('loch'); this.paket('normal', this.schnitte.length); return; }
     for (i = 0; i < this.sub.length; i++) { l = this.sub[i]; if (l.length > 5 && !ausserhalb(l, B, H)) this.vieleck(l); }
   };
+  // Gerades Rechteck: der Grafikchip schneidet es ohne Schablone aus. Gibt false zurueck, wenn der Weg etwas anderes ist
+  P.rechteckSchnitt = function () {
+    var l = this.sub.length === 1 && this.sub[0], a = this.schere, r;
+    if (!l || l.length !== 8) return false;
+    if (!(l[1] === l[3] && l[2] === l[4] && l[5] === l[7] && l[6] === l[0]) && !(l[0] === l[2] && l[3] === l[5] && l[4] === l[6] && l[7] === l[1])) return false;
+    r = [Math.min(l[0], l[4]), Math.min(l[1], l[5]), Math.max(l[0], l[4]), Math.max(l[1], l[5])];
+    if (a) r = [Math.max(a[0], r[0]), Math.max(a[1], r[1]), Math.min(a[2], r[2]), Math.min(a[3], r[3])];
+    this.schere = r; this.paket('normal', this.schnitte.length);
+    return true;
+  };
   P.clip = function (regel) {
     var k = this.schnitte.length, i;
+    if (this.rechteckSchnitt()) return;
     if (regel === 'evenodd' && this.sub.length > 1) {
       this.schablone('schnittLoch'); this.paket('putzen', k); this.n4(0, 0, this.canvas.width, 0, this.canvas.width, this.canvas.height, 0, this.canvas.height);
     }
@@ -378,7 +357,7 @@
     var X = [x, x + w, x + w, x], Y = [y, y, y + h, y + h], U = [sx / bw, (sx + sw) / bw, (sx + sw) / bw, sx / bw], V = [sy / bh, sy / bh, (sy + sh) / bh, (sy + sh) / bh], l = [], i, o, F = this.F, R = [0, 1, 2, 0, 2, 3];
     for (i = 0; i < 4; i++) l.push(m[0] * X[i] + m[2] * Y[i] + m[4], m[1] * X[i] + m[3] * Y[i] + m[5]);
     if (ausserhalb(l, this.canvas.width, this.canvas.height)) { this.vorladen(b); return; }
-    this.textur(b, false);
+    this.mischen(); this.textur(b, false);
     this.uv = this.verlauf = null; this.fc = this.packe([255, 255, 255, 1], ga); this.fa = 255 | (this.globalCompositeOperation === 'lighter' ? 65280 : 0);
     for (i = 0; i < 6; i++) { this.ecke(l[2 * R[i]], l[2 * R[i] + 1]); o = (this.n - 1) * JE; F[o + 2] = U[R[i]]; F[o + 3] = V[R[i]]; }
   };
@@ -392,12 +371,12 @@
     var gl = this.gl, i, p, bis, l = this.pakete, r, zahl = 0, B = this.canvas.width, H = this.canvas.height;
     if (gl.isContextLost()) { this.neu(); throw new Error('GL: Grafikspeicher verloren'); }
     r = this.ringe[this.ring = (this.ring + 1) % 3];
-    var zw = this.flaechen(B, H), sb = Math.max(16, Math.round(B * this.schaerfe)), sh = Math.max(16, Math.round(H * this.schaerfe));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, zw.roh); gl.useProgram(this.pr); gl.enable(gl.BLEND);
+    var sb = Math.max(16, Math.round(B * this.schaerfe)), sh = Math.max(16, Math.round(H * this.schaerfe));
     gl.viewport(0, 0, sb, sh); gl.uniform2f(this.masse, 2 / B, 2 / H);
     gl.stencilMask(255); gl.clearColor(0, 0, 0, 1); gl.clearStencil(0); gl.colorMask(true, true, true, true); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     gl.bindVertexArray(r[0]); gl.bindBuffer(gl.ARRAY_BUFFER, r[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.F, 0, this.n * JE);
-    var mit = l.some(function (q) { return q.art !== 'normal' || q.k; }), art = '', k = -1, t = null;
+    var mit = l.some(function (q) { return q.art !== 'normal' || q.k; }), art = '', k = -1, t = null, mal = false, schere = null, fx = sb / B, fy = sh / H, rx, ry;
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (mit) gl.enable(gl.STENCIL_TEST); else gl.disable(gl.STENCIL_TEST);
     for (i = 0; i < l.length; i++) {
       p = l[i]; bis = i + 1 < l.length ? l[i + 1].von : this.n;
@@ -413,17 +392,21 @@
         else if (art === 'loch') { gl.stencilMask(128); gl.stencilFunc(gl.EQUAL, 128 | k, 255); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO); }
         else { gl.stencilMask(127); gl.stencilFunc(gl.EQUAL, 128 | k, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); }
       }
+      if (p.r !== schere) {
+        if (!p.r) gl.disable(gl.SCISSOR_TEST);
+        else {                                               // nach aussen gerundet, unten ist im Grafikchip 0
+          if (!schere) gl.enable(gl.SCISSOR_TEST);
+          rx = Math.floor(p.r[0] * fx + 0.01); ry = Math.floor((H - p.r[3]) * fy + 0.01);
+          gl.scissor(rx, ry, Math.max(0, Math.ceil(p.r[2] * fx - 0.01) - rx), Math.max(0, Math.ceil((H - p.r[1]) * fy - 0.01) - ry));
+        }
+        schere = p.r;
+      }
+      if (!!p.mal !== mal) { mal = !!p.mal; gl.blendFunc(mal ? gl.DST_COLOR : gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
       if ((p.t || t || this.weiss) !== t) { t = p.t || this.weiss; }
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.drawArrays(gl.TRIANGLES, p.von, bis - p.von); zahl++;
     }
-    // Glaetten und auf die Leinwand
-    gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.stencilMask(255);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, zw.roh); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, zw.glatt);
-    gl.blitFramebuffer(0, 0, sb, sh, 0, 0, sb, sh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, B, H); gl.useProgram(this.endPr); gl.bindVertexArray(this.leer); gl.bindTexture(gl.TEXTURE_2D, zw.t);
-    gl.uniform2f(this.endS, sb / B, sh / H); gl.uniform2f(this.endH, (sb - 0.5) / B, (sh - 0.5) / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
     gl.bindVertexArray(null);
     this.statistik.ecken = this.n; this.statistik.pakete = zahl; this.statistik.geladen = this.geladen;
     this.neu(); this.grund();
@@ -437,7 +420,7 @@
       var gl, s;
       if (Rennen.GLLeinwand.aus) return null;
       try {
-        gl = leinwand.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+        gl = leinwand.getContext('webgl2', { alpha: false, antialias: true, depth: false, stencil: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
         if (!gl) { Rennen.GLLeinwand.grund = 'kein WebGL 2'; return null; }
         s = new Stift(leinwand, gl); s.speicher = 0; return s;
       } catch (e) { Rennen.GLLeinwand.grund = String(e.message || e); return null; }

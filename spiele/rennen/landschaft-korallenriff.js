@@ -9,6 +9,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.korallenriff = {
 
   name: 'Korallenriff',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'treibholz',   // Material der Kurvenschilder (schilder.js)
 
   panorama: 'bilder/korallenriff/panorama.webp',

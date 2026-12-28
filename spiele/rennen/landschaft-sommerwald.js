@@ -12,6 +12,7 @@ Rennen.Landschaften = Rennen.Landschaften || {};
 Rennen.Landschaften.sommerwald = {
 
   name: 'Sommerwald',
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'holz',   // Material der Kurvenschilder (schilder.js)
 
   // Bilder: KI-generiert, verarbeitet mit tools/bilder-verarbeiten.py ("wald"). Fehlt eines, zeichnet das Spiel

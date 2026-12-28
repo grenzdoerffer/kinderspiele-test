@@ -106,9 +106,10 @@ Rennen.Einschnitt = {
       var x = P.x + (Q.x - P.x) * f, y = P.y + (Q.y - P.y) * f;
       return { x: x + k * S.fuss * w, y: y, ox: x + k * (S.fuss + h * S.schraeg) * w, oy: y - h * w, h: h };
     }
+    var chip = !!ctx.gl, muster = chip && ctx.createPattern(bild, 'repeat');     // Grafikchip: jeder Streifen genau in seiner Form, ohne Ausschneiden
     ctx.save();
-    ctx.beginPath(); ctx.moveTo(P.x + k * S.fuss * P.w, P.y + 1); ctx.lineTo(P.x + k * (S.fuss + h0 * S.schraeg) * P.w, P.y - h0 * P.w);
-    ctx.lineTo(Q.x + k * (S.fuss + h1 * S.schraeg) * Q.w, Q.y - h1 * Q.w); ctx.lineTo(Q.x + k * S.fuss * Q.w, Q.y + 1); ctx.closePath(); ctx.clip();
+    if (!chip) { ctx.beginPath(); ctx.moveTo(P.x + k * S.fuss * P.w, P.y + 1); ctx.lineTo(P.x + k * (S.fuss + h0 * S.schraeg) * P.w, P.y - h0 * P.w);
+    ctx.lineTo(Q.x + k * (S.fuss + h1 * S.schraeg) * Q.w, Q.y - h1 * Q.w); ctx.lineTo(Q.x + k * S.fuss * Q.w, Q.y + 1); ctx.closePath(); ctx.clip(); }
     var grund = ctx.getTransform ? ctx.getTransform() : null;
     for (i = m - 1; i >= 0; i--) {
       var A = an(i / m), C = an((i + 1) / m), l = k < 0 ? A : C, r = k < 0 ? C : A;
@@ -120,8 +121,10 @@ Rennen.Einschnitt = {
       if (sh < 2) continue;
       var vx = ((r.x - l.x) + (r.ox - l.ox)) / 2, vy = ((r.y - l.y) + (r.oy - l.oy)) / 2, wx = ((l.x - l.ox) + (r.x - r.ox)) / 2, wy = ((l.y - l.oy) + (r.y - r.oy)) / 2;
       var mx = (l.x + r.x + l.ox + r.ox) / 4, my = (l.y + r.y + l.oy + r.oy) / 4;
-      if (grund) ctx.setTransform(grund);
+      if (grund) ctx.setTransform(grund.a, grund.b, grund.c, grund.d, grund.e, grund.f);
+      if (chip) { ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.ox, l.oy); ctx.lineTo(r.ox, r.oy); ctx.lineTo(r.x, r.y); ctx.closePath(); }
       ctx.transform(vx, vy, wx, wy, mx - vx / 2 - wx / 2, my - vy / 2 - wy / 2);
+      if (chip) { ctx.scale(1 / Math.max(0.5, breit), 1 / sh); ctx.translate(-sx, sh - BH); ctx.fillStyle = muster; ctx.fill(); } else
       ctx.drawImage(bild, sx, BH - sh, Math.max(0.5, breit), sh, 0, -0.01, 1 + 0.8 / Math.max(1, Math.abs(vx)), 1.02);
     }
     ctx.restore();
