@@ -20,7 +20,7 @@ Rennen.Tunnelwand = {
   // Anteil des grossen Raums an der Stelle s (ab Einfahrt): 0 = Gang, 1 = Raum
   raum: function (tu, s) {
     var W = Rennen.Tunnelwand, m = Math.floor(tu.laenge / 2), d = W.RAUM + 1 - Math.abs(s - m);
-    return tu.laenge < 220 ? 0 : Math.max(0, Math.min(1, d));
+    return tu.laenge < 220 || tu.ohneRaum ? 0 : Math.max(0, Math.min(1, d));
   },
 
   // Querschnitt [quer, hoch] von links unten bis rechts unten

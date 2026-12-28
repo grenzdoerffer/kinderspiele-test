@@ -153,6 +153,6 @@
     { bild: 'fledermaeuse', h: 1.2, fuss: 0.4, name: 'Fledermäuse', text: 'Fledermäuse schlafen mit dem Kopf nach unten.' },
     { bild: 'bergkristall', h: 1.4, fuss: 0.15, name: 'Bergkristalle', text: 'Solche Kristalle findet man wirklich in den Alpen.' },
     { bild: 'steinboecke', h: 1.4, fuss: 0.15, name: 'Steinböcke', text: 'Steinböcke klettern an steilen Felsen.' }
-  ], { halb: 1.13, hoch: 1.75, kaempfer: 0.5, szeneErste: 30, szeneAlle: 45, einfahrt: { bild: null },
+  ], { halb: 1.13, hoch: 1.75, kaempfer: 0.5, saum: [[0.2, 0.05], [0.14, 0.06], [0.08, 0.08], [0.03, 0.14]], szeneErste: 30, szeneAlle: 45, einfahrt: { bild: null },
     gemalt: { wand: 'bilder/bergpass/tunnel-fels.webp', laenge: 70, versatz: 0.37, grund: ['#77716a', '#4d4844'], licht: 0.62 } });
 })();

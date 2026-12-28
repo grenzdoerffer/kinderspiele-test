@@ -589,7 +589,7 @@ Rennen.Eistunnel = {
   // Rand der Ausfahrt: weicher heller Saum (nichts blendet)
   ausfahrt: function (Z, v, ende) {
     var ctx = Z.ctx, T = Rennen.Tunnel, D = Z.daten.tunnel, i;
-    var saum = [[0.34, 0.10], [0.2, 0.18], [0.09, 0.45]];
+    var saum = D.saum || [[0.34, 0.10], [0.2, 0.18], [0.09, 0.45]];
     ctx.strokeStyle = D.farben.ausfahrt;
     for (i = 0; i < saum.length; i++) {
       T.umriss(ctx, ende, true, D);

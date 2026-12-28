@@ -29,6 +29,7 @@ Rennen.Hangtunnel = {
     while (strecke.tunnel.length < soll && liste.length) {
       var t = liste.splice(Math.floor(zufall() * liste.length), 1)[0];
       if (strecke.tunnel.some(function (o) { return t.von < o.von + o.laenge + T.ZWISCHEN && o.von < t.von + t.laenge + T.ZWISCHEN; })) continue;
+      t.ohneRaum = true;                                   // der Berg hat kein eigenes Bild fuer den grossen Raum: ueberall derselbe Fels
       strecke.tunnel.push(t);
       for (k = 0; k < t.laenge; k++) teile[t.von + k].tunnel = t;
     }
