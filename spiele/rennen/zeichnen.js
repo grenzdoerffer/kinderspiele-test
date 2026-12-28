@@ -102,14 +102,17 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   (this.strecke.tunnel || []).forEach(function (tu) {
     for (var s = -12; s < tu.laenge; s += 24) stellen.push(tu.von + s);
   });
-  if (this.ctx !== this.ctx2d) for (a = 0; a < this.strecke.teile.length; a += 40) stellen.push(a);      // Grafikchip: ganze Runde, dann liegt jedes Bild schon im Grafikspeicher
+  if (this.ctx !== this.ctx2d) for (a = 0; a < this.strecke.teile.length; a += 20) stellen.push(a);      // Grafikchip: ganze Runde, dann liegt jedes Bild schon im Grafikspeicher
+  var stift = this.ctx !== this.ctx2d ? this.ctx : null;
+  if (stift) stift.schaerfe = 0.25;                                          // zum Vorladen reicht ein kleines Bild
   stellen.forEach(function (s) { sp.position = Math.max(0, s) * L + 7; Z.zeichne(sp, lauf); });
   var tu = this.daten.tunnel, m;
   if (this.ctx !== this.ctx2d && tu && tu.gemalt) for (a = 0; a < 6; a++) for (b = 0; b < 4; b++) {
     m = Rennen.Tunnelwand.muster(this, tu.gemalt.wand, a, b); if (m) this.ctx.textur(m.bild, true);
   }
   var wand = this.ctx !== this.ctx2d && this.hangBilder && this.hangBilder.wand;
-  if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); });
+  if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); if (wand[n]) Z.ctx.textur(wand[n][0], false); });
+  if (stift && this.ctx === stift) { stift.schaerfe = 1; stift.abwarten(); }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
 };
 
@@ -848,7 +851,7 @@ Rennen.Zeichner.prototype.zeichne = function (z, r) {
   this.fahrzeugMassPruefen();
   if (this.daten.hang) {                                                 // Bergpass: echte Serpentinen (hang.js)
     if (this.ctx === this.ctx2d) { Rennen.Hang.zeichne(this, z, r); return; }
-    try { Rennen.Hang.zeichne(this, z, r); this.ctx.fertig(); } catch (e) {
+    try { this.imTunnel = false; Rennen.Hang.zeichne(this, z, r); this.ctx.ziel = this.imTunnel ? 0.8 : 1; this.ctx.fertig(); } catch (e) {
       this.glAus(e && e.message || e);                                    // Fehler: sofort dasselbe Bild auf die alte Art
       Rennen.Hang.zeichne(this, z, r);
     }

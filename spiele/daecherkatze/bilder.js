@@ -1,7 +1,7 @@
 // Bilder der Dächerkatze: Maße (in Spiel-Einheiten) und Laden. Fehlt ein Bild, zeichnet bild.js wie bisher per Code.
 (function (ziel) {
   'use strict';
-  const V = '?v=202612280911';
+  const V = '?v=202612280921';
   // b/h = Größe in Spiel-Einheiten. tuer: Höhe des Türbodens über der Unterkante, lampe: Höhe des Leuchtfeuers.
   const MASSE = {
     'katze': { zelle: [130, 100], anker: [76, 92] },

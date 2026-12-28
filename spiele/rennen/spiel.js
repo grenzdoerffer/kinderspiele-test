@@ -66,6 +66,12 @@
     while (i < BREITEN.length - 1 && (BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
     return BREITEN[i];
   })();
+  var CHIPBREITE = (function () {                 // wenn der Grafikchip malt: volle Schaerfe, er regelt sie selbst (gl-leinwand.js, regeln)
+    var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0;
+    while (i < BREITEN.length - 1 && BREITEN[i] > w * 1.12) i++;
+    return BREITEN[i];
+  })();
+  function bildBreite() { return zeichner.ctx === zeichner.ctx2d ? BILDBREITE : CHIPBREITE; }
   var tempoMess = { n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
 
   // Alle 90 Bilder: mittlerer Abstand zwischen zwei Bildern. Zweimal nacheinander unter etwa 50 Bildern je Sekunde: eine Stufe
@@ -239,11 +245,11 @@
     quer = Rennen.Neigung.istQuer();   // dieselbe Regel wie in der Neigungssteuerung
     elDrehen.style.display = (quer || !laeuft) ? 'none' : 'flex';      // Auf dem Startbild darf das iPad auch hochkant stehen, das Rennen braucht Querformat
     if (!quer) Rennen.Eingabe.loslassen();
-    var f = BILDBREITE / 1024, h = W.begrenze(Math.round(BILDBREITE * hoehe / breite), Math.round(420 * f), Math.round(820 * f));
-    var schluessel = BILDBREITE + 'x' + h;
+    var bb = bildBreite(), f = bb / 1024, h = W.begrenze(Math.round(bb * hoehe / breite), Math.round(420 * f), Math.round(820 * f));
+    var schluessel = bb + 'x' + h;
     if (schluessel !== groesseAlt) {
       groesseAlt = schluessel;
-      zeichner.groesse(BILDBREITE, h);
+      zeichner.groesse(bb, h);
       neuMalen = true;
     }
     zeichner.flach = hoehe < 500;     // Handy quer: Fahrzeuge kleiner (siehe fahrzeugMassPruefen)
@@ -407,7 +413,7 @@
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
           ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
           (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '') +
-          (zeichner.ctx === zeichner.ctx2d ? ', alte Art' + (Rennen.GLLeinwand.grund ? ' (' + Rennen.GLLeinwand.grund + ')' : '') : ', neue Art') + ', Breite ' + BILDBREITE + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') + (fps.lahm ? ', langsamste Stelle ' + fps.lahm.wert + ' Bilder/s bei ' + fps.lahm.ort : '') +
+          (zeichner.ctx === zeichner.ctx2d ? ', alte Art' + (Rennen.GLLeinwand.grund ? ' (' + Rennen.GLLeinwand.grund + ')' : '') : ', neue Art, Schaerfe ' + Math.round(zeichner.ctx.schaerfe * 100) + ' % (tiefste ' + Math.round(zeichner.ctx.regel.tief * 100) + ' %)') + ', Breite ' + bildBreite() + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') + (fps.lahm ? ', langsamste Stelle ' + fps.lahm.wert + ' Bilder/s bei ' + fps.lahm.ort : '') +
           (fps.fehler ? ', FEHLER ' + fps.fehler : '') + (messAlt ? ' | davor: ' + messAlt : '');
         if (laeuft) try { localStorage.setItem(MESS_SCHLUESSEL, elFps.textContent.split(' | davor')[0]); } catch (e) {}
       }
@@ -520,9 +526,10 @@
       for (var f = 0; f < lauf.gegner.length; f++) if (lauf.gegner[f].fern) lauf.gegner[f].deckung = Rennen.Fern.deckung(lauf.gegner[f], lauf.spieler);
     } else if (laeuft && quer) Rennen.Rennlauf.aktualisiere(lauf, Rennen.Eingabe, dt);
     umschauPruefen();
+    if (zeichner.breite !== bildBreite()) anzeigeAendern();      // andere Zeichenart (neue Welt oder Rueckfall)
     zeichner.zeichne(lauf.spieler, lauf);
     anzeigen(jetzt);
-    if (laeuft && quer && !document.hidden) breiteAnpassen(echt);
+    if (laeuft && quer && !document.hidden) { if (zeichner.ctx === zeichner.ctx2d) breiteAnpassen(echt); else zeichner.ctx.regeln(echt); }
     var rechnen = performance.now() - beginn;
     if (rechnen > fps.rechnen) fps.rechnen = rechnen;
     bildratePruefen(jetzt, echt);
@@ -676,6 +683,7 @@
   function streckeZeigen(nummer) {
     streckeBauen(nummer);
     zeichner.streckeSetzen(strecke);
+    anzeigeAendern();
     zeichner.vorwaermen();
   }
 

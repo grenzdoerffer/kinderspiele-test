@@ -67,7 +67,48 @@
     this.weiss = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.weiss);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    // Gemalt wird in ein eigenes Bild (vierfach geglaettet) und von dort auf die Leinwand. So laesst sich die Schaerfe von Bild zu Bild
+    // stufenlos aendern, ohne dass die Leinwand oder ein Bild neu angelegt wird.
+    this.endPr = gl.createProgram();
+    gl.attachShader(this.endPr, sh(gl.VERTEX_SHADER, '#version 300 es\nuniform vec2 s;out vec2 v;void main(){vec2 q=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);v=q*s;gl_Position=vec4(q*2.-1.,0.,1.);}'));
+    gl.attachShader(this.endPr, sh(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;in vec2 v;uniform sampler2D b;uniform vec2 h;out vec4 o;void main(){o=vec4(texture(b,min(v,h)).rgb,1.);}')); gl.linkProgram(this.endPr);
+    if (!gl.getProgramParameter(this.endPr, gl.LINK_STATUS)) throw new Error('GL: Ausgabe');
+    this.endS = gl.getUniformLocation(this.endPr, 's'); this.endH = gl.getUniformLocation(this.endPr, 'h'); this.leer = gl.createVertexArray(); this.pr = pr;
+    this.schaerfe = 1; this.ziel = 1; this.regel = { grenze: 1, n: 0, werte: [], ruhe: 0, versuche: 0, fest: false, tief: 1 };
     this.neu();
+  };
+
+  P.flaechen = function (B, H) {                             // Zwischenbild in Leinwandgroesse
+    var gl = this.gl, f = this.zw, n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+    if (f && f.B === B && f.H === H) return f;
+    if (f) { gl.deleteFramebuffer(f.roh); gl.deleteFramebuffer(f.glatt); gl.deleteRenderbuffer(f.r); gl.deleteRenderbuffer(f.s); gl.deleteTexture(f.t); }
+    f = this.zw = { B: B, H: H, roh: gl.createFramebuffer(), glatt: gl.createFramebuffer(), r: gl.createRenderbuffer(), s: gl.createRenderbuffer(), t: gl.createTexture() };
+    gl.bindRenderbuffer(gl.RENDERBUFFER, f.r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, B, H);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, f.s); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH24_STENCIL8, B, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.roh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, f.r); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, f.s);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('GL: Zwischenbild');
+    gl.bindTexture(gl.TEXTURE_2D, f.t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, B, H);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (o) { gl.texParameteri(gl.TEXTURE_2D, o[0], o[1]); });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.glatt); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.t, 0);
+    return f;
+  };
+
+  // Schaerfe nachfuehren (einmal je Bild, dt in Sekunden). ziel: Vorgabe der Stelle (im Tunnel wird vieles uebermalt: weniger).
+  // Kommen trotzdem Bilder zu spaet, sinkt die Grenze; laeuft es laenger ruhig, steigt sie vorsichtig wieder (hoechstens dreimal).
+  P.regeln = function (dt) {
+    var R = this.regel, w, mitte, spaet, soll;
+    if (dt > 0 && dt < 0.1) R.werte.push(dt * 1000);
+    if (R.werte.length >= 30) {
+      w = R.werte.sort(function (a, b) { return a - b; }); mitte = w[15]; spaet = w.filter(function (x) { return x > Math.max(20, mitte * 1.5); }).length; R.werte = [];
+      if (!R.fest && (mitte > 20 || spaet >= 4)) {
+        if (R.grenze <= 0.5) { if (mitte > 20 && ++R.n > 2) { R.fest = true; R.grenze = 0.8; } }       // hilft nicht (Stromsparmodus): mittlere Schaerfe behalten
+        else R.grenze = Math.max(0.5, R.grenze - 0.1);
+        R.ruhe = 0;
+      } else if (!spaet && ++R.ruhe >= 12 && R.grenze < 1 && !R.fest && R.versuche < 3) { R.grenze = Math.min(1, R.grenze + 0.1); R.ruhe = 0; R.versuche++; }
+    }
+    soll = Math.min(this.ziel, R.grenze);
+    this.schaerfe += Math.max(-0.008, Math.min(0.004, soll - this.schaerfe));          // unmerklich: hoechstens 0,8 % je Bild
+    R.tief = Math.min(R.tief, this.schaerfe);
   };
 
   // --- Zustand ---
@@ -343,12 +384,17 @@
   };
   P.vorladen = function (b) { if (!this.bilder.has(b)) { this.textur(b, false); } };
 
+  // Warten, bis der Grafikchip alles Bisherige gemalt hat
+  P.abwarten = function () { var gl = this.gl; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
+
   // --- Bild uebergeben ---
   P.fertig = function () {
     var gl = this.gl, i, p, bis, l = this.pakete, r, zahl = 0, B = this.canvas.width, H = this.canvas.height;
     if (gl.isContextLost()) { this.neu(); throw new Error('GL: Grafikspeicher verloren'); }
     r = this.ringe[this.ring = (this.ring + 1) % 3];
-    gl.viewport(0, 0, B, H); gl.uniform2f(this.masse, 2 / B, 2 / H);
+    var zw = this.flaechen(B, H), sb = Math.max(16, Math.round(B * this.schaerfe)), sh = Math.max(16, Math.round(H * this.schaerfe));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, zw.roh); gl.useProgram(this.pr); gl.enable(gl.BLEND);
+    gl.viewport(0, 0, sb, sh); gl.uniform2f(this.masse, 2 / B, 2 / H);
     gl.stencilMask(255); gl.clearColor(0, 0, 0, 1); gl.clearStencil(0); gl.colorMask(true, true, true, true); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     gl.bindVertexArray(r[0]); gl.bindBuffer(gl.ARRAY_BUFFER, r[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.F, 0, this.n * JE);
     var mit = l.some(function (q) { return q.art !== 'normal' || q.k; }), art = '', k = -1, t = null;
@@ -371,6 +417,13 @@
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.drawArrays(gl.TRIANGLES, p.von, bis - p.von); zahl++;
     }
+    // Glaetten und auf die Leinwand
+    gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.stencilMask(255);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, zw.roh); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, zw.glatt);
+    gl.blitFramebuffer(0, 0, sb, sh, 0, 0, sb, sh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, B, H); gl.useProgram(this.endPr); gl.bindVertexArray(this.leer); gl.bindTexture(gl.TEXTURE_2D, zw.t);
+    gl.uniform2f(this.endS, sb / B, sh / H); gl.uniform2f(this.endH, (sb - 0.5) / B, (sh - 0.5) / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
     this.statistik.ecken = this.n; this.statistik.pakete = zahl; this.statistik.geladen = this.geladen;
     this.neu(); this.grund();
@@ -384,7 +437,7 @@
       var gl, s;
       if (Rennen.GLLeinwand.aus) return null;
       try {
-        gl = leinwand.getContext('webgl2', { alpha: false, antialias: true, depth: false, stencil: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+        gl = leinwand.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
         if (!gl) { Rennen.GLLeinwand.grund = 'kein WebGL 2'; return null; }
         s = new Stift(leinwand, gl); s.speicher = 0; return s;
       } catch (e) { Rennen.GLLeinwand.grund = String(e.message || e); return null; }
