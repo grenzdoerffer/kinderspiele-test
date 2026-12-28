@@ -7,13 +7,17 @@ window.Rennen = Rennen;
 
 Rennen.Planetleben = {
   // Schwebebahn: Abstand der Schiene, Breite, Hoehe; Zuege: Laenge, Hoehe, Tempo (Teilstuecke je Sekunde, schneller als jedes Fahrzeug), Abstand
-  QUER: 3.0, BREIT: 0.62, SCHIENE: 1.05, DICK: 0.13, STELZE: 12,
-  ZUG: 64, ZUG_HOCH: 0.66, TEMPO: 112, FOLGE: 330,
+  QUER: 4.2, BREIT: 0.90, SCHIENE: 1.42, DICK: 0.20, STELZE: 16, RAMPE: 60,      // RAMPE: an den Enden taucht die Bahn auf so vielen Teilstuecken in den Boden ab
+  ZUG: 106, WAGEN: 40, NASE: 13, ZUG_HOCH: 0.96, TEMPO: 112, FOLGE: 330,
+
+  // Umriss der Zugnase von der Seite, von der Spitze bis zum ersten Wagen: Oberkante und Unterkante (Anteil der Wagenhoehe)
+  OBEN: [0.26, 0.372, 0.453, 0.526, 0.595, 0.661, 0.727, 0.786, 0.837, 0.891, 0.93, 0.959, 0.981, 0.996],
+  UNTEN: [0.186, 0.116, 0.015, 0.002, 0.0, -0.0, -0.0, 0.0, 0.001, -0.0, -0.0, -0.0, -0.0, -0.0],
 
   zurueck: function (strecke) {
     strecke.teile.forEach(function (t) {
       if (t.objekteVorher) t.objekte = t.objekteVorher;
-      t.objekteVorher = null; t.bahn = 0;
+      t.objekteVorher = null; t.bahn = 0; t.bahnTief = 0;
     });
   },
 
@@ -28,7 +32,7 @@ Rennen.Planetleben = {
     for (n = 40; n < N - 260;) {
       bis = n;
       while (bis < N - 40 && !teile[bis].tunnel && !teile[bis].grab && bis - n < 900) bis++;
-      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) teile[i].bahn = seite; seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
+      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) { teile[i].bahn = seite; k = Math.max(0, 1 - Math.min(i - n - 4, bis - 4 - i) / M.RAMPE); teile[i].bahnTief = k * k * (3 - 2 * k) * (M.SCHIENE + M.ZUG_HOCH + 0.2); } seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
       else n = bis + 20;
     }
     function raeumen(q, s, a, b) {          // Platz schaffen: Randobjekte dieser Seite, die in den Bereich a bis b ragen, entfallen
@@ -49,6 +53,20 @@ Rennen.Planetleben = {
       if (!t.objekteVorher) t.objekteVorher = t.objekte;
       t.objekte = t.objekte.concat([{ name: name, versatz: k * mitte, groesse: g, spiegel: k > 0, leben: true }]);
     }
+    // Mittelgrund: weit draussen, hinter allem anderen; am Tunnel bleibt es frei
+    (S.mittelgrund || []).forEach(function (E) {
+      [-1, 1].forEach(function (s) {
+        var q = Math.floor(zufall() * E.schritt[1]), vorher = -1, w, gr, typ, t, x;
+        for (; q < N; q += Math.round(zwischen(E.schritt))) {
+          do w = Math.floor(zufall() * E.objekte.length); while (w === vorher && E.objekte.length > 1);
+          vorher = w; typ = daten.objekte[E.objekte[w]]; gr = zwischen(E.groesse); x = zwischen(E.abstand); t = teile[q];
+          if (t.tunnel || t.grab) continue;
+          if (!t.objekteVorher) t.objekteVorher = t.objekte;
+          t.objekte = [{ name: E.objekte[w], versatz: s * (x + typ.breite * gr / 2), groesse: gr, spiegel: zufall() < 0.5, leben: true }].concat(t.objekte);
+        }
+      });
+    });
+    strecke.schiffwahl = zufall() < 0.5 ? 0 : 1;
   },
 
   // Duesen je Schiff: [quer, halbe Breite, Hoehe ueber dem Fuss] in Schiffsbreiten; lang = Laenge der Flamme; Farben aussen und innen
@@ -60,6 +78,19 @@ Rennen.Planetleben = {
     tor:       { ort: [[-0.26, 0.06, 0.05], [0.26, 0.06, 0.05]], lang: 0.38, aussen: 'rgba(170,90,255,0.75)', innen: '#f2e2ff' }
   },
 
+  // weiche Staub- und Rauchwolke (einmal gemalt)
+  wolke: function (ctx, x, y, r, ry, alpha) {
+    var c = this.wolkenBild, g, alt = ctx.globalAlpha;
+    if (!c) {
+      c = this.wolkenBild = document.createElement('canvas'); c.width = c.height = 128;
+      var k = c.getContext('2d'); g = k.createRadialGradient(64, 64, 4, 64, 64, 63);
+      g.addColorStop(0, 'rgba(238,186,150,1)'); g.addColorStop(0.45, 'rgba(230,170,132,0.55)'); g.addColorStop(1, 'rgba(222,156,118,0)');
+      k.fillStyle = g; k.fillRect(0, 0, 128, 128);
+    }
+    if (alpha < 0.01) return;
+    ctx.globalAlpha = alt * Math.min(1, alpha); ctx.drawImage(c, x - r, y - ry, 2 * r, 2 * ry); ctx.globalAlpha = alt;
+  },
+
   // Triebwerksleuchten unter einem Schiff und Staub am Boden (x, y = Fuss des Schiffs, b = Boden, w = Breite, k = -1 gespiegelt)
   schub: function (ctx, art, x, y, b, w, zeit, kraft, k) {
     var D = this.DUESEN[art];
@@ -67,11 +98,10 @@ Rennen.Planetleben = {
     var f = 0.9 + 0.1 * Math.sin(zeit * 47) + 0.08 * Math.sin(zeit * 31), h = w * D.lang * kraft * f, i, r, g;
     var nah = Math.max(0, 1 - (b - y) / (w * 1.6)) * kraft;
     if (nah > 0) {                                              // Staub, der sich am Boden ausbreitet
-      for (i = 0; i < 6; i++) {
-        r = (zeit * 0.9 + i / 6) % 1;
-        ctx.fillStyle = 'rgba(226,160,120,' + (0.42 * nah * (1 - r)).toFixed(3) + ')';
-        g = (i % 2 ? 1 : -1) * w * (0.15 + r * 0.85);
-        ctx.beginPath(); ctx.ellipse(x + g, b - w * 0.05 - r * w * 0.06, w * (0.12 + r * 0.24), w * (0.06 + r * 0.09), 0, 0, 6.2832); ctx.fill();
+      for (i = 0; i < 10; i++) {
+        r = (zeit * 0.7 + i / 10) % 1;
+        g = (i % 2 ? 1 : -1) * w * (0.10 + r * 1.05);
+        this.wolke(ctx, x + g, b - w * (0.04 + r * 0.10), w * (0.24 + r * 0.42), w * (0.10 + r * 0.17), 0.75 * nah * (1 - r) * Math.min(1, r * 6));
       }
     }
     for (i = 0; i < D.ort.length; i++) {
@@ -86,22 +116,28 @@ Rennen.Planetleben = {
     }
   },
 
-  // Hoehe eines Schiffs neben der Strasse: es startet oder landet, waehrend man naeher kommt (d = Entfernung in Teilstuecken)
-  hoehe: function (b, d, zeit) {
-    var f, L = Rennen.Bewegung._lage;
-    if (b.art === 'schweben') { L.hoch = b.hub + 0.07 * Math.sin(zeit * 1.3); L.kraft = 0; return L; }
-    if (b.art === 'starten') { f = Math.max(0, Math.min(1, (150 - d) / 150)); L.hoch = b.hub * f * f; L.kraft = d < 175 ? Math.min(1, (175 - d) / 20) : 0; }
-    else { f = Math.max(0, Math.min(1, (d - 45) / 150)); L.hoch = b.hub * f * (0.4 + 0.6 * f); L.kraft = f > 0 ? Math.min(1, 0.35 + f * 3) : 0; }
+  // Flugplan eines Schiffs neben der Strasse, allein nach der Zeit: herabschweben (5 s), stehen (3 s), abheben (6 s), fort (9 s).
+  // Er beginnt, wenn das Schiff in Sicht kommt; "beginn" = Stelle im Plan (8.2 = steht noch kurz und hebt dann ab)
+  hoehe: function (o, bew, zeit) {
+    var L = Rennen.Bewegung._lage, f, t;
+    if (o.zuletzt === undefined || zeit < o.zuletzt || zeit - o.zuletzt > 2) o.seit = zeit - bew.beginn;
+    o.zuletzt = zeit; t = (zeit - o.seit) % 23;
+    L.fort = false; L.quer = 0;
+    if (t < 5) { f = 1 - t / 5; L.hoch = 9 * f * f; L.quer = 5 * f * f; L.kraft = Math.min(1, 0.5 + t / 5); }
+    else if (t < 8) { L.hoch = 0; L.kraft = Math.max(0, 1 - (t - 5) / 0.8); }
+    else if (t < 14) { f = Math.max(0, (t - 8.8) / 5.2); L.hoch = 13 * f * f; L.quer = 8 * f * f * f; L.kraft = Math.min(1, (t - 8) / 0.8); }
+    else { L.fort = true; L.hoch = 99; L.kraft = 0; }
     if (L.hoch > 0.02) L.hoch += 0.02 * Math.sin(zeit * 2.1);
     return L;
   },
 
   schiff: function (Z, o, typ, bew, d, zeit, sx, sy, dw, dh, einheit, clipH) {
-    var L = this.hoehe(bew, d, zeit), ctx = Z.ctx, y = sy - L.hoch * einheit, unten = Math.min(sy, sy - clipH + 1);
-    if (y - dh > Z.hoehe || y < -dw * 1.5) return;
+    var L = this.hoehe(o, bew, zeit), ctx = Z.ctx, y = sy - L.hoch * einheit, unten = Math.min(sy, sy - clipH + 1);
+    if (L.fort || y - dh > Z.hoehe || y < -dw * 1.5) return;
+    sx += (o.versatz < 0 ? -1 : 1) * L.quer * einheit * 0.5;      // schraeg von aussen herein und wieder hinaus
     ctx.save();
     if (clipH > 0) { ctx.beginPath(); ctx.rect(0, 0, Z.breite, unten); ctx.clip(); }
-    else { ctx.fillStyle = 'rgba(40,16,14,' + (0.34 / (1 + L.hoch)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, dw * 0.42, dw * 0.05, 0, 0, 6.2832); ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(40,16,14,' + (0.34 / (1 + L.hoch)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, dw * 0.42 / (1 + L.hoch * 0.3), dw * 0.05 / (1 + L.hoch * 0.3), 0, 0, 6.2832); ctx.fill(); }
     this.schub(ctx, bew.schiff, sx, y - dh * 0.03, sy, dw, zeit, L.kraft, o.spiegel ? -1 : 1);
     Z.bildAn(typ.bild, o.spiegel, 1, sx - dw / 2, y - dh, dw, dh);
     ctx.restore();
@@ -114,33 +150,87 @@ Rennen.Planetleben = {
     var u = k * M.QUER, v = k * (M.QUER + M.BREIT), a = p.w, b = q.w, ax = p.x + u * a, bx = q.x + u * b, ox = p.x + v * a, qx = q.x + v * b, F = Z.daten.siedlung.bahn;
     if (k > 0 ? Math.min(ax, bx) > B : Math.max(ax, bx) < 0) return;
     var grund = t.hinten, o = M.SCHIENE, uS = o - M.DICK;
-    function y1(h) { return Math.min(grund, p.y - h * a); }
-    function y2(h) { return Math.min(grund, q.y - h * b); }
+    var t1 = t.bahnTief, t2 = Z.strecke.teile[(t.index + 1) % Z.strecke.teile.length].bahnTief;
+    if (!t2 && t1 > 1) t2 = t1; if (t1 >= o && t2 >= o && t1 > o + M.ZUG_HOCH) return;
+    function y1(h) { return Math.min(grund, p.y - Math.max(0, h - t1) * a); }
+    function y2(h) { return Math.min(grund, q.y - Math.max(0, h - t2) * b); }
     if (y2(o + M.ZUG_HOCH) >= grund) return;
     ctx.globalAlpha = Math.min(1, t.nebel * 1.9);
-    if (t.index % M.STELZE === 0 && y1(0) > y1(uS) + 1) {                                   // Stelze mit Fuss
-      var m = p.x + k * (M.QUER + M.BREIT / 2) * a, w = 0.075 * a;
-      ctx.fillStyle = F.stelze; ctx.fillRect(m - w, y1(uS), 2 * w, y1(0) - y1(uS));
-      ctx.fillStyle = F.stelzeHell; ctx.fillRect(k > 0 ? m - w : m + w * 0.4, y1(uS), w * 0.6, y1(0) - y1(uS));
-      ctx.fillStyle = F.stelze; ctx.fillRect(m - 2.2 * w, y1(0.07), 4.4 * w, y1(0) - y1(0.07));
+    var W = Rennen.Tunnelwand, klein = a < 26, stufe = a > 500 ? 1 : a > 220 ? 2 : a > 90 ? 3 : 4, bild;
+    // gemalte Seitenflaeche von Hoehe v0 bis v1, im Bild von u0 bis u1; ganz fern genuegt die Farbe
+    function flaeche(pfad, farbe, h0, h1, k0, k1, u0, u1) {
+      var m = klein ? null : W.muster(Z, pfad, stufe, Math.max(0, stufe - 1));
+      if (!m) { Z.polygon(ax, y1(h0), bx, y2(k0), bx, y2(k1), ax, y1(h1), farbe); return; }
+      var tt = (t1 + t2) / 2, vu = Math.max(0, Math.min(0.98, (tt - h0) / (h1 - h0)));      // was im Boden steckt, fehlt unten
+      if (y1(h1) >= y1(h0) - 0.3) return;
+      W.fein(Z, m, [ax, y1(h0)], [ax, y1(h1)], [bx, y2(k0)], [bx, y2(k1)], u0, u1, vu, 1, a, b, 1);
+    }
+    if (t.index % M.STELZE === 0 && y1(0) > y1(uS) + 1 && (bild = Rennen.Bilder.holen(F.stelzeBild))) {      // Stelze
+      var hs = Math.max(0, uS + 0.03 - t1) * a, ws = (uS + 0.03) * a * 200 / 494, ys = p.y - hs, sicht = Math.min(1, (y1(0) - ys) / hs);
+      if (sicht > 0 && hs > 0.15 * a) Z.bildAn(Rennen.Zeichner.fein(bild, ws), false, sicht, p.x + k * (M.QUER + M.BREIT / 2) * a - ws / 2, ys, ws, hs * sicht);
     }
     Z.polygon(ax, y1(uS), bx, y2(uS), qx, y2(uS), ox, y1(uS), F.unten);
-    Z.polygon(ax, y1(uS), bx, y2(uS), bx, y2(o), ax, y1(o), F.schiene);
-    Z.polygon(ax, y1(uS + 0.035), bx, y2(uS + 0.035), bx, y2(uS + 0.065), ax, y1(uS + 0.065), F.licht);
-    // Zug: Stelle im Zug 0 (hinten) bis 1 (Spitze); an beiden Enden laeuft er rund zu
+    var ut = t.index % 8;
+    flaeche(F.traegerBild, F.schiene, uS, o, uS, o, ut / 8, (ut + 1) / 8);
+    Z.polygon(ax, y1(o - 0.035), bx, y2(o - 0.035), bx, y2(o - 0.012), ax, y1(o - 0.012), F.licht);
+    // Zug: Stelle im Zug 0 (hinteres Ende) bis ZUG (vorderes Ende)
     var ort = ((t.index - zeit * M.TEMPO) % M.FOLGE + M.FOLGE) % M.FOLGE;
-    if (ort < M.ZUG) {
-      var rund = function (s) { var e = Math.min(s, M.ZUG - s) / 9; return e >= 1 ? 1 : e <= 0 ? 0.25 : 0.25 + 0.75 * Math.sqrt(1 - (1 - e) * (1 - e)); };
-      var h1 = M.ZUG_HOCH * rund(ort), h2 = M.ZUG_HOCH * rund(Math.min(M.ZUG, ort + 1)), z0 = o + 0.03;
-      var streif = function (e, f, farbe) { Z.polygon(ax, y1(z0 + h1 * e), bx, y2(z0 + h2 * e), bx, y2(z0 + h2 * f), ax, y1(z0 + h1 * f), farbe); };
-      if (ort < 1.001) Z.polygon(ax, y1(z0), ox, y1(z0), ox, y1(z0 + h1), ax, y1(z0 + h1), F.heck);
-      streif(0, 1, F.wagen); streif(0, 0.20, F.schuerze); streif(0.20, 0.28, F.streifen);
-      if (ort > 5 && ort < M.ZUG - 4) streif(0.46, 0.76, ort % 16 < 1.2 ? F.wagen : Math.floor(ort) % 4 === 3 ? F.rahmen : F.fenster);
-      else if (ort >= M.ZUG - 4) streif(0.40, 0.80, F.scheibe);
-      streif(0.90, 1, F.dach);
-      if (ort % 16 < 1) streif(0, 1, F.rahmen);
-    }
+    if (ort > M.FOLGE - 1) ort -= M.FOLGE;
+    if (ort < M.ZUG) M.zug(Z, t, F, k, ort, Math.max(0, ort), Math.min(M.ZUG, ort + 1), t1, t2, stufe, klein);
     ctx.globalAlpha = 1;
+  },
+
+  // Ein Stueck Zug von Stelle a bis b, raeumlich gebaut: Die Waende laufen an beiden Enden zur Mitte zusammen, das Dach senkt sich.
+  // So folgt die Nase der Schiene. Gemalt wird, was man von der Strasse aus sieht: erst die abgewandte Haelfte, dann Dach, dann die nahe Wand.
+  zug: function (Z, t, F, k, ort, a, b, t1, t2, stufe, klein) {
+    var M = this, W = Rennen.Tunnelwand, p = t.p1.schirm, q = t.p2.schirm, H = M.ZUG_HOCH * 0.95, z0 = M.SCHIENE + 0.02, grund = t.hinten, N = M.NASE;
+    var mitte = k * (M.QUER + M.BREIT / 2), halb = M.BREIT / 2, teile, i, s0, s1;
+    function form(s) {                                       // Querschnitt an der Stelle s: halbe Breite, Unterkante, Oberkante
+      var e = Math.min(s, M.ZUG - s), n, f;
+      if (e >= N) return [halb, 0, H];
+      f = Math.max(0, e) * (M.OBEN.length - 1) / N; n = Math.min(M.OBEN.length - 2, Math.floor(f)); f -= n;
+      return [halb * Math.sin(Math.PI / 2 * Math.min(1, 0.10 + 0.90 * Math.pow(Math.max(0, e) / N, 0.62))), H * (M.UNTEN[n] + (M.UNTEN[n + 1] - M.UNTEN[n]) * f), H * (M.OBEN[n] + (M.OBEN[n + 1] - M.OBEN[n]) * f)];
+    }
+    function lage(s) {                                       // Ort auf dem Bildschirm (1/z ist linear)
+      var f = s - ort, w = 1 / ((1 - f) / p.w + f / q.w), an = p.w === q.w ? f : (p.w - w) / (p.w - q.w);
+      return { x: p.x + (q.x - p.x) * an, y: p.y + (q.y - p.y) * an, w: w, tief: t1 + (t2 - t1) * f };
+    }
+    function punkt(l, quer, hoch) { return [l.x + (mitte + quer) * l.w, Math.min(grund, l.y - Math.max(0, z0 + hoch - l.tief) * l.w)]; }
+    function wand(l0, f0, l1, f1, seite, s0, s1) {
+      var innen = 0.90, p1 = punkt(l0, seite * f0[0], f0[1]), p2 = punkt(l0, seite * f0[0] * innen, f0[2]), q1 = punkt(l1, seite * f1[0], f1[1]), q2 = punkt(l1, seite * f1[0] * innen, f1[2]);
+      var pfad = F.wagenBild, u0, u1, m, tt, vu;
+      if (p1[1] - p2[1] < 0.3) return;
+      if (s1 <= N + 1e-6) { pfad = F.naseBild; u0 = s0 / N; u1 = s1 / N; }
+      else if (s0 >= M.ZUG - N - 1e-6) { pfad = F.naseBild; u0 = (M.ZUG - s0) / N; u1 = (M.ZUG - s1) / N; }
+      else { u0 = (s0 - N) / M.WAGEN; u1 = (s1 - N) / M.WAGEN; }
+      m = klein ? null : W.muster(Z, pfad, stufe, Math.max(0, stufe - 1));
+      if (!m) { Z.polygon(p1[0], p1[1], q1[0], q1[1], q2[0], q2[1], p2[0], p2[1], F.wagen); return; }
+      tt = (l0.tief + l1.tief) / 2; vu = Math.max(0, Math.min(0.98, (tt - z0 - f0[1]) / (f0[2] - f0[1])));
+      W.fein(Z, m, p1, p2, q1, q2, u0, u1, vu, 1, l0.w, l1.w, 1);
+    }
+    // an den Nasen feiner geteilt, immer von hinten (fern) nach vorn (nah); nie ueber die Grenze zwischen Nase und Wagen hinweg
+    teile = [a, b];
+    [N, M.ZUG - N].forEach(function (g) { if (g > a && g < b) teile.push(g); });
+    if (!klein && (a < N || b > M.ZUG - N)) teile.push((a + b) / 2);
+    teile.sort(function (x, y) { return y - x; });
+    for (i = 0; i + 1 < teile.length; i++) {
+      s1 = teile[i]; s0 = teile[i + 1];
+      if (s1 - s0 < 1e-4) continue;
+      var l0 = lage(s0), l1 = lage(s1), f0 = form(s0), f1 = form(s1);
+      if (s1 <= N + 1e-6) {
+        wand(l0, f0, l1, f1, k, s0, s1);                     // abgewandte Haelfte, nur am hinteren Ende zu sehen
+        var A = punkt(l0, -0.9 * f0[0], f0[2]), Bq = punkt(l0, 0.9 * f0[0], f0[2]), C = punkt(l1, 0.9 * f1[0], f1[2]), D = punkt(l1, -0.9 * f1[0], f1[2]);
+        Z.polygon(A[0], A[1], Bq[0], Bq[1], C[0], C[1], D[0], D[1], s0 > 4 && s0 < 9 ? F.scheibe : F.dach);
+      }
+      wand(l0, f0, l1, f1, -k, s0, s1);
+      if (!klein && s0 < 4.5 && s1 > 1.5) {                  // schmales Ruecklicht am hinteren Ende, folgt der Wand
+        var c0 = Math.max(s0, 1.5), c1 = Math.min(s1, 4.5), m0 = lage(c0), m1 = lage(c1), g0 = form(c0), g1 = form(c1);
+        [[0.27, 0.36, 'rgba(255,60,40,0.35)'], [0.295, 0.335, '#ff4a34']].forEach(function (r) {
+          var r1 = punkt(m0, -k * g0[0], H * (r[0] + c0 * 0.012)), r2 = punkt(m0, -k * g0[0], H * (r[1] + c0 * 0.012)), r3 = punkt(m1, -k * g1[0], H * (r[1] + c1 * 0.012)), r4 = punkt(m1, -k * g1[0], H * (r[0] + c1 * 0.012));
+          Z.polygon(r1[0], r1[1], r2[0], r2[1], r3[0], r3[1], r4[0], r4[1], r[2]);
+        });
+      }
+    }
   },
 
   // Am Horizont, fest am Panorama: eine kleine Kuppelstadt, dahinter steigen Schiffe auf und schweben andere herab
@@ -148,23 +238,34 @@ Rennen.Planetleben = {
     var D = Z.daten.siedlung.horizont, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, M = this, y0 = H / 2 + 2;
     function stelle(anteil, tun) { for (var x = anteil * breite - off; x < B + H * 0.4; x += breite) if (x > -H * 0.4) tun(x); if (anteil * breite - off + breite < B + H * 0.4 && anteil * breite - off < -H * 0.4) return; }
     D.schiffe.forEach(function (s, i) {
-      var typ = Z.objekte[s.objekt], p = ((zeit + s.versatz) / s.dauer) % 1, f, h, alpha, kraft;
-      if (!typ) return;
-      if (s.art === 'ziehen') {                                // fliegt langsam am Himmel vorbei
-        h = s.hoehe * H; f = h / typ.verhaeltnis; p = (s.ort + zeit * s.tempo) % 1;
-        stelle(p, function (x) { Z.bildAn(typ.bild, false, 1, x - f / 2, y0 - (s.flug + 0.006 * Math.sin(zeit * 0.9 + i)) * H - h, f, h); });
+      var typ = Z.objekte[s.objekt], p = ((zeit + s.versatz) % (s.dauer + (s.pause || 0))) / s.dauer, f, h, alpha, kraft;
+      if (s.wahl !== undefined && s.wahl !== Z.strecke.schiffwahl) return;
+      if (s.art === 'drehen') {                                // Radstation: eine schraeg gesehene Scheibe, die sich langsam dreht
+        var rad = Rennen.Bilder.holen(s.bild); if (!rad) return;
+        h = s.hoehe * H; p = (s.ort + zeit * s.tempo) % 1;
+        stelle(p, function (x) {
+          ctx.save(); ctx.globalAlpha = 0.80; ctx.translate(x, y0 - s.flug * H); ctx.rotate(-0.42); ctx.scale(1, 0.46); ctx.rotate(zeit * 0.16);
+          ctx.drawImage(Rennen.Zeichner.fein(rad, h), -h / 2, -h / 2, h, h); ctx.restore();
+        });
         return;
       }
-      if (s.art === 'starten') { f = Math.max(0, (p - 0.18) / 0.82); h = f * f * 0.62; alpha = Math.min(1, p / 0.05, (1 - p) / 0.10); kraft = p > 0.12 ? 1 : 0; }
+      if (!typ || p >= 1) return;
+      if (s.art === 'ziehen') {                                // fliegt langsam am Himmel vorbei
+        h = s.hoehe * H; f = h / typ.verhaeltnis; p = (s.ort + zeit * s.tempo) % 1;
+        ctx.globalAlpha = 0.82;
+        stelle(p, function (x) { Z.bildAn(typ.bild, false, 1, x - f / 2, y0 - (s.flug + 0.006 * Math.sin(zeit * 0.9 + i)) * H - h, f, h); });
+        ctx.globalAlpha = 1;
+        return;
+      }
+      if (s.art === 'starten') { f = Math.max(0, (p - 0.18) / 0.82); h = f * f * 0.62; alpha = 0.85 * Math.max(0, Math.min(1, p / 0.05, (1 - p) / 0.10)); kraft = p > 0.12 ? 1 : 0; }
       else { f = Math.max(0, 1 - p / 0.78); h = f * (0.35 + 0.65 * f) * 0.52; alpha = Math.min(1, p / 0.08, (1 - p) / 0.06); kraft = f > 0 ? 0.8 : 0; }
       var hoch = s.hoehe * H, w = hoch / typ.verhaeltnis;
       stelle(s.ort, function (x) {
         var y = y0 - h * H, n, r;
         if (s.art === 'starten' && f > 0) {                    // Rauchfahne, die unten langsam verweht
-          for (n = 0; n < 12; n++) {
-            r = n / 12; var ry = y + (y0 - y) * r;
-            ctx.fillStyle = 'rgba(240,206,184,' + (0.34 * alpha * (1 - r * 0.6) * (1 - f * 0.55)).toFixed(3) + ')';
-            ctx.beginPath(); ctx.arc(x + Math.sin(n * 2.3 + zeit * 0.4) * w * 0.14 * (1 + 3 * r * f), ry, w * (0.16 + 0.5 * r * f + 0.02 * n), 0, 6.2832); ctx.fill();
+          for (n = 0; n < 22; n++) {
+            r = n / 22; var ry = y + (y0 - y) * r;
+            M.wolke(ctx, x + Math.sin(n * 2.3 + zeit * 0.4) * w * 0.10 * (1 + 3 * r * f), ry, w * (0.30 + 0.8 * r * f), w * (0.30 + 0.8 * r * f) * 1.5, 0.55 * alpha * (1 - r * 0.5) * (1 - f * 0.55));
           }
         }
         ctx.globalAlpha = alpha;

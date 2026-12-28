@@ -20,6 +20,8 @@ Rennen.Landschaften.planet = {
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#14101f"/><circle cx="10" cy="9" r="1" fill="#fff"/><circle cx="50" cy="8" r="1.2" fill="#fff"/><circle cx="44" cy="20" r="0.9" fill="#fff"/><circle cx="20" cy="22" r="0.9" fill="#fff"/><circle cx="23" cy="17" r="9" fill="#c4682f"/><ellipse cx="23" cy="17" rx="15" ry="3.6" fill="none" stroke="#f1c995" stroke-width="2" transform="rotate(-18 23 17)"/><circle cx="48" cy="12" r="3" fill="#cfc6d8"/><rect x="1" y="36" width="58" height="13" rx="6" fill="#a8442f"/><path d="M34 44l3-13 3 13zM42 44l2-8 3 8z" fill="#ff9ec7" stroke="#7a2b57" stroke-width="1"/>',
 
   panorama: 'bilder/planet/panorama.webp',
+  belag: { bild: 'bilder/planet/piste.webp', breit: 1.15, laenge: 32 },      // gemalte Metallfahrbahn (belag.js)
+  boden: { bild: 'bilder/planet/boden.webp', breit: 1.5, laenge: 60 },        // gemalter Sand links und rechts
   vorschaubild: 'bilder/planet/vorschau.webp',
   kachelbild: 'bilder/planet/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
@@ -83,8 +85,8 @@ Rennen.Landschaften.planet = {
     himmelOben: '#363147', himmelMitte: '#985742', himmelUnten: '#985742',
     nebel: '#985742',
     wolke: '#d6fbff', wolkenAlpha: 0.04,
-    gras: { hell: '#924b34', dunkel: '#884430' },
-    strasse: { hell: '#2b313d', dunkel: '#262b36' },
+    gras: { hell: '#8f4a33', dunkel: '#8d4932' },
+    strasse: { hell: '#29303a', dunkel: '#282e39' },
     randstein: { hell: '#151922', dunkel: '#151922' },
     linie: '#7ff4ff',
     ziel: { hell: '#ffffff', dunkel: '#1d1d1d' }
@@ -108,33 +110,38 @@ Rennen.Landschaften.planet = {
 
   // Leben neben der Strasse und am Horizont (planetleben.js)
   siedlung: {
-    folge: ['raketeStart', 'wohnkuppel', 'gartenLandet', 'kuppeldorf', 'ringplanetSchwebt', 'wohnkuppelB', 'containerStart', 'kuppeldorfB', 'kugelStart', 'wohnkuppel',
-      'rochenSchwebt', 'kuppeldorf', 'torLandet', 'wohnkuppelB', 'perlenSchwebt', 'kuppeldorfB', 'kristallSchwebt'],
-    schritt: [95, 150],
-    abstand: { sonst: [1.7, 2.6], raketeStart: [2.0, 3.0], ringplanetSchwebt: [1.5, 2.2], rochenSchwebt: [1.5, 2.2], perlenSchwebt: [1.5, 2.2], kristallSchwebt: [1.8, 2.6] },
-    bahn: { stelze: '#4a3a44', stelzeHell: '#7c6470', schiene: '#a99aa2', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#efe6d4', schuerze: '#5d5a68', streifen: '#e0682e',
-      fenster: '#ffd98a', rahmen: '#cfc4b4', scheibe: '#23303f', dach: '#c9bfae', heck: '#b9ad9c' },
+    folge: ['kuppeldorf', 'gartenLandet', 'wohnkuppel', 'containerStart', 'kuppeldorfB', 'kugelStart', 'wohnkuppelB', 'gartenLandet', 'kuppeldorf', 'containerStart'],
+    schritt: [130, 210],
+    abstand: { sonst: [3.2, 7.0], gartenLandet: [6.0, 9.0], kugelStart: [6.0, 9.0], containerStart: [6.0, 8.5] },
+    // Mittelgrund: grosse Berge und Huegel weit neben der Strasse (strecke 1 = halbe Strassenbreite), sie ziehen langsamer vorbei
+    mittelgrund: [
+      { objekte: ['mitteHuegel', 'mitteHuegelB'], schritt: [26, 48], abstand: [3.6, 9], groesse: [0.7, 1.25] },
+      { objekte: ['mitteTafelberg', 'mitteFelstuerme', 'mitteFelstuermeB'], schritt: [38, 70], abstand: [3.5, 13], groesse: [0.8, 1.3] }
+    ],
+    bahn: { wagenBild: 'bilder/planet/zug-wagen.webp', naseBild: 'bilder/planet/zug-nase.webp', traegerBild: 'bilder/planet/bahn-traeger.webp', stelzeBild: 'bilder/planet/bahn-stelze.webp',
+      schiene: '#7d7078', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#cdbd9c', dach: '#d9ceb2', scheibe: '#27303f' },
     horizont: {
-      kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.050 }, { objekt: 'kuppeldorf', ort: 0.47, hoehe: 0.042 }, { objekt: 'wohnkuppel', ort: 0.73, hoehe: 0.050 }],
-      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.30, hoehe: 0.105, dauer: 13, versatz: 9 },
-                { objekt: 'gartenLandet', schiff: 'garten', art: 'landen', ort: 0.53, hoehe: 0.075, dauer: 15, versatz: 4 },
-                { objekt: 'containerStart', schiff: 'container', art: 'starten', ort: 0.80, hoehe: 0.050, dauer: 17, versatz: 2 },
-                { objekt: 'kugelStart', schiff: 'kugel', art: 'landen', ort: 0.06, hoehe: 0.075, dauer: 16, versatz: 11 },
-                { objekt: 'rochenSchwebt', schiff: 'rochen', art: 'ziehen', ort: 0.15, hoehe: 0.060, flug: 0.27, tempo: 0.016 },
-                { objekt: 'perlenSchwebt', schiff: 'perlen', art: 'ziehen', ort: 0.62, hoehe: 0.050, flug: 0.20, tempo: 0.007 }]
+      kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.040 }, { objekt: 'kuppeldorf', ort: 0.73, hoehe: 0.036 }],
+      // Die Radstation dreht sich und bleibt immer oben: sie landet nie. "wahl": je Strecke nur eines der beiden ziehenden Schiffe
+      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.34, hoehe: 0.060, dauer: 13, pause: 14, versatz: 4 },
+                { bild: 'bilder/planet/radstation.webp', art: 'drehen', ort: 0.66, hoehe: 0.105, flug: 0.375, tempo: 0.0012 },
+                { objekt: 'rochenFliegt', art: 'ziehen', wahl: 0, ort: 0.10, hoehe: 0.036, flug: 0.22, tempo: 0.013 },
+                { objekt: 'perlenFliegt', art: 'ziehen', wahl: 1, ort: 0.10, hoehe: 0.040, flug: 0.27, tempo: 0.007 }]
     }
   },
 
   objekte: {
     raketeStart:    { bild: 'bilder/planet/kupferrakete.webp', gross: true, breite: 1.75, hoehe: 3.28, bewegung: { art: 'starten', schiff: 'rakete', hub: 7 }, art: 'felsnadel', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    gartenLandet:   { bild: 'bilder/planet/kugel-garten.webp', gross: true, breite: 2.15, hoehe: 2.43, bewegung: { art: 'landen', schiff: 'garten', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    kugelStart:     { bild: 'bilder/planet/kugel-kupfer.webp', gross: true, breite: 2.45, hoehe: 2.54, bewegung: { art: 'starten', schiff: 'kugel', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    containerStart: { bild: 'bilder/planet/containerfrachter.webp', gross: true, breite: 4.30, hoehe: 1.76, bewegung: { art: 'starten', schiff: 'container', hub: 5 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    torLandet:      { bild: 'bilder/planet/torschiff.webp', gross: true, breite: 2.60, hoehe: 3.08, bewegung: { art: 'landen', schiff: 'tor', hub: 6 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    ringplanetSchwebt: { bild: 'bilder/planet/ringplanet-schiff.webp', gross: true, breite: 3.50, hoehe: 1.84, bewegung: { art: 'schweben', schiff: 'ringplanet', hub: 0.75 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    rochenSchwebt:  { bild: 'bilder/planet/rochengleiter.webp', gross: true, breite: 3.00, hoehe: 1.50, bewegung: { art: 'schweben', schiff: 'rochen', hub: 0.9 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    perlenSchwebt:  { bild: 'bilder/planet/perlenschiff.webp', gross: true, breite: 3.40, hoehe: 1.55, bewegung: { art: 'schweben', schiff: 'perlen', hub: 0.8 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
-    kristallSchwebt: { bild: 'bilder/planet/kristallschiff.webp', gross: true, breite: 0.78, hoehe: 2.64, bewegung: { art: 'schweben', schiff: 'kristall', hub: 0.35 }, art: 'felsnadel', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    gartenLandet:   { bild: 'bilder/planet/kugel-garten.webp', gross: true, breite: 2.15, hoehe: 2.43, bewegung: { schiff: 'garten', beginn: 0 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    kugelStart:     { bild: 'bilder/planet/kugel-kupfer.webp', gross: true, breite: 2.45, hoehe: 2.54, bewegung: { schiff: 'kugel', beginn: 8.2 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    containerStart: { bild: 'bilder/planet/containerfrachter.webp', gross: true, breite: 4.30, hoehe: 1.76, bewegung: { schiff: 'container', beginn: 8.2 }, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    rochenFliegt:   { bild: 'bilder/planet/rochengleiter.webp', gross: true, breite: 3.00, hoehe: 1.50, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    perlenFliegt:   { bild: 'bilder/planet/perlenschiff.webp', gross: true, breite: 3.40, hoehe: 1.55, art: 'fels', farbe: '#6a5a58', hell: '#c8b0a0', dunkel: '#3a2c30' },
+    mitteTafelberg: { bild: 'bilder/planet/mitte-tafelberg.webp', gross: true, breite: 16, hoehe: 4.37, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    mitteFelstuerme: { bild: 'bilder/planet/mitte-felstuerme.webp', gross: true, breite: 15, hoehe: 3.70, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    mitteFelstuermeB: { bild: 'bilder/planet/mitte-felstuerme-b.webp', gross: true, breite: 15, hoehe: 2.62, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    mitteHuegel:    { bild: 'bilder/planet/mitte-huegel.webp', gross: true, breite: 8, hoehe: 1.77, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    mitteHuegelB:   { bild: 'bilder/planet/mitte-huegel.webp', gross: true, breite: 10, hoehe: 1.70, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     wohnkuppel:     { bild: 'bilder/planet/wohnkuppel.webp', gross: true, breite: 4.60, hoehe: 2.00, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     wohnkuppelB:    { bild: 'bilder/planet/wohnkuppel-b.webp', gross: true, breite: 5.00, hoehe: 1.95, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     kuppeldorf:     { bild: 'bilder/planet/kuppeldorf.webp', gross: true, breite: 4.40, hoehe: 1.51, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
@@ -163,20 +170,19 @@ Rennen.Landschaften.planet = {
     gruppe: [0.45, 0.33, 0.22],
     merke: 6,
     blickfangAbstand: 20,
-    abschnitt: [30, 70],
-    dichten: [
-      { schritt: [6, 8], gewicht: 1 },
-      { schritt: [4, 6], gewicht: 5 },
-      { schritt: [3, 4], gewicht: 4 }
+    abschnitt: [40, 90],
+    dichten: [                                  // kleine Gruppen, dazwischen viel freie Flaeche
+      { schritt: [40, 60], gewicht: 5 },
+      { schritt: [12, 20], gewicht: 4 }
     ],
-    gewicht: { felsnadel: 3, kristallgruppe: 1.5, pilzfels: 2, dornpflanze: 2 },
+    gewicht: { felsnadel: 3, pilzfels: 2.5, steinstapel: 2, kristallgruppe: 1.2, duerrfels: 0.7, sonde: 0.4, landekapsel: 0.5, qualle: 0.4, felsinsel: 0.5, schwarm: 0.6, rippenbogen: 0.5, funkturm: 0.6 },
     begleiter: { anteil: 0.6, anzahl: [2, 3], groesse: [0.4, 0.7],
                  auch: ['felsnadel', 'pilzfels', 'kristallgruppe'],
                  arten: ['dornpflanze', 'aderfels', 'kristallgruppe', 'steinstapel'] },
-    reihe: { schritt: [4, 6], abstand: [3.2, 6], groesse: [0.55, 0.85],
-             arten: ['felsnadel', 'pilzfels', 'duerrfels', 'kristallgruppe', 'dornpflanze'] },
-    fueller: { schritt: [4, 6], abstand: [1.3, 2.2], groesse: [0.35, 0.6],
-               arten: ['aderfels', 'dornpflanze', 'duerrfels', 'steinstapel'] },
+    reihe: { schritt: [16, 30], abstand: [4.5, 11], groesse: [0.8, 1.5], weit: 200,
+             arten: ['felsnadel', 'pilzfels', 'steinstapel'] },
+    fueller: { schritt: [22, 44], abstand: [1.6, 5], groesse: [0.35, 0.7],
+               arten: ['aderfels', 'dornpflanze', 'steinstapel'] },
     einblenden: 0.12,
     ausduennen: { anteil: 0.5, ab: 90 },
     mindestBreite: 0.007
@@ -184,22 +190,22 @@ Rennen.Landschaften.planet = {
 
   // Die ersten sechs stehen auch auf der Kachel
   rand: [
-    { objekt: 'felsnadel', abstand: [1.45, 4] },
-    { objekt: 'kristallgruppe', abstand: [1.35, 3] },
-    { objekt: 'pilzfels', abstand: [1.5, 4] },
-    { objekt: 'dornpflanze', abstand: [1.35, 2.8] },
-    { objekt: 'steinstapel', abstand: [1.3, 2.8] },
-    { objekt: 'aderfels', abstand: [1.35, 3] },
-    { objekt: 'duerrfels', abstand: [1.4, 3.5] },
+    { objekt: 'felsnadel', abstand: [1.8, 6] },
+    { objekt: 'kristallgruppe', abstand: [1.6, 5] },
+    { objekt: 'pilzfels', abstand: [1.9, 6] },
+    { objekt: 'dornpflanze', abstand: [1.5, 4] },
+    { objekt: 'steinstapel', abstand: [1.6, 5] },
+    { objekt: 'aderfels', abstand: [1.6, 5] },
+    { objekt: 'duerrfels', abstand: [1.6, 5] },
     { objekt: 'sonde', abstand: [1.35, 2.8] },
-    { objekt: 'felsbogen', abstand: [2.2, 7] },
+    { objekt: 'felsbogen', abstand: [2.6, 8] },
     { objekt: 'kristallturm', abstand: [1.8, 6] },
     { objekt: 'landekapsel', abstand: [1.7, 4.5] },
-    { objekt: 'felsinsel', abstand: [2.0, 7] },
+    { objekt: 'felsinsel', abstand: [4, 9] },
     { objekt: 'qualle', abstand: [1.6, 4] },
     { objekt: 'schwarm', abstand: [1.8, 7] },
-    { objekt: 'funkturm', abstand: [2.0, 7] },
-    { objekt: 'rippenbogen', abstand: [2.2, 7] }
+    { objekt: 'funkturm', abstand: [3, 9] },
+    { objekt: 'rippenbogen', abstand: [3, 9] }
   ],
 
   // Raumschiffe statt Autos. Das graue Schiff bekommt die gewaehlte Farbe (Maske = lackierte Stellen).

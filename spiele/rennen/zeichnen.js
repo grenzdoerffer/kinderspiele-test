@@ -134,6 +134,7 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, false); }); });
   if (stift && this.ctx === stift) { stift.schaerfe = 1; stift.abwarten(); Z.zeichne(lauf.spieler, lauf); }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
+  if (this.daten.boden) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.boden.bild, a, b);
   if (this.strecke.tempel) Rennen.Tempelberg.vorbereiten(this);
 };
 
@@ -569,6 +570,7 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
   } else {
     ctx.fillStyle = hell ? f.gras.hell : f.gras.dunkel;
     ctx.fillRect(0, y2, B, y1 - y2);
+    if (this.daten.boden) Rennen.Belag.daneben(this, x1, y1, w1, x2, y2, w2, teil.index, this.daten.boden);
   }
   if (HS) r1 *= 0.45, r2 *= 0.45;
 

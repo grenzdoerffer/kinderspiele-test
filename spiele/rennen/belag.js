@@ -32,6 +32,14 @@ Rennen.Belag = {
     return (merk[key] = { bild: c, w: W, h: H, p: P });
   },
 
+  // Gemalter Boden neben der Strasse: dasselbe Bild nebeneinander bis zum Bildrand (D = daten.boden)
+  daneben: function (Z, x1, y1, w1, x2, y2, w2, index, D) {
+    if (w1 < this.AB || y1 - y2 < 0.2) return;
+    var b = 2 * D.breit, i, n = Math.ceil((Z.breite + Math.abs(x1) + Math.abs(x2)) / (w2 * b)) + 1;
+    for (i = 0; i < n && x1 + (1 + i * b) * w1 < Z.breite + w1; i++) { D.mitte = 1 + D.breit + i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
+    for (i = 0; i < n && x1 - (1 + i * b) * w1 > -w1; i++) { D.mitte = -1 - D.breit - i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
+  },
+
   // Fahrbahn von (x1, y1, w1) vorn bis (x2, y2, w2) hinten, "anzahl" Teilstuecke ab index. Gibt die Deckung zurueck (0 = nichts gezeichnet)
   // D: anderer Belag (tempelberg.js), mit "mitte" (Versatz zur Seite), "wisch" (weniger Verwischen) und "ab"
   zeichne: function (Z, x1, y1, w1, x2, y2, w2, index, anzahl, D) {
