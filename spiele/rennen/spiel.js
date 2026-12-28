@@ -65,7 +65,8 @@
     while (i < BREITEN.length - 1 && (BREITEN[i] > hoechstens || BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
     return { breite: BREITEN[i], schluessel: schluessel, n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
   }
-  var NORMAL = breitenSatz('kinderspiele.rennen.bildbreite.2', 2048), SCHARF = breitenSatz('kinderspiele.rennen.bildbreite.scharf.2', 2048), VOLL = breitenSatz('kinderspiele.rennen.bildbreite.voll.1', 2360);
+  // Neue Schluessel (14.29): Der volle Grafikspeicher hatte die Stufen auf dem iPad zu Unrecht gesenkt, darum einmal neu anfangen
+  var NORMAL = breitenSatz('kinderspiele.rennen.bildbreite.3', 2048), SCHARF = breitenSatz('kinderspiele.rennen.bildbreite.scharf.3', 2048), VOLL = breitenSatz('kinderspiele.rennen.bildbreite.voll.2', 2360);
   function satz() { return zeichner.ctx !== zeichner.ctx2d && (zeichner.daten.voll || zeichner.daten.scharf) ? (zeichner.daten.voll ? VOLL : SCHARF) : NORMAL; }
   function bildBreite() { return zeichner.ctx === zeichner.ctx2d && !zeichner.daten.fein ? 1024 : satz().breite; }      // ohne Grafikchip klein, sonst ruckelt es
 

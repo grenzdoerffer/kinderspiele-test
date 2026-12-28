@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <title>Fantasiepferde</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<link rel="manifest" href="../../../manifest.json?v=202612281727">
+<link rel="manifest" href="../../../manifest.json?v=202612281843">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pferdesport">
-<link rel="apple-touch-icon" href="../../../icon-180.png?v=202612281727">
+<link rel="apple-touch-icon" href="../../../icon-180.png?v=202612281843">
 <meta name="theme-color" content="#2e5d50">
-<link rel="stylesheet" href="../../../css/leiste.css?v=202612281727">
-<link rel="stylesheet" href="../../../css/zurueck.css?v=202612281727">
-<link rel="stylesheet" href="../../../css/pause.css?v=202612281727">
-<link rel="stylesheet" href="stil.css?v=202612281727">
+<link rel="stylesheet" href="../../../css/leiste.css?v=202612281843">
+<link rel="stylesheet" href="../../../css/zurueck.css?v=202612281843">
+<link rel="stylesheet" href="../../../css/pause.css?v=202612281843">
+<link rel="stylesheet" href="stil.css?v=202612281843">
 </head>
 <body>
 <div class="ios-leiste" aria-hidden="true" style="background-color: #8c9a9c"></div>
@@ -21,15 +21,18 @@
 <p id="laden">Das Tal erwacht …</p>
 
 <section id="stall" hidden>
-  <a id="menue-knopf" class="zurueck-knopf" href="../index.html?v=202612281727">Zurück</a>
+  <a id="menue-knopf" class="zurueck-knopf" href="../index.html?v=202612281843">Zurück</a>
   <h1 id="titel"></h1>
   <div id="werkbank">
     <div id="reiter" role="tablist"></div>
     <div id="auswahl"></div>
   </div>
+  <button id="striegel" type="button" aria-pressed="false"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 12Q24 0 43 12V19H5Z"/><path d="M9 20v9M15 20v10M21 20v10M27 20v10M33 20v10M39 20v9"/></svg><span>Striegeln</span></button>
+  <button id="striegelort" type="button" hidden>Zum Schweif</button>
   <div id="stallfuss">
     <button id="zufall" type="button">Überrasch mich</button>
     <button id="los" class="gold" type="button">Losreiten</button>
+    <button id="musik" type="button" aria-pressed="true">Musik an</button>
   </div>
 </section>
 
@@ -41,6 +44,7 @@
     <button type="button" data-stufe="mittel"><b>Mittel</b><span>schneller, höhere Hürden, die Zeit läuft mit</span></button>
     <button type="button" data-stufe="schwer"><b>Schwer</b><span>volles Tempo, enge Ringe, kurze Flugkraft</span></button>
   </div>
+  <p id="quelle">Musik: Schumann, Bach, Petzold, Beethoven, Schulz, Duni und Volkslied. Klavier: Salamander Grand Piano von Alexander Holm (CC BY 3.0)</p>
 </section>
 
 <section id="ritt" hidden>
@@ -51,19 +55,27 @@
   <div id="links" class="taste" data-t="links" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15.500 4 7 12l8.500 8"/></svg></div>
   <div id="rechts" class="taste" data-t="rechts" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="M8.500 4 17 12l-8.500 8"/></svg></div>
   <button id="sicht" type="button">Sicht</button>
+  <button id="umstylen" class="gold" type="button" hidden>Umstylen</button>
   <div id="landen" class="taste" data-t="landen" hidden><span>Landen</span></div>
   <div id="sprung" class="taste" data-t="sprung"><span>Sprung</span><i id="kraft"><u></u></i></div>
   <div id="schneller" class="taste" data-t="schneller"><span>Schneller</span></div>
 </section>
+<p id="dunkel" aria-live="polite"></p>
 <p id="hinweis" role="status" hidden></p>
+<div id="buerste" hidden aria-hidden="true"><svg viewBox="0 0 48 32"><path d="M5 12Q24 0 43 12V19H5Z"/><path d="M9 20v9M15 20v10M21 20v10M27 20v10M33 20v10M39 20v9"/></svg></div>
 <p id="messen" hidden></p>
-<script src="three.min.js?v=202612281727"></script>
-<script src="form.js?v=202612281727"></script>
-<script src="pferd.js?v=202612281727"></script>
-<script src="welt.js?v=202612281727"></script>
-<script src="ritt.js?v=202612281727"></script>
-<script src="klang.js?v=202612281727"></script>
-<script src="../../../js/pause.js?v=202612281727"></script>
-<script src="spiel.js?v=202612281727"></script>
+<script src="three.min.js?v=202612281843"></script>
+<script src="form.js?v=202612281843"></script>
+<script src="sattel.js?v=202612281843"></script>
+<script src="pferd.js?v=202612281843"></script>
+<script src="land.js?v=202612281843"></script>
+<script src="nord-figuren.js?v=202612281843"></script>
+<script src="nord.js?v=202612281843"></script>
+<script src="ritt.js?v=202612281843"></script>
+<script src="welt.js?v=202612281843"></script>
+<script src="musik.js?v=202612281843"></script>
+<script src="klang.js?v=202612281843"></script>
+<script src="../../../js/pause.js?v=202612281843"></script>
+<script src="spiel.js?v=202612281843"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   var Z, ZA, ZN, S, L, breite = 1024, an = {}, ergebnis = [], aus = {}, wo = '', letzterFehler = '', lauf = 0, plan = [], stelle = 0;
   window.onerror = function (m, u, z) { letzterFehler = String(m).slice(0, 90) + ' (' + String(u).split('/').pop().split('?')[0] + ':' + z + ')'; if (tafel.style.display !== 'none') zeile.textContent = 'FEHLER ' + letzterFehler; };
   function sagen(t) { wo = t; zeile.textContent = 'Messung ' + (stelle + 1) + ' von ' + plan.length + ': ' + t; }
-  try { breite = parseInt(localStorage.getItem('kinderspiele.rennen.bildbreite.2'), 10) || 0; } catch (e) {}
+  try { breite = parseInt(localStorage.getItem('kinderspiele.rennen.bildbreite.3'), 10) || 0; } catch (e) {}
   var schirm = Math.round(Math.max(innerWidth, innerHeight) * (window.devicePixelRatio || 1));
   if (!breite) breite = Math.min(2048, schirm);
 
@@ -26,7 +26,7 @@
   }
   function menue(hinweis) {
     tafel.style.display = 'block'; halt.style.display = 'none'; zeile.style.display = 'none';
-    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.28</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa fünf Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
+    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.30</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa fünf Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
       (hinweis ? '<p style="color:#b00020;margin:4px 0 8px">' + hinweis + '</p>' : '') + '<div id="mf-tasten"></div>' + (ergebnis.length ? tabelle(ergebnis) : '') +
       '<div style="margin-top:8px;font-size:15px">Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
     function taste(text, id, gross, was) {
@@ -149,7 +149,7 @@
     var s = 'padding:2px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '', gleich = [];
     (w || []).forEach(function (z) {
       if (z[0].indexOf(KONTROLLE) === 0) { gleich.push(z[0].slice(KONTROLLE.length) + ' ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms' : z[3])); return; }
-      if (z[1] === 'dauer') { kopf = 'Bergpass 14.28, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
+      if (z[1] === 'dauer') { kopf = 'Bergpass 14.30, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
       if (!je[z[0]]) zeilen.push(je[z[0]] = { name: z[0], breite: z[2] });
       je[z[0]][z[1]] = z;
     });

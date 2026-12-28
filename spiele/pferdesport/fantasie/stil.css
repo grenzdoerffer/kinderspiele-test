@@ -16,7 +16,7 @@ p { margin: 0; }
 /* Stall */
 #titel { position: fixed; left: calc(var(--l) + 144px); right: calc(var(--bank) + var(--r) + 28px); top: calc(var(--o) + 11px); margin: 0; font: 400 48px/1.05 var(--schmuck); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5); pointer-events: none; overflow-wrap: anywhere; }
 #werkbank { position: fixed; top: calc(var(--o) + 12px); bottom: calc(var(--u) + 12px); right: calc(var(--r) + 12px); width: var(--bank); display: flex; flex-direction: column; background: rgba(17, 22, 28, .86); border: 1px solid rgba(217, 179, 106, .4); border-radius: 16px; overflow: hidden; }
-#reiter { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid rgba(217, 179, 106, .35); }
+#reiter { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid rgba(217, 179, 106, .35); }
 #reiter button { min-width: 0; height: 52px; padding: 0 2px; border: 0; background: none; color: var(--leise); font-size: 16px; }
 #reiter button[aria-selected=true] { color: #231a08; background: var(--gold); font-weight: 700; }
 #auswahl { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px 18px; touch-action: pan-y; }
@@ -38,6 +38,15 @@ p { margin: 0; }
 #stallfuss { position: fixed; left: calc(var(--l) + 28px); bottom: calc(var(--u) + 24px); display: flex; }
 #los { width: 220px; height: 76px; }
 #zufall { height: 76px; margin-right: 14px; padding: 0 20px; border: 1px solid rgba(217, 179, 106, .55); border-radius: 12px; background: rgba(17, 22, 28, .82); }
+#striegel { position: fixed; left: calc(var(--l) + 28px); bottom: calc(var(--u) + 112px); display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 20px 0 16px; font-size: 20px; }
+#striegel, #striegelort { border: 1px solid rgba(217, 179, 106, .55); border-radius: 12px; background: rgba(17, 22, 28, .88); color: var(--hell); }
+#striegelort { position: fixed; left: calc(var(--l) + 212px); bottom: calc(var(--u) + 112px); min-height: 64px; padding: 0 20px; font-size: 19px; }
+#striegelort[hidden] { display: none; }
+#striegel svg { width: 44px; height: 30px; }
+#striegel svg path, #buerste svg path { fill: #a8692f; stroke: #f0dcae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#striegel[aria-pressed=true] { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+#buerste { position: fixed; left: 0; top: 0; width: 96px; height: 64px; margin: -76px 0 0 -48px; z-index: 8; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)); }
+#buerste svg { width: 100%; height: 100%; }
 #hinweis { max-width: 440px; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; padding: 18px 24px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(17, 22, 28, .95); text-align: center; font-size: 19px; z-index: 9; pointer-events: none; }
 
 /* Stufen */
@@ -81,9 +90,19 @@ p { margin: 0; }
 .pause-schirm .pause-text { font: 400 54px/1.1 var(--schmuck); }
 .pause-schirm .pause-weiter { background: var(--gold); color: #231a08; box-shadow: none; border-radius: 14px; font: 700 30px/1 var(--schmuck); }
 
-@media (max-height: 520px) { :root { --bank: 330px; } #titel { font-size: 32px; top: calc(var(--o) + 18px); } #reiter button { height: 44px; font-size: 15px; } #los { width: 170px; height: 60px; font-size: 22px; } #zufall { height: 60px; padding: 0 14px; } #stallfuss { left: calc(var(--l) + 18px); bottom: calc(var(--u) + 14px); }
+@media (max-height: 520px) { #striegel { left: calc(var(--l) + 18px); bottom: calc(var(--u) + 84px); min-height: 54px; font-size: 17px; } #striegelort { left: calc(var(--l) + 182px); bottom: calc(var(--u) + 84px); min-height: 54px; font-size: 16px; } :root { --bank: 330px; } #titel { font-size: 32px; top: calc(var(--o) + 18px); } #reiter button { height: 44px; font-size: 15px; } #los { width: 170px; height: 60px; font-size: 22px; } #zufall { height: 60px; padding: 0 14px; } #stallfuss { left: calc(var(--l) + 18px); bottom: calc(var(--u) + 14px); }
   .schirm h2 { font-size: 30px; margin-bottom: 16px; } .reihe button { min-height: 120px; padding: 10px; } .reihe b { font-size: 26px; }
   #links, #rechts { width: 104px; height: 104px; bottom: calc(var(--u) + 14px); } #rechts { left: calc(var(--l) + 138px); } #schneller, #sprung { width: 116px; height: 116px; bottom: calc(var(--u) + 14px); font-size: 20px; } #sprung { right: calc(var(--r) + 150px); } #landen { right: calc(var(--r) + 150px); bottom: calc(var(--u) + 142px); width: 116px; height: 64px; font-size: 20px; } #sicht { bottom: calc(var(--u) + 142px); width: 84px; height: 48px; } #karte { width: 96px; height: 96px; } #oben { right: 130px; } #auftrag { font-size: 17px; padding: 9px 14px; } #meldung { top: 20%; } #meldung b { font-size: 30px; } #meldung span { font-size: 17px; } }
-@media (max-width: 760px) and (orientation: portrait) { :root { --bank: 0px; } #werkbank { left: calc(var(--l) + 8px); right: calc(var(--r) + 8px); width: auto; top: auto; height: 46%; bottom: calc(var(--u) + 8px); } #titel { font-size: 28px; top: calc(var(--o) + 20px); right: 10px; } #reiter button { height: 46px; font-size: 15px; } #stallfuss { left: 8px; right: 8px; bottom: calc(46% + var(--u) + 16px); } #los { flex: 1; width: auto; height: 58px; font-size: 22px; } #zufall { height: 58px; padding: 0 12px; margin-right: 8px; font-size: 16px; }
+@media (max-width: 760px) and (orientation: portrait) { #striegel { left: 8px; bottom: calc(46% + var(--u) + 84px); min-height: 56px; } #striegelort { left: 180px; bottom: calc(46% + var(--u) + 84px); min-height: 56px; } :root { --bank: 0px; } #werkbank { left: calc(var(--l) + 8px); right: calc(var(--r) + 8px); width: auto; top: auto; height: 46%; bottom: calc(var(--u) + 8px); } #titel { font-size: 28px; top: calc(var(--o) + 20px); right: 10px; } #reiter button { height: 46px; font-size: 15px; } #stallfuss { left: 8px; right: 8px; bottom: calc(46% + var(--u) + 16px); } #los { flex: 1; width: auto; height: 58px; font-size: 22px; } #zufall { height: 58px; padding: 0 12px; margin-right: 8px; font-size: 16px; }
   .reihe { flex-direction: column; } .reihe button { flex: none; min-height: 104px; margin: 0 0 12px; } .schirm h2 { font-size: 32px; }
   #links, #rechts { width: 84px; height: 104px; bottom: calc(var(--u) + 20px); } #links { left: 10px; } #rechts { left: 102px; } #schneller, #sprung { width: 92px; height: 104px; font-size: 17px; bottom: calc(var(--u) + 20px); } #schneller { right: 10px; } #sprung { right: 110px; bottom: calc(var(--u) + 134px); right: 10px; } #landen { right: 10px; bottom: calc(var(--u) + 248px); width: 92px; height: 72px; font-size: 17px; } #sicht { right: 112px; bottom: calc(var(--u) + 20px); width: 76px; height: 50px; } #karte { width: 100px; height: 100px; } #oben { top: calc(var(--o) + 150px); left: 10px; right: 10px; } #auftrag { font-size: 17px; } #meldung { top: 32%; } #meldung b { font-size: 32px; } }
+
+/* Wechsel der Landschaft und Umstylen im Stall */
+#dunkel { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; margin: 0; background: #0b1018; color: #fff; font-size: 40px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity .5s; }
+#dunkel.da { opacity: 1; }
+#umstylen { position: fixed; left: 50%; bottom: calc(var(--u) + 26px); transform: translateX(-50%); min-width: 190px; height: 64px; border-radius: 18px; font-size: 24px; }
+#musik { height: 76px; margin-left: 14px; padding: 0 18px; border: 1px solid rgba(217, 179, 106, .55); border-radius: 12px; background: rgba(17, 22, 28, .82); }
+#musik[aria-pressed=false] { color: var(--leise); }
+#quelle { margin: 26px 0 0; max-width: 760px; color: var(--leise); font-size: 14px; line-height: 1.35; }
+@media (max-height: 520px) { #musik { height: 60px; margin-left: 10px; padding: 0 12px; } #quelle { margin-top: 12px; font-size: 12px; } #umstylen { height: 52px; min-width: 150px; font-size: 20px; bottom: calc(var(--u) + 14px); } }
+@media (max-width: 760px) and (orientation: portrait) { #umstylen { bottom: calc(var(--u) + 262px); } #musik { height: 56px; margin-left: 8px; padding: 0 10px; font-size: 16px; } #dunkel { font-size: 30px; } }

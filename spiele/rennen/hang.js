@@ -84,6 +84,11 @@ Rennen.Hang = {
     return 1 - gegen * tief;
   },
 
+  veraltet: function (zeichner) {
+    var C = zeichner.hangBilder;
+    return !C || C.B !== zeichner.breite || C.H !== zeichner.hoehe || C.stand !== zeichner.stand();
+  },
+
   // Hintergrund: Himmel ueberall, Bergpanorama ueber dem Horizont, Tal darunter; beide drehen sich mit der Fahrtrichtung
   hintergrund: function (zeichner, z, horizont) {
     var ctx = zeichner.ctx, B = zeichner.breite, H = zeichner.hoehe, f = zeichner.daten.farben;
@@ -91,7 +96,8 @@ Rennen.Hang = {
     var pan = B2 && B2.holen(zeichner.daten.panorama), tal = B2 && B2.holen(zeichner.daten.tal);
     var ph = Math.round(H * 0.62), pb = Math.max(B, pan ? Math.round(pan.naturalWidth * ph / pan.naturalHeight) : B);
     var C = zeichner.hangBilder;
-    if (!C || C.B !== B || C.H !== H || C.stand !== zeichner.stand()) {
+    if (Rennen.Hang.veraltet(zeichner)) {
+      if (C) { zeichner.hergeben([C.pan, C.tal]); for (var alt in C.wand) zeichner.hergeben(C.wand[alt]); }
       C = zeichner.hangBilder = { B: B, H: H, stand: zeichner.stand(), pan: null, tal: null, wand: {} };
       if (pan) {
         // hoechstens so gross wie die Bilddatei; erst beim Zeichnen vergroessert (spart Speicher)
@@ -168,7 +174,8 @@ Rennen.Hang = {
     var P = G.aufbauen(zeichner, z, z.position);
     var X = P.X, Y = P.Y, Z = P.Z, Ri = P.R, anzahl = P.anzahl;
     var horizont = H / 2 + P.blick * tiefe * H / 2;
-    if (!zeichner.hangBilder || !S.tunnel || !S.tunnel.length) G.hintergrund(zeichner, z, horizont);     // sonst zeichnet ihn hangtunnel.js an seiner Stelle
+    // sonst zeichnet ihn hangtunnel.js an seiner Stelle. Veraltete Bilder zuerst ersetzen: Dabei werden auch die alten Wandbilder freigegeben
+    if (G.veraltet(zeichner) || !S.tunnel || !S.tunnel.length) G.hintergrund(zeichner, z, horizont);
     var tex = G.texturen(zeichner);
     var halbW = T.strassenBreite, NAH = G.NAH;
 

@@ -79,11 +79,36 @@ Rennen.Zeichner.prototype.artWaehlen = function (zurueck) {
   if (this.breite) this.groesse(this.breite, this.hoehe);
 };
 
+// Hat das Geraet die Grafik waehrend eines Rennens abgeschaltet, bekommt das naechste Rennen eine neue Leinwand (hoechstens dreimal)
+Rennen.Zeichner.prototype.glNochmal = function () {
+  if (!this.glVerloren || (this.glNeu = (this.glNeu || 0) + 1) > 3) return;
+  if (this.ctxGl && this.ctxGl.canvas.parentNode) this.ctxGl.canvas.parentNode.removeChild(this.ctxGl.canvas);
+  this.ctxGl = null; this.glKaputt = this.glVerloren = false; Rennen.GLLeinwand.grund = '';
+};
+
 // Rueckfall: ab jetzt bis zum naechsten Laden der Seite die gewoehnliche Leinwand. Das Rennen laeuft weiter.
 Rennen.Zeichner.prototype.glAus = function (grund) {
   if (this.glKaputt) return;
-  this.glKaputt = true; Rennen.GLLeinwand.grund = String(grund);
+  this.glKaputt = true; this.glVerloren = /verloren/.test(String(grund)); Rennen.GLLeinwand.grund = String(grund);
   this.artWaehlen(true);
+};
+
+// Selbst gezeichnete Bilder, die nicht mehr gebraucht werden, sofort hergeben: im Grafikspeicher und auf der Leinwand
+Rennen.Zeichner.prototype.hergeben = function (x) {
+  var Z = this;
+  if (!x) return;
+  if (Array.isArray(x)) { x.forEach(function (y) { Z.hergeben(y); }); return; }
+  if (!x.getContext) return;
+  if (this.ctxGl && this.ctxGl.vergiss && !this.glKaputt) this.ctxGl.vergiss(x);
+  if (x.halb) { this.hergeben(x.halb); x.halb = null; }
+  x.width = x.height = 0;
+};
+
+// Wandbilder gehoeren zu einer Strecke: vor jedem Rennen die der letzten hergeben
+Rennen.Zeichner.prototype.streckenBilderWeg = function () {
+  var M = this.wandbilder, k, Z = this;
+  for (k in M && M.je || {}) M.je[k].forEach(function (f) { if (f.m) Z.hergeben(f.m.bild); });
+  this.wandbilder = null;
 };
 
 // Zwischenspeicher der alten Welt freigeben (Safari gibt grosse Zeichenflaechen sonst erst spaet her)
@@ -91,7 +116,8 @@ Rennen.Zeichner.prototype.aufraeumen = function () {
   [this.wandMuster, this.belagStufen].forEach(function (merk) {
     for (var k in merk || {}) if (merk[k] && merk[k].bild.getContext) merk[k].bild.width = merk[k].bild.height = 0;
   });
-  this.wandbilder = this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = this.schildKasten = null;
+  this.streckenBilderWeg();
+  this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = this.schildKasten = null;
 };
 
 // Andere Welt: alle selbst gezeichneten Bilder der alten sofort hergeben. Sonst liegen beim Wechsel beide Welten im
@@ -191,13 +217,17 @@ Rennen.Zeichner.prototype.streckeSetzen = function (strecke) {
   var alt = this.daten && this.daten.landschaftName;
   this.strecke = strecke;
   this.daten = strecke.daten;
-  if (this.daten.landschaftName !== alt) {
+  var neu = this.daten.landschaftName !== alt || this.bildStand !== this.stand();
+  // Vor jedem Rennen beginnt der Grafikspeicher leer. Sonst wuchs er mit jedem Rennen, bis das iPad die Grafik abschaltete
+  if (this.ctxGl && !this.glKaputt) this.ctxGl.vergessen();
+  this.streckenBilderWeg();
+  if (neu) {
     if (alt) this.bilderFreigeben();
     this.aufraeumen();
-    if (this.ctxGl && !this.glKaputt) this.ctxGl.vergessen();
   }
+  this.glNochmal();
   this.artWaehlen();
-  if (this.daten.landschaftName !== alt || this.bildStand !== this.stand()) {
+  if (neu) {
     this.objekteBauen();
     if (this.breite) this.baueHintergrund();
   }
@@ -274,7 +304,9 @@ Rennen.Zeichner.prototype.baueHintergrund = function () {
 
   // Panorama aus einer Bilddatei: einmal auf die Bildschirmgroesse bringen, spaeter nur noch verschieben
   this.bildStand = this.stand();
-  this.panorama = null;
+  this.hergeben([this.panorama, this.tiefenBild, this.himmelBild, this.wolkenBild, this.turboRand && this.turboRand.bild].concat((this.ebenen || []).map(function (e) { return e.bild; })));
+  if (this.turboRand && this.turboRand.bild) this.turboRand.bild = null;
+  this.panorama = this.himmelBild = this.wolkenBild = null;
   var foto = Rennen.Bilder && Rennen.Bilder.holen(this.daten.panorama);
   if (foto) {
     var ph = horizont + 3, pb = Math.max(B, Math.round(foto.naturalWidth * ph / foto.naturalHeight));

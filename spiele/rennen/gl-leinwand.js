@@ -190,6 +190,14 @@
     if (p.t && p.t !== t) this.paket(p.art, p.k);
     this.pakete[this.pakete.length - 1].t = t;
   };
+  P.vergiss = function (b) {                                 // ein einzelnes Bild aus dem Grafikspeicher nehmen
+    var e = this.bilder.get(b), gl = this.gl;
+    if (!e) return;
+    if (e.w) gl.deleteTexture(e.w);
+    if (e.e) gl.deleteTexture(e.e);
+    this.speicher -= (b.naturalWidth || b.width) * (b.naturalHeight || b.height) * 5.34 * ((e.w ? 1 : 0) + (e.e ? 1 : 0));
+    this.bilder.delete(b);
+  };
   P.vergessen = function () {                                // neue Welt: Grafikspeicher leeren
     var gl = this.gl; this.bilder.forEach(function (e) { if (e.w) gl.deleteTexture(e.w); if (e.e) gl.deleteTexture(e.e); });
     this.bilder = new Map(); this.speicher = 0; this.neu();

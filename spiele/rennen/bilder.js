@@ -111,7 +111,7 @@ Rennen.Bilder = (function () {
         B.stand++;
         fertig();
       }
-      if (!fehlen.length) { schluss(); return; }
+      if (!fehlen.length) { fertig(); return; }              // nichts Neues: der Stand bleibt, sonst baut der Zeichner bei jedem Rennen alle Bilder noch einmal
       n = gesamt - fehlen.length;
       if (fortschritt) fortschritt(n, gesamt);
       uhr = setTimeout(schluss, B.GRENZE);
