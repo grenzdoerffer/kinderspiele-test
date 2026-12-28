@@ -12,11 +12,11 @@ Rennen.Hang = {
   NAH: 250,              // naeher an der Kamera wird abgeschnitten (Welteinheiten)
   ZURUECK: 6,            // so viele Teilstuecke hinter der Kamera werden noch betrachtet
 
-  // Die Kamera folgt dem Auto quer nur bis kurz vor den Rand (sonst klebt sie an der Wand: grob und unscharf)
-  kameraQuer: function (x) {
-    var g = 0.45, a = Math.abs(x);
-    return a <= g ? x : (x < 0 ? -1 : 1) * (g + 0.2 * Math.tanh((a - g) / 0.2));
-  },
+  // Die Kamera folgt dem Auto quer immer mit demselben Anteil. So wandert das Auto auf dem Bildschirm gleichmaessig von der
+  // Mitte bis zur Mauer. (Frueher folgte sie bis 0,45 ganz und blieb dann fast stehen: Das Auto schoss das letzte Stueck zur Mauer.)
+  // An der Mauer steht die Kamera so weit weg wie vorher, sonst klebte sie an der Wand.
+  KAMERA_FOLGT: 0.76,
+  kameraQuer: function (x) { return Rennen.Hang.KAMERA_FOLGT * x; },
 
   // Lage aller Teilstueck-Grenzen rund um das Auto in Kamerakoordinaten (X quer, Y Hoehe, Z nach vorn).
   // Der Ursprung liegt autoZ hinter dem Auto, die Blickrichtung ist die Fahrtrichtung am Auto.
