@@ -20,7 +20,7 @@ Rennen.Landschaften.planet = {
   symbol: '<rect x="1" y="1" width="58" height="48" rx="8" fill="#14101f"/><circle cx="10" cy="9" r="1" fill="#fff"/><circle cx="50" cy="8" r="1.2" fill="#fff"/><circle cx="44" cy="20" r="0.9" fill="#fff"/><circle cx="20" cy="22" r="0.9" fill="#fff"/><circle cx="23" cy="17" r="9" fill="#c4682f"/><ellipse cx="23" cy="17" rx="15" ry="3.6" fill="none" stroke="#f1c995" stroke-width="2" transform="rotate(-18 23 17)"/><circle cx="48" cy="12" r="3" fill="#cfc6d8"/><rect x="1" y="36" width="58" height="13" rx="6" fill="#a8442f"/><path d="M34 44l3-13 3 13zM42 44l2-8 3 8z" fill="#ff9ec7" stroke="#7a2b57" stroke-width="1"/>',
 
   panorama: 'bilder/planet/panorama.webp',
-  belag: { bild: 'bilder/planet/piste.webp', breit: 1.15, laenge: 32 },      // gemalte Metallfahrbahn (belag.js)
+  belag: { bild: 'bilder/planet/piste.webp', breit: 1.15, laenge: 32, von: 6, voll: 18, wisch: 0.45, klar: 1.6 },      // gemalte Metallfahrbahn (belag.js)
   boden: { bild: 'bilder/planet/boden.webp', breit: 1.5, laenge: 60 },        // gemalter Sand links und rechts
   vorschaubild: 'bilder/planet/vorschau.webp',
   kachelbild: 'bilder/planet/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
@@ -110,23 +110,27 @@ Rennen.Landschaften.planet = {
 
   // Leben neben der Strasse und am Horizont (planetleben.js)
   siedlung: {
-    folge: ['kuppeldorf', 'gartenLandet', 'wohnkuppel', 'containerStart', 'kuppeldorfB', 'kugelStart', 'wohnkuppelB', 'gartenLandet', 'kuppeldorf', 'containerStart'],
-    schritt: [130, 210],
-    abstand: { sonst: [3.2, 7.0], gartenLandet: [6.0, 9.0], kugelStart: [6.0, 9.0], containerStart: [6.0, 8.5] },
+    folge: ['siedlungA', 'gewaechshausA', 'siedlungB', 'gewaechshausB'],
+    faehre: 'containerStart',      // Transportfaehre: landet neben jeder zweiten Siedlung, alle anderen Schiffe nur am Raumhafen
+    schritt: [150, 230],
+    abstand: { sonst: [2.6, 5.0] },
     // Mittelgrund: grosse Berge und Huegel weit neben der Strasse (strecke 1 = halbe Strassenbreite), sie ziehen langsamer vorbei
     mittelgrund: [
       { objekte: ['mitteHuegel', 'mitteHuegelB'], schritt: [26, 48], abstand: [3.6, 9], groesse: [0.7, 1.25] },
       { objekte: ['mitteTafelberg', 'mitteFelstuerme', 'mitteFelstuermeB'], schritt: [38, 70], abstand: [3.5, 13], groesse: [0.8, 1.3] }
     ],
-    bahn: { wagenBild: 'bilder/planet/zug-wagen.webp', bugHinten: 'bilder/planet/zug-bug-hinten.webp', bugVorn: 'bilder/planet/zug-bug-vorn.webp', traegerBild: 'bilder/planet/bahn-traeger.webp', stelzeBild: 'bilder/planet/bahn-stelze.webp',
+    bahn: { fels: 'tafelbergBahn', portal: 'tafelbergPortal', wagenBild: 'bilder/planet/zug-wagen.webp', bugHinten: 'bilder/planet/zug-bug-hinten.webp', bugVorn: 'bilder/planet/zug-bug-vorn.webp', traegerBild: 'bilder/planet/bahn-traeger.webp', stelzeBild: 'bilder/planet/bahn-stelze.webp',
       schiene: '#7d7078', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#cdbd9c', dach: '#d9ceb2', scheibe: '#27303f' },
     horizont: {
-      kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.040 }, { objekt: 'kuppeldorf', ort: 0.73, hoehe: 0.036 }],
-      // Die Radstation dreht sich und bleibt immer oben: sie landet nie. "wahl": je Strecke nur eines der beiden ziehenden Schiffe
-      schiffe: [{ objekt: 'raketeStart', schiff: 'rakete', art: 'starten', ort: 0.34, hoehe: 0.060, dauer: 13, pause: 14, versatz: 4 },
-                { bild: 'bilder/planet/radstation.webp', art: 'drehen', ort: 0.66, hoehe: 0.105, flug: 0.375, tempo: 0.0012 },
-                { objekt: 'rochenFliegt', art: 'ziehen', wahl: 0, ort: 0.10, hoehe: 0.036, flug: 0.22, tempo: 0.013 },
-                { objekt: 'perlenFliegt', art: 'ziehen', wahl: 1, ort: 0.10, hoehe: 0.040, flug: 0.27, tempo: 0.007 }]
+      // Raumhafen: ort = Stelle im Panorama, tief = so weit liegen die Landeplaetze unter der Horizontlinie, unter = Anteil des Bildes davor
+      hafen: { bild: 'bilder/planet/raumhafen.webp', ort: 0.30, hoehe: 0.115, tief: 0.10, unter: 0.10 },
+      // platz: Landeplatz im Hafen (Anteil der Hafenbreite), weit: so weit fliegt es davon (Anteil des Panoramas), blick: wohin das Bild zeigt
+      schiffe: [{ bild: 'bilder/planet/radstation.webp', art: 'drehen', ort: 0.66, hoehe: 0.105, flug: 0.375, tempo: 0.0012 },
+                { objekt: 'raketeStart', schiff: 'rakete', art: 'starten', platz: -0.215, hoehe: 0.050, dauer: 14, pause: 16, versatz: 6 },
+                { objekt: 'gartenLandet', schiff: 'garten', art: 'landen', platz: 0.085, hoehe: 0.028, dauer: 16, pause: 18, versatz: 3 },
+                { objekt: 'kugelStart', schiff: 'kugel', art: 'abflug', platz: 0.225, weit: 0.36, flug: 0.20, blick: -1, hoehe: 0.028, dauer: 30, pause: 14, versatz: 34 },
+                { objekt: 'rochenFliegt', art: 'ankunft', platz: -0.085, weit: -0.44, flug: 0.26, blick: 1, hoehe: 0.030, dauer: 34, pause: 12, versatz: 12 },
+                { objekt: 'perlenFliegt', art: 'abflug', platz: 0.30, weit: 0.46, flug: 0.30, blick: 1, hoehe: 0.030, dauer: 44, pause: 16, versatz: 20 }]
     }
   },
 
@@ -142,10 +146,13 @@ Rennen.Landschaften.planet = {
     mitteFelstuermeB: { bild: 'bilder/planet/mitte-felstuerme-b.webp', gross: true, breite: 15, hoehe: 2.62, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     mitteHuegel:    { bild: 'bilder/planet/mitte-huegel.webp', gross: true, breite: 8, hoehe: 1.77, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     mitteHuegelB:   { bild: 'bilder/planet/mitte-huegel.webp', gross: true, breite: 10, hoehe: 1.70, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
-    wohnkuppel:     { bild: 'bilder/planet/wohnkuppel.webp', gross: true, breite: 4.60, hoehe: 2.00, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
-    wohnkuppelB:    { bild: 'bilder/planet/wohnkuppel-b.webp', gross: true, breite: 5.00, hoehe: 1.95, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
-    kuppeldorf:     { bild: 'bilder/planet/kuppeldorf.webp', gross: true, breite: 4.40, hoehe: 1.51, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
-    kuppeldorfB:    { bild: 'bilder/planet/kuppeldorf-b.webp', gross: true, breite: 4.40, hoehe: 1.53, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    siedlungA:      { bild: 'bilder/planet/siedlung-a.webp', gross: true, breite: 6.40, hoehe: 1.32, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    siedlungB:      { bild: 'bilder/planet/siedlung-b.webp', gross: true, breite: 6.40, hoehe: 1.30, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    gewaechshausA:  { bild: 'bilder/planet/gewaechshaus-a.webp', gross: true, breite: 5.00, hoehe: 1.96, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    gewaechshausB:  { bild: 'bilder/planet/gewaechshaus-b.webp', gross: true, breite: 5.40, hoehe: 1.66, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
+    // Tafelberge an den Enden der Schwebebahn; mitte: Lage des Portals neben der Bildmitte (Anteil der Breite)
+    tafelbergPortal: { bild: 'bilder/planet/tafelberg-portal.webp', gross: true, breite: 6.94, hoehe: 3.94, mitte: 0.076, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    tafelbergBahn:  { bild: 'bilder/planet/tafelberg-bahn.webp', gross: true, breite: 6.94, hoehe: 4.09, mitte: 0.076, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     felsnadel:      { bild: 'bilder/planet/felsnadel.webp', breite: 1.10, hoehe: 1.56, art: 'felsnadel', farbe: '#8a4a3a', hell: '#c98a72', dunkel: '#4e2620' },
     kristallgruppe: { bild: 'bilder/planet/kristallgruppe.webp', breite: 0.75, hoehe: 1.10, art: 'kristall', farbe: '#e25ab4', hell: '#ffb4e6', dunkel: '#8a2a78', rand: '#5e1a58' },
     pilzfels:       { bild: 'bilder/planet/pilzfels.webp', breite: 1.00, hoehe: 1.33, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
@@ -183,7 +190,7 @@ Rennen.Landschaften.planet = {
              arten: ['felsnadel', 'pilzfels', 'steinstapel'] },
     fueller: { schritt: [22, 44], abstand: [1.6, 5], groesse: [0.35, 0.7],
                arten: ['aderfels', 'dornpflanze', 'steinstapel'] },
-    einblenden: 0.12,
+    einblenden: 0.12, dunst: true,
     ausduennen: { anteil: 0.5, ab: 90 },
     mindestBreite: 0.007
   },
@@ -237,6 +244,7 @@ Rennen.Landschaften.planet = {
       streifen: ['rgba(190,110,255,0.30)', '#e3bcff'],
       marke: ['#38e0ff', '#6fb4ff']
     },
+    klar: 1.7,                    // Dunst ueber dem Boden setzt spaeter ein (zeichnen.js)
     kante: '#151922',
     rillen: [],
     rillenBreite: 0

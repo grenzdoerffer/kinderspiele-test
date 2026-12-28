@@ -34,7 +34,7 @@ Rennen.Belag = {
 
   // Gemalter Boden neben der Strasse: dasselbe Bild nebeneinander bis zum Bildrand (D = daten.boden)
   daneben: function (Z, x1, y1, w1, x2, y2, w2, index, D) {
-    if (w1 < this.AB || y1 - y2 < 0.2) return;
+    if (w1 < (D.von || this.AB) || y1 - y2 < 0.2) return;
     var b = 2 * D.breit, i, n = Math.ceil((Z.breite + Math.abs(x1) + Math.abs(x2)) / (w2 * b)) + 1;
     for (i = 0; i < n && x1 + (1 + i * b) * w1 < Z.breite + w1; i++) { D.mitte = 1 + D.breit + i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
     for (i = 0; i < n && x1 - (1 + i * b) * w1 > -w1; i++) { D.mitte = -1 - D.breit - i * b; this.zeichne(Z, x1, y1, w1, x2, y2, w2, index, 1, D); }
@@ -46,7 +46,7 @@ Rennen.Belag = {
     D = D || Z.daten.belag;
     if (D.mitte) { x1 += D.mitte * w1; x2 += D.mitte * w2; }
     if (Math.max(x1 + w1 * D.breit, x2 + w2 * D.breit) < 0 || Math.min(x1 - w1 * D.breit, x2 - w2 * D.breit) > Z.breite) return 0;
-    var G = Rennen.Belag, ctx = Z.ctx, deckung = Math.min(1, (w1 - G.AB) / (G.VOLL - G.AB));
+    var G = Rennen.Belag, ctx = Z.ctx, ab_ = D.von || G.AB, deckung = Math.min(1, (w1 - ab_) / ((D.voll || G.VOLL) - ab_));      // von, voll: eigene Grenzen je Belag
     if (deckung <= 0 || y1 - y2 < 0.2) return 0;
     var b = w1 * 2 * D.breit < 420 ? 1 : 0, unten = Math.min(y1, Z.hoehe), oben = Math.max(0, y2), y = unten, hoch = y1 - y2;
     var tempo = (Z.belagTempo || 0) * (D.wisch || 1), schritt, yo, t0, t1, w, xm, f0, f1, a, F, zeilen, m;
@@ -64,7 +64,7 @@ Rennen.Belag = {
       t1 = anteil(yo);
       m = (y1 - (y + yo) / 2) / hoch; w = w1 + (w2 - w1) * m; xm = x1 + (x2 - x1) * m;
       f0 = (index + t0 * anzahl) / D.laenge; f1 = (index + t1 * anzahl) / D.laenge; m = Math.floor(f0); f0 -= m; f1 -= m;
-      zeilen = Math.max((f1 - f0) * 2048 / Math.max(0.5, y - yo), tempo * 2048 / D.laenge);        // so viele Bildzeilen fallen auf einen Bildpunkt
+      zeilen = Math.max((f1 - f0) * 2048 / Math.max(0.5, y - yo), tempo * 2048 / D.laenge) / (D.klar || 1);        // klar: groesser = schaerfer in der Entfernung; so viele Bildzeilen fallen auf einen Bildpunkt
       a = zeilen < 1.5 ? 0 : zeilen < 3 ? 1 : zeilen < 6 ? 2 : zeilen < 12 ? 3 : zeilen < 24 ? 4 : zeilen < 48 ? 5 : 6;
       if (a < D.ab) a = D.ab;
       F = G.fassung(Z, D.bild, a, b, D.ab);

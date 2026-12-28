@@ -116,7 +116,7 @@ async function abgefangen(s, e) {
     const datei = path.join(WURZEL, p);
     if (!fs.existsSync(datei)) return antwort(404, {}, 'fehlt');
     let inhalt = fs.readFileSync(datei);
-    if (altesSpiel === s && p.endsWith('pferdesport/index.html')) inhalt = inhalt.toString().replace(/renn-zuzweit\.js\?v=[\d.]+/, 'renn-zuzweit.js?v=202612281418');
+    if (altesSpiel === s && p.endsWith('pferdesport/index.html')) inhalt = inhalt.toString().replace(/renn-zuzweit\.js\?v=[\d.]+/, 'renn-zuzweit.js?v=202612281451');
     return antwort(200, { 'Content-Type': TYP[datei.split('.').pop()] || 'application/octet-stream' }, inhalt);
   }
   if (url.origin === 'https://verbinden.spiele-ag.de') { const a = await anPhp(e.request); delete a.kopf['content-length']; delete a.kopf.connection; return antwort(a.status, a.kopf, a.koerper); }

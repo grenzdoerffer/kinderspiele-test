@@ -651,7 +651,7 @@ Rennen.Zeichner.prototype.teilstueck = function (x1, y1, w1, x2, y2, w2, teil) {
 
   // Dunst in der Ferne
   if (teil.nebel < 0.995) {
-    ctx.globalAlpha = 1 - teil.nebel;
+    ctx.globalAlpha = P && P.klar ? Math.pow(1 - teil.nebel, P.klar) : 1 - teil.nebel;      // klar: die mittlere Entfernung bleibt deutlicher
     ctx.fillStyle = f.nebel;
     if (HS) this.polygon(x1 - w1 - r1, y1, x1 + w1 + r1, y1, x2 + w2 + r2, y2, x2 - w2 - r2, y2, f.nebel);   // nur der Asphalt, das Glas bleibt klar
     else ctx.fillRect(0, y2, B, y1 - y2);
@@ -816,7 +816,8 @@ Rennen.Zeichner.prototype.neonLinien = function (x1, y1, w1, x2, y2, w2, teil, N
   for (sp = 1; sp < spuren; sp++) {
     u = -1 + 2 * sp / spuren;
     if (nah) band(u - 0.05, u + 0.05, N.streifen[0]);
-    band(u - 0.014, u + 0.014, N.streifen[1]);
+    var h1 = Math.max(0.014, 0.7 / w1);      // auch weit vorn mindestens gut einen Bildpunkt breit
+    band(u - h1, u + h1, N.streifen[1]);
   }
 };
 
@@ -1016,7 +1017,7 @@ Rennen.Zeichner.prototype.male = function (z, r) {
     }
     if (t.grab && !t.tunnel && t.p2.kamera.z > tiefe) Rennen.Einschnitt.zeichne(this, t, n, tiefe);      // Felswaende am Tunnel
     if (t.berg) Rennen.Tempelberg.schmuck(this, t, tiefe);
-    if (t.bahn) Rennen.Planetleben.bahn(this, t, tiefe, zeit);
+    if (t.bahn) Rennen.Planetleben.bahn(this, t, tiefe, zeit, (n - basisAnteil) / sicht);
     if (this.daten.luftverkehr) Rennen.Himmelsleben.spur(this, t, tiefe, zeit);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
@@ -1053,6 +1054,11 @@ Rennen.Zeichner.prototype.male = function (z, r) {
         // Laufende Tiere nur mit sichtbarem Boden unter den Fuessen: hinter einer Kuppe ganz weg statt unten abgeschnitten
         if (lage && clipH > 0 && Rennen.Bewegung.amBoden(bew)) { alpha *= 1 - clipH / (dh * 0.15); if (alpha <= 0) continue; }
         if (this.beobachter) this.beobachter(o, alpha, n);   // nur fuer Pruefungen
+        if (V.dunst && alpha < 1 && !lage && !(bew && bew.schiff)) {      // deckend im Dunst: erst der Umriss in Dunstfarbe, darauf blasser das Bild
+          h = ein && d > grenze * (1 - ein) ? (grenze - d) / (grenze * ein) : 1;
+          ctx.globalAlpha = h;
+          this.bildAn(this.umriss(typ.bild), o.spiegel, 1 - clipH / dh, bx, by, dw, dh - clipH);
+        }
         if (alpha < 1) ctx.globalAlpha = alpha;
         if (bew && bew.schiff) Rennen.Planetleben.schiff(this, o, typ, bew, d, zeit, sx, sy, dw, dh, s * T.strassenBreite * B / 2, clipH); else
         if (lage) {
@@ -1203,6 +1209,16 @@ Rennen.Zeichner.fein = function (bild, w) {
     b = b.halb; n++;
   }
   return b;
+};
+
+// Umriss eines Bildes in der Dunstfarbe der Welt (einmal gerechnet)
+Rennen.Zeichner.prototype.umriss = function (bild) {
+  if (bild.umriss) return bild.umriss;
+  var c = document.createElement('canvas'), w = bild.naturalWidth || bild.width, h = bild.naturalHeight || bild.height, m = Math.min(1, 256 / w), x;
+  c.width = Math.max(1, Math.round(w * m)); c.height = Math.max(1, Math.round(h * m)); x = c.getContext('2d');
+  x.drawImage(bild, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = this.daten.farben.nebel; x.fillRect(0, 0, c.width, c.height);
+  return (bild.umriss = c);
 };
 
 Rennen.Zeichner.prototype.bildAn = function (bild, spiegel, anteil, x, y, w, h) {

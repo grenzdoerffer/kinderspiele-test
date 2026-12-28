@@ -65,7 +65,7 @@ Rennen.Bilder = (function () {
       if (L.tal) liste.push(L.tal);
       if (L.belag) liste.push(L.belag.bild);
       if (L.boden) liste.push(L.boden.bild);
-      if (L.siedlung) { liste.push(L.siedlung.bahn.wagenBild, L.siedlung.bahn.bugHinten, L.siedlung.bahn.bugVorn, L.siedlung.bahn.traegerBild, L.siedlung.bahn.stelzeBild); L.siedlung.horizont.schiffe.forEach(function (s) { liste.push(s.bild); }); }
+      if (L.siedlung) { liste.push(L.siedlung.bahn.wagenBild, L.siedlung.bahn.bugHinten, L.siedlung.bahn.bugVorn, L.siedlung.bahn.traegerBild, L.siedlung.bahn.stelzeBild, L.siedlung.horizont.hafen.bild); L.siedlung.horizont.schiffe.forEach(function (s) { liste.push(s.bild); }); }
       if (Rennen.Himmelsleben) liste = liste.concat(Rennen.Himmelsleben.pfade(L));
       if (L.polarlicht) liste.push(L.polarlicht.bild);
       for (var o in L.objekte) if (L.objekte[o].fluegel) liste.push(L.objekte[o].fluegel.bild);

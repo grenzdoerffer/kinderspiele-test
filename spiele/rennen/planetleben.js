@@ -7,7 +7,7 @@ window.Rennen = Rennen;
 
 Rennen.Planetleben = {
   // Schwebebahn: Abstand der Schiene, Breite, Hoehe; Zuege: Laenge, Hoehe, Tempo (Teilstuecke je Sekunde, schneller als jedes Fahrzeug), Abstand
-  QUER: 4.2, BREIT: 0.90, SCHIENE: 1.42, DICK: 0.20, STELZE: 16, RAMPE: 60,      // RAMPE: an den Enden taucht die Bahn auf so vielen Teilstuecken in den Boden ab
+  QUER: 4.2, BREIT: 0.90, SCHIENE: 1.42, DICK: 0.20, STELZE: 16,      // an den Enden faehrt sie durch einen Tafelberg (Portal)
   ZUG: 106, WAGEN: 40, NASE: 13, ZUG_HOCH: 0.96, TEMPO: 112, FOLGE: 330,
 
   // Umriss der Zugnase von der Seite, von der Spitze bis zum ersten Wagen: Oberkante und Unterkante (Anteil der Wagenhoehe)
@@ -25,14 +25,14 @@ Rennen.Planetleben = {
     var M = this, S = daten.siedlung, teile = strecke.teile, N = teile.length;
     M.zurueck(strecke);
     if (!S) return;
-    var zufall = Rennen.Werkzeug.zufallsfolge((daten.randSamen ^ 0x91a7e7) >>> 0), n, i, k, bis, seite = zufall() < 0.5 ? -1 : 1, frei;
+    var zufall = Rennen.Werkzeug.zufallsfolge((daten.randSamen ^ 0x91a7e7) >>> 0), n, i, k, bis, enden = [], seite = zufall() < 0.5 ? -1 : 1, frei;
     function zwischen(b) { return b[0] + zufall() * (b[1] - b[0]); }
     function offen(a, b) { for (var q = a; q < b; q++) { var t = teile[(q + N) % N]; if (q >= N - 30 || q < 30 || t.tunnel || t.grab) return false; } return true; }
     // Bahn: lange Stuecke, nie am Tunnel und nie ueber der Ziellinie
-    for (n = 40; n < N - 260;) {
+    for (n = 100; n < N - 260;) {
       bis = n;
       while (bis < N - 40 && !teile[bis].tunnel && !teile[bis].grab && bis - n < 900) bis++;
-      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) { teile[i].bahn = seite; k = Math.max(0, 1 - Math.min(i - n - 4, bis - 4 - i) / M.RAMPE); teile[i].bahnTief = k * k * (3 - 2 * k) * (M.SCHIENE + M.ZUG_HOCH + 0.2); } seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
+      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) teile[i].bahn = seite; enden.push([n + 4, seite, S.bahn.fels], [bis - 5, seite, S.bahn.portal]); seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
       else n = bis + 20;
     }
     function raeumen(q, s, a, b) {          // Platz schaffen: Randobjekte dieser Seite, die in den Bereich a bis b ragen, entfallen
@@ -41,6 +41,13 @@ Rennen.Planetleben = {
       if (rest.length !== t.objekte.length) { if (!t.objekteVorher) t.objekteVorher = t.objekte; t.objekte = rest; }
     }
     for (n = 0; n < N; n++) if (teile[n].bahn) raeumen(n, teile[n].bahn, M.QUER - 0.25, M.QUER + M.BREIT + 0.25);
+    // Tafelberge an den Enden der Bahn: vorn faehrt sie hinter einem Fels hervor, hinten durch ein Portal in den Fels hinein
+    enden.forEach(function (e) {
+      var typ = daten.objekte[e[2]], w = typ.breite / 2, m = M.QUER + M.BREIT / 2, t = teile[e[0]];
+      for (var q = -16; q <= 8; q++) raeumen(e[0] + q, e[1], q < -3 ? m - 1.2 : m - w, m + w);
+      if (!t.objekteVorher) t.objekteVorher = t.objekte;
+      t.objekte = t.objekte.concat([{ name: e[2], versatz: e[1] * (m + (typ.mitte || 0) * typ.breite), groesse: 1, spiegel: e[1] < 0, leben: true }]);
+    });
     // Siedlungen: abwechselnd links und rechts Kuppeln und Schiffe
     var start = Math.floor(zufall() * S.folge.length);          // jede Strecke beginnt mit einem anderen Schiff
     for (n = 70, i = 0; n < N - 60; n += Math.round(zwischen(S.schritt)), i++) {
@@ -52,6 +59,11 @@ Rennen.Planetleben = {
       var t = teile[n];
       if (!t.objekteVorher) t.objekteVorher = t.objekte;
       t.objekte = t.objekte.concat([{ name: name, versatz: k * mitte, groesse: g, spiegel: k > 0, leben: true }]);
+      if (S.faehre && i % 2 === 0) {                              // Landeplatz der Transportfaehre neben den Kuppeln
+        var fb = daten.objekte[S.faehre].breite, fx = ab + typ.breite * g + 0.3;
+        for (frei = -12; frei <= 3; frei++) raeumen(n + frei, k, fx, fx + fb);
+        t.objekte = t.objekte.concat([{ name: S.faehre, versatz: k * (fx + fb / 2), groesse: 1, spiegel: k > 0, leben: true }]);
+      }
     }
     // Mittelgrund: weit draussen, hinter allem anderen; am Tunnel bleibt es frei
     (S.mittelgrund || []).forEach(function (E) {
@@ -66,7 +78,6 @@ Rennen.Planetleben = {
         }
       });
     });
-    strecke.schiffwahl = zufall() < 0.5 ? 0 : 1;
   },
 
   // Duesen je Schiff: [quer, halbe Breite, Hoehe ueber dem Fuss] in Schiffsbreiten; lang = Laenge der Flamme; Farben aussen und innen
@@ -133,18 +144,25 @@ Rennen.Planetleben = {
 
   schiff: function (Z, o, typ, bew, d, zeit, sx, sy, dw, dh, einheit, clipH) {
     var L = this.hoehe(o, bew, zeit), ctx = Z.ctx, y = sy - L.hoch * einheit, unten = Math.min(sy, sy - clipH + 1);
-    if (L.fort || y - dh > Z.hoehe || y < -dw * 1.5) return;
+    var weg = L.fort || y < -dw * 1.5; if (weg) L.quer = 0; if (weg && clipH > 0) return;
     sx += (o.versatz < 0 ? -1 : 1) * L.quer * einheit * 0.5;      // schraeg von aussen herein und wieder hinaus
     ctx.save();
     if (clipH > 0) { ctx.beginPath(); ctx.rect(0, 0, Z.breite, unten); ctx.clip(); }
     else { ctx.fillStyle = 'rgba(40,16,14,' + (0.34 / (1 + L.hoch)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, dw * 0.42 / (1 + L.hoch * 0.3), dw * 0.05 / (1 + L.hoch * 0.3), 0, 0, 6.2832); ctx.fill(); }
+    if (clipH <= 0) {                                         // Landeplatz: flache runde Platte mit Lichtrand
+      var lx = sx - (o.versatz < 0 ? -1 : 1) * L.quer * einheit * 0.5;
+      ctx.fillStyle = '#5b4a4c'; ctx.beginPath(); ctx.ellipse(lx, sy, dw * 0.56, dw * 0.062, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#3b3036'; ctx.beginPath(); ctx.ellipse(lx, sy - dw * 0.006, dw * 0.53, dw * 0.052, 0, 0, 6.2832); ctx.fill();
+      for (var li = 0; li < 12; li++) { ctx.fillStyle = (li + Math.floor(zeit * 3)) % 4 ? '#8ff6ff' : '#ffffff'; ctx.beginPath(); ctx.arc(lx + Math.cos(li * 0.5236) * dw * 0.545, sy + Math.sin(li * 0.5236) * dw * 0.057, Math.max(0.6, dw * 0.007), 0, 6.2832); ctx.fill(); }
+    }
+    if (weg) { ctx.restore(); return; }
     this.schub(ctx, bew.schiff, sx, y - dh * 0.03, sy, dw, zeit, L.kraft, o.spiegel ? -1 : 1);
     Z.bildAn(typ.bild, o.spiegel, 1, sx - dw / 2, y - dh, dw, dh);
     ctx.restore();
   },
 
   // ein Stueck Bahn (je Teilstueck, von hinten nach vorn): Stelze, Schiene und, wenn gerade einer da ist, der Zug
-  bahn: function (Z, t, tiefe, zeit) {
+  bahn: function (Z, t, tiefe, zeit, fern) {
     var p = t.p1.schirm, q = t.p2.schirm, k = t.bahn, M = this, B = Z.breite, ctx = Z.ctx;
     if (t.p1.kamera.z <= tiefe || q.w < 5) return;
     var u = k * M.QUER, v = k * (M.QUER + M.BREIT), a = p.w, b = q.w, ax = p.x + u * a, bx = q.x + u * b, ox = p.x + v * a, qx = q.x + v * b, F = Z.daten.siedlung.bahn;
@@ -155,11 +173,15 @@ Rennen.Planetleben = {
     function y1(h) { return Math.min(grund, p.y - Math.max(0, h - t1) * a); }
     function y2(h) { return Math.min(grund, q.y - Math.max(0, h - t2) * b); }
     if (y2(o + M.ZUG_HOCH) >= grund) return;
-    ctx.globalAlpha = Math.min(1, t.nebel * 1.9);
+    // Im Dunst bleibt alles deckend: erst der Umriss in Dunstfarbe, darauf blasser das Bild. Nur ganz am Ende der Sicht blendet es ein.
+    var ein = Math.max(0, Math.min(1, (1 - fern) / 0.08)), deck = ein * Math.min(1, t.nebel * 1.9), dunst = Z.daten.farben.nebel;
+    function vor(a0, a1, b0, b1, c0, c1, d0, d1) { if (deck >= ein) return; ctx.globalAlpha = ein; Z.polygon(a0, a1, b0, b1, c0, c1, d0, d1, dunst); ctx.globalAlpha = deck; }
+    ctx.globalAlpha = deck;
     var W = Rennen.Tunnelwand, klein = a < 26, stufe = a > 500 ? 1 : a > 220 ? 2 : a > 90 ? 3 : 4, bild;
     // gemalte Seitenflaeche von Hoehe v0 bis v1, im Bild von u0 bis u1; ganz fern genuegt die Farbe
     function flaeche(pfad, farbe, h0, h1, k0, k1, u0, u1) {
       var m = klein ? null : W.muster(Z, pfad, stufe, Math.max(0, stufe - 1));
+      vor(ax, y1(h0), bx, y2(k0), bx, y2(k1), ax, y1(h1));
       if (!m) { Z.polygon(ax, y1(h0), bx, y2(k0), bx, y2(k1), ax, y1(h1), farbe); return; }
       var tt = (t1 + t2) / 2, vu = Math.max(0, Math.min(0.98, (tt - h0) / (h1 - h0)));      // was im Boden steckt, fehlt unten
       if (y1(h1) >= y1(h0) - 0.3) return;
@@ -167,8 +189,10 @@ Rennen.Planetleben = {
     }
     if (t.index % M.STELZE === 0 && y1(0) > y1(uS) + 1 && (bild = Rennen.Bilder.holen(F.stelzeBild))) {      // Stelze
       var hs = Math.max(0, uS + 0.03 - t1) * a, ws = (uS + 0.03) * a * 200 / 494, ys = p.y - hs, sicht = Math.min(1, (y1(0) - ys) / hs);
+      if (sicht > 0 && hs > 0.15 * a && deck < ein) { ctx.globalAlpha = ein; Z.bildAn(Z.umriss(bild), false, sicht, p.x + k * (M.QUER + M.BREIT / 2) * a - ws / 2, ys, ws, hs * sicht); ctx.globalAlpha = deck; }
       if (sicht > 0 && hs > 0.15 * a) Z.bildAn(Rennen.Zeichner.fein(bild, ws), false, sicht, p.x + k * (M.QUER + M.BREIT / 2) * a - ws / 2, ys, ws, hs * sicht);
     }
+    vor(ax, y1(uS), bx, y2(uS), qx, y2(uS), ox, y1(uS));
     Z.polygon(ax, y1(uS), bx, y2(uS), qx, y2(uS), ox, y1(uS), F.unten);
     var ut = t.index % 8;
     flaeche(F.traegerBild, F.schiene, uS, o, uS, o, ut / 8, (ut + 1) / 8);
@@ -176,14 +200,14 @@ Rennen.Planetleben = {
     // Zug: Stelle im Zug 0 (hinteres Ende) bis ZUG (vorderes Ende)
     var ort = ((t.index - zeit * M.TEMPO) % M.FOLGE + M.FOLGE) % M.FOLGE;
     if (ort > M.FOLGE - 1) ort -= M.FOLGE;
-    if (ort < M.ZUG) M.zug(Z, t, F, k, ort, Math.max(0, ort), Math.min(M.ZUG, ort + 1), t1, t2, stufe, klein);
+    if (ort < M.ZUG) M.zug(Z, t, F, k, ort, Math.max(0, ort), Math.min(M.ZUG, ort + 1), t1, t2, stufe, klein, vor);
     ctx.globalAlpha = 1;
   },
 
   // Ein Stueck Zug von Stelle a bis b, raeumlich gebaut. Die Wagen sind Waende, die beiden Nasen geschlossene runde Koerper aus Ringen.
   // Gemalt wird nur, was der Strasse zugewandt ist; weil der Koerper rundum gewoelbt ist, verdeckt sich dabei nichts falsch.
   RINGE: [0, 0.04, 0.15, 0.35, 0.65, 1, 1.5, 2.2, 3, 4, 5, 6, 7.2, 8.6, 10, 11.5, 13], RINGE_FERN: [0, 0.3, 1.5, 4, 8, 13],
-  zug: function (Z, t, F, k, ort, a, b, t1, t2, stufe, klein) {
+  zug: function (Z, t, F, k, ort, a, b, t1, t2, stufe, klein, vor) {
     var M = this, W = Rennen.Tunnelwand, p = t.p1.schirm, q = t.p2.schirm, H = M.ZUG_HOCH * 0.95, z0 = M.SCHIENE + 0.02, grund = t.hinten, N = M.NASE;
     var mitte = k * (M.QUER + M.BREIT / 2), halb = M.BREIT / 2, V = M.ZUG;
     function lage(s) {                                       // Ort auf dem Bildschirm (1/z ist linear)
@@ -194,6 +218,7 @@ Rennen.Planetleben = {
     function wagen(s0, s1) {
       var l0 = lage(s0), l1 = lage(s1), p1 = punkt(l0, -k * halb, 0), p2 = punkt(l0, -k * halb * 0.9, H), q1 = punkt(l1, -k * halb, 0), q2 = punkt(l1, -k * halb * 0.9, H), m, vu;
       if (p1[1] - p2[1] < 0.3) return;
+      vor(p1[0], p1[1], q1[0], q1[1], q2[0], q2[1], p2[0], p2[1]);
       m = klein ? null : W.muster(Z, F.wagenBild, stufe, Math.max(0, stufe - 1));
       if (!m) { Z.polygon(p1[0], p1[1], q1[0], q1[1], q2[0], q2[1], p2[0], p2[1], F.wagen); return; }
       vu = Math.max(0, Math.min(0.98, ((l0.tief + l1.tief) / 2 - z0) / H));
@@ -228,6 +253,7 @@ Rennen.Planetleben = {
             if (fl * seite <= 0.02) continue;                // abgewandt
             var x = (A[0] + B[0] + C[0] + D[0]) / 4, y = (A[1] + B[1] + C[1] + D[1]) / 4;
             var rand = [A, B, C, D].map(function (c) { var dx = c[0] - x, dy = c[1] - y, d = Math.sqrt(dx * dx + dy * dy) || 1; return [c[0] + dx / d * 0.7, c[1] + dy / d * 0.7]; });      // Naht ueberdecken
+            vor(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1]);
             if (m) W.flaeche(Z, m, A, B, D, C, u, ua, j / n, (j + 1) / n, rand);
             else Z.polygon(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1], F.wagen);
           }
@@ -244,13 +270,15 @@ Rennen.Planetleben = {
     }
   },
 
-  // Am Horizont, fest am Panorama: eine kleine Kuppelstadt, dahinter steigen Schiffe auf und schweben andere herab
+  // Am Horizont, fest am Panorama: ein grosser Raumhafen. Dort starten und landen alle Schiffe, auch die, die ueber den Himmel ziehen.
+  // art: starten, landen (senkrecht), abflug (hebt ab und fliegt davon), ankunft (kommt von weit her und setzt auf), drehen (Radstation)
   horizont: function (Z, zeit, off, breite) {
-    var D = Z.daten.siedlung.horizont, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, M = this, y0 = H / 2 + 2;
-    function stelle(anteil, tun) { for (var x = anteil * breite - off; x < B + H * 0.4; x += breite) if (x > -H * 0.4) tun(x); if (anteil * breite - off + breite < B + H * 0.4 && anteil * breite - off < -H * 0.4) return; }
+    var D = Z.daten.siedlung.horizont, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, M = this, y0 = H / 2 + 2, hafen = Rennen.Bilder.holen(D.hafen.bild);
+    function stelle(anteil, tun) { anteil = (anteil % 1 + 1) % 1; for (var x = anteil * breite - off; x < B + H * 0.9; x += breite) if (x > -H * 0.9) tun(x); }
+    var hh = D.hafen.hoehe * H, hw = hafen ? hh * hafen.naturalWidth / hafen.naturalHeight : 0, boden = y0 + hh * D.hafen.tief;      // boden: Hoehe der Landeplaetze
+    if (hafen) stelle(D.hafen.ort, function (x) { ctx.drawImage(Rennen.Zeichner.fein(hafen, hw), x - hw / 2, boden + hh * D.hafen.unter - hh, hw, hh); });
     D.schiffe.forEach(function (s, i) {
-      var typ = Z.objekte[s.objekt], p = ((zeit + s.versatz) % (s.dauer + (s.pause || 0))) / s.dauer, f, h, alpha, kraft;
-      if (s.wahl !== undefined && s.wahl !== Z.strecke.schiffwahl) return;
+      var typ = Z.objekte[s.objekt], p = ((zeit + s.versatz) % (s.dauer + (s.pause || 0))) / s.dauer, f, h, alpha = 1, kraft, dx = 0, gr = 1, spiegel = false, rauch = 0;
       if (s.art === 'drehen') {                                // Radstation: eine schraeg gesehene Scheibe, die sich langsam dreht
         var rad = Rennen.Bilder.holen(s.bild); if (!rad) return;
         h = s.hoehe * H; p = (s.ort + zeit * s.tempo) % 1;
@@ -260,35 +288,35 @@ Rennen.Planetleben = {
         });
         return;
       }
-      if (!typ || p >= 1) return;
-      if (s.art === 'ziehen') {                                // fliegt langsam am Himmel vorbei
-        h = s.hoehe * H; f = h / typ.verhaeltnis; p = (s.ort + zeit * s.tempo) % 1;
-        ctx.globalAlpha = 0.82;
-        stelle(p, function (x) { Z.bildAn(typ.bild, false, 1, x - f / 2, y0 - (s.flug + 0.006 * Math.sin(zeit * 0.9 + i)) * H - h, f, h); });
-        ctx.globalAlpha = 1;
-        return;
+      if (!typ) return;
+      // Ausserhalb der Flugzeit steht das Schiff auf seinem Platz (vor dem Start und nach der Landung) oder ist fort
+      var kommt = s.art === 'landen' || s.art === 'ankunft';
+      if (p >= 1) { if (!kommt && p < 1 + (s.pause || 0) / s.dauer * 0.45) return; f = 0; alpha = kommt ? Math.min(1, (1 + (s.pause || 0) / s.dauer - p) * 8) : Math.min(1, (p - 1 - (s.pause || 0) / s.dauer * 0.45) * 8); kraft = 0; h = 0; }
+      else {
+        f = kommt ? 1 - p : p;                                 // 0 = am Boden, 1 = am Ziel
+        kraft = f > 0.02 ? 1 : 0;
+        if (s.art === 'starten' || s.art === 'landen') { h = f * f * (s.art === 'starten' ? 0.62 : 0.5); alpha = Math.min(1, (1 - f) / 0.10); rauch = s.art === 'starten' && f > 0.02 ? 1 : 0; }
+        else {
+          var auf = Math.min(1, f / 0.24), c = Math.max(0, (f - 0.16) / 0.84);
+          auf = auf * auf * (3 - 2 * auf); h = 0.055 * auf + (s.flug - 0.055) * c * c * (3 - 2 * c); dx = s.weit * Math.pow(c, 1.7);
+          gr = 1 - 0.65 * Math.max(0, (c - 0.5) / 0.5); alpha = Math.min(1, (1 - f) / 0.08); kraft = Math.max(0, 1 - c * 5) * (f > 0.02 ? 1 : 0);
+          h += 0.004 * Math.sin(zeit * 0.9 + i) * auf;
+        }
       }
-      if (s.art === 'starten') { f = Math.max(0, (p - 0.18) / 0.82); h = f * f * 0.62; alpha = 0.85 * Math.max(0, Math.min(1, p / 0.05, (1 - p) / 0.10)); kraft = p > 0.12 ? 1 : 0; }
-      else { f = Math.max(0, 1 - p / 0.78); h = f * (0.35 + 0.65 * f) * 0.52; alpha = Math.min(1, p / 0.08, (1 - p) / 0.06); kraft = f > 0 ? 0.8 : 0; }
-      var hoch = s.hoehe * H, w = hoch / typ.verhaeltnis;
-      stelle(s.ort, function (x) {
-        var y = y0 - h * H, n, r;
-        if (s.art === 'starten' && f > 0) {                    // Rauchfahne, die unten langsam verweht
-          for (n = 0; n < 22; n++) {
-            r = n / 22; var ry = y + (y0 - y) * r;
-            M.wolke(ctx, x + Math.sin(n * 2.3 + zeit * 0.4) * w * 0.10 * (1 + 3 * r * f), ry, w * (0.30 + 0.8 * r * f), w * (0.30 + 0.8 * r * f) * 1.5, 0.55 * alpha * (1 - r * 0.5) * (1 - f * 0.55));
-          }
+      if (s.weit) spiegel = (kommt ? -s.weit : s.weit) * (s.blick || 1) < 0;      // blick: -1 = das Bild zeigt nach links, 1 = nach rechts
+      var hoch = s.hoehe * H * gr, w = hoch / typ.verhaeltnis;
+      stelle(D.hafen.ort + dx, function (x) {
+        x += s.platz * hw;
+        var y = boden - h * H, n, r;
+        if (rauch) for (n = 0; n < 22; n++) {                  // Rauchfahne, die unten langsam verweht
+          r = n / 22; var ry = y + (boden - y) * r;
+          M.wolke(ctx, x + Math.sin(n * 2.3 + zeit * 0.4) * w * 0.10 * (1 + 3 * r * f), ry, w * (0.30 + 0.8 * r * f), w * (0.30 + 0.8 * r * f) * 1.5, 0.55 * alpha * (1 - r * 0.5) * (1 - f * 0.55));
         }
         ctx.globalAlpha = alpha;
-        M.schub(ctx, s.schiff, x, y - hoch * 0.03, y0, w, zeit + i, kraft, i % 2 === 1 ? -1 : 1);
-        Z.bildAn(typ.bild, i % 2 === 1, 1, x - w / 2, y - hoch, w, hoch);
+        if (kraft && s.schiff) M.schub(ctx, s.schiff, x, y - hoch * 0.03, boden, w, zeit + i, kraft, spiegel ? -1 : 1);
+        Z.bildAn(typ.bild, spiegel, 1, x - w / 2, y - hoch, w, hoch);
         ctx.globalAlpha = 1;
       });
-    });
-    D.kuppeln.forEach(function (s, i) {
-      var typ = Z.objekte[s.objekt]; if (!typ) return;
-      var hoch = s.hoehe * H, w = hoch / typ.verhaeltnis;
-      stelle(s.ort, function (x) { ctx.globalAlpha = 0.86; Z.bildAn(typ.bild, i % 2 === 1, 1, x - w / 2, y0 + hoch * 0.12 - hoch, w, hoch); ctx.globalAlpha = 1; });
     });
   }
 };
