@@ -118,7 +118,7 @@ Rennen.Landschaften.planet = {
       { objekte: ['mitteHuegel', 'mitteHuegelB'], schritt: [26, 48], abstand: [3.6, 9], groesse: [0.7, 1.25] },
       { objekte: ['mitteTafelberg', 'mitteFelstuerme', 'mitteFelstuermeB'], schritt: [38, 70], abstand: [3.5, 13], groesse: [0.8, 1.3] }
     ],
-    bahn: { wagenBild: 'bilder/planet/zug-wagen.webp', naseBild: 'bilder/planet/zug-nase.webp', traegerBild: 'bilder/planet/bahn-traeger.webp', stelzeBild: 'bilder/planet/bahn-stelze.webp',
+    bahn: { wagenBild: 'bilder/planet/zug-wagen.webp', bugHinten: 'bilder/planet/zug-bug-hinten.webp', bugVorn: 'bilder/planet/zug-bug-vorn.webp', traegerBild: 'bilder/planet/bahn-traeger.webp', stelzeBild: 'bilder/planet/bahn-stelze.webp',
       schiene: '#7d7078', unten: '#3a2d38', licht: '#7ff4ff', wagen: '#cdbd9c', dach: '#d9ceb2', scheibe: '#27303f' },
     horizont: {
       kuppeln: [{ objekt: 'kuppeldorfB', ort: 0.24, hoehe: 0.040 }, { objekt: 'kuppeldorf', ort: 0.73, hoehe: 0.036 }],

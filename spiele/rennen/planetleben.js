@@ -180,56 +180,67 @@ Rennen.Planetleben = {
     ctx.globalAlpha = 1;
   },
 
-  // Ein Stueck Zug von Stelle a bis b, raeumlich gebaut: Die Waende laufen an beiden Enden zur Mitte zusammen, das Dach senkt sich.
-  // So folgt die Nase der Schiene. Gemalt wird, was man von der Strasse aus sieht: erst die abgewandte Haelfte, dann Dach, dann die nahe Wand.
+  // Ein Stueck Zug von Stelle a bis b, raeumlich gebaut. Die Wagen sind Waende, die beiden Nasen geschlossene runde Koerper aus Ringen.
+  // Gemalt wird nur, was der Strasse zugewandt ist; weil der Koerper rundum gewoelbt ist, verdeckt sich dabei nichts falsch.
+  RINGE: [0, 0.04, 0.15, 0.35, 0.65, 1, 1.5, 2.2, 3, 4, 5, 6, 7.2, 8.6, 10, 11.5, 13], RINGE_FERN: [0, 0.3, 1.5, 4, 8, 13],
   zug: function (Z, t, F, k, ort, a, b, t1, t2, stufe, klein) {
     var M = this, W = Rennen.Tunnelwand, p = t.p1.schirm, q = t.p2.schirm, H = M.ZUG_HOCH * 0.95, z0 = M.SCHIENE + 0.02, grund = t.hinten, N = M.NASE;
-    var mitte = k * (M.QUER + M.BREIT / 2), halb = M.BREIT / 2, teile, i, s0, s1;
-    function form(s) {                                       // Querschnitt an der Stelle s: halbe Breite, Unterkante, Oberkante
-      var e = Math.min(s, M.ZUG - s), n, f;
-      if (e >= N) return [halb, 0, H];
-      f = Math.max(0, e) * (M.OBEN.length - 1) / N; n = Math.min(M.OBEN.length - 2, Math.floor(f)); f -= n;
-      return [halb * Math.sin(Math.PI / 2 * Math.min(1, 0.10 + 0.90 * Math.pow(Math.max(0, e) / N, 0.62))), H * (M.UNTEN[n] + (M.UNTEN[n + 1] - M.UNTEN[n]) * f), H * (M.OBEN[n] + (M.OBEN[n + 1] - M.OBEN[n]) * f)];
-    }
+    var mitte = k * (M.QUER + M.BREIT / 2), halb = M.BREIT / 2, V = M.ZUG;
     function lage(s) {                                       // Ort auf dem Bildschirm (1/z ist linear)
       var f = s - ort, w = 1 / ((1 - f) / p.w + f / q.w), an = p.w === q.w ? f : (p.w - w) / (p.w - q.w);
       return { x: p.x + (q.x - p.x) * an, y: p.y + (q.y - p.y) * an, w: w, tief: t1 + (t2 - t1) * f };
     }
     function punkt(l, quer, hoch) { return [l.x + (mitte + quer) * l.w, Math.min(grund, l.y - Math.max(0, z0 + hoch - l.tief) * l.w)]; }
-    function wand(l0, f0, l1, f1, seite, s0, s1) {
-      var innen = 0.90, p1 = punkt(l0, seite * f0[0], f0[1]), p2 = punkt(l0, seite * f0[0] * innen, f0[2]), q1 = punkt(l1, seite * f1[0], f1[1]), q2 = punkt(l1, seite * f1[0] * innen, f1[2]);
-      var pfad = F.wagenBild, u0, u1, m, tt, vu;
+    function wagen(s0, s1) {
+      var l0 = lage(s0), l1 = lage(s1), p1 = punkt(l0, -k * halb, 0), p2 = punkt(l0, -k * halb * 0.9, H), q1 = punkt(l1, -k * halb, 0), q2 = punkt(l1, -k * halb * 0.9, H), m, vu;
       if (p1[1] - p2[1] < 0.3) return;
-      if (s1 <= N + 1e-6) { pfad = F.naseBild; u0 = s0 / N; u1 = s1 / N; }
-      else if (s0 >= M.ZUG - N - 1e-6) { pfad = F.naseBild; u0 = (M.ZUG - s0) / N; u1 = (M.ZUG - s1) / N; }
-      else { u0 = (s0 - N) / M.WAGEN; u1 = (s1 - N) / M.WAGEN; }
-      m = klein ? null : W.muster(Z, pfad, stufe, Math.max(0, stufe - 1));
+      m = klein ? null : W.muster(Z, F.wagenBild, stufe, Math.max(0, stufe - 1));
       if (!m) { Z.polygon(p1[0], p1[1], q1[0], q1[1], q2[0], q2[1], p2[0], p2[1], F.wagen); return; }
-      tt = (l0.tief + l1.tief) / 2; vu = Math.max(0, Math.min(0.98, (tt - z0 - f0[1]) / (f0[2] - f0[1])));
-      W.fein(Z, m, p1, p2, q1, q2, u0, u1, vu, 1, l0.w, l1.w, 1);
+      vu = Math.max(0, Math.min(0.98, ((l0.tief + l1.tief) / 2 - z0) / H));
+      W.fein(Z, m, p1, p2, q1, q2, (s0 - N) / M.WAGEN, (s1 - N) / M.WAGEN, vu, 1, l0.w, l1.w, 1);
     }
-    // an den Nasen feiner geteilt, immer von hinten (fern) nach vorn (nah); nie ueber die Grenze zwischen Nase und Wagen hinweg
-    teile = [a, b];
-    [N, M.ZUG - N].forEach(function (g) { if (g > a && g < b) teile.push(g); });
-    if (!klein && (a < N || b > M.ZUG - N)) teile.push((a + b) / 2);
-    teile.sort(function (x, y) { return y - x; });
-    for (i = 0; i + 1 < teile.length; i++) {
-      s1 = teile[i]; s0 = teile[i + 1];
-      if (s1 - s0 < 1e-4) continue;
-      var l0 = lage(s0), l1 = lage(s1), f0 = form(s0), f1 = form(s1);
-      if (s1 <= N + 1e-6) {
-        wand(l0, f0, l1, f1, k, s0, s1);                     // abgewandte Haelfte, nur am hinteren Ende zu sehen
-        var A = punkt(l0, -0.9 * f0[0], f0[2]), Bq = punkt(l0, 0.9 * f0[0], f0[2]), C = punkt(l1, 0.9 * f1[0], f1[2]), D = punkt(l1, -0.9 * f1[0], f1[2]);
-        Z.polygon(A[0], A[1], Bq[0], Bq[1], C[0], C[1], D[0], D[1], s0 > 4 && s0 < 9 ? F.scheibe : F.dach);
+    // Querschnitt der Nase, e = Abstand von der Spitze; je Haelfte n + 1 Punkte von unten bis zur Mitte des Dachs
+    function ring(e, l, seite, n) {
+      var f = e * (M.OBEN.length - 1) / N, g = Math.min(M.OBEN.length - 2, Math.floor(f)), r = Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, e / 1.6), 2))), out = [], i, h, c, yr, T = 0.24, x = 2.2 + 10 * e * e / N / N, eck = 0.88 + 0.12 * Math.pow(e / N, 4), voll = Math.pow(e / N, 5);      // am Wagen genau dessen Querschnitt
+      f -= g;
+      var u = T + (M.UNTEN[g] + (M.UNTEN[g + 1] - M.UNTEN[g]) * f - T) * r, o = T + (M.OBEN[g] + (M.OBEN[g + 1] - M.OBEN[g]) * f - T) * r, breit = halb * Math.sqrt(Math.max(0, 1 - Math.pow(1 - e / N, 2.6)));
+      for (i = 0; i <= n; i++) {
+        h = i / n;                                           // erst die Seite hoch, dann ueber das Dach zur Mitte
+        if (h <= 0.7) { yr = eck * Math.pow(h / 0.7, 1.3); c = Math.pow(1 - Math.pow(Math.abs(2 * yr - 1), x), 1 / x); c += (1 - c) * voll; }
+        else { c = Math.pow(1 - Math.pow(2 * eck - 1, x), 1 / x); c = (c + (1 - c) * voll) * (1 - h) / 0.3; yr = Math.max(eck, 0.5 + 0.5 * Math.pow(1 - Math.pow(c, x), 1 / x)); }
+        out.push(punkt(l, seite * breit * c * (1 - 0.1 * yr), H * (u + (o - u) * yr)));
       }
-      wand(l0, f0, l1, f1, -k, s0, s1);
-      if (!klein && s0 < 4.5 && s1 > 1.5) {                  // schmales Ruecklicht am hinteren Ende, folgt der Wand
-        var c0 = Math.max(s0, 1.5), c1 = Math.min(s1, 4.5), m0 = lage(c0), m1 = lage(c1), g0 = form(c0), g1 = form(c1);
-        [[0.27, 0.36, 'rgba(255,60,40,0.35)'], [0.295, 0.335, '#ff4a34']].forEach(function (r) {
-          var r1 = punkt(m0, -k * g0[0], H * (r[0] + c0 * 0.012)), r2 = punkt(m0, -k * g0[0], H * (r[1] + c0 * 0.012)), r3 = punkt(m1, -k * g1[0], H * (r[1] + c1 * 0.012)), r4 = punkt(m1, -k * g1[0], H * (r[0] + c1 * 0.012));
-          Z.polygon(r1[0], r1[1], r2[0], r2[1], r3[0], r3[1], r4[0], r4[1], r[2]);
-        });
+      return out;
+    }
+    function nase(s0, s1, vorn) {
+      var n = klein ? 5 : 10, m = W.muster(Z, vorn ? F.bugVorn : F.bugHinten, Math.max(1, stufe), Math.max(0, stufe - 1)), e = [], i, j, seite, g, u;
+      function u_(x) { return 0.01 + 0.98 * Math.sqrt(x / N); }
+      (klein ? M.RINGE_FERN : M.RINGE).forEach(function (x) { var s = vorn ? V - x : x; if (s > s0 + 1e-3 && s < s1 - 1e-3) e.push(s); });
+      e.push(s0, s1); e.sort(function (x, y) { return y - x; });
+      for (seite = -1; seite <= 1; seite += 2) {
+        var alt = null, ua = 0;
+        for (i = 0; i < e.length; i++, alt = g, ua = u) {
+          var ab = Math.max(0, Math.min(N, vorn ? V - e[i] : e[i]));
+          g = ring(ab, lage(e[i]), seite, n); u = u_(ab);
+          if (alt) for (j = 0; j < n; j++) {
+            var A = g[j], B = g[j + 1], C = alt[j + 1], D = alt[j];
+            var fl = (C[0] - A[0]) * (D[1] - B[1]) - (C[1] - A[1]) * (D[0] - B[0]);
+            if (fl * seite <= 0.02) continue;                // abgewandt
+            var x = (A[0] + B[0] + C[0] + D[0]) / 4, y = (A[1] + B[1] + C[1] + D[1]) / 4;
+            var rand = [A, B, C, D].map(function (c) { var dx = c[0] - x, dy = c[1] - y, d = Math.sqrt(dx * dx + dy * dy) || 1; return [c[0] + dx / d * 0.7, c[1] + dy / d * 0.7]; });      // Naht ueberdecken
+            if (m) W.flaeche(Z, m, A, B, D, C, u, ua, j / n, (j + 1) / n, rand);
+            else Z.polygon(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1], F.wagen);
+          }
+        }
       }
+    }
+    // von hinten (fern) nach vorn (nah); nie ueber die Grenze zwischen Nase und Wagen hinweg
+    var g = [a, b];
+    [N, V - N].forEach(function (x) { if (x > a + 1e-4 && x < b - 1e-4) g.push(x); });
+    g.sort(function (x, y) { return y - x; });
+    for (var i = 0; i + 1 < g.length; i++) {
+      if (g[i] - g[i + 1] < 1e-4) continue;
+      if (g[i] <= N + 1e-3) nase(g[i + 1], g[i], false); else if (g[i + 1] >= V - N - 1e-3) nase(g[i + 1], g[i], true); else wagen(g[i + 1], g[i]);
     }
   },
 
