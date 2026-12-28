@@ -75,15 +75,17 @@
     decke: ['#3f2a58', '#4a3064', '#382650', '#553466', '#45306e', '#3c2448'],
     kante: '#9a6fe0', boden: '#5a3038', bogen: ['#7ff4ff', '#e3bcff']
   }, [
-    { bild: 'rover', h: 1.7, fuss: 0.15, name: 'Fahrender Roboter', text: 'Solche Roboter fahren wirklich auf dem Mars herum.' },
-    { bild: 'wesen', h: 1.6, fuss: 0.2, name: 'Freundliche Wesen', text: 'Die sind erfunden. Wohnt wohl irgendwo wirklich jemand?' },
-    { bild: 'leuchtwald', h: 1.9, fuss: 0.1, name: 'Leuchtwald', text: 'Diese Pflanzen sind erfunden. Sie leuchten im Dunkeln.' },
-    { bild: 'raumanzug', h: 1.9, fuss: 0.15, name: 'Im Raumanzug', text: 'Im Anzug ist Luft zum Atmen. Im Weltraum gibt es keine.' },
-    { bild: 'ufo', h: 1.8, fuss: 0.15, name: 'Geparktes Raumschiff', text: 'Auch das ist erfunden. Wem gehört es wohl?' }
+    { bild: 'sternkarte', h: 1.8, fuss: 0.15, name: 'Sternkarte', text: 'In der Mitte leuchtet eine Sonne. Planeten kreisen um sie herum.' },
+    { bild: 'fremde', h: 1.8, fuss: 0.15, name: 'Die Baumeister', text: 'Sie sind erfunden. Haben sie diesen Tunnel gebaut?' },
+    { bild: 'lebensbaum', h: 1.8, fuss: 0.15, name: 'Leuchtender Baum', text: 'Dieser Baum ist erfunden. Seine Früchte leuchten im Dunkeln.' },
+    { bild: 'sternenschiff', h: 1.8, fuss: 0.15, name: 'Sternenschiff', text: 'Das ist erfunden. Es sieht aus wie ein Rochen aus dem Meer.' },
+    { bild: 'sterntiere', h: 1.8, fuss: 0.15, name: 'Tiere von früher', text: 'Auch sie sind erfunden. Welches hättest du gern als Freund?' }
   ], { klar: 0.45, freiDavor: 45, sternePruefen: true,
-    gemalt: { wand: 'bilder/planet/tunnel-fels.webp', kammer: 'bilder/planet/tunnel-raum.webp', saeule: 'bilder/planet/tunnel-saeule.webp', laenge: 90, kammerLaenge: 118, versatz: 0.37, saeuleQuer: 2.5, grund: ['#7a4240', '#5a2c30'] },
-    einschnitt: { wand: 'bilder/planet/felswand.webp', farbe: '#7a3f2c' },
-    einfahrt: { bild: 'bilder/planet/tunnel-felsportal.webp', links: 0.3317, rechts: 0.6683, oben: 0.4187 } });
+    // Bauwerk einer fremden Kultur: schwarzer Stein, Kupfer und tuerkises Licht; die runden Reliefs gehoeren zur Wand. In der Mitte eine Halle mit Sternkarte
+    gemalt: { wand: 'bilder/planet/tunnel-fremdwand.webp', kammer: 'bilder/planet/tunnel-fremdhalle.webp', aufWand: true, mosaik: { unten: 0.70, hoch: 1.28 }, saeule: 'bilder/planet/tunnel-fremdsaeule.webp', laenge: 99, kammerLaenge: 118, versatz: 0, saeuleQuer: 2.6, saeuleAlle: 17, feinAb: 480, kurveScharf: true, grund: ['#4a4046', '#2b2a4a'], licht: 0.6, glatt: true },
+    szeneErste: 30, szeneAlle: 60,
+    einschnitt: { wand: 'bilder/planet/fremdmauer.webp', farbe: '#8a4a30', baender: 3 },
+    einfahrt: { bild: 'bilder/planet/tunnel-fremdtor.webp', links: 0.3781, rechts: 0.6306, oben: 0.2817, bogen: 'bilder/planet/tunnel-fremdbogen.webp' } });
 
   hoehle('versunkenestadt', 'versunkene-stadt', ['algen1'], ['bilder/versunkene-stadt/leuchtpflanze.webp', 'bilder/versunkene-stadt/tonkruege.webp'], {
     dunkel: '#071a24', fassade: '#3d5a60', ausfahrt: '#c8fff4', schein: '255,215,130', fleck: 'rgba(150,255,235,0.08)',

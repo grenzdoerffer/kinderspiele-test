@@ -86,6 +86,7 @@ Rennen.Einschnitt = {
       ctx.fillStyle = D.tunnel.einschnitt.farbe;
       ctx.beginPath(); ctx.moveTo(cx, P.y + 1); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(dx, Q.y + 1); ctx.closePath(); ctx.fill();
       if (!bild || P.w < 14) continue;
+      this.baender = P.w > 130 && D.tunnel.einschnitt.baender || 1;          // in der Ferne sieht man die Zacken nicht: ein Band genuegt
       this.wand(ctx, bild, P, Q, k, S, h0, h1, t.index + f, t.index + 1, B);
       if (k > 0) {                                                                                          // Schattenseite
         ctx.fillStyle = D.tunnel.einschnitt.schatten || 'rgba(70,30,20,0.22)';
@@ -121,6 +122,18 @@ Rennen.Einschnitt = {
       if (sh < 2) continue;
       var vx = ((r.x - l.x) + (r.ox - l.ox)) / 2, vy = ((r.y - l.y) + (r.oy - l.oy)) / 2, wx = ((l.x - l.ox) + (r.x - r.ox)) / 2, wy = ((l.y - l.oy) + (r.y - r.oy)) / 2;
       var mx = (l.x + r.x + l.ox + r.ox) / 4, my = (l.y + r.y + l.oy + r.oy) / 4;
+      if (chip && this.baender > 1) {                    // in Baender geteilt: jedes hat seine eigene Neigung, Zierlinien laufen dann ohne Zacken durch
+        for (var b = 0, nb = this.baender; b < nb; b++) {
+          var e = b / nb, g = (b + 1) / nb, ux = l.x + (l.ox - l.x) * e, uy = l.y + (l.oy - l.y) * e, tx = l.x + (l.ox - l.x) * g, ty = l.y + (l.oy - l.y) * g;
+          var Ux = r.x + (r.ox - r.x) * e, Uy = r.y + (r.oy - r.y) * e, Tx = r.x + (r.ox - r.x) * g, Ty = r.y + (r.oy - r.y) * g;
+          vx = ((Ux - ux) + (Tx - tx)) / 2; vy = ((Uy - uy) + (Ty - ty)) / 2; wx = ((ux - tx) + (Ux - Tx)) / 2; wy = ((uy - ty) + (Uy - Ty)) / 2;
+          ctx.setTransform(grund.a, grund.b, grund.c, grund.d, grund.e, grund.f);
+          ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(tx, ty); ctx.lineTo(Tx, Ty); ctx.lineTo(Ux, Uy); ctx.closePath();
+          ctx.transform(vx, vy, wx, wy, (ux + Ux + tx + Tx) / 4 - vx / 2 - wx / 2, (uy + Uy + ty + Ty) / 4 - vy / 2 - wy / 2);
+          ctx.scale(1 / Math.max(0.5, breit), nb / sh); ctx.translate(-sx, sh * g - BH); ctx.fillStyle = muster; ctx.fill();
+        }
+        continue;
+      }
       if (grund) ctx.setTransform(grund.a, grund.b, grund.c, grund.d, grund.e, grund.f);
       if (chip) { ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.ox, l.oy); ctx.lineTo(r.ox, r.oy); ctx.lineTo(r.x, r.y); ctx.closePath(); }
       ctx.transform(vx, vy, wx, wy, mx - vx / 2 - wx / 2, my - vy / 2 - wy / 2);

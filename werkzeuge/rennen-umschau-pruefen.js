@@ -59,7 +59,8 @@ async function lauf() {
   ok(b1 < b0 - 0.4, 'Ziehen dreht den Blick'); await warte(1500);
   const gesehen = new Set(), n = a.bilder; let ohneText = 0;
   for (let i = 0; i < n; i++) { await tipp('#umschau-naechstes'); await warte(2600); const t = await test(); gesehen.add(t.schau); if (!t.schau || !await js('document.getElementById("umschau-text").textContent.length > 10')) ohneText++; await foto('4-bild-' + (i < 10 ? '0' : '') + i + '-' + t.schau); }
-  ok(gesehen.size === n && !ohneText, '"Nächstes Bild" zeigt alle ' + n + ' Szenen des Tunnels, jede mit Text');
+  const arten = Math.min(n, await js('(Rennen.Lauf.daten && Rennen.Lauf.daten.tunnel || Rennen.Zeichner.daten.tunnel).motive.length').catch(() => n) || n);      // mehr Szenen als Motive: dann kommt eines zweimal vor
+  ok(gesehen.size === arten && !ohneText, '"Nächstes Bild" zeigt alle ' + n + ' Szenen des Tunnels (' + gesehen.size + ' von ' + arten + ' verschiedenen), jede mit Text');
   // Rückwärts: Bild für Bild bis zum ersten, der Standort wandert dabei stetig nach hinten
   for (let i = 0; i < n && (await test()).nr !== n - 1; i++) { await tipp("#umschau-naechstes"); await warte(2600); }
   const zurueck = [], tz = async () => (await test()).kz; let stetig = true, sprung = 0;

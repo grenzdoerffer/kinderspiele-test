@@ -129,6 +129,8 @@ Rennen.Tunnelwand = {
     var u0 = s0 / laenge, u1 = (s1 + 14 * Math.abs(w1 - w0)) / laenge;       // Stirnwand am Raum: Bild nicht verzerren
     var hochPx = (P.w + Q.w) / 2 * (gross ? 4.6 : 3.5), langPx = Math.max(Math.abs(pp[1][0] - qq[1][0]), Math.abs(pp[1][1] - qq[1][1]), 1) / (u1 - u0);
     var stufeH = hochPx > 500 ? 0 : hochPx > 250 ? 1 : hochPx > 120 ? 2 : 3, stufeL = 0;
+    // in Kurven zaehlt die Wand, die man laenger sieht, sonst verschwimmt die Aussenseite
+    if (G.kurveScharf) langPx = Math.max(langPx, Math.max(Math.abs(pp[n - 2][0] - qq[n - 2][0]), Math.abs(pp[n - 2][1] - qq[n - 2][1])) / (u1 - u0));
     while (stufeL < 5 && (2048 >> stufeL) > langPx * 1.6) stufeL++;
     var stirn = G.mosaik && w0 !== w1;                       // Stirnwand am grossen Raum: auch gefliest, in voller Schaerfe
     if (stirn) { u1 = u0 + W.WEITER / (laenge * Z.strecke.segLaenge / Rennen.Technik.strassenBreite); stufeL = P.w > 300 ? 0 : P.w > 120 ? 1 : 2; }
@@ -137,7 +139,7 @@ Rennen.Tunnelwand = {
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
     for (i = n - 1; i >= 0; i--) ctx.lineTo(qq[i][0], qq[i][1]);
     ctx.closePath(); ctx.fillStyle = (G.grund || ['#8a6038', '#6b4a2e'])[gross ? 1 : 0]; ctx.fill();       // Untergrund: keine feinen Fugen
-    var nah = G.aufWand && P.w > 260 && P.w > Q.w;
+    var nah = G.aufWand && P.w > (G.feinAb || 260) && P.w > Q.w;
     var je = !nah && P.w < 200 && !(gross && P.w > 90) && (n - 1) % 6 === 0 ? 3 : 1;                  // in der Ferne drei Felder in einem Zug: ein Drittel der Arbeit
     if (m) for (i = 0; i < n - 1; i += je) {
       var va = hoehen[i], vb = hoehen[i + je];
