@@ -7,6 +7,8 @@
   try { const m = JSON.parse(localStorage.getItem(SPEICHER)); if (m && m.best) merk = m;
     else { const a = JSON.parse(localStorage.getItem(ALT)); if (a && a.best) Object.keys(a.best).forEach(k => { merk.best['wolken-' + k.replace('wanne', 'phantom').replace('don' + 'ut', 'brecher')] = a.best[k]; }); } } catch (e) { /* ohne Speicher geht es auch */ }
   if (!window.Fahrt.WAGEN[merk.wagen]) merk.wagen = 'phantom';
+  // Bestzeiten gelten je Strecke und Stufe, egal mit welchem Fahrzeug. Ältere Zeiten standen je Fahrzeug da: Die schnellste zählt.
+  Object.keys(merk.best).forEach(k => { const m = k.match(/^(.+)-(phantom|brecher)$/); if (m && !(merk.best[m[1]] <= merk.best[k])) merk.best[m[1]] = merk.best[k]; });
   if (!window.Strecke.NAMEN.includes(merk.strecke)) merk.strecke = 'grusel';
   const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(merk)); } catch (e) { /* dann eben nicht */ } };
   const zahl = t => t.toFixed(1).replace('.', ',');
@@ -26,7 +28,7 @@
     loslassen(); K.fahrtEndet(); pause.spielt(false);
     zeige('start'); z = null; zweit = false; welt.ohneWagen();
     // drei Striche je Strecke: leicht, mittel, schwer schon geschafft
-    document.querySelectorAll('[data-strecke]').forEach(b => { const da = STUFEN.map(s => ['phantom', 'brecher'].some(v => merk.best[b.dataset.strecke + '-' + s + '-' + v])); b.querySelectorAll('u').forEach((u, i) => u.classList.toggle('da', da[i])); });
+    document.querySelectorAll('[data-strecke]').forEach(b => { const da = STUFEN.map(s => merk.best[b.dataset.strecke + '-' + s]); b.querySelectorAll('u').forEach((u, i) => u.classList.toggle('da', da[i])); });
   }
   // Zweite Ebene: Fahrzeug und Stufe für die gewählte Strecke
   function wahlbild() {
@@ -34,7 +36,7 @@
     zeige('wahl'); z = null; zweit = false; welt.ohneWagen();
     const karte = $('strecke-' + merk.strecke); $('wahl-name').textContent = karte.querySelector('b').textContent; $('wahl-info').textContent = karte.dataset.info;
     wagenZeigen();
-    STUFEN.forEach(s => { const t = merk.best[merk.strecke + '-' + s + '-' + merk.wagen]; $('stufe-' + s).querySelector('span').textContent = zz.an() ? 'Start für beide' : t ? 'Bestzeit ' + satz(t) : 'noch keine Bestzeit'; });
+    STUFEN.forEach(s => { const t = merk.best[merk.strecke + '-' + s]; $('stufe-' + s).querySelector('span').textContent = zz.an() ? 'Start für beide' : t ? 'Bestzeit ' + satz(t) : 'noch keine Bestzeit'; });
   }
   const wagenZeigen = () => document.querySelectorAll('[data-wagen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wagen === merk.wagen)));
   function bahnFuer(s) {
@@ -69,7 +71,7 @@
   }
   function ergebnis() {
     pause.spielt(false); loslassen(); K.fahrtEndet();
-    const n = merk.strecke + '-' + stufe + '-' + merk.wagen, t = Math.round(z.zeit * 10) / 10, alt = merk.best[n], neu = !alt || t < alt;
+    const n = merk.strecke + '-' + stufe, t = Math.round(z.zeit * 10) / 10, alt = merk.best[n], neu = !alt || t < alt;
     if (neu) { merk.best[n] = t; sichern(); }
     $('nochmal').hidden = false;
     if (zweit) return ergebnisZuZweit(t);

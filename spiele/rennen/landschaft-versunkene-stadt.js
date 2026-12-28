@@ -127,7 +127,10 @@ Rennen.Landschaften.versunkenestadt = {
   wolkenTempo: 0.0003,
 
   // Objekte mit "bild": die Hoehe folgt aus dem Bild (hoehe gilt fuer den Rueckfall). "schweben": Abstand ueber dem Boden.
+  // Verwittertes Mosaik mit dem Eibrot-Ei, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotMosaik', seite: 0, abstand: 1.4 },
   objekte: {
+    eibrotMosaik: {    art: 'korallenblock', bild: 'bilder/versunkene-stadt/eibrot-mosaik.webp', gross: true, breite: 1.85, hoehe: 1.54, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#263342' },
     // Ruinen der Stadt
     hausA: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-a.webp', gross: true, breite: 3.38, hoehe: 3.64, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },
     hausB: {           art: 'korallenblock', bild: 'bilder/versunkene-stadt/ruine-haus-b.webp', gross: true, breite: 3.25, hoehe: 3.65, farbe: '#4f6070', hell: '#8a9daa', dunkel: '#26333f' },

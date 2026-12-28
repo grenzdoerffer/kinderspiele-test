@@ -31,7 +31,7 @@ async function abgefangen(s, e) {
     const datei = path.join(WURZEL, p);
     if (!fs.existsSync(datei)) return antwort(404, {}, 'fehlt');
     let inhalt = fs.readFileSync(datei);
-    if (altesSpiel === s && p.endsWith('himmelsbahn/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612282029');
+    if (altesSpiel === s && p.endsWith('himmelsbahn/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612282109');
     return antwort(200, { 'Content-Type': TYP[datei.split('.').pop()] || 'application/octet-stream' }, inhalt);
   }
   if (url.origin === 'https://verbinden.spiele-ag.de') { const a = await anPhp(e.request); delete a.kopf['content-length']; delete a.kopf.connection; return antwort(a.status, a.kopf, a.koerper); }
@@ -143,9 +143,9 @@ async function lauf() {
   await a.tipp('#wahl-zurueck'); ok(await a.bisDa('strecke-neon'), 'Strecke, Fahrzeug, Zurück: jede Stufe einzeln'); await a.tipp(await a.js('!!document.getElementById("menue-knopf")') ? '#menue-knopf' : 'h1');
   ok(await a.bisDa('zz-weiter'), '„Ihr seid noch verbunden“'); await a.foto('11-verbunden');
   await a.tipp('#zz-weiter');
-  // Schubsen: Einer fährt rechts an der Leitplanke, der andere lenkt nach einer Weile in ihn hinein
+  // Schubsen auf dem geraden Stück am Start (in der Kurve danach landet der Geschubste wieder auf der Bahn): Einer fährt rechts an der Leitplanke, der andere lenkt nach einer Weile in ihn hinein
   const merker = f => f.js(`(()=>{window.__s=[];const alt=Fahrt.neu;Fahrt.neu=(...a)=>{const z=alt(...a),s=z.schubs;z.schubs=(...d)=>{const r=s(...d);if(r)__s.push([Date.now(),...d]);return r};return z};new MutationObserver(()=>{const t=document.getElementById("ruf").textContent;if(/Runter/.test(t))window.__runter=t}).observe(document.getElementById("ruf"),{childList:true,characterData:true,subtree:true})})()`);
-  const spur = (f, vorher, nachher) => f.js(`(()=>{__s.length=0;window.__runter='';Himmelsbahn.pruefer((z,e)=>{const x=z.zeit>2.2&&!__s.length?${nachher}:__s.length&&${nachher}!==${vorher}?0:${vorher};e.gas=true;e.bremse=false;const w=Math.max(-1,Math.min(1,(x-z.x)*0.5-z.psi*3));e.lenk=w})})()`);
+  const spur = (f, vorher, nachher) => f.js(`(()=>{__s.length=0;window.__runter='';Himmelsbahn.pruefer((z,e)=>{const x=z.zeit>1.8&&!__s.length?${nachher}:__s.length&&${nachher}!==${vorher}?0:${vorher};e.gas=true;e.bremse=false;const w=Math.max(-1,Math.min(1,(x-z.x)*0.5-z.psi*3));e.lenk=w})})()`);
   await merker(a); await merker(b); await a.bisDa('strecke-wolken'); await b.tipp('#zz-wagen-phantom');
   for (const [wer, ziel, name] of [[a, b, 'Gerät 1'], [b, a, 'Gerät 2']]) {
     const s = wer === a ? 1 : -1;

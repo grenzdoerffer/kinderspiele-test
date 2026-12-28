@@ -172,6 +172,7 @@ Rennen.Landschaften.hochstadt = (function () {
       maske: bild('auto-maske'),
       farbig: [bild('auto-rot'), bild('auto-blau'), bild('auto-gelb')],
       verkehr: [bild('bus'), bild('lieferwagen')],
+      marke: { bild: bild('lieferwagen-eibrot'), wie: 1 },      // ein Wagen je Runde (marke.js)
       mischen: true,
       stauchen: 0.9,
       // Lage der Lampen als Anteil von Fahrzeugbreite (von der Mitte) und -hoehe (von oben)

@@ -188,6 +188,7 @@ Rennen.Inhalte = {
     if (Rennen.Rampen && !regeln.ohneRampen) Rennen.Rampen.setzen(strecke, daten);
     // --- Tunnel (nur Aussehen; nach den Rampen, weil kein Sprung hineinreichen darf) ---
     if (Rennen.Tunnel && !regeln.ohneRampen) { Rennen.Tunnel.setzen(strecke, daten); Rennen.Einschnitt.setzen(strecke, daten); if (Rennen.Tempelberg) Rennen.Tempelberg.setzen(strecke, daten); if (Rennen.Planetleben) Rennen.Planetleben.setzen(strecke, daten); }
+    if (Rennen.Marke) Rennen.Marke.setzen(strecke, daten);
     // --- Pfeilwinkel auf der Hochstrasse (nur Aussehen; nach Hindernissen, Rampen und Tunneln) ---
     if (Rennen.Hochstrasse) Rennen.Hochstrasse.pfeileSetzen(strecke, daten);
     // --- Verkehr (nach den Hindernissen: es richtet sich nach ihnen, die Hindernisse bleiben dadurch unveraendert) ---

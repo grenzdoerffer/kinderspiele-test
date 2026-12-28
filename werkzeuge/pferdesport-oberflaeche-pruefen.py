@@ -63,7 +63,7 @@ sag('Tipp auf den Ort startet sofort, die Wahl wird gemerkt', localStorage.getIt
 sag('Start', T.phase()==='spiel'&&!$('zuegel').hidden&&!$('leiste').hidden, T.phase()+' '+$('lade-text').textContent);
 sag('gezeichnet ohne Fehler, nur der gewählte Ort ist geladen', RittBild.fehler()===0&&RittBild.geladen().includes('fern_strand')&&!RittBild.geladen().includes('fern_turnier'), 'WebGL '+RittBild.fehler());
 { const g=$('buehne').getContext('webgl'),p=new Uint8Array(4*400),farben=new Set(); bild(1); for(let y=1;y<10;y++){g.readPixels(Math.floor($('buehne').width/2)-200,Math.floor($('buehne').height*y/10),400,1,g.RGBA,g.UNSIGNED_BYTE,p);for(let i=0;i<1600;i+=40)farben.add((p[i]>>3)+','+(p[i+1]>>3)+','+(p[i+2]>>3));} sag('das Bild ist nicht leer', farben.size>40, farben.size+' Farbtöne'); }
-const zuegel=[$('links-knopf'),$('rechts-knopf'),$('gas-knopf'),$('brems-knopf'),$('sprung-knopf'),$('plan'),$('pause-knopf'),...$('leiste').children];
+const zuegel=[$('links-knopf'),$('rechts-knopf'),$('gas-knopf'),$('brems-knopf'),$('sprung-knopf'),$('ansicht-knopf'),$('plan'),$('pause-knopf'),...$('leiste').children];
 sag('Knöpfe, Plan und Leiste passen und überlappen nicht', zuegel.every(drin)&&!paare(zuegel).length, zuegel.filter(e=>!drin(e)).map(name).join(',')+' '+paare(zuegel).join(' '));
 sag('Knöpfe sind groß genug', zuegel.slice(0,5).every(b=>{const k=b.getBoundingClientRect();return k.width>=80&&k.height>=56;}));
 // Zwei Finger, Tempo, Lenken
@@ -99,6 +99,7 @@ sag('Ortswahl zeigt den Rekord, die Erklärung ist weg', $('rekord').textContent
 stufe('schwer').click(); sag('Stufe wählen: eigener Rekord, gemerkt', $('rekord').textContent==='noch kein Rekord'&&localStorage.getItem(S+'springen.stufe')==='schwer');
 figur('pferd','schimmel').click(); await start(null,'winter'); bild(3);
 sag('anderer Ort: der alte ist freigegeben, die Stufe gilt', Z().stufe==='schwer'&&RittBild.geladen().includes('tanne')&&!RittBild.geladen().includes('fern_strand')&&RittBild.fehler()===0);
+{ const z0=Z().t,k=S+'springen.ansicht'; sag('Beginnt mit der Ansicht von hinten', RittBild.ansicht()==='hinten'&&$('ansicht-knopf').textContent==='Reitersicht'); zeiger('pointerdown',30,$('ansicht-knopf')); zeiger('pointerup',30); bild(3); sag('Reitersicht: umgeschaltet, gemerkt, Ritt läuft weiter', RittBild.ansicht()==='sattel'&&localStorage.getItem(k)==='sattel'&&Z().t>z0&&RittBild.fehler()===0&&$('ansicht-knopf').textContent==='Von hinten'); taste('keydown','KeyA'); taste('keyup','KeyA'); bild(2); sag('Taste A schaltet zurück zur Ansicht von hinten', RittBild.ansicht()==='hinten'&&localStorage.getItem(k)==='hinten'&&RittBild.fehler()===0); }
 for(const o of ['rom','palmen','berg','halle']){$('ende-knopf').click();await start(null,o);bild(3);sag('Ort '+o+' lädt und zeichnet ohne Fehler',T.wahl().ort===o&&T.phase()==='spiel'&&RittBild.fehler()===0&&RittBild.geladen().filter(k=>k.startsWith('fern_')).length===1,RittBild.geladen().length+' Bilder');}
 $('ende-knopf').click(); Sport.waehlen('galopp'); sag('Galopprennen gibt die Bilder frei', !RittBild.geladen().includes('sicht')&&RittBild.fehler()===0);
 Sport.waehlen('springen'); await start(); bild(3); sag('und zurück geht es wieder', T.phase()==='spiel'&&RittBild.geladen().includes('sicht')&&RittBild.fehler()===0); $('ende-knopf').click();

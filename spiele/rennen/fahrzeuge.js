@@ -187,10 +187,11 @@ Rennen.Fahrzeuge = (function () {
     },
 
     // Pistenraupe von hinten; blink: -1 links, 1 rechts, 0 aus
-    verkehr: function (daten, farbe, blink, form) {
+    verkehr: function (daten, farbe, blink, form, marke) {
       var F = daten.fahrzeuge;
       var nr = F && F.mischen ? farbe * 3 + Rennen.Verkehr.FORMEN.indexOf(form) : farbe;
-      var foto = F && holen(F.verkehr[nr % F.verkehr.length]);
+      if (marke && F && F.marke) nr = F.marke.wie;                // Lampen und Breite wie dieses Verkehrsbild
+      var foto = F && holen(marke && F.marke ? F.marke.bild : F.verkehr[nr % F.verkehr.length]);
       if (!foto) return null;
       var i = nr % F.verkehr.length, B = F.verkehrBreite ? F.verkehrBreite[i] : BREITE;
       var c = setzen(foto, F.stauchen || STAUCHEN, F, B), l = F.blinker || { x: 0.27, y: 0.15 };

@@ -71,13 +71,15 @@ html, body {
    aber nie kleiner als 88px (dann wird lieber gewischt).
    --spalten, --reihen: Raster; --rand: Abstand links und rechts; --platz: Höhe für alles außer den Kacheln. */
 #kacheln {
-  --spalten: 6; --reihen: 2; --rand: 2.5rem; --luecke: clamp(0.5rem, 1.6vw, 1.2rem); --platz: 300px;
+  --spalten: 5; --reihen: 2; --rand: 2.5rem; --luecke: clamp(0.5rem, 1.6vw, 1.2rem); --platz: 300px;
   --breite: calc((100vw - 2 * var(--rand) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - (var(--spalten) - 1) * var(--luecke)) / var(--spalten));
   --hoehe: calc((100vh - var(--platz)) / var(--reihen) * 0.75);
   --hoehe: calc((100dvh - var(--platz) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--reihen) * 0.75);
   --k: clamp(88px, min(var(--breite), var(--hoehe)), 230px);
   flex: none; margin: clamp(0.4rem, 4vmin, 2.6rem) 0 auto;
-  display: grid; grid-template-columns: repeat(var(--spalten), var(--k)); justify-content: center; gap: var(--luecke);
+  /* höchstens --spalten nebeneinander, eine kürzere letzte Reihe steht mittig */
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--luecke); box-sizing: content-box;
+  width: calc(var(--spalten) * var(--k) + (var(--spalten) - 1) * var(--luecke) + 2px); max-width: 100%;
 }
 .kachel {
   position: relative; display: block;
@@ -137,9 +139,9 @@ html, body {
   #kacheln { --spalten: 4; --reihen: 3; --rand: 2rem; --platz: 320px; }
 }
 
-/* Quer mit einer ausgeblendeten Kachel (10 statt 11): zwei gleich volle Reihen, Kachelgröße wie sonst */
-@media (orientation: landscape) {
-  #kacheln:has(> .kachel[hidden]) { grid-template-columns: repeat(5, var(--k)); }
+/* Hochkant mit einer ausgeblendeten Kachel (9 statt 10): drei volle Reihen zu je drei */
+@media (orientation: portrait) {
+  #kacheln:has(> .kachel[hidden]) { --spalten: 3; --reihen: 3; }
 }
 
 /* Niedrig und quer (Handy): kleiner Titel, "Neu laden" oben rechts, damit es keine Kachel verdeckt */

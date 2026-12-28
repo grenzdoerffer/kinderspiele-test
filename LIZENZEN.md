@@ -204,7 +204,7 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - Rennen, Seifenblasen und Dächerkatze: mit dem KI-Bildgenerator von Canva erzeugt (keine fertigen Canva-Grafiken), Dezember 2026.
 - Rhythmus, Würfel, Sudoku, Orca-Sprung, Pferdesport, Modenschau, Liederheft und Frechdachse: mit der Bild-KI Z-Image-Turbo auf dem eigenen PC erzeugt, Dezember 2026. Lizenz des Modells: Apache 2.0, angegeben auf der Modellseite https://huggingface.co/Tongyi-MAI/Z-Image-Turbo (geprüft am 23.12.2026).
 
-## Kacheln "Zu zweit" und Ballduell (zuzweit/kachel.webp, spiele/ballduell/kachel.webp)
+## Kacheln "Multiplayer" und Ballduell (zuzweit/kachel.webp, spiele/ballduell/kachel.webp)
 
 - Platzhalterbilder, im Code gezeichnet (werkzeuge/ballduell-kacheln.py). Die Töne in Ballduell werden ebenfalls im Code erzeugt.
 
@@ -265,5 +265,10 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - Brett, Figuren, Würfel, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder oder Klänge.
 - Autorennen, Versunkene Stadt (`marmor-bahn`, `marmor-platz`, `marmor-stirn`, `marmormauer`, `tunnel-mosaikwand`, `tunnel-mosaikkuppel`, `tunnel-mosaikbogen`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
 - Autorennen, Tunnel im Sommerwald und in den Winterbergen (`wand-*`, `tunnel-igelnest`, `tunnel-igelnest2`, `eiskristall-lampe`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
+- Autorennen, Eibrot (`eibrot-wagen`, `eibrot-mosaik`, `lieferwagen-eibrot`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), eigenes Logo, Schrift Patrick Hand (SIL Open Font License 1.1), nur als Bild.
 - Autorennen, Versunkene Stadt (`panorama-ruinen`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Roter Planet, Tunnel (`tunnel-fremdwand`, `tunnel-fremdhalle`, `tunnel-fremdbogen`, `tunnel-fremdsaeule`, `tunnel-fremdtor`, `fremdmauer`, `windfels`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
+
+## Würfel (ab 7.0)
+- 3D-Bibliothek three.js r160 (`three.min.js`): MIT-Lizenz, Text in `three-LIZENZ.txt`. Mitgeliefert, kein Nachladen aus dem Netz.
+- Würfelkörper, Aufschriften und Bewegung: selbst entworfen und im Code berechnet.

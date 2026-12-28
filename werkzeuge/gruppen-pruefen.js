@@ -1,6 +1,6 @@
-// Prüft die Auswahlseiten "Rennen" und "Geschicklichkeit" in Edge ohne Fenster mit nachgestellten Fingern auf sechs Bildschirmgrößen
+// Prüft die Auswahlseiten "Rennen", "Geschicklichkeit" und "Multiplayer" (Ordner zuzweit) in Edge ohne Fenster mit nachgestellten Fingern auf sechs Bildschirmgrößen
 // (Node ab 22): Kacheln und Namen passen, jede Kachel öffnet ihr Spiel, "Zurück" geht immer genau eine Stufe zurück,
-// gespeicherte Bestwerte bleiben, "Zu zweit" führt weiter zu "Zu zweit" zurück.
+// gespeicherte Bestwerte bleiben, Rennen zu zweit und Würfel führen zu "Multiplayer" zurück.
 // Aufruf:  node werkzeuge/gruppen-pruefen.js [Ordner für Bildschirmfotos]   -> "GESAMT: OK"
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
@@ -53,7 +53,7 @@ const foto = async n => { if (fotos) fs.writeFileSync(path.join(fotos, wo + '-' 
         await foto(seite);
       };
       await cdp('Page.navigate', { url: basis + 'index.html' }); await da('/index.html', 'Startseite'); await js('localStorage.setItem("pruefwert", "bleibt")');
-      await passt('start', 10);
+      await passt('start', 9);
       for (const [gruppe, spiele] of [['rennen', ['rennen', 'himmelsbahn']], ['geschicklichkeit', ['daecherkatze', 'orca', 'seifenblasen']]]) {
         const seite = '/' + gruppe + '/index.html';
         await knopf('a[href^="' + gruppe + '/"]'); await da(seite, 'Startseite öffnet ' + gruppe); await passt(gruppe, spiele.length);
@@ -66,8 +66,9 @@ const foto = async n => { if (fotos) fs.writeFileSync(path.join(fotos, wo + '-' 
         }
         await knopf('.zurueck-knopf'); await da('/index.html', 'Zurück aus ' + gruppe);
       }
-      await knopf('a[href^="zuzweit/"]'); await da('/zuzweit/index.html', 'Zu zweit'); await knopf('a[href*="spiele/rennen/"]'); await da('/spiele/rennen/', 'Rennen zu zweit'); await warte(900);
-      await knopf('#zz-start-zurueck'); await da('/zuzweit/index.html', 'Zurück aus dem Rennen zu zweit');
+      await knopf('a[href^="zuzweit/"]'); await da('/zuzweit/index.html', 'Multiplayer'); await passt('multiplayer', 9);
+      await knopf('a[href*="spiele/wuerfel/"]'); await da('/spiele/wuerfel/', 'Kachel Würfel'); await warte(600); await knopf('#menue-knopf'); await da('/zuzweit/index.html', 'Zurück aus den Würfeln'); await knopf('a[href*="spiele/rennen/"]'); await da('/spiele/rennen/', 'Rennen zu zweit'); await warte(900);
+      await knopf('#zz-start-zurueck'); await da('/zuzweit/index.html', 'Zurück aus dem Rennen zu zweit'); await knopf('.zurueck-knopf'); await da('/index.html', 'Zurück aus Multiplayer');
       soll(await js('localStorage.getItem("pruefwert")') === 'bleibt', 'Speicher verändert');
     }
     soll(!laut.length, 'Fehler im Spiel: ' + laut[0]);

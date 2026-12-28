@@ -263,6 +263,7 @@ Rennen.Zeichner.prototype.vorwaermen = function () {
       for (b = 0; b < 2; b++) klein(this.autoBild(0, f, b === 1));
     for (f = 0; f < Rennen.Verkehr.FARBEN.length; f++)
       for (b = -1; b <= 1; b++) Rennen.Verkehr.FORMEN.forEach(function (form) { klein(this.verkehrBild(form, f, b)); }, this);
+    if (this.daten.fahrzeuge.marke) for (b = -1; b <= 1; b++) klein(this.verkehrBild('lieferwagen', 0, b, true));
     if (this.spielerAuto) for (b = 0; b < 2; b++) einmal(this.spielerBild(b === 1));
   }
   if (this.daten.hang && Rennen.BergVerkehr) for (name in Rennen.BergVerkehr.ARTEN) einmal(Rennen.Bilder.holen('bilder/bergpass/' + name + '.webp'));
@@ -889,10 +890,11 @@ Rennen.Zeichner.prototype.fernBild = function (farbe, bremst) {
   return this.autoBilder[k] || this.autoBild(Rennen.Autos.ERSATZ_FORM, farbe, bremst);
 };
 
-Rennen.Zeichner.prototype.verkehrBild = function (form, farbe, blink) {
-  var schluessel = 'v' + form + farbe + blink;
+Rennen.Zeichner.prototype.verkehrBild = function (form, farbe, blink, marke) {
+  marke = !!(marke && this.daten.fahrzeuge && this.daten.fahrzeuge.marke);
+  var schluessel = marke ? 'vmarke' + blink : 'v' + form + farbe + blink;
   var b = this.autoBilder[schluessel];
-  if (!b) b = this.autoBilder[schluessel] = Rennen.Fahrzeuge.verkehr(this.daten, farbe, blink, form) ||
+  if (!b) b = this.autoBilder[schluessel] = Rennen.Fahrzeuge.verkehr(this.daten, farbe, blink, form, marke) ||
     Rennen.Objekte.verkehrBild(form, Rennen.Verkehr.FARBEN[farbe], blink);
   return b;
 };
@@ -1397,7 +1399,7 @@ Rennen.Zeichner.prototype.zeichneVerkehr = function (c, t, tiefe, blinkAn) {
   if (einheit * 100 < 3) return;
   var angehoben = H * 0.03 * (s / (tiefe / T.autoZ));
   var fuss = sy - angehoben;
-  var bild = this.verkehrBild(c.form, c.farbe, blinkAn ? c.blinker : 0);
+  var bild = this.verkehrBild(c.form, c.farbe, blinkAn ? c.blinker : 0, c.marke);
   var bw = 128 * einheit, bh = bw * bild.height / bild.width;
   var alpha = Math.min(1, t.nebel * 2.2) * Math.max(0, c.deck);
   if (alpha < 1) ctx.globalAlpha = alpha;

@@ -243,6 +243,7 @@ Rennen.Verkehr = {
       aus.push({ id: i, art: 'verkehr', form: Rennen.Verkehr.FORMEN[c.form], farbe: c.farbe, tempo: c.v, treffer: c.treffer,
                  weg: c.w0, x: c.xStart, xZiel: c.xStart, blinker: 0, deck: 1, plan: null, aktiv: false, runde: 0, start: 0, seit: 0 });
     }
+    if (aus.length) aus[Math.floor(aus.length / 2)].marke = true;      // ein Wagen der Runde mit Beklebung (marke.js)
     return aus;
   },
 

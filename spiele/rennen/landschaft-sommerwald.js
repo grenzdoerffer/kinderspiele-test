@@ -96,7 +96,10 @@ Rennen.Landschaften.sommerwald = {
   wolkenTempo: 0.0003,
 
   // Aussehen der Randobjekte. breite und hoehe in halben Strassenbreiten.
+  // Eibrot-Imbisswagen, einmal je Runde (marke.js)
+  marke: { objekt: 'eibrotWagen', seite: 0, abstand: 1.3 },
   objekte: {
+    eibrotWagen:   { art: 'fels', bild: 'bilder/sommerwald/eibrot-wagen.webp', gross: true, breite: 0.95, hoehe: 1.02, farbe: '#2c6a72', hell: '#f3e6cf', dunkel: '#173f46' },
     eiche:         { art: 'laubbaum', bild: 'bilder/sommerwald/eiche.webp', breite: 1.70, hoehe: 1.75, stamm: '#7b4d2c', krone: '#2f9b47', kroneHell: '#52c065' },
     fichte:        { art: 'tanne', bild: 'bilder/sommerwald/fichte.webp', breite: 1.10, hoehe: 1.80, stamm: '#6d4529', nadeln: '#1e7c55', nadelnHell: '#34a36d' },
     birken:        { art: 'laubbaum', bild: 'bilder/sommerwald/birken.webp', breite: 1.20, hoehe: 1.55, stamm: '#7b4d2c', krone: '#2f9b47', kroneHell: '#52c065' },

@@ -19,30 +19,49 @@ button { border: none; font: inherit; font-weight: 700; cursor: pointer; touch-a
 .knopf { min-width: 120px; min-height: 52px; padding: 0.3rem 1.2rem; border-radius: 1rem; background: #fff; color: #154F33; font-size: 1.4rem; box-shadow: 0 4px 0 rgba(0,0,0,0.3); }
 .knopf:active:not(:disabled) { transform: translateY(3px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-body { display: flex; flex-direction: column; padding: calc(var(--st) + 8px) calc(var(--sr) + 10px) calc(var(--sb) + 18px) calc(var(--sl) + 10px); }
-header { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
+#bild { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#spiel { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--st) + 8px) calc(var(--sr) + 10px) calc(var(--sb) + 18px) calc(var(--sl) + 10px); }
+header { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; }
 #anzahl { display: flex; gap: 8px; }
 #anzahl button { width: 52px; height: 52px; padding: 0; border-radius: 50%; background: rgba(255,255,255,0.14); color: var(--text); font-size: 1.6rem; }
 #anzahl button[aria-pressed="true"] { background: var(--wuerfel); color: var(--auge); }
-main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; }
+/* selten gebraucht, darum klein und zurückhaltend */
+#weitere { height: 44px; padding: 0 14px; border-radius: 22px; background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35); color: var(--text); font-size: 1rem; }
+#weitere[aria-pressed="true"] { background: var(--wuerfel); color: var(--auge); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 0.6vh; }
 
-/* Quer: alle Würfel in einer Reihe, so groß wie Breite und Höhe es zulassen */
-#tisch { --n: 1; --l: min(2.5vw, 26px); --g: min(34vh, 320px, calc((100vw - 60px) / var(--n) - var(--l))); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--l); padding: 8px 0; }
-#tisch[data-n="1"] { --g: min(38vh, 70vw, 380px); }
-#tisch[data-n="2"] { --n: 2; }
-#tisch[data-n="3"] { --n: 3; }
-#tisch[data-n="4"] { --n: 4; }
-#tisch[data-n="5"] { --n: 5; }
-#tisch[data-n="6"] { --n: 6; }
-.wuerfel { flex: none; width: var(--g); height: var(--g); padding: calc(var(--g) * 0.13); gap: calc(var(--g) * 0.03); background: var(--wuerfel); border-radius: 18%; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); box-shadow: inset 0 calc(var(--g) * -0.033) 0 var(--kante), 0 14px 24px rgba(0,0,0,0.35); }
-.wuerfel i { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--auge); place-self: center; box-shadow: inset 0 2px 3px rgba(0,0,0,0.5); visibility: hidden; }
-.wuerfel i.an { visibility: visible; }
-.wuerfel.fest { transform: translateY(6px); box-shadow: inset 0 calc(var(--g) * -0.033) 0 var(--kante), 0 0 0 6px #FFD54A, 0 6px 12px rgba(0,0,0,0.3); }
-.wuerfel.rollt { animation: rollen 0.5s ease-out; }
-.wuerfel.rollt:nth-child(even) { animation-name: rollen-b; }
-@keyframes rollen { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-18deg) scale(0.92); } 50% { transform: rotate(14deg) scale(1.04); } 75% { transform: rotate(-6deg) scale(0.98); } }
-@keyframes rollen-b { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(16deg) scale(0.93); } 50% { transform: rotate(-12deg) scale(1.04); } 75% { transform: rotate(5deg) scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .wuerfel.rollt { animation: none; } }
+/* Der Tisch hält den Platz frei, gezeichnet wird in #bild. Je Würfel liegt ein unsichtbarer Knopf darüber. */
+#tisch { position: relative; flex: 1; min-height: 0; align-self: stretch; }
+.wuerfel { position: absolute; padding: 0; background: none; border-radius: 26%; }
+.wuerfel span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -28%); min-width: 2.1em; padding: 0.08em 0.5em; border-radius: 1em; background: rgba(0,0,0,0.42); color: #fff; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.normal .wuerfel span, .neu .wuerfel span, .rollt .wuerfel:not(.fest) span { visibility: hidden; }
+.wuerfel.fest { box-shadow: 0 0 0 6px #FFD54A; background: rgba(255,213,74,0.16); }
+.wuerfel.fest span { background: #FFD54A; color: #1A1A1A; }
+/* Ersatz, falls das Gerät nicht räumlich zeichnen kann */
+.flach .wuerfel { background: var(--wuerfel); transform: scale(0.8); }
+.flach .wuerfel span { visibility: visible !important; top: 50%; transform: translate(-50%, -50%); background: none; color: var(--auge); font-size: 2.2em; }
+
+/* Auswahl der selteneren Würfel */
+#auswahl { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px); display: flex; flex-direction: column; align-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, var(--filz) 0%, var(--filz-dunkel) 100%); }
+#auswahl > * { flex: none; }
+#auswahl button { touch-action: pan-y; }
+#auswahl h1 { margin: 0; min-height: 52px; line-height: 52px; font-size: 1.7rem; }
+#zuletzt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
+#zuletzt button { min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--wuerfel); color: #154F33; font-size: 1.1rem; }
+#arten { margin: auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 860px; }
+.art { position: relative; }
+.art .plus { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 176px; height: 176px; padding: 6px 4px 10px; border-radius: 22px; background: rgba(255,255,255,0.11); color: var(--text); font-size: 1.2rem; }
+.art .plus:active:not(:disabled) { background: rgba(255,255,255,0.22); }
+.art .plus:disabled { opacity: 0.6; }
+.art img { width: 124px; height: 124px; pointer-events: none; }
+.art.an .plus { box-shadow: inset 0 0 0 4px #FFD54A; opacity: 1; }
+.art b { position: absolute; left: 14px; top: 10px; font-size: 1.5rem; color: #FFD54A; pointer-events: none; }
+.art .minus { position: absolute; right: 8px; top: 8px; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--wuerfel); color: #154F33; font-size: 1.8rem; line-height: 1; }
+#hinweis { margin: 0; min-height: 1.4em; font-size: 1.1rem; font-weight: 700; text-align: center; }
+.unten { display: flex; gap: 14px; align-self: stretch; justify-content: center; }
+#los { flex: 1; max-width: 460px; min-height: 68px; font-size: 1.8rem; }
+#leeren { min-width: 0; font-size: 1.2rem; }
+.knopf:disabled { opacity: 0.55; }
 
 /* Summe: groß, damit man sie auch vom Tischrand liest. Feste Höhen, damit nichts springt. */
 #summe { height: min(20vh, 28vw); line-height: min(20vh, 28vw); font-size: min(20vh, 28vw); font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -54,20 +73,14 @@ footer { display: flex; justify-content: center; gap: 14px; }
 #frei { font-size: 1.2rem; }
 .version { position: absolute; bottom: max(2px, var(--sb)); left: 0; right: 0; text-align: center; font-size: 0.7rem; opacity: 0.6; }
 
-/* Hochkant: zwei oder drei Würfel je Reihe wie in der Vorlage */
-@media (orientation: portrait) {
-  #tisch { --g: min(26vw, 170px); max-width: calc(3 * var(--g) + 2 * var(--l) + 2px); --l: min(5vw, 28px); }
-  #tisch[data-n="1"] { --g: min(55vw, 300px); max-width: none; }
-  #tisch[data-n="2"] { --g: min(38vw, 210px); }
-  #tisch[data-n="4"] { --g: min(34vw, 170px); max-width: calc(2 * var(--g) + var(--l) + 2px); }
-}
 /* oben links steht "Zurück" */
 .zurueck-knopf { --zk-farbe: #154F33; --zk-schatten: 0 4px 0 rgba(0,0,0,0.3); }
 header { min-height: 54px; }
-@media (max-width: 620px) { header { padding-top: 60px; } }
+@media (max-width: 700px) { header { padding-top: 60px; } .art .plus { width: 150px; height: 140px; } .art img { width: 96px; height: 96px; } }
+@media (max-width: 480px) { #auswahl h1 { padding-left: 120px; font-size: 1.3rem; } }
+@media (max-width: 420px) { #anzahl button { width: 46px; height: 46px; } #anzahl { gap: 6px; } }
 @media (orientation: landscape) and (max-width: 900px) { header { padding-left: 122px; } }
-@media (orientation: landscape) and (max-height: 400px) {
-  #tisch { --g: min(30vh, calc((100vw - 120px) / var(--n) - var(--l))); }
-  #tisch[data-n="1"] { --g: 34vh; }
-  #summe { height: 17vh; line-height: 17vh; font-size: 17vh; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #summe { height: 15vh; line-height: 15vh; font-size: 15vh; }
+  #anzahl { gap: 5px; } #anzahl button { width: 46px; height: 46px; } header { gap: 8px 10px; } #weitere { padding: 0 10px; }
 }

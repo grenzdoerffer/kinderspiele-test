@@ -36,6 +36,7 @@ button { border: none; font-family: inherit; font-weight: 700; cursor: pointer; 
 /* Zügel im Springreiten: links lenken, rechts Tempo und Sprung */
 #zuegel button { position: absolute; padding: 0; color: #fff; border: 3px solid #e3c67c; box-shadow: 0 5px 10px rgba(40,25,10,0.4); }
 #zuegel button.gedrueckt { filter: brightness(1.4); transform: translateY(2px); }
+#ansicht-knopf { right: calc(var(--sr) + 0.7rem); top: calc(var(--st) + 0.6rem + 172px); width: 150px; height: 48px; border-radius: 14px; background: #1f3d5a; font-size: 18px; }
 #links-knopf, #rechts-knopf { bottom: calc(var(--sb) + 18px); width: 100px; height: 100px; border-radius: 22px; background: #1f3d5a; font-size: 36px; }
 #links-knopf { left: calc(var(--sl) + 18px); }
 #rechts-knopf { left: calc(var(--sl) + 130px); }
@@ -146,6 +147,7 @@ dd { margin: 0; font-size: min(2.4rem, 8.5vh); font-weight: 800; font-variant-nu
   #brems-knopf { bottom: calc(var(--sb) + 12px); }
   #zuegel #sprung-knopf { width: 110px; height: 110px; font-size: 21px; bottom: calc(var(--sb) + 12px); }
   #plan { width: 96px; height: 64px; }
+  #ansicht-knopf { right: calc(var(--sr) + 0.7rem + 104px); top: calc(var(--st) + 0.6rem + 62px); width: 104px; height: 46px; font-size: 16px; }
   #zaehler { transform: scale(0.75); transform-origin: 50% 0; }
   .figur { border-width: 4px; }
   #e-krone svg { width: min(80px, 14vh); }

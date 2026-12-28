@@ -4,7 +4,7 @@
   'use strict';
   const R = window.Ritt, D = window.Daten, Bild = window.RittBild, Ton = window.Ton, Sport = window.Sport;
   const $ = function (id) { return document.getElementById(id); };
-  const MENUE = '../../index.html?v=202612282029';
+  const MENUE = '../../index.html?v=202612282109';
   const VOR = 'kinderspiele.pferdesport.';
   const MESSEN = /[?&]messen\b/.test(location.search);
 
@@ -42,7 +42,7 @@
     phase = 'laden'; st = null;
     const nr = ++ladeNr;
     $('lade-schirm').hidden = false; $('lade-text').textContent = 'Lädt ...';
-    Bild.laden(wahl.ort.id).then(function () {
+    Bild.laden(wahl.ort.id, { pferd: wahl.pferd.id, reiterin: wahl.reiterin.id }).then(function () {
       if (nr !== ladeNr) return;
       $('lade-schirm').hidden = true;
       starten();
@@ -227,6 +227,12 @@
       druecken(id, 'p' + e.pointerId);
     });
   });
+  // Ansicht: aus dem Sattel oder schräg von hinten oben; bleibt gemerkt
+  const A_KEY = VOR + 'springen.ansicht';
+  function ansicht(a) { Bild.ansicht(a); merken(A_KEY, a); $('ansicht-knopf').textContent = a === 'hinten' ? 'Reitersicht' : 'Von hinten'; }
+  ansicht(lesen(A_KEY) === 'sattel' ? 'sattel' : 'hinten');
+  function ansichtWechseln() { if (phase === 'spiel' && !angehalten) ansicht(Bild.ansicht() === 'hinten' ? 'sattel' : 'hinten'); }
+  $('ansicht-knopf').addEventListener('pointerdown', function (e) { e.preventDefault(); if (e.pointerType === 'mouse' && e.button !== 0) return; Ton.wecken(); ansichtWechseln(); });
   const zeigerAus = function (e) { Object.keys(halter).forEach(function (id) { lassen(id, 'p' + e.pointerId); }); };
   window.addEventListener('pointerup', zeigerAus, true);
   window.addEventListener('pointercancel', zeigerAus, true);
@@ -249,6 +255,8 @@
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         if (phase === 'start' && Sport.seite() === 'haupt') Sport.zeigen('ort'); else los();
       }
+    } else if (taste === 'KeyA' && phase === 'spiel') {
+      e.preventDefault(); if (!e.repeat) ansichtWechseln();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       if (e.repeat) return;
@@ -276,8 +284,8 @@
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
 
   // ---------- Startbild und Auswahl ----------
-  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612282029'; };
-  const ortUrl = function (ort) { return 'bilder/ritt-' + (ort.karte || 'fern_' + ort.id) + '.webp?v=202612282029'; };
+  const vorschauUrl = function (pferd, reiterin) { return 'bilder/vorschau-' + pferd.bild + '-' + reiterin.bild + '.webp?v=202612282109'; };
+  const ortUrl = function (ort) { return 'bilder/ritt-' + (ort.karte || 'fern_' + ort.id) + '.webp?v=202612282109'; };
   function auswahlBauen(feld, liste, art) {
     liste.forEach(function (eintrag) {
       const b = document.createElement('button');

@@ -1,13 +1,13 @@
 // Regeln vom Springreiten aus der Reitersicht: freies Reiten auf dem Platz, ohne Anzeige und Ton, in festen Rechenschritten.
 // Lage in Metern, a = Blickrichtung (0 = +y, rechts herum positiv). Stellwerte: STUFE (je Stufe) und W (für alle).
-//   STUFE: stopp = Bremsweg vor dem Scheuen, h = Höhe der Hindernisse, hilfe = Hilfe beim Geradeausreiten, lenk = Lenkhilfe (nur Leicht, siehe lenkhilfe),
+//   STUFE: stopp = Bremsweg vor dem Scheuen, h = Höhe der Hindernisse, hilfe = Hilfe beim Geradeausreiten, lenk und weich = Lenkhilfe (Leicht, schwächer in Mittel, siehe lenkhilfe), herum = geht um falsche Sprünge herum,
 //          perfekt = erlaubte Abweichung beim Absprung in s, luft = Spielraum der erlaubten Zeit, anlauf = gerade Strecke davor in m
 //   W: gas, bremse = Beschleunigung, vSprung = Mindesttempo zum Springen; ohne "Schneller" lässt das Tempo von selbst nach (teil)
 // Fehlerpunkte wie im echten Springen: Abwurf 4, Scheuen oder Vorbeireiten 4, je angefangene 4 s über der Zeit 1.
 (function(wurzel){
 const Ritt=(function(){'use strict';
 const PL=[72,48],HALB=1.85,AUSSEN=2.95,PI2=Math.PI*2,mod=a=>((a%PI2)+PI2)%PI2,kurz=a=>{a=mod(a);return a>Math.PI?a-PI2:a};
-const STUFE={leicht:{stopp:50,h:.88,hilfe:.5,lenk:.35,perfekt:.10,luft:1.35,anlauf:11},mittel:{stopp:34,h:1,hilfe:0,perfekt:.075,luft:1.18,anlauf:11},schwer:{stopp:26,h:1.1,hilfe:0,perfekt:.055,luft:1.05,anlauf:10}};
+const STUFE={leicht:{stopp:50,h:.88,hilfe:.5,lenk:.35,weich:1,herum:1,perfekt:.10,luft:1.35,anlauf:11},mittel:{stopp:34,h:1,hilfe:0,lenk:.2,weich:.8,perfekt:.075,luft:1.18,anlauf:11},schwer:{stopp:26,h:1.1,hilfe:0,perfekt:.055,luft:1.05,anlauf:10}};
 const W={vmax:9,gas:2.4,bremse:4.5,vz:4.6,g:11,gHalten:5,halten:.3,stopp:24,vSprung:3.6};
 const HOEHE={kreuz:.62,hecke:.75,planke:.78,steil:1.2,oxer:1.13,mauer:1.18};
 const HOCH=a=>a=='steil'||a=='oxer'||a=='mauer';
@@ -59,7 +59,7 @@ function teil(st,dt){const e=st.ein;if(st.aus){st.v=Math.max(0,st.v-3*dt)}st.t+=
  }else{const q=st.luft;st.om*=Math.exp(-4*dt);q.t+=dt;const g=e.sp&&q.t<W.halten?W.gHalten:W.g;st.z+=q.vz*dt-g*dt*dt/2;q.vz-=g*dt;if(q.vz>0)q.gipfel=st.z}
  const sa=Math.sin(st.a),ca=Math.cos(st.a);
  // Hindernisse
- for(const o of st.hs){const[l,f]=lage(o,st.x,st.y),dsch=Math.cos(st.a-o.a),ri=dsch>0?1:-1,vor=st.v*Math.abs(dsch),g=-f*ri-o.w/2,mild=st.S.lenk&&o!==zielVon(st)?1:0; // Leicht: um einen Sprung, der nicht dran ist, geht das Pferd von selbst herum (ausweichen), statt zu scheuen
+ for(const o of st.hs){const[l,f]=lage(o,st.x,st.y),dsch=Math.cos(st.a-o.a),ri=dsch>0?1:-1,vor=st.v*Math.abs(dsch),g=-f*ri-o.w/2,mild=st.S.herum&&o!==zielVon(st)?1:0; // Leicht: um einen Sprung, der nicht dran ist, geht das Pferd von selbst herum (ausweichen), statt zu scheuen
   if(g<-.01&&-g>o.w+.02)continue;const dreh=kurz(st.a-o.a-(ri<0?Math.PI:0)),quer=l+Math.tan(dreh)*(-f*ri)*ri;
   if(!st.luft&&st.durch!==o){if(Math.abs(quer)<AUSSEN&&Math.abs(l)<AUSSEN+3&&vor>.01&&Math.abs(dreh)<1.35&&g>-.01){const brems=st.v*st.v/(2*st.S.stopp);if(g<=brems+.75){
      if(st.gelandet>0&&g<1.6&&st.v>3){st.durch=o}
@@ -85,7 +85,7 @@ function teil(st,dt){const e=st.ein;if(st.aus){st.v=Math.max(0,st.v-3*dt)}st.t+=
 // Lenkhilfe: Richtung zum markierten Weg ein Stück voraus. Ohne Knopf dreht das Pferd langsam dorthin (höchstens lenk rad/s, zu wenig für die Bögen);
 // mit Knopf dreht es wie immer, wird aber kurz vor der richtigen Richtung weicher und dreht halb so schnell darüber hinaus. Weit neben dem Weg wirkt sie nicht.
 function lenkhilfe(st,om){const P=st.weg.P;if(!st.S.lenk||st.neben>5||st.v<1)return om;const p=P[Math.min(P.length-1,st.wegI+Math.round((2.2+st.v*.55)*2))],w=kurz(Math.atan2(p[0]-st.x,p[1]-st.y)-st.a);
- if(Math.abs(w)>1.3)return om;if(!om)return Math.max(-st.S.lenk,Math.min(st.S.lenk,w*2));return om*(om*w>0?Math.min(1,.4+Math.abs(w)*2.5):.5)}
+ if(Math.abs(w)>1.3)return om;if(!om)return Math.max(-st.S.lenk,Math.min(st.S.lenk,w*2));return om*(1-st.S.weich*(1-(om*w>0?Math.min(1,.4+Math.abs(w)*2.5):.5)))}
 function ausweichen(st,o,l,ri,g,dt){const s=l<0?-1:1;st.a+=s*ri*1.8*dt;st.v=Math.max(Math.min(st.v,2.4),st.v-10*dt);if(g<.6){st.v=0;st.x+=Math.cos(o.a)*s*1.6*dt;st.y-=Math.sin(o.a)*s*1.6*dt}if(!(st.t-o.hin<4))st.ev.push({art:'falsch',o});o.hin=st.t}
 function weiter(st,dt){for(let r=dt;r>1e-9;){const d=Math.min(1/120,r);teil(st,d);r-=d}}
 const punkteZahl=st=>st.abwurf*4+st.scheuen*4+Math.max(0,Math.ceil(((st.aus?st.zeit:st.los?st.t-st.t0:0)-st.soll)/4));

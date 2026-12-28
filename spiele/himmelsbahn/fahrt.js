@@ -4,12 +4,9 @@
   'use strict';
   const S = w.Strecke, G0 = 22;
 
-  const WAGEN = {
-    // Phantom: schnell, wendig, rutscht aber lange nach
-    phantom: { name: 'Phantom', kraft: 15, spitze: 30, haft: 1.7, lenk: 2.3, ausrichten: 1.3, radius: 1.15 },
-    // Brecher: zieht flott an und klebt in der Kurve, ist oben etwas langsamer
-    brecher: { name: 'Brecher', kraft: 21, spitze: 27, haft: 9, lenk: 1.75, ausrichten: 2.4, radius: 1.15 }
-  };
+  // Alle Fahrzeuge fahren genau gleich (Wunsch vom 28.12.2026): Es gibt nur diesen einen Satz Werte. Unterschiede dürfen nur im Bild und im Ton stehen.
+  const WERTE = Object.freeze({ kraft: 18, spitze: 30, haft: 4.5, lenk: 2.05, ausrichten: 1.8, radius: 1.15 });
+  const WAGEN = { phantom: WERTE, brecher: WERTE };
   const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const grenze = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -94,7 +91,7 @@
 
   // ---------- Schubsen zu zweit ----------
   // z ist das eigene Fahrzeug, q das andere. Beide Geräte rechnen dasselbe, nur mit vertauschten Rollen.
-  const LANG = 3.9, BREIT = 2.4, UEBER_PLANKE = 3.2, SCHWER = { phantom: 1, brecher: 1.25 };
+  const LANG = 3.9, BREIT = 2.4, UEBER_PLANKE = 3.2;
   const greifbar = z => z.modus !== 'fall' && !z.frei && !(z.schutz > 0) && !z.fertig;
   function beruehrung(z, q) {
     if (!greifbar(z) || !greifbar(q) || Math.abs(z.h - q.h) > 1.8) return null;
@@ -103,18 +100,17 @@
   }
   // Was ein Zusammenstoß mit beiden macht: { ich: [dvs, dvx], er: [dvs, dvx], wucht, opfer: [ich, er] }, null bei bloßem Anlehnen
   function aufprall(z, q, b) {
-    const M = SCHWER[q.art] / SCHWER[z.art], m = Math.sqrt(M);
     if (b.quer) {
       const r = Math.sign(b.dx) || Math.sign(b.ds) || 1, va = (q.vx - z.vx) * r;
       if (va < 1) return null;
       const ich = Math.max(0, -z.vx * r), er = Math.max(0, q.vx * r), teil = ich / (ich + er || 1);      // Wer hineinfährt, schubst: Der andere fliegt weiter
       const v = t => 1.5 + va * (0.4 + 0.5 * (1 - t));
-      return { ich: [0, r * Math.min(8, v(teil) * m)], er: [0, -r * Math.min(8, v(1 - teil) / m)], wucht: va, opfer: [teil <= 0.5, teil >= 0.5] };
+      return { ich: [0, r * Math.min(8, v(teil))], er: [0, -r * Math.min(8, v(1 - teil))], wucht: va, opfer: [teil <= 0.5, teil >= 0.5] };
     }
     const r = Math.sign(b.ds) || 1, va = (q.vs - z.vs) * r;
     if (va < 1.5) return null;
     const seite = b.dx / BREIT * Math.min(6, va * 0.5), l = va * 0.6;
-    return { ich: [r * Math.min(10, l * m), seite * m], er: [-r * Math.min(10, l / m), -seite / m], wucht: va, opfer: [r > 0, r < 0] };
+    return { ich: [r * Math.min(10, l), seite], er: [-r * Math.min(10, l), -seite], wucht: va, opfer: [r > 0, r < 0] };
   }
   // Fahrzeuge stecken nie ineinander: Jedes Gerät schiebt sein eigenes um die Hälfte heraus
   function trennen(z, b, dt) {

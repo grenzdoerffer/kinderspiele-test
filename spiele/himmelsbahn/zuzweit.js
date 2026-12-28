@@ -120,7 +120,7 @@
       if (m.a === 'p') { if (fern && phase === 'rennen') fern.empfangen(m.d, jetzt()); }
       else if (m.a === 'schubs') {
         if (fern && phase === 'rennen' && !pause && Array.isArray(m.d) && m.d.length === 4 && m.d.every(n => typeof n === 'number' && isFinite(n) && Math.abs(n) <= 60)) stossPost = m.d;
-      } else if (m.a === 'bereit') { er.bereit = runde; er.wagen = m.w === 'brecher' ? 'brecher' : 'phantom'; pruefeBereit(); }
+      } else if (m.a === 'bereit') { er.bereit = runde; er.wagen = Object.prototype.hasOwnProperty.call(w.Fahrt.WAGEN, m.w) ? m.w : 'phantom'; pruefeBereit(); }
       else if (m.a === 'los') { if (ich !== 1 && phase === 'laden') losgeht(m.um); }
       else if (m.a === 'ziel') {
         er.faehrt = false; er.zeit = typeof m.zeit === 'number' && isFinite(m.zeit) ? m.zeit : null;
@@ -281,7 +281,7 @@
     function zurueckSchirm() {
       if (schirm === 'zz-warten' || schirm === 'zz-gleich') zurueck();
       else if (schirm !== 'zz-start') oeffnen();
-      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612282029';
+      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612282109';
       else { zeige(''); spiel.startbild(); }
     }
     function zeigeEingabe() {
