@@ -94,6 +94,25 @@ Rennen.Zeichner.prototype.aufraeumen = function () {
   this.wandbilder = this.wandMuster = this.belagStufen = this.gemaelde = this.hangBilder = this.schildKasten = null;
 };
 
+// Andere Welt: alle selbst gezeichneten Bilder der alten sofort hergeben. Sonst liegen beim Wechsel beide Welten im
+// Speicher (das iPad raeumt spaet auf). Nur Flaechen, die allein diesem Zeichner gehoeren; Bilddateien bleiben unberuehrt.
+Rennen.Zeichner.prototype.bilderFreigeben = function () {
+  function weg(x) {
+    if (!x) return;
+    if (Array.isArray(x)) { x.forEach(weg); return; }
+    if (!x.getContext) return;
+    if (x.halb) weg(x.halb);
+    x.halb = null; x.width = x.height = 0;
+  }
+  function alle(o) { for (var k in o || {}) weg(o[k]); }
+  var k, o = this.objekte, C = this.hangBilder;
+  for (k in o) { weg(o[k].bild); (o[k].varianten || []).forEach(function (v) { weg(v.bild); }); }
+  alle(this.autoBilder); alle(this.stadtBilder); alle(this.schildBilder); alle(this.gemaelde); alle(this.eisSzenen);
+  if (C) { weg(C.pan); weg(C.tal); alle(C.wand); }
+  weg([this.panorama, this.tiefenBild, this.himmelBild, this.wolkenBild]);
+  this.autoBilder = {}; this.stadtBilder = this.eisSzenen = this.panorama = this.tiefenBild = null;
+};
+
 // Vor dem Countdown einmal unsichtbar durch alle Tunnel fahren: So sind Waende, Wandbilder und Belag schon fertig,
 // und beim Einfahren ruckelt nichts.
 Rennen.Zeichner.prototype.probefahrt = function (lauf) {
@@ -164,6 +183,7 @@ Rennen.Zeichner.prototype.streckeSetzen = function (strecke) {
   this.strecke = strecke;
   this.daten = strecke.daten;
   if (this.daten.landschaftName !== alt) {
+    if (alt) this.bilderFreigeben();
     this.aufraeumen();
     if (this.ctxGl && !this.glKaputt) this.ctxGl.vergessen();
   }

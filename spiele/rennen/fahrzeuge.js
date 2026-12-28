@@ -40,6 +40,7 @@ Rennen.Fahrzeuge = (function () {
         }
       }
       x.putImageData(bild, 0, 0);
+      m.canvas.width = m.canvas.height = 0;                // Maske gleich hergeben
     } catch (e) { return null; }
     return c;
   }
@@ -177,6 +178,7 @@ Rennen.Fahrzeuge = (function () {
       }
       if (!quelle) return null;
       var c = setzen(quelle, F.mischen ? F.stauchen : 1, F, F.breite);
+      if (quelle.getContext) quelle.width = quelle.height = 0;      // eingefaerbte Zwischenfassung
       // Bremslicht: [Anteil der Breite von der Mitte, Anteil der Hoehe, Radius]; ohne Angabe wie beim Schneemobil
       if (bremst) (F.bremse || [[0, 0.615, 13]]).forEach(function (l) {
         leuchte(c.getContext('2d'), c.width / 2 + l[0] * c.breit, c.oben + c.hoch * l[1], l[2] * PX, 'rgba(255,40,30,0.95)');
