@@ -380,6 +380,7 @@ Rennen.Tunnelwand = {
       if (s >= -12 && s < 34) { a = 0.42 * Math.min(1, (s + 12) / 12) * Math.min(1, (34 - s) / 34); farbe = D.farben.ausfahrt; }
     }
     if (a <= 0.01) return;
+    if (Z.ctx.toenen && Z.ctx.toenen(farbe, a)) return;
     Z.ctx.globalAlpha = a; Z.ctx.fillStyle = farbe; Z.ctx.fillRect(0, 0, Z.breite, Z.hoehe); Z.ctx.globalAlpha = 1;
   }
 };

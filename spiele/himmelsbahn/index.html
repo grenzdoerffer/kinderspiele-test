@@ -4,39 +4,39 @@
 <meta charset="utf-8">
 <title>Himmelsbahn</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<link rel="manifest" href="../../manifest.json?v=202612281124">
+<link rel="manifest" href="../../manifest.json?v=202612281138">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spiele">
-<link rel="apple-touch-icon" href="../../icon-180.png?v=202612281124">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202612281138">
 <meta name="theme-color" content="#3D5A80">
-<link rel="stylesheet" href="../../css/leiste.css?v=202612281124">
-<link rel="stylesheet" href="../../css/zurueck.css?v=202612281124">
-<link rel="stylesheet" href="../../css/pause.css?v=202612281124">
-<link rel="stylesheet" href="stil.css?v=202612281124">
+<link rel="stylesheet" href="../../css/leiste.css?v=202612281138">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202612281138">
+<link rel="stylesheet" href="../../css/pause.css?v=202612281138">
+<link rel="stylesheet" href="stil.css?v=202612281138">
 </head>
 <body>
 <div class="ios-leiste" aria-hidden="true" style="background-color: #0a0e18"></div>
 <canvas id="bild" aria-label="Himmelsbahn"></canvas>
 
 <main id="start" class="schirm">
-  <a id="menue-knopf" class="zurueck-knopf" href="../../rennen/index.html?v=202612281124">Zurück</a>
+  <a id="menue-knopf" class="zurueck-knopf" href="../../rennen/index.html?v=202612281138">Zurück</a>
   <h1>Himmelsbahn</h1>
   <p class="zz-status" role="status" hidden></p>
   <div class="strecken" role="group" aria-label="Strecke wählen">
-    <button id="strecke-wolken" type="button" data-strecke="wolken" data-info="Looping, Rampen und Hämmer"><img alt="" src="wolken.webp?v=202612281124" loading="lazy"><b>Wolkenbahn</b><span>½ Minute</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-wueste" type="button" data-strecke="wueste" data-info="Der Weg teilt sich: breit oder schmal"><img alt="" src="wueste.webp?v=202612281124" loading="lazy"><b>Canyon</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-dschungel" type="button" data-strecke="dschungel" data-info="Wippen und Sprünge durchs Steinmaul"><img alt="" src="dschungel.webp?v=202612281124" loading="lazy"><b>Dschungel</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-eis" type="button" data-strecke="eis" data-info="Bobbahn mit hohen Wänden"><img alt="" src="eis.webp?v=202612281124" loading="lazy"><b>Eiswelt</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-grusel" type="button" data-strecke="grusel" data-info="Falltüren und Geister im Tunnel"><img alt="" src="grusel.webp?v=202612281124" loading="lazy"><b>Gruselbahn</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-neon" type="button" data-strecke="neon" data-info="Korkenzieher über der Stadt"><img alt="" src="neon.webp?v=202612281124" loading="lazy"><b>Neonstadt</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-tiefsee" type="button" data-strecke="tiefsee" data-info="Die Straße wogt wie das Meer"><img alt="" src="tiefsee.webp?v=202612281124" loading="lazy"><b>Tiefsee</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-vulkan" type="button" data-strecke="vulkan" data-info="Schollen, die in der Lava versinken"><img alt="" src="vulkan.webp?v=202612281124" loading="lazy"><b>Vulkan</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-stahlwerk" type="button" data-strecke="stahlwerk" data-info="Drehscheiben und Förderbänder"><img alt="" src="stahlwerk.webp?v=202612281124" loading="lazy"><b>Stahlwerk</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-kristall" type="button" data-strecke="kristall" data-info="Platten, die plötzlich verschwinden"><img alt="" src="kristall.webp?v=202612281124" loading="lazy"><b>Kristallhöhle</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-gewitter" type="button" data-strecke="gewitter" data-info="Seitenwind, auch mitten im Sprung"><img alt="" src="gewitter.webp?v=202612281124" loading="lazy"><b>Gewitter</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-flipper" type="button" data-strecke="flipper" data-info="Abschussrampen und Stahlkugeln"><img alt="" src="flipper.webp?v=202612281124" loading="lazy"><b>Flipper</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
-    <button id="strecke-weltraum" type="button" data-strecke="weltraum" data-info="Riesensprünge auf fahrende Plattformen"><img alt="" src="weltraum.webp?v=202612281124" loading="lazy"><b>Weltraum</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-wolken" type="button" data-strecke="wolken" data-info="Looping, Rampen und Hämmer"><img alt="" src="wolken.webp?v=202612281138" loading="lazy"><b>Wolkenbahn</b><span>½ Minute</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-wueste" type="button" data-strecke="wueste" data-info="Der Weg teilt sich: breit oder schmal"><img alt="" src="wueste.webp?v=202612281138" loading="lazy"><b>Canyon</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-dschungel" type="button" data-strecke="dschungel" data-info="Wippen und Sprünge durchs Steinmaul"><img alt="" src="dschungel.webp?v=202612281138" loading="lazy"><b>Dschungel</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-eis" type="button" data-strecke="eis" data-info="Bobbahn mit hohen Wänden"><img alt="" src="eis.webp?v=202612281138" loading="lazy"><b>Eiswelt</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-grusel" type="button" data-strecke="grusel" data-info="Falltüren und Geister im Tunnel"><img alt="" src="grusel.webp?v=202612281138" loading="lazy"><b>Gruselbahn</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-neon" type="button" data-strecke="neon" data-info="Korkenzieher über der Stadt"><img alt="" src="neon.webp?v=202612281138" loading="lazy"><b>Neonstadt</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-tiefsee" type="button" data-strecke="tiefsee" data-info="Die Straße wogt wie das Meer"><img alt="" src="tiefsee.webp?v=202612281138" loading="lazy"><b>Tiefsee</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-vulkan" type="button" data-strecke="vulkan" data-info="Schollen, die in der Lava versinken"><img alt="" src="vulkan.webp?v=202612281138" loading="lazy"><b>Vulkan</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-stahlwerk" type="button" data-strecke="stahlwerk" data-info="Drehscheiben und Förderbänder"><img alt="" src="stahlwerk.webp?v=202612281138" loading="lazy"><b>Stahlwerk</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-kristall" type="button" data-strecke="kristall" data-info="Platten, die plötzlich verschwinden"><img alt="" src="kristall.webp?v=202612281138" loading="lazy"><b>Kristallhöhle</b><span>2 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-gewitter" type="button" data-strecke="gewitter" data-info="Seitenwind, auch mitten im Sprung"><img alt="" src="gewitter.webp?v=202612281138" loading="lazy"><b>Gewitter</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-flipper" type="button" data-strecke="flipper" data-info="Abschussrampen und Stahlkugeln"><img alt="" src="flipper.webp?v=202612281138" loading="lazy"><b>Flipper</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
+    <button id="strecke-weltraum" type="button" data-strecke="weltraum" data-info="Riesensprünge auf fahrende Plattformen"><img alt="" src="weltraum.webp?v=202612281138" loading="lazy"><b>Weltraum</b><span>2 bis 3 Minuten</span><i aria-hidden="true"><u></u><u></u><u></u></i></button>
   </div>
   <div class="version">Version 1.8</div>
 </main>
@@ -134,19 +134,19 @@
 
 <p id="laden">Strecke wird gebaut …</p>
 <p id="messen" hidden></p>
-<script src="three.min.js?v=202612281124"></script>
-<script src="plaene.js?v=202612281124"></script>
-<script src="strecke.js?v=202612281124"></script>
-<script src="fahrt.js?v=202612281124"></script>
-<script src="klang.js?v=202612281124"></script>
-<script src="teile.js?v=202612281124"></script>
-<script src="welten.js?v=202612281124"></script>
-<script src="deko.js?v=202612281124"></script>
-<script src="welt.js?v=202612281124"></script>
-<script src="../../js/pause.js?v=202612281124"></script>
-<script src="verbindung.js?v=202612281124"></script>
-<script src="gegner.js?v=202612281124"></script>
-<script src="zuzweit.js?v=202612281124"></script>
-<script src="spiel.js?v=202612281124"></script>
+<script src="three.min.js?v=202612281138"></script>
+<script src="plaene.js?v=202612281138"></script>
+<script src="strecke.js?v=202612281138"></script>
+<script src="fahrt.js?v=202612281138"></script>
+<script src="klang.js?v=202612281138"></script>
+<script src="teile.js?v=202612281138"></script>
+<script src="welten.js?v=202612281138"></script>
+<script src="deko.js?v=202612281138"></script>
+<script src="welt.js?v=202612281138"></script>
+<script src="../../js/pause.js?v=202612281138"></script>
+<script src="verbindung.js?v=202612281138"></script>
+<script src="gegner.js?v=202612281138"></script>
+<script src="zuzweit.js?v=202612281138"></script>
+<script src="spiel.js?v=202612281138"></script>
 </body>
 </html>

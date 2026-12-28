@@ -281,7 +281,7 @@
     function zurueckSchirm() {
       if (schirm === 'zz-warten' || schirm === 'zz-gleich') zurueck();
       else if (schirm !== 'zz-start') oeffnen();
-      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612281124';
+      else if (vonAuswahl) location.href = '../../zuzweit/index.html?v=202612281138';
       else { zeige(''); spiel.startbild(); }
     }
     function zeigeEingabe() {

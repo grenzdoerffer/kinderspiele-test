@@ -924,11 +924,14 @@ Rennen.Zeichner.prototype.male = function (z, r) {
   }
   // Tunnel (tunnel.js): innen wird nichts von draussen gezeichnet, solange die Ausfahrt nicht zu sehen ist
   var TN = Rennen.Tunnel, tv = TN && this.daten.tunnel ? TN.blick(this, basis, tiefe) : null;
-  if (!tv || tv.aussenSichtbar) {
+  // Kurz vor der Einfahrt fuellt die Oeffnung fast den ganzen Schirm: Die Landschaft dahinter wird ausgespart oder ganz weggelassen
+  var loch = tv ? TN.oeffnung(this, tv) : null, lochGanz = loch && loch[0] <= 0 && loch[1] <= 0 && loch[2] >= B && loch[3] >= H;
+  this.zeitBild = z.zeitGesamt;
+  if ((!tv || tv.aussenSichtbar) && !lochGanz) {
+    var sparAb = loch ? ctx.sparAnfang() : 0;
     var rahmen = tv && tv.innen ? TN.ausfahrtRahmen(this, tv) : null;
     if (rahmen) { ctx.save(); ctx.beginPath(); ctx.rect(rahmen[0], rahmen[1], rahmen[2], rahmen[3]); ctx.clip(); }
     var frei = this.daten.hochstrasse && Rennen.Hochstrasse.ohneFahrbahn(ctx, spaeter, B, H);
-    this.zeitBild = z.zeitGesamt;
     this.belagTempo = 0.4 * z.tempo / 60 / S.segLaenge;      // so viele Teilstuecke verwischt der Boden
     this.panoramaTief = S.tempel ? Rennen.Tempelberg.senkung(this, autoTeil.index + autoAnteil, autoY, tiefe) : 0;
     this.zeichneHintergrund(z);
@@ -945,6 +948,7 @@ Rennen.Zeichner.prototype.male = function (z, r) {
       // beim Gletscher laeuft der Schnee von draussen gesehen hinter und neben der Einfahrt weiter (kein Loch)
       if (!t.tunnel || (tv && !tv.innen && this.daten.tunnel.form === 'bogen')) this.teilstueck(t.p1.schirm.x, t.p1.schirm.y, t.p1.schirm.w, t.p2.schirm.x, t.p2.schirm.y, t.p2.schirm.w, t);
     }
+    if (loch) ctx.sparen(sparAb, loch);
   }
 
   // Gegner nach Teilstueck sortieren

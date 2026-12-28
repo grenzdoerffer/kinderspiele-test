@@ -98,9 +98,11 @@ Rennen.Hangtunnel = {
 
   innen: function (H, t, dinge) {
     var Z = H.Z, ctx = Z.ctx, T = Rennen.Tunnel, D = Z.daten.tunnel, v = t.v, B = Z.breite, HH = Z.hoehe, ende = null;
+    v.gruppen = t.gruppen;
     ctx.fillStyle = D.farben.dunkel;
-    ctx.beginPath(); ctx.rect(0, 0, B, HH);
-    if (v.ausfahrt) { ende = Rennen.Hangtunnel.punkt(Z, H.P, v.bis, H.tiefe); T.umriss(ctx, ende, false, D); ctx.closePath(); }
+    if (v.ausfahrt) ende = Rennen.Hangtunnel.punkt(Z, H.P, v.bis, H.tiefe);
+    ctx.beginPath(); ctx.rect.apply(ctx, T.grundRahmen(Z, v, ende));
+    if (v.ausfahrt) { T.umriss(ctx, ende, false, D); ctx.closePath(); }
     ctx.fill('evenodd');
     if (ende) Rennen.Eistunnel.ausfahrt(Z, v, ende);
     t.gruppen.forEach(function (gr) {

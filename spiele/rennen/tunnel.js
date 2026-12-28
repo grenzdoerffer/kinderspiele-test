@@ -215,6 +215,33 @@ Rennen.Tunnel = {
     return [P.x - D.halb * P.w - rand, P.y - D.hoch * P.w - rand, 2 * (D.halb * P.w + rand), D.hoch * P.w + 2 * rand];
   },
 
+  // Gemalte Tunnel: Die Waende sind lueckenlos deckend. Dunkler Grund ist nur dort noetig, wo die Scheiben ein Stueck
+  // weiter vorn noch offen sind; davor wird ohnehin alles uebermalt. Gibt [x, y, breite, hoehe] zurueck.
+  grundRahmen: function (Z, v, ende) {
+    var T = Rennen.Tunnel, D = Z.daten.tunnel, B = Z.breite, H = Z.hoehe, ganz = [0, 0, B, H], k, a = -1, p, P, r, i, x0 = 1e9, x1 = -1e9, y0;
+    if (!D.gemalt || Z.ctx === Z.ctx2d) return ganz;
+    for (k = v.von; v.stuecke && k < Math.min(v.bis, v.von + 26); k++) if (v.stuecke[k] !== undefined) a = v.stuecke[k];
+    if (v.gruppen) v.gruppen.forEach(function (g) { if (g.a > a && g.a < v.von + 26) a = g.a; });      // Bergpass (hangtunnel.js)
+    if (a <= v.von || !v.teil(a).tunnel) return ganz;
+    p = v.teil(a).p1.kamera;
+    if (p.z < T.NAH * 2) return ganz;
+    P = T.punkt(Z, p, p, 0, v.tiefe); r = Rennen.Tunnelwand.ring(D, v.teil(a).tunnel, v.teil(a).index - v.teil(a).tunnel.von); y0 = 1e9;
+    for (i = 0; i < r.length; i++) { x0 = Math.min(x0, P.x + r[i][0] * P.w); x1 = Math.max(x1, P.x + r[i][0] * P.w); y0 = Math.min(y0, P.y - r[i][1] * P.w); }
+    if (ende) { x0 = Math.min(x0, ende.x - D.halb * ende.w); x1 = Math.max(x1, ende.x + D.halb * ende.w); y0 = Math.min(y0, ende.y - D.hoch * ende.w); P.y = Math.max(P.y, ende.y); }      // die Ausfahrt bleibt ausgespart, also muss sie ganz im Rahmen liegen
+    x0 = Math.max(0, Math.floor(x0 - 6)); y0 = Math.max(0, Math.floor(y0 - 6)); x1 = Math.min(B, Math.ceil(x1 + 6));
+    return [x0, y0, Math.max(0, x1 - x0), Math.max(0, Math.min(H, Math.ceil(P.y + 6)) - y0)];
+  },
+
+  // Von draussen: Rechteck, das ganz in der Oeffnung der Einfahrt liegt (null = zu klein, lohnt nicht). Dahinter muss draussen nichts gemalt werden
+  oeffnung: function (Z, v) {
+    var T = Rennen.Tunnel, D = Z.daten.tunnel, B = Z.breite, H = Z.hoehe, t = v.teil(v.von), e = t.p1.kamera, P, K, x0, x1, y0, y1;
+    if (v.innen || !D.gemalt || D.form !== 'bogen' || Z.ctx === Z.ctx2d || e.z <= T.NAH) return null;
+    P = T.punkt(Z, e, e, 0, v.tiefe); K = D.kaempfer * D.hoch;
+    x0 = Math.max(0, Math.ceil(P.x - 0.7 * D.halb * P.w)); x1 = Math.min(B, Math.floor(P.x + 0.7 * D.halb * P.w));
+    y0 = Math.max(0, Math.ceil(P.y - (K + 0.7 * (D.hoch - K)) * P.w)); y1 = Math.min(H, Math.floor(Math.min(P.y, t.hinten)));
+    return (x1 - x0) * (y1 - y0) > 0.3 * B * H ? [x0, y0, x1, y1] : null;
+  },
+
   // Bevor das erste (fernste) Stueck Tunnel gezeichnet wird: Untergrund, damit nirgends etwas durchscheint
   anfang: function (Z, v) {
     var T = Rennen.Tunnel, ctx = Z.ctx, B = Z.breite, H = Z.hoehe, D = Z.daten.tunnel;
@@ -231,24 +258,26 @@ Rennen.Tunnel = {
         var rand = D.form === 'bogen' ? 0.09 * vorn.w : 0;
         ctx.beginPath(); ctx.rect(vorn.x - D.halb * vorn.w - rand, oben - rand, 2 * D.halb * vorn.w + 2 * rand, Math.max(0, Math.min(vorn.y, t.hinten) - oben + rand)); ctx.clip();
         // beim Bogen zusaetzlich die Bogenform, sonst staenden um eine ferne, blasse Einfahrt dunkle Ecken
-        if (D.form === 'bogen') { T.umriss(ctx, vorn, true, D, 1.015); ctx.closePath(); ctx.clip(); }
+        var o = T.oeffnung(Z, v);                          // fuellt die Oeffnung schon den ganzen Schirm, schneidet der Bogen nichts mehr ab
+        if (D.form === 'bogen' && !(o && o[0] <= 0 && o[1] <= 0 && o[2] >= B)) { T.umriss(ctx, vorn, true, D, 1.015); ctx.closePath(); ctx.clip(); }
         v.geklemmt = true;
       }
       ctx.fillStyle = D.farben.dunkel;
-      ctx.fillRect(0, 0, B, H);
+      var g = T.grundRahmen(Z, v);
+      ctx.fillRect(g[0], g[1], g[2], g[3]);
       return;
     }
     ctx.fillStyle = D.farben.dunkel;
     if (!v.ausfahrt) {
       // Eistunnel: was die nahe Fahrbahn gleich ohnehin deckend uebermalt, wird gar nicht erst gefuellt
       var nahe = D.form === 'bogen' && v.teil(6).p1.schirm;
-      if (nahe && nahe.y < H) ctx.fillRect(0, 0, B, nahe.y + 1); else ctx.fillRect(0, 0, B, H);
+      if (D.gemalt) ctx.fillRect.apply(ctx, T.grundRahmen(Z, v)); else if (nahe && nahe.y < H) ctx.fillRect(0, 0, B, nahe.y + 1); else ctx.fillRect(0, 0, B, H);
       return;
     }
     var letztes = v.teil(v.bis - 1).p2.kamera;
     ende = T.punkt(Z, letztes, letztes, 0, v.tiefe);
     ctx.beginPath();
-    ctx.rect(0, 0, B, H);
+    ctx.rect.apply(ctx, T.grundRahmen(Z, v, ende));
     T.umriss(ctx, ende, false, D);
     ctx.closePath();
     ctx.fill('evenodd');

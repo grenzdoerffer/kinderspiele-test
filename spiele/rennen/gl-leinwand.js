@@ -9,7 +9,7 @@
   var Rennen = window.Rennen, JE = 6, HOECHST = 60000;      // Werte je Ecke; Ecken je Paket
   var VS = '#version 300 es\nin vec2 p;in vec2 t;in vec4 f;in vec4 w;uniform vec2 g;out vec2 v;out vec4 c;out vec4 a;void main(){v=t;c=f;a=w;gl_Position=vec4(p.x*g.x-1.,1.-p.y*g.y,0.,1.);}';
   // a.x: 1 = mit Bild, 0 = nur Farbe; a.y: 1 = Licht dazugeben ('lighter')
-  var FS = '#version 300 es\nprecision highp float;in vec2 v;in vec4 c;in vec4 a;uniform sampler2D b;out vec4 o;void main(){vec4 x=texture(b,v,-.4);vec4 r=mix(vec4(c.rgb*c.a,c.a),x*c.a,a.x);o=vec4(r.rgb,r.a*(1.-a.y));}';
+  var FS = '#version 300 es\nprecision highp float;in vec2 v;in vec4 c;in vec4 a;uniform sampler2D b;uniform vec4 k;out vec4 o;void main(){vec4 x=texture(b,v,-.4);vec4 r=mix(vec4(c.rgb*c.a,c.a),x*c.a,a.x);float d=r.a*(1.-a.y);o=vec4(r.rgb*(1.-k.a)+k.rgb*k.a*d,d);}';
 
   var farben = {}, farbenZahl = 0, farbTest = null;
   function farbe(s) {                                        // Text zu [r, g, b, a], gemerkt
@@ -51,7 +51,7 @@
     var pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('GL: ' + gl.getProgramInfoLog(pr));
-    gl.useProgram(pr); this.masse = gl.getUniformLocation(pr, 'g');
+    gl.useProgram(pr); this.masse = gl.getUniformLocation(pr, 'g'); this.tonOrt = gl.getUniformLocation(pr, 'k'); this.ton = null;
     this.ringe = [];                                         // drei Puffer im Wechsel: der Chip liest noch, waehrend wir schon schreiben
     for (i = 0; i < 3; i++) {
       var vao = gl.createVertexArray(), b = gl.createBuffer();
@@ -78,7 +78,7 @@
     var s = this.stapel.pop(), i; if (!s) return;
     this.m = s.m; for (i = 0; i < FELDER.length; i++) this[FELDER[i]] = s[FELDER[i]];
     var schere = this.schere; this.schere = s.r;
-    if (s.k < this.schnitte.length) { this.schnitte.length = s.k; this.paket('zurueck', s.k); this.n4(0, 0, this.canvas.width, 0, this.canvas.width, this.canvas.height, 0, this.canvas.height); this.paket('normal', s.k); }
+    if (s.k < this.schnitte.length) { var q = this.schnitte[s.k]; this.schnitte.length = s.k; this.paket('zurueck', s.k); this.n4(q[0], q[1], q[2], q[1], q[2], q[3], q[0], q[3]); this.paket('normal', s.k); }
     else if (schere !== s.r) this.paket('normal', s.k);
   };
   P.setTransform = function (a, b, c, d, e, f) { var m = this.m; m[0] = a; m[1] = b; m[2] = c; m[3] = d; m[4] = e; m[5] = f; };
@@ -201,6 +201,23 @@
     var p = this.pakete[this.pakete.length - 1];
     if (p.von === this.n) { p.art = art; p.k = k; p.t = null; p.mal = false; p.r = this.schere; } else this.pakete.push({ art: art, k: k, von: this.n, t: null, r: this.schere });
   };
+  // Aussparen: alles seit "sparAnfang" nur ausserhalb des Rechtecks malen. Die Ecken bleiben einmal im Speicher, der Chip malt sie
+  // fuer jeden Randstreifen mit einem engen Rahmen: Im Loch wird kein einziger Punkt berechnet. loch = [x0, y0, x1, y1]
+  P.sparAnfang = function () { this.paket('normal', this.schnitte.length); return this.pakete.length - 1; };
+  P.sparen = function (ab, loch) {
+    var l = this.pakete, B = this.canvas.width, H = this.canvas.height, n = this.n, alle = l.slice(ab), i;
+    for (i = Math.max(0, ab - 1); i < l.length; i++) if (!l[i].bis) l[i].bis = i + 1 < l.length ? l[i + 1].von : n;
+    l.length = ab;
+    [[0, 0, B, loch[1]], [0, loch[1], loch[0], loch[3]], [loch[2], loch[1], B, loch[3]], [0, loch[3], B, H]].forEach(function (s) {
+      if (s[2] <= s[0] || s[3] <= s[1]) return;
+      alle.forEach(function (p) {
+        if (p.bis <= p.von) return;
+        var r = p.r ? [Math.max(p.r[0], s[0]), Math.max(p.r[1], s[1]), Math.min(p.r[2], s[2]), Math.min(p.r[3], s[3])] : s;
+        if (r[2] > r[0] && r[3] > r[1]) l.push({ art: p.art, k: p.k, von: p.von, bis: p.bis, t: p.t, mal: p.mal, r: r });
+      });
+    });
+    l.push({ art: 'normal', k: this.schnitte.length, von: n, t: null, r: this.schere });
+  };
   // 'multiply' braucht eine andere Verrechnung im Grafikchip: eigenes Paket
   P.mischen = function () {
     var p = this.pakete[this.pakete.length - 1], mal = this.globalCompositeOperation === 'multiply';
@@ -307,6 +324,11 @@
     this.schere = r; this.paket('normal', this.schnitte.length);
     return true;
   };
+  P.kasten = function () {                                   // Rechteck um den Ausschnitt: nur dort muss die Schablone wieder geleert werden
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, j, l;
+    for (i = 0; i < this.sub.length; i++) for (l = this.sub[i], j = 0; j < l.length; j += 2) { x0 = Math.min(x0, l[j]); x1 = Math.max(x1, l[j]); y0 = Math.min(y0, l[j + 1]); y1 = Math.max(y1, l[j + 1]); }
+    return [Math.max(0, x0 - 2), Math.max(0, y0 - 2), Math.min(this.canvas.width, x1 + 2), Math.min(this.canvas.height, y1 + 2)];
+  };
   P.clip = function (regel) {
     var k = this.schnitte.length, i;
     if (this.rechteckSchnitt()) return;
@@ -314,7 +336,7 @@
       this.schablone('schnittLoch'); this.paket('putzen', k); this.n4(0, 0, this.canvas.width, 0, this.canvas.width, this.canvas.height, 0, this.canvas.height);
     }
     else { this.paket('schnitt', k); this.uv = this.verlauf = null; this.fc = 0xffffffff; this.fa = 0; for (i = 0; i < this.sub.length; i++) if (this.sub[i].length > 5) this.vieleck(this.sub[i]); }
-    this.schnitte.push(1); this.paket('normal', k + 1);
+    this.schnitte.push(this.kasten()); this.paket('normal', k + 1);
   };
   P.fillRect = function (x, y, w, h) { var s = this.sub; this.sub = []; this.rect(x, y, w, h); this.fill(); this.sub = s; };
   P.clearRect = function (x, y, w, h) { var f = this.fillStyle; this.fillStyle = '#000'; this.fillRect(x, y, w, h); this.fillStyle = f; };
@@ -361,6 +383,12 @@
     this.uv = this.verlauf = null; this.fc = this.packe([255, 255, 255, 1], ga); this.fa = 255 | (this.globalCompositeOperation === 'lighter' ? 65280 : 0);
     for (i = 0; i < 6; i++) { this.ecke(l[2 * R[i]], l[2 * R[i] + 1]); o = (this.n - 1) * JE; F[o + 2] = U[R[i]]; F[o + 3] = V[R[i]]; }
   };
+  // Das ganze Bild mit einer Farbe mischen, ohne den Schirm noch einmal zu uebermalen: jede Flaeche wird gleich so gefaerbt.
+  // Rechnerisch dasselbe wie ein Rechteck ueber allem; nur mit 'multiply' geht das nicht (dann false)
+  P.toenen = function (f, a) {
+    if (this.pakete.some(function (p) { return p.mal; })) return false;
+    f = farbe(f); this.ton = [f[0], f[1], f[2], f[3] * a]; return true;
+  };
   P.vorladen = function (b) { if (!this.bilder.has(b)) { this.textur(b, false); } };
 
   // Warten, bis der Grafikchip alles Bisherige gemalt hat
@@ -373,13 +401,15 @@
     r = this.ringe[this.ring = (this.ring + 1) % 3];
     var sb = Math.max(16, Math.round(B * this.schaerfe)), sh = Math.max(16, Math.round(H * this.schaerfe));
     gl.viewport(0, 0, sb, sh); gl.uniform2f(this.masse, 2 / B, 2 / H);
+    if (this.ton) gl.uniform4f(this.tonOrt, this.ton[0] / 255, this.ton[1] / 255, this.ton[2] / 255, this.ton[3]); else gl.uniform4f(this.tonOrt, 0, 0, 0, 0);
+    this.ton = null;
     gl.stencilMask(255); gl.clearColor(0, 0, 0, 1); gl.clearStencil(0); gl.colorMask(true, true, true, true); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     gl.bindVertexArray(r[0]); gl.bindBuffer(gl.ARRAY_BUFFER, r[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.F, 0, this.n * JE);
     var mit = l.some(function (q) { return q.art !== 'normal' || q.k; }), art = '', k = -1, t = null, mal = false, schere = null, fx = sb / B, fy = sh / H, rx, ry;
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (mit) gl.enable(gl.STENCIL_TEST); else gl.disable(gl.STENCIL_TEST);
     for (i = 0; i < l.length; i++) {
-      p = l[i]; bis = i + 1 < l.length ? l[i + 1].von : this.n;
+      p = l[i]; bis = p.bis || (i + 1 < l.length ? l[i + 1].von : this.n);
       if (bis === p.von) continue;
       if (mit && (p.art !== art || p.k !== k)) {
         art = p.art; k = p.k; gl.colorMask(art === 'normal' || art === 'loch', art === 'normal' || art === 'loch', art === 'normal' || art === 'loch', false);
