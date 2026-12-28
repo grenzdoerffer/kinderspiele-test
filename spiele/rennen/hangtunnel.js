@@ -56,7 +56,7 @@ Rennen.Hangtunnel = {
         p.p2.kamera.x = P.X[k + 1]; p.p2.kamera.y = P.Y[k + 1]; p.p2.kamera.z = P.Z[k + 1];
       }
       t.gruppen.forEach(function (gr) {          // Dunst nach der Entfernung (nicht nach dem Weg: ueber die Kehre ist es oft nah)
-        var nebel = Rennen.Werkzeug.nebel(Math.max(0, gr.d) / (Rennen.Technik.sichtweite * H.L), Rennen.Technik.nebelDichte);
+        var nebel = Rennen.Hang.sicht(gr, H.Z.strecke);
         for (var q = gr.a; q < gr.b; q++) teile[(P.basis + q) % N].nebel = nebel;
       });
       t.v = { von: a, bis: b, innen: innen, tiefe: H.tiefe, teil: function (q) { return teile[(P.basis + q) % N]; } };

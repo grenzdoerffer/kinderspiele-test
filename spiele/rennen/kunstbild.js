@@ -54,11 +54,13 @@ Rennen.KunstBild = (function () {
       k.bild = Rennen.Objekte.autoBild(k.farbe, false, auto.form);     // 2 Bildpunkte je Einheit, Fuss 5 ueber dem Rand
       k.q = rahmenSuchen(k.bild);
       k.breit = k.q.b / 2;
+      k.stauch = 1;
       k.hoch = k.q.h / 2;
       k.unten = 5 - (k.bild.height - k.q.y - k.q.h) / 2;
     }
     k.mitte = k.unten - k.hoch / 2;                                     // Drehpunkt
     k.lang = 108;                                                       // Laenge des Kastens (und Lage der Duesen)
+    if (F && !bild) return k;                                           // Bilder noch nicht geladen (Seitenstart): nicht merken, sonst fehlt spaeter das Auto im Salto
     speicher = k;
     speicherKey = key;
     return k;

@@ -1,9 +1,8 @@
-// Messfahrt fuer das iPad (nur Pruefwerkzeug, im Spiel NICHT geladen): faehrt am Bergpass immer dieselben Stellen ab, laesst
-// dabei Teile des Bildes weg und zeigt am Ende eine Tabelle zum Abfotografieren. Sendet nichts.
+// Messfahrt fuer das iPad (nur Pruefwerkzeug, im Spiel NICHT geladen): faehrt in jeder Welt immer dieselben Stellen ab und zeigt am Ende eine Tabelle zum Abfotografieren. Sendet nichts.
 // Seite: pruefen-messfahrt.html (aus index.html erzeugt mit  python spiele/rennen/pruefen-messfahrt-bauen.py)
 (function () {
   'use strict';
-  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.5';
+  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.6';
   var i, alle = document.body.children;
   function el(t, stil, text) { var e = document.createElement(t); e.style.cssText = stil; if (text) e.textContent = text; document.body.appendChild(e); return e; }
   var kinder = [];
@@ -19,17 +18,27 @@
   if (!breite) breite = Math.min(2048, schirm);
 
   function start() {
-    tafel.innerHTML = '<h1 style="margin:10px 0">Messfahrt Bergpass</h1><p id="mf-text">Bilder werden geladen ...</p>' + alt();
-    var land = R.LandschaftWahl.fuer(NUMMER), daten = R.Strecke.zusammen(R.Zufallsstrecke.erzeuge(NUMMER, land, R.Daten.sommer), land);
-    S = R.Strecke.bauen(daten, T); var regeln = R.Niveau.regeln(10); R.Inhalte.setzen(S, daten, regeln);
-    R.Bilder.laden(R.Bilder.pfade(land), null, function () {
-      L = R.Rennlauf.neu(S, regeln, 7, { form: R.Autos.ERSATZ_FORM, farbe: 0 });
-      ZN = new R.Zeichner(g2, S); ZN.spielerAuto = L.auto; ZN.groesse(VOLL, Math.round(VOLL * innerHeight / innerWidth)); ZN.vorwaermen(); ZN.probefahrt(L);
-      document.getElementById('mf-text').innerHTML = 'Das Auto fährt knapp eine Minute von allein, das Bild darf dabei ruckeln. Bitte so lange nichts antippen. Danach erscheint eine Tabelle.';
+    tafel.innerHTML = '<h1 style="margin:10px 0">Messfahrt durch alle Welten</h1><p id="mf-text">Bilder werden geladen ...</p>' + alt();
+    welt(NUMMER, function () {
+      document.getElementById('mf-text').innerHTML = 'Das Auto fährt etwa zwei Minuten von allein durch alle acht Welten, das Bild darf dabei ruckeln und springen. Bitte so lange nichts antippen. Danach erscheint eine Tabelle.';
       var k = document.createElement('button'); k.textContent = 'Messfahrt starten';
       k.style.cssText = 'font:700 28px system-ui,sans-serif;padding:22px 36px;border-radius:16px;border:0;background:#1f8a4c;color:#fff';
       k.id = 'mf-los'; k.onclick = function () { tafel.style.display = 'none'; naechste(0); };
       document.getElementById('mf-text').parentNode.insertBefore(k, document.getElementById('mf-text').nextSibling);
+    });
+  }
+  // Welt laden wie im Spiel: die Bilder der vorigen Welt werden vorher freigegeben
+  function welt(nummer, weiter) {
+    var land = R.LandschaftWahl.fuer(nummer), pfade = R.Bilder.pfade(land);
+    R.Bilder.nurBehalten(pfade);
+    R.Bilder.laden(pfade, null, function () {
+      var daten = R.Strecke.zusammen(R.Zufallsstrecke.erzeuge(nummer, land, R.Daten.sommer), land), regeln = R.Niveau.regeln(10);
+      S = R.Strecke.bauen(daten, T); R.Inhalte.setzen(S, daten, regeln);
+      L = R.Rennlauf.neu(S, regeln, 7, { form: R.Autos.ERSATZ_FORM, farbe: 0 });
+      if (!ZN) { ZN = new R.Zeichner(g2, S); ZN.spielerAuto = L.auto; ZN.groesse(VOLL, Math.round(VOLL * innerHeight / innerWidth)); }
+      else { ZN.spielerAuto = L.auto; ZN.streckeSetzen(S); }
+      ZN.vorwaermen(); ZN.probefahrt(L); jetztWelt = nummer;
+      weiter();
     });
   }
   function alt() {                                    // letzte, vielleicht abgebrochene Messung
@@ -37,13 +46,11 @@
     return '';
   }
 
-  // art 'dauer': freie Fahrt mit Tempo 120, zaehlt Stillstaende. 'echt': feste Bilder, wartet auf jedes fertig gemalte Bild.
+  // art 'dauer': freie Fahrt mit Tempo 120, zaehlt Stillstaende. 'tunnel' und 'runde': feste Stellen, wartet auf jedes fertig gemalte Bild.
   // (Der Browser legt Zeichenbefehle nur in eine Schlange; ohne Warten sieht man nicht, wie lange das Malen wirklich dauert.)
-  var WEG = [900, 2700], TU = [1200, 1360], FREI = [1420, 1620], VOLL = 1600;      // Tunnel: 1161 bis 1389
-  var LISTE = [                                       // Name, Art, Strecke, Bildbreite, ohne Wandbilder
-    ['Fahrt 30 Sekunden, wie im Spiel', 'dauer', WEG, 1600], ['Tunnel: neue Probe', 'echt', TU, 1600], ['Tunnel: ohne Wandbilder', 'echt', TU, 1600, 1],
-    ['Tunnel: grob', 'echt', TU, 1024], ['Tunnel: ganz fein', 'echt', TU, 2048], ['Draußen: neue Probe', 'echt', FREI, 1600], ['Draußen: ganz fein', 'echt', FREI, 2048]
-  ], WAND = R.Tunnelwand.aufWand;
+  var VOLL = 2048, GANZ = schirm > VOLL ? schirm : 2360, jetztWelt = 0, LISTE = [['Fahrt', 'dauer', NUMMER, VOLL]];      // Name, Art, Strecke, Bildbreite
+  [['Bergpass', NUMMER, VOLL], ['Bergpass, volle Schärfe', NUMMER, GANZ], ['Wüste', 3015, VOLL], ['Winterberge', 3002, VOLL], ['Sommerwald', 3300, VOLL], ['Versunkene Stadt', 8535, VOLL],
+    ['Hochstadt', 11501, VOLL], ['Roter Planet', 3007, VOLL], ['Korallenriff', 10001, VOLL]].forEach(function (w) { ['tunnel', 'runde'].forEach(function (a) { LISTE.push([w[0], a, w[1], w[2]]); }); });
   function merken(offen) { try { localStorage.setItem(MERK, JSON.stringify({ offen: offen, werte: ergebnis })); } catch (e) {} }
 
   var probe = document.createElement('canvas'), px; probe.width = probe.height = 1; px = probe.getContext('2d');
@@ -57,25 +64,31 @@
     var V = LISTE[n], dauer = V[1] === 'dauer', b = V[3];
     merken(V[0]);
     zeile.textContent = 'Messung ' + (n + 1) + ' von ' + LISTE.length + ': ' + V[0];
-    Z = ZN; halt.style.display = 'block'; R.Tunnelwand.aufWand = V[4] ? function () {} : WAND;
-    if (Z.ctx === Z.ctx2d) { ergebnis.push([V[0], 'geht nicht', '-', '-', R.GLLeinwand.grund, '-']); naechste(n + 1); return; }
+    if (jetztWelt !== V[2]) { welt(V[2], function () { setTimeout(function () { naechste(n); }, 600); }); return; }
+    Z = ZN; halt.style.display = 'block';
     if (Z.breite !== b) { Z.groesse(b, Math.round(b * innerHeight / innerWidth)); Z.probefahrt(L); }
-    function bild(p) { fahre(V[2][0] + (V[2][1] - V[2][0]) * p); }
-    var BILDER = 90, nr = -10, zeit = [], rech = 0, t0 = 0, vorher = 0, lang = 0, ort = 0, still = 0, stand = 0;
-    function weiter(z) { ergebnis.push(z); setTimeout(function () { naechste(n + 1); }, 1200); }       // Pause: Schlange leeren
+    if (Z.ctx === Z.ctx2d) { ergebnis.push([V[0], V[1], b, 'geht nicht', R.GLLeinwand.grund, 0, '-']); naechste(n + 1); return; }
+    var N = S.teile.length, tu = S.tunnel && S.tunnel[0], von = 900, bis = 2700;
+    if (V[1] === 'runde') { von = 0; bis = N; }
+    if (V[1] === 'tunnel') { von = tu.von - 20; bis = tu.von + tu.laenge; }
+    function bild(p) { fahre(Math.floor(von + (bis - von) * p) % N); }
+    var BILDER = V[1] === 'runde' ? 150 : 80, nr = -10, zeit = [], rech = 0, t0 = 0, vorher = 0, lang = 0, ort = 0, still = 0, stand = 0;
+    function weiter(z) { ergebnis.push([V[0], V[1], b].concat(z)); setTimeout(function () { naechste(n + 1); }, 800); }       // Pause: Schlange leeren
     function mittel() { return zeit.reduce(function (x, y) { return x + y; }, 0) / zeit.length; }
     requestAnimationFrame(function lauf(jetzt) {
       var a = performance.now(), m;
       if (dauer) {
         if (!t0) t0 = vorher = jetzt;
-        var weg = (jetzt - t0) / 1000 * 60, w = V[2][1] - V[2][0], hier = Math.round(V[2][0] + weg % w), d = jetzt - vorher;
+        var weg = (jetzt - t0) / 1000 * 60, w = bis - von, hier = Math.round(von + weg % w), d = jetzt - vorher;
         if (d > 0) zeit.push(d); if (d > lang) { lang = d; ort = hier; } if (d > 60) { still++; stand += d; } vorher = jetzt;
-        if (jetzt - t0 > 30000) { weiter([V[0], (mittel()).toFixed(1), Math.round(lang) + (lang > 60 ? ' bei ' + ort : ''), b, still + (still ? ' (' + (stand / 1000).toFixed(1) + ' s)' : ''), (rech / zeit.length).toFixed(1)]); return; }
+        if (jetzt - t0 > 30000) { weiter([mittel(), lang, ort, rech / zeit.length, still, stand]); return; }
         bild(weg % w / w); rech += performance.now() - a;
       } else {
-        bild(Math.max(0, nr) / BILDER); m = performance.now(); warten();
-        if (nr >= 0) { rech += m - a; m = performance.now() - a; zeit.push(m); if (m > lang) lang = m; }
-        if (++nr >= BILDER) { weiter([V[0], mittel().toFixed(1), Math.round(lang), b, '', (rech / BILDER).toFixed(1)]); return; }
+        var p = Math.max(0, nr) / BILDER;
+        if (V[1] === 'runde') { bild(p); warten(); a = performance.now(); }      // weiter Sprung: einmal vorab, damit nur das Malen zaehlt
+        bild(p); m = performance.now(); warten();
+        if (nr >= 0) { rech += m - a; m = performance.now() - a; zeit.push(m); if (m > lang) { lang = m; ort = Math.floor(von + (bis - von) * p); } }
+        if (++nr >= BILDER) { weiter([mittel(), lang, ort, rech / BILDER]); return; }
       }
       requestAnimationFrame(lauf);
     });
@@ -90,9 +103,21 @@
   }
 
   function tabelle(w) {
-    var s = 'padding:3px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right';
-    return '<table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' + ['Bergpass, 14.8', 'ms je Bild', 'längstes ms', 'Breite', 'Stillstände', 'Rechnen ms'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
-      w.map(function (z) { var f = z[1] <= 17 ? '#1f8a4c' : z[1] <= 25 ? '#a86400' : '#b00020'; return '<tr>' + z.map(function (t, k) { return '<td style="' + s + (k ? '' : ';text-align:left') + (k === 1 ? ';font-size:21px;color:' + f : '') + '">' + t + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    var s = 'padding:4px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '';
+    (w || []).forEach(function (z) {
+      if (z[1] === 'dauer') { kopf = 'Bergpass 14.10, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3] + ' ' + z[4]); return; }
+      if (!je[z[0]]) zeilen.push(je[z[0]] = { name: z[0], breite: z[2] });
+      je[z[0]][z[1]] = z;
+    });
+    function zelle(t, links, farbe) { return '<td style="' + s + (links ? ';text-align:left' : '') + (farbe ? ';font-size:21px;color:' + farbe : '') + '">' + t + '</td>'; }
+    function werte(z) {
+      if (!z) return zelle('') + zelle('');
+      if (!z[3].toFixed) return zelle(z[3]) + zelle(z[4]);
+      return zelle(z[3].toFixed(1), false, z[3] <= 12 ? '#1f8a4c' : z[3] <= 16 ? '#a86400' : '#b00020') + zelle(Math.round(z[4]) + ' bei ' + z[5]);
+    }
+    return '<div style="margin:4px 0 8px">' + kopf + '</div><table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' +
+      ['Welt', 'Breite', 'Tunnel ms', 'längstes', 'Runde ms', 'längstes', 'Rechnen'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
+      zeilen.map(function (o) { var r = o.runde; return '<tr>' + zelle(o.name, true) + zelle(o.breite) + werte(o.tunnel) + werte(r) + zelle(r && r[6].toFixed ? r[6].toFixed(1) : '') + '</tr>'; }).join('') + '</table>';
   }
   function fertig() {
     c.style.display = halt.style.display = 'none'; zeile.style.display = 'none'; kinder.forEach(function (k) { k.style.display = 'none'; });

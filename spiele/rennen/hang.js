@@ -25,7 +25,7 @@ Rennen.Hang = {
     var W = Rennen.Werkzeug;
     var car = W.schleife(position, T.autoZ, S.laenge);
     var ai = Math.floor(car / L) % N, f = (car % L) / L;
-    var vor = T.sichtweite, hinten = Rennen.Hang.ZURUECK;
+    var vor = Rennen.Hang.WEIT, hinten = Rennen.Hang.ZURUECK;
     var anzahl = vor + hinten + 1;
     var P = zeichner.hangPunkte || (zeichner.hangPunkte = { X: [], Y: [], Z: [], R: [], D: [] });
     var X = P.X, Y = P.Y, Z = P.Z, Ri = P.R;
@@ -67,6 +67,14 @@ Rennen.Hang = {
     }
     P.anzahl = anzahl; P.basis = (ai - hinten + N) % N; P.auto = hinten; P.anteil = f; P.blick = p;
     return P;
+  },
+
+  WEIT: 300,             // so viele Teilstuecke voraus: die Strasse hinter der naechsten Kehre gehoert dazu
+  KLAR: 1.1,             // Dunst nach echter Entfernung: ferne Strasse bleibt klar erkennbar
+  // Wie klar man ein Stueck sieht (1 = ganz klar); die letzten 50 Teilstuecke verschwinden weich im Dunst
+  sicht: function (gr, S) {
+    var W = Rennen.Werkzeug, G = Rennen.Hang, ende = Math.max(0, Math.min(1, (G.WEIT - gr.b) / 50));
+    return W.nebel(Math.max(0, gr.d) / (220 * S.segLaenge), G.KLAR) * (0.12 + 0.88 * ende);
   },
 
   // 1 = Fels in voller Hoehe; kleiner fuer Stuecke in Gegenrichtung, die unter dem Auto liegen
@@ -200,15 +208,15 @@ Rennen.Hang = {
     if (r) {
       for (k = 0; k < r.gegner.length; k++) {
         var g = r.gegner[k], rel = relAb(g.weg);
-        if (rel > -1 && rel < T.sichtweite - 2) einordnen(rel, { art: 'gegner', auto: g });
+        if (rel > -1 && rel < Rennen.Hang.WEIT - 2) einordnen(rel, { art: 'gegner', auto: g });
       }
       // Fahrzeuge in beide Richtungen (bergverkehr.js): auch knapp hinter dem Auto, damit keines sichtbar verschwindet
       for (k = 0; k < r.verkehr.length; k++) {
         var v = r.verkehr[k], relV = v.aktiv ? relAb(v.weg) : 1e9;
-        if (relV > -P.auto && relV < T.sichtweite - 2) einordnen(relV, { art: 'fahrzeug', auto: v, rel: relV, blink: Math.floor(r.zeit * 3.2) % 2 === 0 });
+        if (relV > -P.auto && relV < Rennen.Hang.WEIT - 2) einordnen(relV, { art: 'fahrzeug', auto: v, rel: relV, blink: Math.floor(r.zeit * 3.2) % 2 === 0 });
       }
     }
-    for (k = -1; k < T.sichtweite - 1; k++) {
+    for (k = -1; k < Rennen.Hang.WEIT - 1; k++) {
       var t = teile[(autoI + k + N) % N];
       for (l = 0; l < t.sterne.length; l++) {
         var st = t.sterne[l];
@@ -222,7 +230,7 @@ Rennen.Hang = {
       var ra = S.rampen[k], qr = (ra.seg - autoI + N) % N;
       if (qr > N - 20) qr -= N;
       for (l = 0; l < Rennen.Rampen.LAENGE; l++)
-        if (qr + l >= -P.auto + 1 && qr + l < T.sichtweite - 2) einordnen(qr + l, { art: 'rampe', rampe: ra, scheibe: l });
+        if (qr + l >= -P.auto + 1 && qr + l < Rennen.Hang.WEIT - 2) einordnen(qr + l, { art: 'rampe', rampe: ra, scheibe: l });
     }
     liste.sort(function (a, b) { return b.d - a.d; });
     
@@ -290,7 +298,7 @@ Rennen.Hang = {
     function stueck(gr) {
       var a = gr.a, b = gr.b, l;
       idx = (P.basis + a) % N;
-      var teil = teile[idx], nebel = W.nebel(Math.max(0, gr.d) / (T.sichtweite * S.segLaenge), T.nebelDichte);
+      var teil = teile[idx], nebel = Rennen.Hang.sicht(gr, S);
       var berg = S.wandH.berg, tief = S.wandH.tief, hoch = S.wandH.hoch;
       var ib = (P.basis + b) % N;
 
@@ -323,10 +331,9 @@ Rennen.Hang = {
       vier(punkt(a, -halbW), punkt(a, halbW), punkt(b, halbW), punkt(b, -halbW), farbig(f.strasse.hell), true);
       if (gr.d < 8000) for (s2 = 0; s2 < G.SPUREN.length; s2 += 2)                     // abgefahrene Radspuren: laengs, ruhig
         vier(punkt(a, halbW * G.SPUREN[s2]), punkt(a, halbW * G.SPUREN[s2 + 1]), punkt(b, halbW * G.SPUREN[s2 + 1]), punkt(b, halbW * G.SPUREN[s2]), farbig(f.strasse.dunkel), true);
-      if (hell) {
-        var lw = halbW / 32;
-        vier(punkt(a, -lw), punkt(a, lw), punkt(b, lw), punkt(b, -lw), farbig(f.linie), true);
-      }
+      var lw = Math.max(halbW / 32, 0.7 * Math.max(NAH, gr.d) / (tiefe * B / 2)), lz;        // fern nie duenner als gut ein Bildpunkt
+      for (lz = a; lz < b; lz++) if (teile[(P.basis + lz) % N].hell)                         // jeder Strich einzeln, auch in der Ferne
+        vier(punkt(lz, -lw), punkt(lz, lw), punkt(lz + 1, lw), punkt(lz + 1, -lw), farbig(f.linie), true);
       var zl, q2, zellen = 12;
       for (zl = a; zl < b; zl++) {
         var tz = teile[(P.basis + zl) % N];
@@ -352,7 +359,7 @@ Rennen.Hang = {
     }
     // 4. was in diesem Stueck faehrt und schwebt (fernes zuerst)
     function dinge(gr, nebel) {
-      if (nebel === undefined) nebel = W.nebel(Math.max(0, gr.d) / (T.sichtweite * S.segLaenge), T.nebelDichte);
+      if (nebel === undefined) nebel = Rennen.Hang.sicht(gr, S);
       var l;
       if (gr.extra) {
         gr.extra.sort(function (p1, p2) { return (p1.art === 'rampe' ? 0 : 1) - (p2.art === 'rampe' ? 0 : 1) || p2.j + p2.f - p1.j - p1.f; });
@@ -568,7 +575,7 @@ Rennen.Hang = {
     if (ding.art === 'fahrzeug') {
       var v = ding.auto, A = Rennen.BergVerkehr.ARTEN[v.typ];
       // der Gegenverkehr bleibt auch im Dunst gut erkennbar, mit Schein der Lampen
-      var al = v.richtung < 0 ? Math.min(1, Math.max(nebel * 3.5, (T.sichtweite - 2 - ding.rel) / 30)) : alpha;     // blendet am Rand ein
+      var al = v.richtung < 0 ? Math.min(1, Math.max(nebel * 3.5, (Rennen.Hang.WEIT - 2 - ding.rel) / 30)) : alpha;     // blendet am Rand ein
       var m = Rennen.Hang.aufStrasse(zeichner, ding, ort, bild, v.typ, v.x, A.breite * T.autoMass, al, true, v.richtung < 0 ? 0.016 : 0.01);
       if (!m) return;
       var lr = m.b * 0.07;

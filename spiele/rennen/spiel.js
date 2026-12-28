@@ -59,7 +59,7 @@
 
   // Innere Zeichenbreite (die Hoehe folgt dem Bildschirm): so fein wie der Bildschirm, hoechstens 2048. Wird das Bild im
   // Rennen zu langsam, geht es von selbst eine Stufe herunter und bleibt dort (auch beim naechsten Mal, nur auf diesem Geraet).
-  // Zwei Saetze: "normal" und "scharf" (Welten mit "scharf: true", die der Grafikchip malt; 1600 aus Messungen mit 1024 und 2048 am iPad 11 geschaetzt, siehe Messfahrt).
+  // Zwei Saetze: "normal" und "scharf" (Welten mit "scharf: true", die der Grafikchip malt; iPad 11 gemessen: 2048 braucht im Tunnel 10,6 ms, draussen 7,1 ms).
   var BREITEN = [2048, 1600, 1280, 1024];
   function breitenSatz(schluessel, hoechstens) {
     var w = Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1), i = 0, merk = 0;
@@ -67,7 +67,7 @@
     while (i < BREITEN.length - 1 && (BREITEN[i] > hoechstens || BREITEN[i] > w * 1.12 || merk && BREITEN[i] > merk)) i++;
     return { breite: BREITEN[i], schluessel: schluessel, n: 0, summe: 0, vorher: 0, langsam: 0, fest: false };
   }
-  var NORMAL = breitenSatz('kinderspiele.rennen.bildbreite.2', 2048), SCHARF = breitenSatz('kinderspiele.rennen.bildbreite.scharf.1', 1600);
+  var NORMAL = breitenSatz('kinderspiele.rennen.bildbreite.2', 2048), SCHARF = breitenSatz('kinderspiele.rennen.bildbreite.scharf.2', 2048);
   function satz() { return zeichner.ctx !== zeichner.ctx2d && zeichner.daten.scharf ? SCHARF : NORMAL; }
   function bildBreite() { return satz().breite; }
 
@@ -955,6 +955,7 @@
   window.addEventListener('orientationchange', function () { setTimeout(anzeigeAendern, 150); });
   document.addEventListener('visibilitychange', function () {
     letzteZeit = null;
+    fps.anzahl = fps.laengster = fps.rechnen = 0; fps.seit = performance.now();      // Zeit im Hintergrund zaehlt nicht als Ruckler
     // App-Wechsel: allein anhalten. Zu zweit faehrt das andere Geraet weiter
     if (document.hidden) { if (!lauf.fern) pause.anhalten(); }
     else haltungNeu();
