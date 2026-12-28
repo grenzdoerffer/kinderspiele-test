@@ -2,7 +2,7 @@
 // Hindernisse, Zaun und Wegmarkierung als Körper, Pflanzen als Bilder, davor der Pferdekopf (12 Bilder, eines je Galoppteil).
 // Liest nur den Stand aus logik.js, keine Regeln. Ein Ort ist: Eintrag in ORT und FW, drei Bilder-Listen in BEDARF, Pflanzen in kante().
 (function(wurzel){'use strict';
-const R=wurzel.Ritt,AUGE=2.35,V_='?v=202612281348',cv=document.getElementById('buehne');
+const R=wurzel.Ritt,AUGE=2.35,V_='?v=202612281418',cv=document.getElementById('buehne');
 const ORT={turnier:{fern:.42,zaun:[.97,.98,.96],dunst:[.72,.82,.9],dichte:.0022},strand:{fern:.4,zaun:[.62,.43,.27],dunst:[.82,.87,.88],dichte:.0022},winter:{fern:.5,zaun:[.45,.31,.22],dunst:[.86,.86,.92],dichte:.004},rom:{fern:.38,dunst:[.78,.85,.88],dichte:.0016,streif:.11},
 palmen:{fern:.4,weit:2,zaun:[.97,.98,.97],dunst:[.84,.9,.92],dichte:.0014},berg:{fern:.36,weit:2,boden:'rom',zaun:[.97,.97,.95],dunst:[.74,.82,.88],dichte:.0014,streif:.11},halle:{fern:.6,dunst:[.05,.05,.09],dichte:.0035}};
 // weit: das Fernbild zeigt weit x 90 Grad, danach gespiegelt; boden: Boden eines anderen Orts mitbenutzen; ohne zaun zeichnet KULISSE den Rand

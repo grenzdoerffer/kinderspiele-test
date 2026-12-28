@@ -20,7 +20,7 @@ function rechenteil() {
   const g = { console, Math, Float64Array, Uint8Array, document: { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {} }) }) }) } };
   g.window = g; vm.createContext(g);
   const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
-  ['werkzeug', 'schwierigkeit', 'autos', 'strecke-daten', ...html.match(/landschaft-[\w-]+(?=\.js)/g), 'strecke', 'fahren', 'inhalte', 'hoehlen', 'tunnel', 'hangtunnel', 'eistunnel', 'hochstrasse', 'kunststuecke', 'rampen', 'verkehr', 'bergverkehr',
+  ['werkzeug', 'schwierigkeit', 'autos', 'strecke-daten', ...html.match(/landschaft-[\w-]+(?=\.js)/g), 'strecke', 'fahren', 'inhalte', 'hoehlen', 'tunnel', 'einschnitt', 'tempelberg', 'planetleben', 'hangtunnel', 'eistunnel', 'hochstrasse', 'kunststuecke', 'rampen', 'verkehr', 'bergverkehr',
     'strecke-zufall', 'landschaften', 'niveau', 'gegner', 'fernautos', 'rennlauf'].forEach(d => vm.runInContext(fs.readFileSync(path.join(R, d + '.js'), 'utf8'), g, { filename: d }));
   const S = g.Rennen, W = S.LandschaftWahl;
   const bauen = (n, vorher) => {
@@ -134,7 +134,7 @@ async function abgefangen(s, e) {
     const datei = path.join(WURZEL, p);
     if (!fs.existsSync(datei)) return antwort(404, {}, 'fehlt');
     let inhalt = fs.readFileSync(datei);
-    if (altesSpiel === s && p.endsWith('rennen/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612281348');
+    if (altesSpiel === s && p.endsWith('rennen/index.html')) inhalt = inhalt.toString().replace(/zuzweit\.js\?v=[\d.]+/, 'zuzweit.js?v=202612281418');
     return antwort(200, { 'Content-Type': TYP[datei.split('.').pop()] || 'application/octet-stream' }, inhalt);
   }
   if (url.origin === 'https://verbinden.spiele-ag.de') { const a = await anPhp(e.request); delete a.kopf['content-length']; delete a.kopf.connection; return antwort(a.status, a.kopf, a.koerper); }

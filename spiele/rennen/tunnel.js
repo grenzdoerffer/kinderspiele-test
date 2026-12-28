@@ -389,6 +389,16 @@ Rennen.Tunnel = {
     ctx.fillRect(x, P.y - 1, breit, 1.8 * P.w);
   },
 
+  // Gemalter Bogen rund um die Oeffnung (Feld "bogen"): bleibt auch ganz nah scharf, das Fassadenbild waere dort zu grob
+  BOGEN: 0.42,
+  schmuckbogen: function (Z, P, pfad) {
+    var W = Rennen.Tunnelwand, D = Z.daten.tunnel, r = W.ring(D, { laenge: 0, von: 0, glatt: true }, 0), v = W.hoehen(D, false), i, g = Rennen.Tunnel.BOGEN;
+    var m = W.muster(Z, pfad, P.w > 500 ? 0 : P.w > 220 ? 1 : 2, P.w > 900 ? 1 : P.w > 400 ? 2 : 3), K = D.kaempfer * D.hoch, a = 1 + g / D.halb, b = 1 + g / (D.hoch - K);
+    if (!m) return;
+    var innen = r.map(function (c) { return [P.x + c[0] * P.w, P.y - c[1] * P.w]; }), aussen = r.map(function (c) { return [P.x + c[0] * a * P.w, P.y - (c[1] <= K ? c[1] : K + (c[1] - K) * b) * P.w]; });
+    for (i = 0; i + 1 < r.length; i++) W.flaeche(Z, m, innen[i], aussen[i], innen[i + 1], aussen[i + 1], v[i] * 0.6, v[i + 1] * 0.6, 0.02, 0.98);
+  },
+
   // Die Einfahrt: Bild quer ueber der Strasse (nur von draussen). Ihre Oeffnung deckt sich mit dem Querschnitt.
   einfahrt: function (Z, v) {
     var T = Rennen.Tunnel, ctx = Z.ctx, D = Z.daten.tunnel, B = Z.breite, H = Z.hoehe;
@@ -427,6 +437,7 @@ Rennen.Tunnel = {
       ctx.lineWidth = Math.max(1, P.w * 0.06);
       ctx.stroke();
     }
+    if (M.bogen) T.schmuckbogen(Z, P, M.bogen);
     if (alpha < 1) ctx.globalAlpha = 1;
   }
 };

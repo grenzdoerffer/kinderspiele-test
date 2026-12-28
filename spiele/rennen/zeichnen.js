@@ -126,9 +126,13 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   var stift = this.ctx !== this.ctx2d ? this.ctx : null;
   if (stift) stift.schaerfe = 0.25;                                          // zum Vorladen reicht ein kleines Bild
   stellen.forEach(function (s) { sp.position = Math.max(0, s) * L + 7; Z.zeichne(sp, lauf); });
-  var tu = this.daten.tunnel, m;
+  var tu = this.daten.tunnel, m, mehr;
   if (this.ctx !== this.ctx2d && tu && tu.gemalt) for (a = 0; a < 6; a++) for (b = 0; b < 4; b++) {
     m = Rennen.Tunnelwand.muster(this, tu.gemalt.wand, a, b); if (m) this.ctx.textur(m.bild, true);
+  }
+  if (this.ctx !== this.ctx2d && tu && tu.gemalt && tu.gemalt.mosaik) {          // auch die Halle und den Bogen am Tunnelmund
+    mehr = [tu.gemalt.kammer, tu.einfahrt.bogen];
+    mehr.forEach(function (pfad) { for (a = 0; a < 6; a++) for (b = 0; b < 4; b++) { m = Rennen.Tunnelwand.muster(Z, pfad, a, b); if (m) Z.ctx.textur(m.bild, true); } });
   }
   var wand = this.ctx !== this.ctx2d && this.hangBilder && this.hangBilder.wand;
   if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, false); }); });

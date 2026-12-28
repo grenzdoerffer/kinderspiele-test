@@ -79,7 +79,7 @@ Rennen.Umschau = (function () {
     '        if (gemalt.w < 0.5) c = mix(c, ton[4], hof * mix(0.8, 0.62, eis) * art[i].z * fern);',
     '        u += knick; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) continue;',
     '        if (art[i].y > 0.5) u.x = 1.0 - u.x; vec4 f = bild(i, vec2(u.x, 1.0 - u.y));',
-    '        vec3 fb = f.rgb / max(f.a, 0.004); if (gemalt.w > 1.5) { float korn = clamp(dot(c, vec3(0.33)) * 2.4, 0.3, 1.15); c = mix(c, mix(fb, vec3(0.55, 0.52, 0.48), 0.25) * korn, f.a * 0.86 * art[i].z); } else c = gemalt.w > 0.5 ? c * mix(vec3(1.0), fb, f.a * 0.9 * art[i].z) : mix(c, fb, f.a * 0.96 * art[i].z); drin = f.a; } }',
+    '        vec3 fb = f.rgb / max(f.a, 0.004); if (gemalt.w > 2.5) c = mix(c, fb, f.a * art[i].z); else if (gemalt.w > 1.5) { float korn = clamp(dot(c, vec3(0.33)) * 2.4, 0.3, 1.15); c = mix(c, mix(fb, vec3(0.55, 0.52, 0.48), 0.25) * korn, f.a * 0.86 * art[i].z); } else c = gemalt.w > 0.5 ? c * mix(vec3(1.0), fb, f.a * 0.9 * art[i].z) : mix(c, fb, f.a * 0.96 * art[i].z); drin = f.a; } }',
     // Oberflaeche davor: Kanten, Reif, Glanz
     '    float kante = 1.0 - smoothstep(0.006, 0.028 + t * 0.003, v.x);',
     '    if (gemalt.x == 0.0) c = mix(c, ton[3], kante * mix(0.6 - 0.6 * drin, 0.42 - 0.26 * drin, eis));',
@@ -284,7 +284,9 @@ Rennen.Umschau = (function () {
     S.bilder = E.szenenVon(strecke, tu).map(function (o) {
       var a = E.motive(D)[o.art], b = Rennen.Bilder.holen(szenenPfad(o.art)), v = b ? b.naturalWidth / b.naturalHeight : 2;
       var breit = Math.min(4.3, (a.bild === 'kinderfund' ? 1.3 : 2) * v), hoch = breit / v;
-      return { art: o.art, z: (o.seg - tu.von) * F, seite: o.seite, spiegel: o.spiegel, da: !!b, b: breit, h: hoch, fuss: a.flug ? 0.45 : 0.12 };
+      var MO = S.daten.tunnel.gemalt && S.daten.tunnel.gemalt.mosaik;
+      if (MO && b) { hoch = MO.hoch; breit = hoch * b.naturalWidth / b.naturalHeight; }      // dieselbe Hoehe wie beim Fahren, aber von vorn gesehen unverzerrt
+      return { art: o.art, z: (o.seg - tu.von) * F, seite: o.seite, spiegel: o.spiegel, da: !!b, b: breit, h: hoch, fuss: MO ? MO.unten : a.flug ? 0.45 : 0.12 };
     }).filter(function (o) { return o.da; });
     if (!S.bilder.length) { S = null; return false; }
     S.kz = (seg - tu.von) * F;
@@ -403,7 +405,7 @@ Rennen.Umschau = (function () {
     gl.activeTexture(gl.TEXTURE0 + PLAETZE);
     gl.bindTexture(gl.TEXTURE_2D, wandTex || tex[0]);
     gl.uniform1i(u('wandbild'), PLAETZE);
-    gl.uniform4f(u('gemalt'), wandTex ? G.laenge * S.F : 0, G && G.versatz || 0, 0.62, wandTex ? (G.aufWand ? 2 : G.malerei ? 1 : 0) : 0);
+    gl.uniform4f(u('gemalt'), wandTex ? G.laenge * S.F : 0, G && G.versatz || 0, 0.62, wandTex ? (G.mosaik ? 3 : G.aufWand ? 2 : G.malerei ? 1 : 0) : 0);
     gl.uniform2f(u('lampe'), abstand * S.F, (S.tu.von % abstand) * S.F);
     gl.uniform4fv(u('lage[0]'), lage); gl.uniform4fv(u('art[0]'), art);
     gl.uniform3f(u('C'), S.kx, S.ky, S.kz);

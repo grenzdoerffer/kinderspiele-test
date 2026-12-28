@@ -130,6 +130,8 @@ Rennen.Tunnelwand = {
     var hochPx = (P.w + Q.w) / 2 * (gross ? 4.6 : 3.5), langPx = Math.max(Math.abs(pp[1][0] - qq[1][0]), Math.abs(pp[1][1] - qq[1][1]), 1) / (u1 - u0);
     var stufeH = hochPx > 500 ? 0 : hochPx > 250 ? 1 : hochPx > 120 ? 2 : 3, stufeL = 0;
     while (stufeL < 5 && (2048 >> stufeL) > langPx * 1.6) stufeL++;
+    var stirn = G.mosaik && w0 !== w1;                       // Stirnwand am grossen Raum: auch gefliest, in voller Schaerfe
+    if (stirn) { u1 = u0 + W.WEITER / (laenge * Z.strecke.segLaenge / Rennen.Technik.strassenBreite); stufeL = P.w > 300 ? 0 : P.w > 120 ? 1 : 2; }
     var m = W.muster(Z, gross ? G.kammer : G.wand, stufeL, stufeH), boden = W.muster(Z, G.wand, stufeL, stufeH);
     ctx.beginPath();
     pp.forEach(function (c, j) { if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); });
@@ -142,7 +144,11 @@ Rennen.Tunnelwand = {
       if (va >= 0.999) { va = 2 - va; vb = 2 - vb; }
       var ver = i >= (n - 1) / 2 && !gross ? G.versatz || 0 : 0;               // rechts versetzt, damit die Haelften nicht gespiegelt wirken
       va = Math.min(va, 1); vb = Math.min(vb, 1);
-      if (gross && P.w > 90) {                                   // gerade Baender im Raum: feiner geteilt, sonst entstehen Stufen
+      if (stirn) {                                               // schraege Felder: fein geteilt, sonst laeuft das Muster ueber den Bildrand
+        for (var st = 0; st < 10; st++)
+          W.flaeche(Z, m, W.mitte(pp[i], qq[i], st / 10), W.mitte(pp[i + je], qq[i + je], st / 10), W.mitte(pp[i], qq[i], (st + 1) / 10), W.mitte(pp[i + je], qq[i + je], (st + 1) / 10),
+            u0 + (u1 - u0) * st / 10, u0 + (u1 - u0) * (st + 1) / 10, 0.02 + 0.96 * va, 0.02 + 0.96 * vb);
+      } else if (gross && P.w > 90) {                                   // gerade Baender im Raum: feiner geteilt, sonst entstehen Stufen
         for (var h = 0; h < 3; h++)
           W.flaeche(Z, m, W.mitte(pp[i], pp[i + 1], h / 3), W.mitte(pp[i], pp[i + 1], (h + 1) / 3), W.mitte(qq[i], qq[i + 1], h / 3), W.mitte(qq[i], qq[i + 1], (h + 1) / 3),
             u0, u1, va + (vb - va) * h / 3, va + (vb - va) * (h + 1) / 3);
@@ -177,9 +183,10 @@ Rennen.Tunnelwand = {
     var out = E.szenenVon(Z.strecke, tu).map(function (sz) {
       var o = E.motive(D)[sz.art], bild = Rennen.Bilder.holen(E.pfad(D, sz.art));
       if (!bild) { fehlt = true; return null; }
-      var lang = Math.min(W.BILD_LANG, Math.max(46, W.BILD_HOCH * bild.naturalWidth / bild.naturalHeight * W.STRECKUNG / F));
+      var MO = D.gemalt.mosaik, hochB = MO ? MO.hoch : W.BILD_HOCH;
+      var lang = Math.min(W.BILD_LANG, Math.max(MO ? 0 : 46, hochB * bild.naturalWidth / bild.naturalHeight * W.STRECKUNG / F));
       var mitte = Math.max(lang / 2 + 4, Math.min(tu.laenge - lang / 2 - 4, sz.seg - tu.von));
-      var f = { von: mitte - lang / 2, bis: mitte + lang / 2, seite: sz.seite, unten: W.BILD_UNTEN, hoch: W.BILD_HOCH, dreh: (sz.seite > 0) !== !!sz.spiegel };
+      var f = { von: mitte - lang / 2, bis: mitte + lang / 2, seite: sz.seite, unten: MO ? MO.unten : W.BILD_UNTEN, hoch: hochB, dreh: (sz.seite > 0) !== !!sz.spiegel };
       f.m = W.malen(Z, bild, f);
       return f;
     }).filter(Boolean);
@@ -194,6 +201,7 @@ Rennen.Tunnelwand = {
     var c = neu(), x = c.getContext('2d'), s = neu(), y = s.getContext('2d');
     x.imageSmoothingQuality = 'high';
     x.save(); if (f.dreh) { x.translate(B, 0); x.scale(-1, 1); }
+    if (G.mosaik) { x.drawImage(bild, 0, 0, B, H); x.restore(); return { bild: c, w: B, h: H, fuellung: Z.ctx.createPattern(c, 'repeat') }; }      // Mosaik: ist schon Teil der Wand
     x.drawImage(bild, B * 0.02, H * 0.02, B * 0.96, H * 0.96); x.restore();
     if (fels) {
       var jeSeg = B / (f.bis - f.von), breit = G.laenge * jeSeg, hoch = L / f.hoch * H, oben = H - hoch + f.unten / f.hoch * H, i;
@@ -216,7 +224,7 @@ Rennen.Tunnelwand = {
       // nah am Auto feiner geteilt (laengs und hoch), sonst entstehen Stufen in den Linien
       var wa = 1 / ((1 - (a - s0) / (s1 - s0)) / P.w + (a - s0) / (s1 - s0) / Q.w), wb = 1 / ((1 - (b - s0) / (s1 - s0)) / P.w + (b - s0) / (s1 - s0) / Q.w);
       var laengs = Math.max(1, Math.min(10, Math.ceil(Math.log(wa / wb) / 0.035 * Math.min(1, wa / 500)))), quer = wa > 700 ? 3 : wa > 300 ? 2 : 1, l, h;
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = Z.daten.tunnel.gemalt.mosaik ? 1 : 0.95;
       for (k = 0; k < (n - 1) / 2; k++) {
         i = o.seite < 0 ? k : n - 1 - k;
         var j = o.seite < 0 ? k + 1 : i - 1, va = (hoehen[k] * L - o.unten) / o.hoch, vb = (hoehen[k + 1] * L - o.unten) / o.hoch;
