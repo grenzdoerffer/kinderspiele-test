@@ -9,9 +9,11 @@ window.Rennen = Rennen;
 
 Rennen.Zeichner = function (leinwand, strecke) {
   this.leinwand = leinwand;
-  this.ctx = Rennen.Zeichner.begrenzt(leinwand.getContext('2d'), leinwand);
+  this.ctx = this.ctx2d = Rennen.Zeichner.begrenzt(leinwand.getContext('2d'), leinwand);
+  this.leinwand2d = leinwand;
   this.strecke = strecke;
   this.daten = strecke.daten;
+  this.artWaehlen();
   this.objekteBauen();
   // Autobilder (Form, Farbe, mit oder ohne Bremslicht): werden erst bei Bedarf gezeichnet und gemerkt
   this.autoBilder = {};
@@ -54,6 +56,36 @@ Rennen.Zeichner.begrenzt = function (ctx, leinwand) {
   return ctx;
 };
 
+// Zeichenart waehlen: Welten mit "schnell: true" (bisher der Bergpass) malt der Grafikchip direkt (gl-leinwand.js), alle anderen
+// und alle Geraete ohne WebGL 2 die gewoehnliche 2D-Leinwand. Beide Leinwaende liegen uebereinander, nur eine ist sichtbar.
+Rennen.Zeichner.prototype.artWaehlen = function (zurueck) {
+  var Z = this, will = !zurueck && !this.glKaputt && !!this.daten.schnell && !!Rennen.GLLeinwand, c;
+  if (will && !this.ctxGl) {
+    c = document.createElement('canvas');
+    c.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:none;pointer-events:none';
+    this.ctxGl = Rennen.GLLeinwand.neu(c);
+    if (this.ctxGl) {
+      if (this.leinwand2d.parentNode) this.leinwand2d.parentNode.insertBefore(c, this.leinwand2d.nextSibling);
+      c.addEventListener('webglcontextlost', function () { Z.glAus('Grafikspeicher verloren'); });
+    } else this.glKaputt = true;
+  }
+  will = will && !!this.ctxGl;
+  if (will === (this.ctx !== this.ctx2d)) return;
+  this.aufraeumen();
+  if (this.ctxGl && this.ctxGl.gl && !this.glKaputt) this.ctxGl.vergessen();
+  this.ctx = will ? this.ctxGl : this.ctx2d;
+  this.leinwand = will ? this.ctxGl.canvas : this.leinwand2d;
+  if (this.ctxGl) this.ctxGl.canvas.style.display = will ? 'block' : 'none';
+  if (this.breite) this.groesse(this.breite, this.hoehe);
+};
+
+// Rueckfall: ab jetzt bis zum naechsten Laden der Seite die gewoehnliche Leinwand. Das Rennen laeuft weiter.
+Rennen.Zeichner.prototype.glAus = function (grund) {
+  if (this.glKaputt) return;
+  this.glKaputt = true; Rennen.GLLeinwand.grund = String(grund);
+  this.artWaehlen(true);
+};
+
 // Zwischenspeicher der alten Welt freigeben (Safari gibt grosse Zeichenflaechen sonst erst spaet her)
 Rennen.Zeichner.prototype.aufraeumen = function () {
   [this.wandMuster, this.belagStufen].forEach(function (merk) {
@@ -70,7 +102,14 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   (this.strecke.tunnel || []).forEach(function (tu) {
     for (var s = -12; s < tu.laenge; s += 24) stellen.push(tu.von + s);
   });
+  if (this.ctx !== this.ctx2d) for (a = 0; a < this.strecke.teile.length; a += 40) stellen.push(a);      // Grafikchip: ganze Runde, dann liegt jedes Bild schon im Grafikspeicher
   stellen.forEach(function (s) { sp.position = Math.max(0, s) * L + 7; Z.zeichne(sp, lauf); });
+  var tu = this.daten.tunnel, m;
+  if (this.ctx !== this.ctx2d && tu && tu.gemalt) for (a = 0; a < 6; a++) for (b = 0; b < 4; b++) {
+    m = Rennen.Tunnelwand.muster(this, tu.gemalt.wand, a, b); if (m) this.ctx.textur(m.bild, true);
+  }
+  var wand = this.ctx !== this.ctx2d && this.hangBilder && this.hangBilder.wand;
+  if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); });
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
 };
 
@@ -120,7 +159,11 @@ Rennen.Zeichner.prototype.streckeSetzen = function (strecke) {
   var alt = this.daten && this.daten.landschaftName;
   this.strecke = strecke;
   this.daten = strecke.daten;
-  if (this.daten.landschaftName !== alt) this.aufraeumen();
+  if (this.daten.landschaftName !== alt) {
+    this.aufraeumen();
+    if (this.ctxGl && !this.glKaputt) this.ctxGl.vergessen();
+  }
+  this.artWaehlen();
   if (this.daten.landschaftName !== alt || this.bildStand !== this.stand()) {
     this.objekteBauen();
     if (this.breite) this.baueHintergrund();
@@ -157,6 +200,7 @@ Rennen.Zeichner.prototype.stand = function () { return Rennen.Bilder ? Rennen.Bi
 
 // Alles neu aufbauen (Bilder sind inzwischen geladen)
 Rennen.Zeichner.prototype.neuAufbauen = function () {
+  if (this.ctxGl && !this.glKaputt) this.ctxGl.vergessen();
   this.objekteBauen();
   if (this.breite) this.baueHintergrund();
 };
@@ -802,7 +846,14 @@ Rennen.Zeichner.prototype.fahrzeugMassPruefen = function () {
 Rennen.Zeichner.prototype.zeichne = function (z, r) {
   this.spielerAuto = r.auto;
   this.fahrzeugMassPruefen();
-  if (this.daten.hang) { Rennen.Hang.zeichne(this, z, r); return; }     // Bergpass: echte Serpentinen (hang.js)
+  if (this.daten.hang) {                                                 // Bergpass: echte Serpentinen (hang.js)
+    if (this.ctx === this.ctx2d) { Rennen.Hang.zeichne(this, z, r); return; }
+    try { Rennen.Hang.zeichne(this, z, r); this.ctx.fertig(); } catch (e) {
+      this.glAus(e && e.message || e);                                    // Fehler: sofort dasselbe Bild auf die alte Art
+      Rennen.Hang.zeichne(this, z, r);
+    }
+    return;
+  }
   var ctx = this.ctx, B = this.breite, H = this.hoehe;
   var T = Rennen.Technik, W = Rennen.Werkzeug, S = this.strecke, teile = S.teile;
   var tiefe = T.kameraTiefe * (1 - 0.14 * z.turboAnteil);     // Turbo: weiterer Blickwinkel

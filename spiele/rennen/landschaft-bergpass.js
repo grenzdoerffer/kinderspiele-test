@@ -15,6 +15,7 @@ Rennen.Landschaften.bergpass = {
   rampenMaterial: 'holz',
 
   // --- Eigenschaften der Welt (andere Welten haben diese Felder nicht: 2000 breit, 3 Spuren) ---
+  schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   eng: true,
   strassenBreite: 1250,             // halbe Fahrbahnbreite
   spuren: 2,
