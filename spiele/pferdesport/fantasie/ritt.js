@@ -67,7 +67,7 @@
         const [lx, lz] = lokal(h); if (h.lz !== null && !h.um && h.lz * lz <= 0 && h.lz !== lz && Math.abs(lx) < 3.7) { const frei = z.y - h.y > h.h - .28; if (!frei) { h.um = 1; z.tempo *= .5; melde('gerissen', i); } else melde('sauber', i); if (p && p.art === 'sprung' && lz > h.lz) { p.war.add(i); if (frei) p.ok.add(i); } } h.lz = lz;
       });
       if (p) p.zeit += dt;
-      const bereit = !p && z.uhr > (z.sperre || 0), nah = (q, r) => Math.hypot(q.x - z.x, q.z - z.z) < r;
+      const nah = (q, r) => Math.hypot(q.x - z.x, q.z - z.z) < r; if (z.aus && !Object.keys(START).some(n => nah(START[n], 8)) && !z.runen.some(q => nah(q, S.rune + 3))) z.aus = false; const bereit = !p && !z.aus && z.uhr > (z.sperre || 0);
       if (L.eigen) {
         if (!z.fern && !Object.keys(START).some(n => nah(START[n], 8))) z.fern = true;
         if (bereit && z.fern && !z.luft) for (const n in START) if (nah(START[n], 3.2)) { if (n === 'eis' && !kann.horn) brauche('eis'); else { if (n === 'eis') z.runen.forEach(q => { q.an = 0; }); z.pr = w.Nord.beginn(z, n, hindernis); melde('beginn', n); } break; }
@@ -86,7 +86,9 @@
         if (z.pr) { q.ziel = { x: RINGE[q.n][0], z: RINGE[q.n][2], y: RINGE[q.n][1] }; if (S.ringZeit && q.zeit > (q.n ? 0 : 8)) { q.rest -= dt; if (q.rest <= 0) ende(false, { grund: 'zeit' }); } else if (q.zeit > 400) ende(false, { grund: 'zeit' }); }
       } else if (q && q.art === 'runen') { q.rest -= dt; const o = z.runen.filter(r => !r.an); if (!o.length) ende(true, {}); else { o.sort((a, b) => Math.hypot(a.x - z.x, a.z - z.z) - Math.hypot(b.x - z.x, b.z - z.z)); q.ziel = o[0]; if (q.rest <= 0) ende(false, { grund: 'zeit' }); } }
     }
-    z.schritt = schritt; z.abbrechen = () => { z.pr = null; z.getragen = false; }; return z;
+    z.schritt = schritt; z.abbrechen = () => { z.pr = null; z.getragen = false; };
+    // Auftrag aufgeben und frei weiterreiten; neu beginnt er erst, wenn das Pferd die Startplätze einmal verlassen hat
+    z.aufhoeren = () => { if (z.pr) { ende(false, { grund: 'ab' }); z.aus = true; } }; return z;
   }
   w.Ritt = { neu, STUFEN, ort };
 })(window);

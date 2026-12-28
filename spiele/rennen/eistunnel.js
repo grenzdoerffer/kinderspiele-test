@@ -70,6 +70,7 @@ Rennen.Eistunnel = {
     strecke.tunnel.forEach(function (tu) {
       if (D.motive) stapel = [];                         // wenige Bilder: in jedem Tunnel von vorn, so steht keines doppelt
       var arten, out = tu.szenen = [], i, s, seite = E.zahl(tu.von, 501) < 0.5 ? -1 : 1;
+      if (D.gemalt && D.gemalt.halle) return;              // die Waende sind ueberall selbst bemalt
       if (D.szeneGerade) { E.gerade(strecke, tu, D).forEach(function (s, j) { nimm(s, j); }); return; }
       for (i = 0, s = D.szeneErste || E.SZENE_ERSTE; s <= tu.laenge - E.SZENE_ENDE; s += alle, i++) {
         if (D.gemalt && Math.abs(s - tu.laenge / 2) < Rennen.Tunnelwand.RAUM + 12) continue;      // im grossen Raum sind die Waende selbst bemalt

@@ -151,7 +151,9 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
   if (this.ctx !== this.ctx2d) (this.strecke.tunnel || []).forEach(function (tu) { for (var s = -12; s < tu.laenge; s += 6) if ((s + 12) % 24) stellen.push(tu.von + s); });
   var stift = this.ctx !== this.ctx2d ? this.ctx : null;
   if (stift) stift.schaerfe = 0.25;                                          // zum Vorladen reicht ein kleines Bild
+  this.probe = true;                                                         // Zuege ueberall zeigen, damit ihre Bilder bereitliegen
   stellen.forEach(function (s) { sp.position = Math.max(0, s) * L + 7; Z.zeichne(sp, lauf); });
+  this.probe = false;
   var tu = this.daten.tunnel, m, mehr;
   if (this.ctx !== this.ctx2d && tu && tu.gemalt) for (a = 0; a < 6; a++) for (b = 0; b < 4; b++) {
     m = Rennen.Tunnelwand.muster(this, tu.gemalt.wand, a, b); if (m) this.ctx.textur(m.bild, true);
@@ -166,6 +168,8 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
     stift.schaerfe = 1; sp.position = 7; sp.turboAnteil = 1; Z.zeichne(sp, lauf);                // auch der Turbo-Rand liegt dann bereit: sonst hakt es beim ersten Turbo
     stift.abwarten(); Z.zeichne(lauf.spieler, lauf);
   }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
+  // Auf dem Grafikchip hat die Probefahrt die noetigen Fassungen schon gebaut; weitere kosten nur Speicher und Arbeit nach dem Start
+  if (stift && this.ctx === stift) { if (this.strecke.tempel) Rennen.Tempelberg.vorbereiten(this); return; }
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
   if (this.daten.boden) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.boden.bild, a, b);
   if (this.strecke.tempel) Rennen.Tempelberg.vorbereiten(this);
@@ -1029,6 +1033,7 @@ Rennen.Zeichner.prototype.male = function (z, r) {
   var blinkAn = Math.floor(r.zeit * 3.2) % 2 === 0;       // Blinker: etwa dreimal je Sekunde
 
   var zeit = z.zeitGesamt, lift, wippen, bew, lage;
+  if (this.daten.siedlung) Rennen.Planetleben.takt(this, z, r);          // wann faehrt der Zug?
   // Randobjekte werden bis zur Sichtweite gezeichnet. "vielfalt.einblenden": Anteil vor der Grenze, in dem ein Objekt
   // durchsichtig beginnt. "vielfalt.ausduennen": ein fester Anteil der kleinen Objekte (ohne "gross") endet schon bei "ab".
   var V = this.daten.vielfalt || {}, mindest = V.mindestBreite ? V.mindestBreite * B : 2;

@@ -305,10 +305,10 @@
   function bildratePruefen(jetzt, dt) {
     fps.anzahl++;
     if (dt * 1000 > fps.laengster) fps.laengster = dt * 1000;
-    if (fps.sichtbar && laeuft && lauf.zeit > 2 && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
+    if (fps.sichtbar && laeuft && lauf.zeit > 0 && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
     if (jetzt - fps.seit >= 500) {
       var schnitt = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit));                 // langsamste Stelle dieses Rennens
-      if (fps.sichtbar && laeuft && lauf.zeit > 2 && !document.hidden && fps.laengster < 400 && (!fps.lahm || schnitt < fps.lahm.wert)) fps.lahm = { wert: schnitt, ort: messOrt() };
+      if (fps.sichtbar && laeuft && lauf.zeit > 0 && !document.hidden && fps.laengster < 400 && (!fps.lahm || schnitt < fps.lahm.wert)) fps.lahm = { wert: schnitt, ort: messOrt() };
       if (fps.sichtbar) {
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
           ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
@@ -415,6 +415,7 @@
       return;
     }
     if (dt > 0.1) dt = 0.1;   // nach einer Pause nicht aufholen
+    if (rollt) { einrollenBild(dt, echt); return; }
     // Fahren. Im Hochformat pausiert alles.
     if (laeuft && lauf.fern) {
       zz.vorher(lauf, dt);
@@ -583,6 +584,32 @@
     zeichner.vorwaermen();
   }
 
+  // Einrollen: Hinter dem Ladebild werden die ersten Sekunden der Strecke in voller Groesse gezeichnet, bis die Bilder gleichmaessig kommen.
+  // Das iPad raeumt nach dem Laden noch auf; ohne das Einrollen stockte das Bild kurz nach dem Start (0,4 Sekunden). Hoechstens 6 Sekunden.
+  var rollt = null;
+  function einrollen(weiter) {
+    if (zeichner.ctx === zeichner.ctx2d) { weiter(); return; }
+    ladeText('Gleich geht es los');
+    elLade.style.display = 'flex';
+    rollt = { nummer: ladeNummer, zeit: 0, gut: 0, weiter: weiter };
+  }
+  function einrollenBild(dt, echt) {
+    var E = rollt, sp;
+    if (E.nummer !== ladeNummer || !laeuft) { rollt = null; return; }
+    E.zeit += dt;
+    E.gut = echt < 0.025 ? E.gut + 1 : 0;
+    if (E.zeit > 2.5 && E.gut >= 40 || E.zeit > 6) {
+      rollt = null;
+      elLade.style.display = 'none';
+      E.weiter();
+      return;
+    }
+    sp = Object.create(lauf.spieler);
+    sp.position = (lauf.spieler.position + Math.min(E.zeit, 3) * 100 * T.segmentLaenge) % (strecke.teile.length * T.segmentLaenge);
+    sp.zeitGesamt = E.zeit;
+    zeichner.zeichne(sp, lauf);
+  }
+
   function losgehen(nummer) {
     // Neue Strecke bei jedem "Los". Die Landschaft folgt aus der Nummer: bei fester Wahl passt sie immer, bei Zufall nach Moeglichkeit eine andere als zuvor.
     streckeZeigen(nummer);
@@ -594,9 +621,11 @@
     laeuft = true;
     anzeigeAendern();
     zeichner.probefahrt(lauf);
-    letzteZeit = null;
-    Rennen.Eingabe.loslassen();
-    Rennen.Rennlauf.starten(lauf);
+    einrollen(function () {
+      letzteZeit = null;
+      Rennen.Eingabe.loslassen();
+      Rennen.Rennlauf.starten(lauf);
+    });
   }
 
   // "Zurück" aus dem laufenden Rennen oder aus dem Ergebnis: zum Startbild, ohne Neuladen.
@@ -692,9 +721,11 @@
       streckeZeigen(nummer);
       neuesRennen();
       zeichner.probefahrt(lauf);
-      letzteZeit = null;
-      Rennen.Eingabe.loslassen();
-      Rennen.Rennlauf.starten(lauf);
+      einrollen(function () {
+        letzteZeit = null;
+        Rennen.Eingabe.loslassen();
+        Rennen.Rennlauf.starten(lauf);
+      });
     });
   });
 

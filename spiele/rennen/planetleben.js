@@ -8,7 +8,8 @@ window.Rennen = Rennen;
 Rennen.Planetleben = {
   // Schwebebahn: Abstand der Schiene, Breite, Hoehe; Zuege: Laenge, Hoehe, Tempo (Teilstuecke je Sekunde, schneller als jedes Fahrzeug), Abstand
   QUER: 4.2, BREIT: 0.90, SCHIENE: 1.42, DICK: 0.20, STELZE: 16,      // an den Enden faehrt sie durch einen Tafelberg (Portal)
-  ZUG: 106, WAGEN: 40, NASE: 13, ZUG_HOCH: 0.96, TEMPO: 112, FOLGE: 330,
+  ZUG: 106, WAGEN: 40, NASE: 13, ZUG_HOCH: 0.96, TEMPO: 112, FOLGE: 330,      // FOLGE: nur beim Vorladen (probefahrt)
+  AB: 500, ANTEIL: 0.5, LUECKE: [380, 620], START: 50,      // erste Bahn fruehestens hier; hoechstens so viel der Strecke; Pause dazwischen; der Zug kommt, wenn man so weit neben der Bahn faehrt
 
   // Umriss der Zugnase von der Seite, von der Spitze bis zum ersten Wagen: Oberkante und Unterkante (Anteil der Wagenhoehe)
   OBEN: [0.26, 0.372, 0.453, 0.526, 0.595, 0.661, 0.727, 0.786, 0.837, 0.891, 0.93, 0.959, 0.981, 0.996],
@@ -28,11 +29,13 @@ Rennen.Planetleben = {
     var zufall = Rennen.Werkzeug.zufallsfolge((daten.randSamen ^ 0x91a7e7) >>> 0), n, i, k, bis, enden = [], seite = zufall() < 0.5 ? -1 : 1, frei;
     function zwischen(b) { return b[0] + zufall() * (b[1] - b[0]); }
     function offen(a, b) { for (var q = a; q < b; q++) { var t = teile[(q + N) % N]; if (q >= N - 30 || q < 30 || t.tunnel || t.grab) return false; } return true; }
-    // Bahn: lange Stuecke, nie am Tunnel und nie ueber der Ziellinie
-    for (n = 100; n < N - 260;) {
+    // Bahn: ein paar lange Stuecke, nie gleich am Start, nie am Tunnel und nie ueber der Ziellinie
+    var rest = Math.floor(N * M.ANTEIL);
+    strecke.bahnen = [];
+    for (n = M.AB; n < N - 260 && rest > 300;) {
       bis = n;
-      while (bis < N - 40 && !teile[bis].tunnel && !teile[bis].grab && bis - n < 900) bis++;
-      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) { teile[i].bahn = seite; teile[i].ohneStelze = i < n + 44; } enden.push([n + 4, seite, S.bahn.fels], [bis - 5, seite, S.bahn.portal]); seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
+      while (bis < N - 40 && !teile[bis].tunnel && !teile[bis].grab && bis - n < Math.min(900, rest)) bis++;
+      if (bis - n > 300) { for (i = n + 4; i < bis - 4; i++) { teile[i].bahn = seite; teile[i].ohneStelze = i < n + 44; } enden.push([n + 4, seite, S.bahn.fels], [bis - 5, seite, S.bahn.portal]); strecke.bahnen.push({ von: n + 4, bis: bis - 4 }); rest -= bis - n; seite = -seite; n = bis + Math.round(zwischen(M.LUECKE)); }
       else n = bis + 20;
     }
     function raeumen(q, s, a, b) {          // Platz schaffen: Randobjekte dieser Seite, die in den Bereich a bis b ragen, entfallen
@@ -161,6 +164,26 @@ Rennen.Planetleben = {
     ctx.restore();
   },
 
+  // Je Runde faehrt ein Zug: in der ersten Runde auf dem ersten Stueck Bahn, in der naechsten auf dem zweiten und so weiter.
+  // Er kommt am Anfang des Stuecks aus dem Fels, sobald man START Teilstuecke daneben faehrt, und ueberholt.
+  takt: function (Z, z, lauf) {
+    var M = this, B = Z.strecke.bahnen || [], R = Z.zugFahrt, b, q;
+    if (!R || R.lauf !== lauf || z.zeitGesamt < R.seit) R = Z.zugFahrt = { lauf: lauf, runde: -1, seit: 0, von: null };
+    if (!B.length || Z.probe) return;
+    q = B.filter(function (x) { return x.bis - x.von > 450; });            // auf kurzen Stuecken waere er gleich wieder weg
+    if (q.length) B = q;
+    b = B[(Math.max(1, z.runde || 1) - 1) % B.length]; q = z.position / Z.strecke.segLaenge;
+    if (R.runde !== z.runde && q > b.von + M.START && q < b.bis) { R.runde = z.runde; R.seit = z.zeitGesamt; R.von = b.von; R.bis = b.bis; }
+  },
+  // Stelle im Zug an diesem Teilstueck (0 = hinteres Ende); ausserhalb des Zugs eine Zahl ab ZUG
+  zugOrt: function (Z, index, zeit) {
+    var M = this, R = Z.zugFahrt, ort;
+    if (Z.probe) { ort = ((index - zeit * M.TEMPO) % M.FOLGE + M.FOLGE) % M.FOLGE; return ort > M.FOLGE - 1 ? ort - M.FOLGE : ort; }
+    if (!R || R.von === null || index < R.von || index > R.bis) return M.ZUG;
+    ort = index - (R.von - M.ZUG + (zeit - R.seit) * M.TEMPO);
+    return ort > -1 ? ort : M.ZUG;
+  },
+
   // ein Stueck Bahn (je Teilstueck, von hinten nach vorn): Stelze, Schiene und, wenn gerade einer da ist, der Zug
   bahn: function (Z, t, tiefe, zeit, fern) {
     var p = t.p1.schirm, q = t.p2.schirm, k = t.bahn, M = this, B = Z.breite, ctx = Z.ctx;
@@ -198,8 +221,7 @@ Rennen.Planetleben = {
     flaeche(F.traegerBild, F.schiene, uS, o, uS, o, ut / 8, (ut + 1) / 8);
     Z.polygon(ax, y1(o - 0.035), bx, y2(o - 0.035), bx, y2(o - 0.012), ax, y1(o - 0.012), F.licht);
     // Zug: Stelle im Zug 0 (hinteres Ende) bis ZUG (vorderes Ende)
-    var ort = ((t.index - zeit * M.TEMPO) % M.FOLGE + M.FOLGE) % M.FOLGE;
-    if (ort > M.FOLGE - 1) ort -= M.FOLGE;
+    var ort = M.zugOrt(Z, t.index, zeit);
     if (ort < M.ZUG) M.zug(Z, t, F, k, ort, Math.max(0, ort), Math.min(M.ZUG, ort + 1), t1, t2, stufe, klein, vor);
     ctx.globalAlpha = 1;
   },

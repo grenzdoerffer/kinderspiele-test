@@ -18,14 +18,16 @@ Rennen.Tunnelwand = {
   SAEULE_ALLE: 11, SAEULE_QUER: 2.35, SAEULE_HOCH: 2.78,
 
   // Anteil des grossen Raums an der Stelle s (ab Einfahrt): 0 = Gang, 1 = Raum
-  raum: function (tu, s) {
-    var W = Rennen.Tunnelwand, m = Math.floor(tu.laenge / 2), d = W.RAUM + 1 - Math.abs(s - m);
+  // Mit "halle" ist fast der ganze Tunnel Raum, nur an beiden Enden bleiben so viele Teilstuecke Gang.
+  raum: function (tu, s, D) {
+    var W = Rennen.Tunnelwand, m = Math.floor(tu.laenge / 2), d = W.RAUM + 1 - Math.abs(s - m), H = D && D.gemalt.halle;
+    if (H && !tu.ohneRaum) return tu.laenge < 4 * H ? 0 : Math.max(0, Math.min(1, s - H + 1, tu.laenge - H + 1 - s));
     return tu.laenge < 220 || tu.ohneRaum ? 0 : Math.max(0, Math.min(1, d));
   },
 
   // Querschnitt [quer, hoch] von links unten bis rechts unten
   ring: function (D, tu, s) {
-    var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, w = W.raum(tu, s), H = D.halb + W.WEITER * w, K = D.kaempfer * D.hoch + 0.9 * w;
+    var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, w = W.raum(tu, s, D), H = D.halb + W.WEITER * w, K = D.kaempfer * D.hoch + 0.9 * w;
     var oben = D.hoch + W.HOEHER * w - K, k = Math.floor(s / W.STELLE), f = s / W.STELLE - k, out = [], g = W.WAND.length, n = W.GRAD.length, i, j, a, r;
     f = f * f * (3 - 2 * f);
     for (i = 0; i < n + 2 * g; i++) {
@@ -82,7 +84,7 @@ Rennen.Tunnelwand = {
   licht: function (tu, s, D) {
     var W = Rennen.Tunnelwand, n = tu.von + s, d = ((n % W.LAMPE) + W.LAMPE) % W.LAMPE;
     if (d > W.LAMPE / 2) d -= W.LAMPE;
-    var l = (D && D.gemalt.licht || W.GRUND) + 0.55 * Math.exp(-d * d / 50) + 0.35 * W.raum(tu, s);
+    var l = (D && D.gemalt.licht || W.GRUND) + 0.55 * Math.exp(-d * d / 50) + 0.35 * W.raum(tu, s, D);
     return Math.min(1, l + 0.6 * Math.max(0, 1 - s / 14) + 0.7 * Math.max(0, 1 - (tu.laenge - s) / 22));
   },
 
@@ -122,7 +124,7 @@ Rennen.Tunnelwand = {
   // Waende einer Scheibe. Gibt die beiden Querschnitte zurueck (fuer die Wandbilder)
   zeichne: function (Z, v, a, b, P, Q, nebel) {
     var W = Rennen.Tunnelwand, D = Z.daten.tunnel, G = D.gemalt, ctx = Z.ctx, t = v.teil(a), tu = t.tunnel, s0 = t.index - tu.von, s1 = s0 + b - a;
-    var p = W.ring(D, tu, s0), q = W.ring(D, tu, s1), n = p.length, i, w0 = W.raum(tu, s0), w1 = W.raum(tu, s1), gross = w0 === 1 && w1 === 1;
+    var p = W.ring(D, tu, s0), q = W.ring(D, tu, s1), n = p.length, i, w0 = W.raum(tu, s0, D), w1 = W.raum(tu, s1, D), gross = w0 === 1 && w1 === 1;
     function X(R, c) { return [R.x + c[0] * R.w, R.y - c[1] * R.w]; }
     var pp = p.map(function (c) { return X(P, c); }), qq = q.map(function (c) { return X(Q, c); });
     var hoehen = W.hoehen(D, gross), laenge = gross ? G.kammerLaenge : G.laenge;
@@ -357,7 +359,7 @@ Rennen.Tunnelwand = {
   // Lampen und die Saeulen im grossen Raum
   schmuck: function (Z, v, k) {
     var W = Rennen.Tunnelwand, E = Rennen.Eistunnel, T = Rennen.Tunnel, D = Z.daten.tunnel, G = D.gemalt, t = v.teil(k), tu = t.tunnel, s = t.index - tu.von;
-    var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % (G.saeuleAlle || W.SAEULE_ALLE) === 0;
+    var lampe = W.lampen(Z, tu)[s], w = W.raum(tu, s, D), m = Math.floor(tu.laenge / 2), saeule = w === 1 && Math.abs(s - m) % (G.saeuleAlle || W.SAEULE_ALLE) === 0;
     var schild = D.ausleger && W.schildBei(Z, tu)[s];
     if (!lampe && !saeule && !schild) return;
     var kam = t.p1.kamera;

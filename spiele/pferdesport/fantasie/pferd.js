@@ -17,7 +17,7 @@
     auge: [['Braun', '#3a1c0c'], ['Bernstein', '#c47a12'], ['Eis', '#6fb4d8'], ['Smaragd', '#1f9a62'], ['Violett', '#7a4fc4'], ['Glut', '#d8401a']],
     maehne: [['wallend', 'Wallend'], ['sturm', 'Sturmwehen'], ['zopf', 'Zöpfe'], ['kamm', 'Kurzer Kamm'], ['feuer', 'Flammen']],
     schweif: [['wallend', 'Wallend'], ['hoch', 'Hochgebunden'], ['zopf', 'Zopf'], ['pfau', 'Prachtfedern'], ['feuer', 'Flammen']],
-    haar: [['Schwarz', '#131216'], ['Silber', '#b9bfc8'], ['Elfenbein', '#e6d9bd'], ['Gold', '#c08a32'], ['Kupfer', '#a04a1c'], ['Mitternacht', '#1f3468'], ['Türkis', '#1c8a92'], ['Smaragd', '#1d7a4c'], ['Violett', '#6a3aa6'], ['Purpur', '#96205c'], ['Glutrot', '#c23315'], ['Eisweiß', '#cfe6f2'], ['Weinrot', '#8a3a38'], ['Nebelblau', '#c2c0c6']],
+    haar: [['Schwarz', '#131216'], ['Silber', '#b9bfc8'], ['Elfenbein', '#e6d9bd'], ['Gold', '#c08a32'], ['Kupfer', '#a04a1c'], ['Mitternacht', '#1f3468'], ['Türkis', '#1c8a92'], ['Smaragd', '#1d7a4c'], ['Violett', '#6a3aa6'], ['Purpur', '#96205c'], ['Glutrot', '#c23315'], ['Eisweiß', '#cfe6f2'], ['Weinrot', '#792f25'], ['Nebelblau', '#c2c0c6']],
     horn: [['ohne', 'Ohne'], ['spirale', 'Einhorn'], ['widder', 'Widder'], ['geweih', 'Geweih'], ['sichel', 'Mondhörner'], ['kristall', 'Kristallkrone']],
     hfarbe: [['Perlmutt', '#e9dfd0', .15, .25, 0], ['Gold', '#d9a441', 1, .28, 0], ['Silber', '#d5dbe2', 1, .22, 0], ['Obsidian', '#1b1a22', .5, .15, 0], ['Eiskristall', '#8fd0ea', .05, .20, .10], ['Glut', '#d84a16', .05, .34, .22], ['Amethyst', '#7d4cc0', .05, .24, .05]],
     fluegel: [['ohne', 'Ohne'], ['feder', 'Federn'], ['drache', 'Drache'], ['licht', 'Licht']],
@@ -64,18 +64,19 @@
   const LADER = new T.LoadingManager(); let offen_ = 0, warten = []; { const a = LADER.itemStart, e = LADER.itemEnd; LADER.itemStart = u => { offen_++; a(u); }; LADER.itemEnd = u => { offen_--; e(u); if (!offen_) { const l = warten; warten = []; l.forEach(f => f()); } }; }
   const bereit = () => new Promise(f => { if (!offen_) f(); else { warten.push(f); setTimeout(f, 15000); } });
   let relief = null, farbB = null;
-  let fellB = null, fuchsB = null;
+  let fellB = null, fuchsB = null, muskelB = null;
   function fellStoff(U) {
     if (!fellB) { fellB = new T.TextureLoader(LADER).load('bilder/fell.webp'); fellB.wrapS = fellB.wrapT = T.RepeatWrapping; fellB.anisotropy = 8; }
     if (!relief) { relief = new T.TextureLoader(LADER).load('bilder/pferd-relief.webp'); relief.flipY = false; relief.anisotropy = 8; }
+    if (!muskelB) { muskelB = new T.TextureLoader(LADER).load('bilder/muskeln.webp'); muskelB.anisotropy = 4; }
     if (!farbB) { farbB = new T.TextureLoader(LADER).load('bilder/pferd-farbe.webp'); farbB.flipY = false; farbB.colorSpace = T.SRGBColorSpace; farbB.anisotropy = 8; }
     const m = new T.MeshPhysicalMaterial({ roughness: .52, metalness: 0, side: T.FrontSide, shadowSide: T.DoubleSide, normalMap: relief, normalScale: new T.Vector2(1, 1), specularIntensity: .38 });
     // Muster, Abzeichen und Grundbild stehen fest im Rechenprogramm: Die Grafikkarte trägt nur die gewählte Zeichnung mit
     m.customProgramCacheKey = () => 'fell' + [U.uMuster.value, U.uAbz.value, U.uEcht.value];
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, U); s.uniforms.uFellB = { value: fellB }; s.uniforms.uFarbe = U.uFarbe; if (!U.uFarbe.value) U.uFarbe.value = farbB;
-      s.vertexShader = 'varying vec3 vN;varying vec3 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=vec3(position.x,position.y,-position.z);vN=vec3(normal.x,normal.y,-normal.z);');
-      s.fragmentShader = `#define uMuster ${U.uMuster.value.toFixed(1)}\n#define uAbz ${U.uAbz.value.toFixed(1)}\n#define uEcht ${U.uEcht.value.toFixed(1)}\n` + 'varying vec3 vR;uniform sampler2D uFarbe,uApfel;uniform vec3 uFell,uZeichen,uAugF,uTon;uniform float uT;float gAug;vec3 gGlut;float gRau;float gH1,gH2;vec2 gHn;\n' + RAUSCH + STRICH + HAARE + s.fragmentShader
+      Object.assign(s.uniforms, U); s.uniforms.uFellB = { value: fellB }; s.uniforms.uMusk = { value: muskelB }; s.uniforms.uFarbe = U.uFarbe; if (!U.uFarbe.value) U.uFarbe.value = farbB;
+      s.vertexShader = 'varying vec3 vN;varying vec3 vR;varying vec3 vMy;varying vec3 vMz;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=vec3(position.x,position.y,-position.z);vN=vec3(normal.x,normal.y,-normal.z);\n#ifdef USE_SKINNING\nmat3 mm_=mat3(modelViewMatrix)*mat3(skinMatrix);\n#else\nmat3 mm_=mat3(modelViewMatrix);\n#endif\nvMy=mm_*vec3(0.,1.,0.);vMz=mm_*vec3(0.,0.,-1.);');
+      s.fragmentShader = `#define uMuster ${U.uMuster.value.toFixed(1)}\n#define uAbz ${U.uAbz.value.toFixed(1)}\n#define uEcht ${U.uEcht.value.toFixed(1)}\n` + 'varying vec3 vR;varying vec3 vMy;varying vec3 vMz;vec3 gMu;uniform sampler2D uFarbe,uApfel,uMusk;uniform vec3 uFell,uZeichen,uAugF,uTon;uniform float uT;float gAug;vec3 gGlut;float gRau;float gH1,gH2;vec2 gHn;\n' + RAUSCH + STRICH + HAARE + s.fragmentShader
         .replace('#include <color_fragment>', `
           vec3 R=vR,S=vec3(abs(R.x),R.yz);float weit=length(vViewPosition);vec4 fo=fellOrt(R);
           vec3 gw=pow(abs(normalize(vN)),vec3(4.));float n1=smoothstep(4.5,1.5,weit),n2=smoothstep(11.,3.,weit);vec3 f1=vec3(.5),f2=vec3(.5);if(weit<4.6)f1=fellBild(R,fo,gw,5.2);if(weit<11.2)f2=fellBild(R+.37,fo,gw,1.9);
@@ -102,12 +103,23 @@
           F*=1.+(gH1-.5)*.34+(gH2-.5)*.20;gRau=clamp(gRau+.24-.24*(gH2-.5),.45,.85);
           vec3 ap_=vec3(S.x,R.y,R.z)-vec3(${F.auge.map(v => v.toFixed(4))});float ar=length(vec2(dot(ap_.yz,vec2(.50,.86))*.80,dot(ap_.yz,vec2(.86,-.50))));gAug=smoothstep(.022,.017,ar)*smoothstep(.05,.03,abs(ap_.x))*smoothstep(.16,.07,hell);
           F=mix(F,bild,gAug);F+=uAugF*gAug*smoothstep(.017,.012,ar)*smoothstep(.004,.008,ar)*(.6+.4*sin(atan(ap_.y,ap_.z)*26.));gRau=mix(gRau,.08,gAug);
-          float huf=smoothstep(.085,.070,R.y);F=mix(F,uEcht>1.5?bild*vec3(.85,.70,.52):bild,huf);gRau=mix(gRau,.42,huf);gGlut*=(1.-huf)*(1.-gAug);
+          float huf=smoothstep(.085,.070,R.y);F=mix(F,uEcht>1.5?bild*vec3(.85,.70,.52):bild,huf);if(huf>.01){vec3 hp=vec3(R.x*260.,R.y*14.,R.z*260.);float hf=vn(hp)*.6+vn(hp*vec3(2.3,1.6,2.3)+7.)*.4,hr=vn(vec3(R.x*9.,R.y*210.+vn(R*22.)*2.5,R.z*9.)),hh=clamp(R.y/.078,0.,1.);
+            vec3 ho=mix(vec3(.115,.078,.054),vec3(.040,.030,.026),smoothstep(.35,.95,hh))*(.62+.62*hf)*(.84+.32*hr);ho=mix(ho,vec3(.155,.118,.088)*(.7+.5*hf),smoothstep(.20,.0,hh)*.55);ho*=mix(1.,.55,smoothstep(.80,.92,hh)*smoothstep(1.05,.94,hh));F=mix(F,ho*(.75+.5*clamp(dot(bild,vec3(.33))*9.,0.,1.)),huf*.88);gRau=mix(gRau,.40+.22*(1.-hf),huf);}gGlut*=(1.-huf)*(1.-gAug);
+          gMu=(texture2D(uMusk,vec2((R.z+1.)/1.8,(R.y-.70))).rgb-.5)*smoothstep(.12,.55,abs(normalize(vN).x))*step(abs(R.z+.1),.9)*step(.7,R.y)*step(R.y,1.7);F*=clamp(1.+gMu.b*1.5,.6,1.25);
           diffuseColor.rgb=F;`)
         .replace('#include <normal_fragment_maps>', `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
-          mapN.xy*=normalScale;mapN.xy+=gHn*.45*(1.-smoothstep(.10,.08,vR.y))*(1.-gAug);normal=normalize(tbn*mapN);`)
+          mapN.xy*=normalScale*mix(1.15,.12,smoothstep(.72,.98,vR.y)*smoothstep(.78,.60,vR.z));mapN.xy+=gHn*.45*(1.-smoothstep(.10,.08,vR.y))*(1.-gAug);normal=normalize(normalize(tbn*mapN)-(vMz*gMu.r+vMy*gMu.g)*1.8);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRau+.05*gH1;')
-        .replace('#include <emissivemap_fragment>', 'float rd=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.5);totalEmissiveRadiance+=gGlut+diffuseColor.rgb*.10*rd;');
+        .replace('#include <emissivemap_fragment>', 'float rd=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.5);{vec3 oV=normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz),gN=normalize(vNormal);float mk=dot(normal-gN,oV),zu_=smoothstep(.08,.14,vR.y)*(1.-gAug);diffuseColor.rgb*=clamp(1.+1.9*mk*zu_,.5,1.6);diffuseColor.rgb*=mix(1.,.62+.36*smoothstep(-.45,.75,dot(gN,oV)),zu_);}totalEmissiveRadiance+=gGlut+diffuseColor.rgb*.10*rd;')
+        // Seidiger Schimmer: breiter, weicher Glanz auf den gewölbten Muskeln, in der Fellfarbe getönt und von Haaren gebrochen
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          {vec3 oV=normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz),Vv=normalize(vViewPosition),Hb=normalize(oV*.72+Vv),Ng=normalize(normalize(vNormal)*.62+normal*.38);float zu_=smoothstep(.10,.20,vR.y)*(1.-gAug),ha=.55+.9*gH1*.5+.45*gH2,b=max(dot(Ng,Hb),0.);
+          vec3 ton=mix(vec3(1.),diffuseColor.rgb/(max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b)+.03),.78),Lu=reflectedLight.indirectDiffuse/(diffuseColor.rgb*.3183+.0015);
+          reflectedLight.indirectSpecular+=Lu*ton*ha*zu_*(.022*pow(b,5.)+.044*pow(b,22.));
+          #if NUM_DIR_LIGHTS > 0
+          vec3 Li=reflectedLight.directDiffuse/(diffuseColor.rgb*.3183+.0015);float d=max(dot(Ng,normalize(directionalLights[0].direction+Vv)),0.);reflectedLight.directSpecular+=Li*ton*ha*zu_*(.012*pow(d,8.)+.034*pow(d,36.));
+          #endif
+          }`);
     };
     return m;
   }
@@ -294,7 +306,7 @@
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U); s.uniforms.uSB = { value: tuch ? maehneB : straehnB };
       s.vertexShader = 'attribute vec2 aP;varying vec2 vP;uniform float uPf[16];\nattribute vec4 aL,aH;varying vec4 vL;varying vec3 vH,vZ;varying vec2 vS;uniform vec3 uZug;uniform float uT,uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float zo_=aP.y/16.;int zi_=int(zo_);vP=vec2(aP.x/255.,mix(uPf[zi_],uPf[min(zi_+1,15)],fract(zo_)));vL=aL;vS=uv;float fx=aL.x*aL.x,ph=aL.z*7.+position.z*3.;transformed+=uZug*fx;transformed.x+=sign(position.x)*length(uZug)*fx*.30*step(zo_,6.9);transformed+=vec3(sin(uT*(2.1+uWind*5.)+ph+aL.x*3.5),.4*sin(uT*(2.7+uWind*6.)+ph*1.7+aL.x*4.),.7*sin(uT*(1.8+uWind*5.5)+ph*2.3+aL.x*3.))*fx*(.012+.045*uWind);${tuch ? '' : 'transformed+=vec3(sin(aL.x*13.+aL.z*70.),.5*sin(aL.x*17.+aL.z*90.),sin(aL.x*11.+aL.z*110.))*aL.x*(1.-vP.y)*.007;'}`)
+        float zo_=aP.y/16.;int zi_=int(zo_);vP=vec2(aP.x/255.,mix(uPf[zi_],uPf[min(zi_+1,15)],fract(zo_)));vL=aL;vS=uv;float fx=aL.x*aL.x,ph=aL.z*7.+position.z*3.;transformed+=uZug*fx;transformed.x+=sign(position.x)*length(uZug)*fx*.46*step(zo_,6.9);transformed+=vec3(sin(uT*(2.1+uWind*5.)+ph+aL.x*3.5),.4*sin(uT*(2.7+uWind*6.)+ph*1.7+aL.x*4.),.7*sin(uT*(1.8+uWind*5.5)+ph*2.3+aL.x*3.))*fx*(.012+.045*uWind);${tuch ? '' : 'transformed+=vec3(sin(aL.x*13.+aL.z*70.),.5*sin(aL.x*17.+aL.z*90.),sin(aL.x*11.+aL.z*110.))*aL.x*(1.-vP.y)*.007;'}`)
         .replace('#include <project_vertex>', `#include <project_vertex>
         mat3 bm=mat3(boneMatX)*skinWeight.x+mat3(boneMatY)*skinWeight.y;bm=mat3(modelViewMatrix)*mat3(bindMatrixInverse)*bm*mat3(bindMatrix);vZ=normalize(bm*normal);vH=normalize(bm*aH.xyz);`);
       const ZUFALL = 'varying vec2 vP;' + 'float zz(float n){return fract(sin(n*91.17)*4375.85);}float zr(float x){float i=floor(x),f=x-i;return mix(zz(i),zz(i+1.),f*f*(3.-2.*f));}\n';
@@ -395,13 +407,13 @@ ${tuch ? `float wz=vS.x+(sb.g-.5)/3.,fern=1./(1.+lo_*.5),ti=vL.w,lo=zr(wz*46.+fl
   function maehnStraehnen(c, lang, kurz) {
     const n = 30, ts = Array.from({ length: n + 1 }, (x, j) => j / n);
     //  Partien: benachbarte Bahnen laufen unten zusammen, jede Partie hat eigene Länge und Welle
-    const PN = 9, PA = [1, -1].map(() => Array.from({ length: PN }, (x, i) => ({ q: klemm((i + .5 + um(-.22, .22)) / PN, .02, .98), l: i % 2 ? um(.70, .88) : um(.94, 1.10), ph: um(0, 6.28), w: um(.020, .034), f: um(15, 20) })));
+    const PN = 9, PA = [1, -1].map(() => Array.from({ length: PN }, (x, i) => ({ q: klemm((i + .5 + um(-.22, .22)) / PN, .02, .98), l: i % 2 ? um(.70, .88) : um(.94, 1.10), ph: um(0, 6.28), w: um(.024, .040), f: um(15, 20) })));
     //  Seite, Anzahl, Bilder, Bogen, Abstand, Tiefe, Breite, Länge von bis
     [[1, 18, [0, 1, 2], .024, .010, .50, .135, .88, 1.00], [1, 16, [3, 4, 5], .031, .022, .82, .118, .78, 1.08], [1, 13, [1, 5, 3], .036, .034, 1, .092, .60, 1.12], [1, 11, [6, 7], .039, .043, 1, .080, .70, 1.16],
       [-1, 14, [0, 1, 2], .024, .010, .55, .135, .82, .98], [-1, 14, [3, 4, 5], .031, .023, 1, .112, .66, 1.10], [-1, 8, [6, 7], .035, .033, 1, .080, .76, 1.12]].forEach(([sg, N, arten, R0, ab, ti, br, l0, l1], e) => { for (let i = 0; i < N; i++) {
       const q = klemm((i + .5 + um(-.25, .25)) / N, .012, .955), pa = PA[sg > 0 ? 0 : 1].reduce((a, b) => Math.abs(b.q - q) < Math.abs(a.q - q) ? b : a), L = lang(q) * um(l0, l1) * misch(1, pa.l, .85) * kurz(q), RQ = q => R0 * 1.2 * misch(.8, 1, kurz(q)) * misch(.22, 1, sanft(0, .24, q)) * misch(.62, 1, sanft(1, .90, q)), bo = Math.PI * RQ(q), ganz = bo + L, vz = -sg, ph = pa.ph + e * .25 + um(-.3, .3), w = pa.w * um(.8, 1.15), fr = pa.f, zg = kammWeich(pa.q)[1], nei = um(-.02, .02), da = (i % 3) * .0035, th = t => Math.min(1, t * ganz / bo) * Math.PI, aus = new T.Vector3(), str = rnd(), kv = kammWeich(q - .03), kn_ = kammWeich(q + .03), kl = Math.hypot(kn_[0] - kv[0], kn_[1] - kv[1]), Ty = (kn_[0] - kv[0]) / kl, Tf = (kn_[1] - kv[1]) / kl, Tk = V(0, Ty, Tf), ny = Math.abs(Tf), nf = -Ty * Math.sign(Tf);
       const linie = (t, dz) => { const q_ = klemm(q + dz * vz / kammL, 0, .985), k = kammWeich(q_), R = RQ(q_); const b = t * ganz, a = th(t), hh = Math.max(0, b - bo), u = hh / L, H = [-.05, -.025, 0, .025, .05].reduce((x, d) => x + halsHaut(q_ + d - .10 * hh, hh + .012), 0) / 5, xb = -.004 + R * (1 - Math.cos(a)), we = sanft(.02, .16, hh) * w * (.7 + .6 * u);
-        return V(sg * (misch(xb, Math.max(H + .010 + (ab + da) * misch(.60, 1, sanft(0, .32, q_)), xb * (1 - sanft(0, .20, hh))), sanft(.45, 1, a / Math.PI) * sanft(-.07, .09, hh)) + .040 * hh * hh + .006 + .010 * u * (1 + Math.sin(hh * fr + ph + 1.4))), k[0] + ny * (R * Math.sin(a) - .008) - hh, k[1] + nf * (R * Math.sin(a) - .008) - .10 * hh * (.45 + .55 * u) - .07 * hh * sanft(.26, 0, q) + (zg - k[1]) * .62 * sanft(.30, 1, u) + nei * hh - .30 * hh * sanft(.74, 1, q) + we * (Math.sin(hh * fr + ph) - Math.sin(ph) * (1 - u))); };
+        return V(sg * (misch(xb, Math.max(H + .010 + (ab + da) * misch(.60, 1, sanft(0, .32, q_)), xb * (1 - sanft(0, .20, hh))), sanft(.45, 1, a / Math.PI) * sanft(-.07, .09, hh)) + .040 * hh * hh + .006 + .036 * sanft(.05, .55, u) * (1 + Math.sin(hh * fr * .9 + ph + 1.4))), k[0] + ny * (R * Math.sin(a) - .008) - hh, k[1] + nf * (R * Math.sin(a) - .008) - .10 * hh * (.45 + .55 * u) - .07 * hh * sanft(.26, 0, q) + (zg - k[1]) * .62 * sanft(.30, 1, u) + nei * hh - .30 * hh * sanft(.74, 1, q) + we * (Math.sin(hh * fr + ph) - Math.sin(ph) * (1 - u))); };
       c.streifen({ linie, ts, quer: (t, D) => { const a = th(t); aus.set(-sg * Math.cos(a), Math.sin(a), 0); const S = D.clone().cross(aus).normalize(), K = Tk.clone().multiplyScalar(Math.sign(Tk.dot(S)) || 1); return K.lerp(S, sanft(.02, .22, t * ganz - bo)); }, breit: t => br * misch(.50, 1, sanft(.02, .30, q)) * misch(1, .86, sanft(.3, 1, t)), g: halsWeich(q), art: arten[i % arten.length], kehr: rnd() < .5, glatt: 3, eng: 1, woelb: .05, dreh: 0, str, tief: t => misch(misch(.62, ti, sanft(.05, .4, t)), 1, .8 * sanft(.22, .04, q)), weit: L / .80, zone: () => 7 * q, spaet: .08, lage: e * 10 + rnd() });
     } });
   }
@@ -409,8 +421,8 @@ ${tuch ? `float wz=vS.x+(sb.g-.5)/3.,fern=1./(1.+lo_*.5),ti=vL.w,lo=zr(wz*46.+fl
   function schopfStraehnen(c, lg) {
     const n = 20, ts = Array.from({ length: n + 1 }, (x, j) => j / n), g = [KI('kopf'), 1, KI('hals2')], O = new T.Vector3(0, -KP.P[0], KP.P[1]);
     [[5, [0, 1, 2], .006, .50, .066, .72, .95], [6, [3, 4, 5], .016, .88, .056, .62, 1.06], [6, [6, 7], .024, 1, .050, .7, 1.12]].forEach(([N, arten, hoch, ti, br, l0, l1], e) => { for (let i = 0; i < N; i++) {
-      const y = klemm(((i + .5) / N * 2 - 1) + um(-.10, .10), -1, 1), L = lg * um(l0, l1) * (1 - .22 * y * y), zu = y * um(.045, .092) + um(-.012, .012), ph = um(0, 6.28), w = um(.003, .007), str = rnd();
-      const linie = (t, dz) => { const l = -.030 + t * (L + .03), x = -dz + misch(y * .013, zu, sanft(0, .75, t)) + w * Math.sin(t * 6.5 + ph) * sanft(.1, .6, t); return amKopf(x, l, kopfHaut(x, l) - .004 - (hoch + (i % 3) * .003) * Math.sin(Math.min(1, t * 3) * Math.PI * .5) * (1 - .45 * y * y) - .006 * Math.sin(t * Math.PI)); };
+      const y = klemm(((i + .5) / N * 2 - 1) + um(-.10, .10), -1, 1), L = lg * um(l0, l1) * (1 - .22 * y * y), zu = y * um(.045, .092) + um(-.012, .012), gr = Math.round((y + 1) * 1.5), ph = gr * 2.1 + e * .5 + um(-.35, .35), w = um(.009, .012), str = rnd();
+      const linie = (t, dz) => { const l = -.030 + t * (L + .03), x = -dz + misch(y * .013, zu, sanft(0, .75, t)) + w * Math.sin(t * 8.5 + ph) * sanft(.08, .55, t); return amKopf(x, l, kopfHaut(x, l) - .004 - (hoch + (i % 3) * .003) * Math.sin(Math.min(1, t * 3) * Math.PI * .5) * (1 - .45 * y * y) - .006 * Math.sin(t * Math.PI)); };
       c.streifen({ linie, ts, quer: (t, D) => D.clone().cross(new T.Vector3(y * .9, O.y, O.z).normalize()), breit: t => br * misch(.50, 1, sanft(0, .35, t)), g, art: arten[i % arten.length], kehr: rnd() < .5, glatt: 3, eng: 1, woelb: .05, dreh: 0, str, tief: () => ti, weit: L / .52, zone: () => 7, spaet: .34, lage: 90 + e * 10 + rnd() });
     } });
   }
@@ -659,21 +671,23 @@ const lang = q => misch(.80, .70, q) * misch(.40, 1, sanft(0, .34, q)) * (1 - .3
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 sX=dFdx(vS),sY=dFdy(vS);vec2 qX=dFdx(vF),qY=dFdy(vF);gPx=max(length(sX),length(sY));float hX=fH(vS+sX,vF+qX),hY=fH(vS+sY,vF+qY),h0=fH(vS,vF);{vec3 C=diffuseColor.rgb;' + FEIN_F[art] + 'diffuseColor.rgb=C;}')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(gR>=0.)roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=max(metalnessFactor,gE);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 pO=-vViewPosition,aX=dFdx(pO),aY=dFdy(pO),r1=cross(aY,normal),r2=cross(normal,aX);float de=dot(aX,r1)*faceDirection;vec3 gr=sign(de)*((hX-h0)*r1+(hY-h0)*r2);normal=normalize(abs(de)*normal-gr);}')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=gL;');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=gL;').replace('#include <opaque_fragment>', art === 'metall' ? SPIEGEL('metalnessFactor') : '#include <opaque_fragment>');
     };
     return m;
   }
+  // Metall spiegelt oben Himmel, am Horizont dunkel, unten matten Boden: gibt Bügeln und Beschlägen echte Rundung
+  const SPIEGEL = m => `{vec3 rW=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);float ry=rW.y+.10*sin(rW.x*5.+rW.z*4.);outgoingLight*=mix(1.,.30+1.05*smoothstep(.02,.42,ry)+.42*smoothstep(-.18,-.75,ry)+.55*smoothstep(.80,.97,ry),${m});}\n#include <opaque_fragment>`;
   const SMETALL = { ranken: '#c9983f', krone: '#e0ad45', mond: '#cfd6df', drache: '#8d8a88', winter: '#dce9f6' };
   // Fein ausgearbeiteter Sattel aus der Werkstatt: Leder in der gewählten Farbe, Beschläge in Metall
   let feinGeo = null, feinBild = null;
   function feinSattel(grund, me, stein, neu) {
     const Q = w.SattelForm; if (!feinBild) { feinBild = new T.TextureLoader(LADER).load('bilder/sattel-relief.webp'); feinBild.flipY = false; feinBild.anisotropy = 8; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(auspacken(Q.pos, Int16Array), v => v / 12000), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(auspacken(Q.nor, Int8Array), v => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(Float32Array.from(auspacken(Q.uv, Uint16Array), v => v / 65535), 2)); g.setIndex(new T.BufferAttribute(auspacken(Q.tri, Uint16Array), 1));
-    const m = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .5, metalness: 0, side: T.DoubleSide, normalMap: feinBild, clearcoat: .15, clearcoatRoughness: .45 }), U = { uG: { value: F0(grund) }, uM: { value: F0(me) } };
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=position;'); s.fragmentShader = 'varying vec3 vS;uniform vec3 uG,uM;float gM;\n' + RAUSCH + s.fragmentShader
-      .replace('#include <color_fragment>', 'float he=texture2D(normalMap,vNormalMapUv).b;gM=smoothstep(.24,.46,he);float na=vn(vS*vec3(260.))*.5+vn(vS*vec3(90.))*.5;vec3 le=uG*.72*(.42+.9*smoothstep(.0,.22,he))*(.82+.36*na);diffuseColor.rgb=mix(le,uM*(.75+.35*he),gM);')
-      .replace('#include <normal_fragment_maps>', 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.46+.18*vn(vS*vec3(120.)),.24,gM);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM*.95;'); };
+    const m = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .5, metalness: 0, side: T.DoubleSide, normalMap: feinBild, clearcoat: .06, clearcoatRoughness: .55 }), U = { uG: { value: F0(grund) }, uM: { value: F0(me) } };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=position;'); s.fragmentShader = 'varying vec3 vS;uniform vec3 uG,uM;float gM,gPs,gNah,gKo;\n' + RAUSCH + s.fragmentShader
+      .replace('#include <color_fragment>', 'float he=texture2D(normalMap,vNormalMapUv).b;float zo_=max(max(max(step(vS.y,1.043),step(abs(vS.z),.052)*step(vS.y,1.058)),step(abs(vS.z),.016)*step(abs(vS.y-1.125),.02)),step(vS.z,-.055)*step(1.505,vS.y));gM=smoothstep(.24,.46,he)*zo_;float fad=smoothstep(.24,.50,he)*(1.-zo_);gPs=max(length(dFdx(vS)),length(dFdy(vS)));gNah=smoothstep(.0022,.0006,gPs);float na=vn(vS*vec3(420.))*.55+vn(vS*vec3(170.))*.45,al=vn(vS*vec3(14.))*.6+vn(vS*vec3(38.))*.4,ri=smoothstep(.0,.22,he);gKo=mix(.5,na,gNah);vec3 le=(uG*.95+.006)*(.26+.98*ri)*(.66+.68*gKo)*(.86+.28*al);le=mix(le,vec3(dot(le,vec3(.3,.5,.2)))*vec3(1.25,1.08,.92),.16+.22*smoothstep(.55,.85,al)*ri);le=mix(le,mix(uM,uG*3.,.35)*.62*(.75+.5*na),fad);diffuseColor.rgb=mix(le,uM*(.34+.62*he)*(.70+.45*al),gM);')
+      .replace('#include <normal_fragment_maps>', 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);{vec3 e=vec3(.0009,0.,0.),q=vS*vec3(1.);float n0=vn(q*420.)*.55+vn(q*170.)*.45;vec3 gn=vec3(vn((q+e.xyy)*420.)*.55+vn((q+e.xyy)*170.)*.45,vn((q+e.yxy)*420.)*.55+vn((q+e.yxy)*170.)*.45,vn((q+e.yyx)*420.)*.55+vn((q+e.yyx)*170.)*.45)-n0;normal=normalize(normal-gn*1.05*gNah*(1.-gM));}')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.46+.26*(1.-gKo),.27,gM);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM*.95;').replace('#include <opaque_fragment>', SPIEGEL('gM')); };
     neu(g, m);
     const S = Q.stein; for (const s of [1, -1]) { const g2 = new T.SphereGeometry(.019, 18, 12); g2.scale(1, 1, .55); g2.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(s * S[3], S[4], S[5]))); g2.translate(s * S[0], S[1], S[2]); neu(g2, stein); }
   }
@@ -982,27 +996,48 @@ const lang = q => misch(.80, .70, q) * misch(.40, 1, sanft(0, .34, q)) * (1 - .3
 
     // Beine: Winkel je Glied aus Schrittlage und Tempo
     const LAGEN = [[0, .5, .25, .75], [0, .5, .5, 1], [0, .12, .42, .56]];                       // hinten L, R, vorn L, R: Schritt, Trab, Galopp
-    function hufTief(art, w) { const p = BEIN[art]; let y = p[0][1], f = p[0][2], s = 0, min = 9; for (let i = 0; i < 4; i++) { s += w[i]; const nx = i < 3 ? p[i + 1] : [0, 0, p[3][2] + .150], dy = nx[1] - p[i][1], df = nx[2] - p[i][2]; if (i === 3) for (const q of [df, df - .12]) min = Math.min(min, y + dy * Math.cos(s) - q * -Math.sin(s) * 1); y += dy * Math.cos(s) + df * Math.sin(s); f += df * Math.cos(s) - dy * Math.sin(s); } return min; }
+// Der Huf steht fest auf dem Boden und der Rumpf zieht darüber weg: Gerechnet wird rückwärts vom Fesselgelenk aus.
+    // b beugt Knie und Sprunggelenk gemeinsam (kleiner 0: gestreckter als im Stand), das oberste Gelenk richtet das Bein aus
+    const beuge = { h: b => [-.62 * b, .72 * b], v: b => b < 0 ? [.9 * b, 0] : [.42 * b, -1.22 * b] };
+    function kette(p, w1, w2) { let y = p[1][1] - p[0][1], f = p[1][2] - p[0][2]; const g = (dy, df, s) => { y += dy * Math.cos(s) + df * Math.sin(s); f += df * Math.cos(s) - dy * Math.sin(s); }; g(p[2][1] - p[1][1], p[2][2] - p[1][2], w1); g(p[3][1] - p[2][1], p[3][2] - p[2][2], w1 + w2); return [y, f]; }
+    const LANG = { h: -.50, v: -.60 }, MAXL = {}; for (const n of ['h', 'v']) { const k = kette(BEIN[n], ...beuge[n](LANG[n])); MAXL[n] = Math.hypot(k[0], k[1]); }
+    function beinZu(n, dy, df) {   // Weg vom obersten Gelenk zum Fesselgelenk -> drei Winkel gegen den Stand
+      const m = MAXL[n]; let d = Math.hypot(dy, df), lo = LANG[n], hi = 2.3; if (d > .975 * m) d = .975 * m + .025 * m * (1 - Math.exp(-(d - .975 * m) / (.025 * m)));
+      for (let i = 0; i < 16; i++) { const b = (lo + hi) / 2, k = kette(BEIN[n], ...beuge[n](b)); if (Math.hypot(k[0], k[1]) > d) lo = b; else hi = b; }
+      const w = beuge[n]((lo + hi) / 2), k = kette(BEIN[n], w[0], w[1]); let a = Math.atan2(df, -dy) - Math.atan2(k[1], -k[0]); return [a, w[0], w[1]];
+    }
     // z: tempo, dreh (-1..1 Kurve), luft (bool), steigt (m/s), fliegt (bool), schlaegt (bool)
     function bewege(dt, z) {
       const s = stand; s.uhr += dt; U.uT.value = s.uhr % 1000; const zu = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k));
       s.tempo = zu(s.tempo, z.tempo, 10); s.luft = zu(s.luft, z.luft ? 1 : 0, z.luft ? 14 : 11); s.flug = zu(s.flug, z.fliegt && fl ? 1 : 0, z.fliegt ? 6 : 4.5); s.dreh = zu(s.dreh, z.dreh || 0, 5); s.schw = zu(s.schw || 0, z.schwimmt ? 1 : 0, 4);
-      const v = s.tempo, trab = sanft(1.9, 3.4, v), gal = sanft(5.2, 7.6, v), geh = sanft(.05, .6, v), schritt = misch(misch(1.75, 2.8, trab), 3.3 + v * .27, gal), haelt = misch(misch(.62, .46, trab), .27, gal);
+      const v = s.tempo, trab = sanft(1.9, 3.4, v), gal = sanft(5.2, 7.6, v), geh = sanft(.05, .6, v), schritt = misch(misch(1.6, 2.5, trab), 1.9 + v * .30, gal);
       s.ph = (s.ph + dt * (z.luft ? .55 : misch(v / schritt, .62 + v * .07, s.schw)) + 1) % 1;
-      const A = Math.min(.62, Math.asin(Math.min(.9, haelt * schritt / 2 / 1.17))) * geh, kf = misch(misch(.75, 1.15, trab), 1.35, gal) * geh; let tief = 9;
+      // Rumpf zuerst: Höhe und Neigung der Gangart, danach stellen sich die Beine darunter
+      const w2 = s.ph * 6.283, ruhig = 1 - geh, at = Math.sin(s.uhr * 1.5), gl = gal * (1 - s.luft), sch = geh * (1 - trab), tr = trab * (1 - gal);
+      const gang = -(.012 * sch + .030 * tr + .060 * gal) + .010 * sch * Math.cos(w2 * 2 - 1.2) - .022 * tr * Math.cos((s.ph - .19) * 12.566) + .034 * gal * Math.cos((s.ph - .86) * 6.283);
+      const ziel = s.luft > .5 || s.schw > .3 ? .03 * Math.sin(w2 * 2) * s.schw : gang; s.hoehe = zu(s.hoehe, klemm(ziel, -.35, .12), 22);
+      const rB = s.schw * (.10 + .025 * Math.sin(w2 * 2)) + gl * .060 * (1 - s.schw) * Math.sin(w2 + .6) + s.luft * klemm((z.steigt || 0) * .045, -.22, .38), rV = -gl * .055 * Math.sin(w2 + .2);
+      kn.becken.position.y = RUHE.becken[1] + s.hoehe; kn.becken.rotation.x = rB; kn.brust.rotation.x = rV; kn.becken.rotation.z = tr * .02 * Math.sin(w2) + (geh - trab) * .025 * Math.sin(w2); kn.brust.rotation.y = -s.dreh * .05;
+      const dreh2 = (y, f, r) => [y * Math.cos(r) + f * Math.sin(r), f * Math.cos(r) - y * Math.sin(r)], bk = RUHE.becken, br = RUHE.brust;
       ['L', 'R', 'L', 'R'].forEach((seite, i) => {
-        const h = i < 2, la = misch(misch(LAGEN[0][i], LAGEN[1][i], trab), LAGEN[2][i], gal), p = (s.ph - la + 2) % 1, wi = [0, 0, 0, 0]; let u, b = 0, steht = p < haelt;
-        if (steht) u = A * (1 - 2 * p / haelt); else { const q = (p - haelt) / (1 - haelt); u = -A * Math.cos(Math.PI * q); b = Math.pow(Math.sin(Math.PI * Math.pow(q, .8)), 1.15); }
-        if (h) { u *= misch(1, 1.12, gal); wi[0] = u * .85 + b * .28 * kf; wi[1] = u * .15 - b * .62 * kf; wi[2] = b * .72 * kf; } else { wi[0] = u * .5 + b * .10 * kf; wi[1] = u * .5 + b * .42 * kf; wi[2] = -b * 1.22 * kf; }
-        const su = wi[0] + wi[1] + wi[2]; wi[3] = steht ? -su * .9 : -b * .8 * kf - su * .35;
+        const h = i < 2, n = h ? 'h' : 'v', P = BEIN[n], la = misch(misch(LAGEN[0][i], LAGEN[1][i], trab), LAGEN[2][i], gal), p = (s.ph - la + 2) % 1;
+        // Stützweite: So weit zieht der Rumpf über den stehenden Huf, nie weiter, als das Bein reicht
+        const weg = Math.min((h ? 1.02 : .92), misch(.62, .46, trab) * schritt), haelt = weg / schritt, W = weg * geh, ab = misch(misch(.55, .75, trab), .95, gal) * geh, fy = P[3][1], ruh = P[3][2];
+        const mitte = misch(ruh, h ? -.70 : .455, geh), zehe = (q, r) => { const u = dreh2(fy, -.15, r); return [u[0], mitte + .15 + W * (.5 - q) + u[1]]; };
+        let kipp, zy, zf; if (p < haelt) { const q = p / haelt; kipp = -ab * Math.pow(sanft(.52, 1.06, q), 1.3); [zy, zf] = zehe(q, kipp); }
+        else {   // Schwungphase: vom Abfußen nach hinten hoch, gebeugt nach vorn, kurz vor dem Auffußen schon wieder rückwärts
+          const q = (p - haelt) / (1 - haelt), k0 = -ab * Math.pow(sanft(.52, 1.06, 1), 1.3), A = zehe(1, k0), E = zehe(0, 0), m = -Math.min(schritt * (1 - haelt), .75) * geh, q2 = q * q, q3 = q2 * q, hub = (h ? misch(misch(.07, .13, trab), .20, gal) : misch(misch(.09, .18, trab), .30, gal)) * geh;
+          zf = (2 * q3 - 3 * q2 + 1) * A[1] + (q3 - 2 * q2 + q) * m + (3 * q2 - 2 * q3) * E[1] + (q3 - q2) * m; const bo = Math.sin(Math.PI * Math.pow(q, h ? .85 : .78)); zy = misch(A[0], E[0], sanft(0, .9, q)) + hub * Math.pow(Math.max(0, bo), 1.25);
+          kipp = k0 * (1 - sanft(0, .75, q)) - (h ? .55 : .85) * misch(.6, 1, trab) * geh * Math.pow(Math.max(0, bo), 1.2) + .10 * geh * Math.sin(Math.PI * sanft(.7, 1, q));
+        }
+        // oberstes Gelenk im Raum: Becken und Brust sind schon gestellt
+        let o, rum; if (h) { const u = dreh2(P[0][1] - bk[1], P[0][2] - bk[2], rB); o = [bk[1] + s.hoehe + u[0], bk[2] + u[1]]; rum = rB; } else { const u = dreh2(P[0][1] - br[1], P[0][2] - br[2], rV), u2 = dreh2(br[1] - bk[1] + u[0], br[2] - bk[2] + u[1], rB); o = [bk[1] + s.hoehe + u2[0], bk[2] + u2[1]]; rum = rB + rV; }
+        const gleit = h ? 0 : klemm((zf - o[1] - (ruh - P[0][2])) * .14, -.055, .055) * geh; if (!h) kn.v1L && (kn['v1' + seite].position.z = -(P[0][2] - br[2] + gleit * (1 - s.luft)));
+        const wi = beinZu(n, zy - o[0], zf - o[1] - gleit); const sum = wi[0] + wi[1] + wi[2]; wi[0] -= rum; wi[3] = kipp - sum;
         if (s.luft > .01) { const pd = Math.sin(s.ph * 6.283 + i * 1.7) * .16 * s.flug, st = klemm((z.steigt || 0) / 6, -1, 1), l = h ? [-.42 - .25 * st + pd, -.10 - .35 * (1 - st) * .5, .30 + .30 * (1 - st) * .5, -.55] : [.35 + .12 * st + pd, .55 + (i === 3 ? .16 : 0) + .15 * st, -1.25 - .35 * st + (i === 3 ? .2 : 0), -.6]; for (let k = 0; k < 4; k++) wi[k] = misch(wi[k], l[k], s.luft); }
         if (s.schw > .01) { const a = (s.ph - LAGEN[1][i]) * 6.283, si = Math.sin(a), co = Math.cos(a), l = h ? [-.10 + .42 * si, -.42 - .26 * co, .62 + .34 * co, -.35 - .25 * si] : [.42 + .46 * si, .30 + .24 * si, -.95 - .72 * co, -.45 - .25 * co]; for (let k = 0; k < 4; k++) wi[k] = misch(wi[k], l[k], s.schw); }   // Paddeln
-        const n = h ? 'h' : 'v'; for (let k = 0; k < 4; k++) kn[n + (k + 1) + seite].rotation.x = wi[k];
-        if (steht || v < .3) tief = Math.min(tief, hufTief(n, wi));
+        for (let k = 0; k < 4; k++) kn[n + (k + 1) + seite].rotation.x = wi[k];
       });
-      const ziel = s.luft > .5 || s.schw > .3 ? .03 * Math.sin(s.ph * 12.566) * s.schw : tief < 9 ? -tief : .05; s.hoehe = zu(s.hoehe, klemm(ziel, -.35, .12), 22);
-      const w2 = s.ph * 6.283, ruhig = 1 - geh, at = Math.sin(s.uhr * 1.5), gl = gal * (1 - s.luft);
-      kn.becken.position.y = RUHE.becken[1] + s.hoehe; kn.becken.rotation.x = s.schw * (.10 + .025 * Math.sin(w2 * 2)) + gl * .075 * (1 - s.schw) * Math.sin(w2 + .6) + s.luft * klemm((z.steigt || 0) * .045, -.22, .38); kn.brust.rotation.x = -gl * .07 * Math.sin(w2 + .2); kn.becken.rotation.z = trab * (1 - gal) * .02 * Math.sin(w2) + (geh - trab) * .025 * Math.sin(w2); kn.brust.rotation.y = -s.dreh * .05;
       const nick = gl * .13 * Math.sin(w2 + 2.2) + (geh - trab) * .055 * Math.sin(w2 * 2) + ruhig * (.02 * at + .10 * Math.sin(s.uhr * .23) * Math.sin(s.uhr * .61)) - gal * .16 * (1 - s.luft) - s.schw * (.16 + .03 * Math.sin(w2 * 2 + 1)) + s.luft * (-.06 - .12 * s.flug);
       kn.hals1.rotation.x = nick * .8; kn.hals2.rotation.x = nick * .3; kn.kopf.rotation.x = -nick * .55 + gal * .12 + s.flug * .10 + s.schw * .06; const seit = -s.dreh * .20 + ruhig * .16 * Math.sin(s.uhr * .31) * Math.sin(s.uhr * .17 + 1); kn.hals1.rotation.y = seit * .7; kn.hals2.rotation.y = seit * .6; kn.kopf.rotation.y = seit * .6;
       kn.schweif.rotation.x = -s.schw * .75 - .02 - gal * .26 - s.flug * .10 + .03 * Math.sin(w2 * 2) * geh; kn.schweif.rotation.y = ruhig * .22 * Math.sin(s.uhr * 1.1) * Math.max(0, Math.sin(s.uhr * .43)) + s.dreh * .22 + .05 * Math.sin(w2) * geh;
@@ -1022,5 +1057,5 @@ const lang = q => misch(.80, .70, q) * misch(.40, 1, sanft(0, .34, q)) * (1 - .3
     l.forEach(g => { p.set(g.attributes.position.array, a * 3); no.set(g.attributes.normal.array, a * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, a * 2); for (let i = 0; i < g.index.count; i++) ix[b + i] = g.index.array[i] + a; a += g.attributes.position.count; b += g.index.count; g.dispose(); });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(no, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(new T.BufferAttribute(ix, 1)); return g;
   }
-  w.Pferd = { bereit: bereit, neu: neu, WAHL: WAHL, RAUSCH: RAUSCH, ZR: ZR, zusammen: zusammen, rohrGeo: rohrGeo };
+  w.Pferd = { straehnen: () => straehnB, bereit: bereit, neu: neu, WAHL: WAHL, RAUSCH: RAUSCH, ZR: ZR, zusammen: zusammen, rohrGeo: rohrGeo };
 })(window);

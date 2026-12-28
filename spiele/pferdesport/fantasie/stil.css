@@ -29,7 +29,7 @@ p { margin: 0; }
 .farben { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .farben button { height: 50px; padding: 0; border: 1px solid rgba(243, 236, 223, .35); border-radius: 10px; }
 .farben button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--tief), 0 0 0 5px var(--gold); }
-#name { width: 100%; height: 56px; padding: 0 14px; border: 1px solid rgba(243, 236, 223, .4); border-radius: 10px; background: rgba(0, 0, 0, .3); color: #fff; font: 24px var(--schmuck); -webkit-user-select: text; user-select: text; }
+#name, .namensfeld { width: 100%; height: 56px; padding: 0 14px; border: 1px solid rgba(243, 236, 223, .4); border-radius: 10px; background: rgba(0, 0, 0, .3); color: #fff; font: 24px var(--schmuck); -webkit-user-select: text; user-select: text; }
 .breit { display: block; width: 100%; min-height: 56px; margin-top: 10px; border: 1px solid rgba(217, 179, 106, .7); border-radius: 10px; background: none; color: var(--gold); font-size: 18px; }
 .pferde { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .pferde button { padding: 0 0 8px; border: 1px solid rgba(243, 236, 223, .26); border-radius: 10px; background: rgba(243, 236, 223, .06); overflow: hidden; font: 17px var(--schmuck); overflow-wrap: anywhere; }
@@ -48,6 +48,19 @@ p { margin: 0; }
 #buerste { position: fixed; left: 0; top: 0; width: 96px; height: 64px; margin: -76px 0 0 -48px; z-index: 8; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)); }
 #buerste svg { width: 100%; height: 100%; }
 #hinweis { max-width: 440px; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; padding: 18px 24px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(17, 22, 28, .95); text-align: center; font-size: 19px; z-index: 9; pointer-events: none; }
+
+/* Fohlen */
+.text { margin: 14px 0; font-size: 19px; line-height: 1.45; }
+.formen.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.werte { margin: 18px 0 4px; }
+.werte > div { display: flex; align-items: center; min-height: 34px; }
+.werte span { flex: 0 0 116px; font-size: 17px; }
+.werte b { flex: 1; height: 12px; border-radius: 6px; background: rgba(243, 236, 223, .16); overflow: hidden; }
+.werte i { display: block; height: 100%; background: var(--gold); border-radius: 6px; transform-origin: 0 50%; transition: transform .5s; }
+#fo-herz { display: flex; }
+#fo-herz svg { width: 28px; height: 28px; margin-right: 6px; fill: rgba(243, 236, 223, .16); }
+#fo-herz svg.voll { fill: #ee6f92; }
+#fomit[aria-pressed=true] { background: rgba(217, 179, 106, .18); box-shadow: inset 0 0 0 2px var(--gold); }
 
 /* Stufen */
 .schirm { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--o) + 76px) calc(var(--r) + 20px) calc(var(--u) + 20px) calc(var(--l) + 20px); display: flex; flex-direction: column; align-items: center; text-align: center; background: rgba(13, 17, 22, .62); }
@@ -80,6 +93,11 @@ p { margin: 0; }
 #auftrag { padding: 11px 20px; border-radius: 12px; background: rgba(17, 22, 28, .74); font-size: 20px; font-variant-numeric: tabular-nums; }
 #auftrag:empty, #auftrag:empty + #pfeil { display: none; }
 #pfeil { width: 50px; height: 50px; margin-left: 10px; padding: 8px; border-radius: 50%; background: rgba(17, 22, 28, .74); }
+#aufhoeren { display: flex; align-items: center; gap: 8px; height: 54px; margin-left: 10px; padding: 0 18px 0 14px; border: 1px solid rgba(217, 179, 106, .6); border-radius: 14px; background: rgba(17, 22, 28, .74); font-size: 19px; pointer-events: auto; }
+#aufhoeren svg { width: 24px; height: 24px; fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+#aufhoeren:active { background: var(--gold); color: #231a08; } #aufhoeren:active svg { stroke: #231a08; }
+#auftrag { white-space: nowrap; }
+@media (max-width: 1000px) { #aufhoeren { width: 54px; padding: 0; justify-content: center; } #aufhoeren span { display: none; } #auftrag { white-space: normal; } }
 #pfeil svg { display: block; width: 100%; height: 100%; fill: var(--gold); }
 #meldung { position: fixed; left: 50%; top: 25%; width: min(620px, 92vw); transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 0 3px rgba(0, 0, 0, .7); }
 #meldung.da { opacity: 1; }
