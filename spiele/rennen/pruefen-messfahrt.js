@@ -91,7 +91,7 @@
 
   function tabelle(w) {
     var s = 'padding:3px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right';
-    return '<table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' + ['Bergpass, 14.6', 'ms je Bild', 'längstes ms', 'Breite', 'Stillstände', 'Rechnen ms'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
+    return '<table style="border-collapse:collapse;font:600 18px system-ui,sans-serif;width:100%"><tr>' + ['Bergpass, 14.8', 'ms je Bild', 'längstes ms', 'Breite', 'Stillstände', 'Rechnen ms'].map(function (t, k) { return '<th style="' + s + (k ? '' : ';text-align:left') + '">' + t + '</th>'; }).join('') + '</tr>' +
       w.map(function (z) { var f = z[1] <= 17 ? '#1f8a4c' : z[1] <= 25 ? '#a86400' : '#b00020'; return '<tr>' + z.map(function (t, k) { return '<td style="' + s + (k ? '' : ';text-align:left') + (k === 1 ? ';font-size:21px;color:' + f : '') + '">' + t + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   }
   function fertig() {

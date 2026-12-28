@@ -150,6 +150,27 @@ var oa = H.punkt(gr.a, -b * G.AUSSEN, ruecken(gr.a)), ob = H.punkt(gr.b, -b * G.
     }
   },
 
+  // Kurvenschild im Tunnel: haengt an einem Arm oben an der Wand. Die Unterkante liegt ueber der Kamera (0,5), darum verdeckt
+  // es nie die Fahrbahn und was darauf steht. Masse in halben Fahrbahnbreiten: Mitte quer, Unterkante, Breite
+  SCHILD: { quer: 0.58, unten: 0.88, breit: 0.6 },
+  schild: function (Z, t, ort, bild, alpha) {
+    var G = Rennen.Hangtunnel.SCHILD, s = t.schild.seite, ctx = Z.ctx, hoch = G.breit * 0.7, p = ort(s * G.quer, G.unten);
+    if (p[2] < Rennen.Technik.autoZ * 1.3) return;
+    var q = bild(p), breite = G.breit * q.s * Rennen.Technik.strassenBreite * Z.breite / 2;
+    if (breite < 4) return;
+    var img = Z.schildBilder[Rennen.Schilder.schluessel(t.schild)], a, b, i;
+    if (alpha < 1) ctx.globalAlpha = alpha;
+    for (i = 0; i < 2; i++) {                                // zwei Stangen von der Wand hinter die Tafel
+      a = bild(ort(s * (G.quer + G.breit * 0.3), G.unten + hoch * (0.3 + 0.42 * i))); b = bild(ort(s * 1.14, G.unten + hoch * (0.3 + 0.42 * i)));
+      ctx.lineCap = 'butt'; ctx.lineWidth = Math.max(1, breite * 0.045); ctx.strokeStyle = '#2b2d31';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.lineWidth = Math.max(0.5, breite * 0.014); ctx.strokeStyle = '#8b8f96';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y - breite * 0.008); ctx.lineTo(b.x, b.y - breite * 0.008); ctx.stroke();
+    }
+    ctx.drawImage(img, 0, 0, img.width, img.height * 0.73, q.x - breite / 2, q.y - breite * 0.7, breite, breite * 0.7);
+    ctx.globalAlpha = 1;
+  },
+
   // Tor: Felsflaeche mit Oeffnung, darum ein Bogen aus Steinen und zwei Laternen
   tor: function (H, i, gegen, offen) {
     var G = Rennen.Hangtunnel, Z = H.Z, P = H.P, ctx = Z.ctx, T = Rennen.Tunnel, D = Z.daten.tunnel, k;

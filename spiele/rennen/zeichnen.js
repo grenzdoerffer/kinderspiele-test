@@ -112,7 +112,7 @@ Rennen.Zeichner.prototype.probefahrt = function (lauf) {
     m = Rennen.Tunnelwand.muster(this, tu.gemalt.wand, a, b); if (m) this.ctx.textur(m.bild, true);
   }
   var wand = this.ctx !== this.ctx2d && this.hangBilder && this.hangBilder.wand;
-  if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); if (wand[n]) Z.ctx.textur(wand[n][0], false); });
+  if (wand) ['fels', 'mauer', 'stuetze'].forEach(function (n) { (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, true); }); (wand[n] || []).forEach(function (bild) { Z.ctx.textur(bild, false); }); });
   if (stift && this.ctx === stift) { stift.schaerfe = 1; stift.abwarten(); Z.zeichne(lauf.spieler, lauf); }        // erst weiter, wenn der Grafikchip fertig ist: sonst haengt der Anfang der Fahrt
   if (this.daten.belag) for (a = 0; a < 7; a++) for (b = 0; b < 2; b++) Rennen.Belag.fassung(this, this.daten.belag.bild, a, b);
 };
@@ -179,10 +179,15 @@ Rennen.Zeichner.prototype.streckeSetzen = function (strecke) {
 Rennen.Zeichner.prototype.vorwaermen = function () {
   var ctx = this.ctx, name, o;
   function einmal(b) { if (b) ctx.drawImage(b, 0, 0, 2, 2); }
+  function klein(b) {                                    // samt der verkleinerten Fassungen fuer die Ferne (fein)
+    if (!b) return;
+    Rennen.Zeichner.fein(b, 14);
+    for (var n = 0; b && n < 6; n++, b = b.halb) einmal(b);
+  }
   for (name in this.objekte) {
     o = this.objekte[name];
-    einmal(o.bild);
-    (o.varianten || []).forEach(function (v) { einmal(v.bild); });
+    klein(o.bild);
+    (o.varianten || []).forEach(function (v) { klein(v.bild); });
   }
   einmal(this.panorama);
   einmal(this.tiefenBild);
@@ -192,11 +197,12 @@ Rennen.Zeichner.prototype.vorwaermen = function () {
   if (this.daten.fahrzeuge) {
     var f, b;
     for (f = 0; f < Rennen.Autos.FARBEN.length; f++)
-      for (b = 0; b < 2; b++) einmal(this.autoBild(0, f, b === 1));
+      for (b = 0; b < 2; b++) klein(this.autoBild(0, f, b === 1));
     for (f = 0; f < Rennen.Verkehr.FARBEN.length; f++)
-      for (b = -1; b <= 1; b++) Rennen.Verkehr.FORMEN.forEach(function (form) { einmal(this.verkehrBild(form, f, b)); }, this);
+      for (b = -1; b <= 1; b++) Rennen.Verkehr.FORMEN.forEach(function (form) { klein(this.verkehrBild(form, f, b)); }, this);
     if (this.spielerAuto) for (b = 0; b < 2; b++) einmal(this.spielerBild(b === 1));
   }
+  if (this.daten.hang && Rennen.BergVerkehr) for (name in Rennen.BergVerkehr.ARTEN) einmal(Rennen.Bilder.holen('bilder/bergpass/' + name + '.webp'));
 };
 
 // Wie viele Bilder-Ladungen sind fertig (bilder.js)
@@ -792,7 +798,7 @@ Rennen.Zeichner.prototype.neonLinien = function (x1, y1, w1, x2, y2, w2, teil, N
 // ---------------------------------------------------------------------------
 
 Rennen.Zeichner.prototype.autoBild = function (form, farbe, bremst) {
-  var schluessel = form + farbe + (bremst ? 'b' : 'n');
+  var schluessel = (this.daten.fahrzeuge ? 'w' : form) + farbe + (bremst ? 'b' : 'n');      // Welten mit eigenen Fahrzeugen: die Form spielt keine Rolle
   var b = this.autoBilder[schluessel];
   if (!b) b = this.autoBilder[schluessel] = Rennen.Fahrzeuge.mobil(this.daten, farbe, bremst, false) ||
     Rennen.Objekte.autoBild(Rennen.Autos.FARBEN[farbe], bremst, form);
@@ -827,6 +833,7 @@ Rennen.Zeichner.prototype.verkehrBild = function (form, farbe, blink) {
 Rennen.Zeichner.prototype.saltoVorbereiten = function (farbe) {
   var blatt = Rennen.KunstBild && Rennen.KunstBild.vorbereiten(this.daten, farbe);
   if (blatt) this.ctx.drawImage(blatt, 0, 0, 2, 2);
+  if (Rennen.KunstBild && this.spielerAuto) { var k = Rennen.KunstBild.koerper(this); if (k && k.bild) this.ctx.drawImage(k.bild, 0, 0, 2, 2); }
 };
 
 // Flacher Bildschirm (Handy quer): Das eigene Fahrzeug darf hoechstens die Haelfte der Hoehe zwischen Fahrbahn unten und

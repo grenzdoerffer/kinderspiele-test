@@ -607,6 +607,7 @@ Rennen.Hang = {
     } else {
       // Kurvenschild: Tafel ueber Autohoehe an der Aussenseite
       var t = ding.teil, D = zeichner.daten.wand;
+      if (t.tunnel) { Rennen.Hangtunnel.schild(zeichner, t, function (quer, hoch) { return ort(ding.j, ding.f, quer * T.strassenBreite, hoch * T.strassenBreite); }, bild, alpha); return; }
       var pk = ort(ding.j, ding.f, t.schild.seite * (D.abstand - 0.44) * T.strassenBreite, 560);
       if (pk[2] < T.autoZ * 2.6) return;
       var q = bild(pk), halb = q.s * T.strassenBreite * B / 2, breite = 0.86 * halb;

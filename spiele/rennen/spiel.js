@@ -225,7 +225,10 @@
     else regeln = Rennen.Niveau.vorbereiten(strecke, daten, rekordWelt ? Rennen.Bestenliste.NIVEAU : platz.niveau);
     Rennen.Regeln = regeln;
     lauf = Rennen.Rennlauf.neu(strecke, regeln, gemeinsam ? gemeinsam.samen : rekordWelt ? Rennen.Bestenliste.SAMEN : 1000 + rennNummer * 17, { form: Rennen.Autos.ERSATZ_FORM, farbe: platz.farbe }, gemeinsam);
+    zeichner.spielerAuto = lauf.auto;
     zeichner.saltoVorbereiten(platz.farbe);     // Salto-Bilder in der Wagenfarbe, vor dem Countdown
+    // Rundumblick einrichten (dauert beim ersten Mal eine Viertelsekunde): jetzt, nicht erst an der Tunneleinfahrt
+    if (strecke.tunnel && strecke.tunnel.length && daten.tunnel && daten.tunnel.form === 'bogen') Rennen.Umschau.moeglich();
     Rennen.Lauf = lauf;
     Rennen.Zustand = lauf.spieler;
     zielGezeigt = false;
