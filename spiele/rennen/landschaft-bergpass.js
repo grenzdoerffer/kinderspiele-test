@@ -16,7 +16,8 @@ Rennen.Landschaften.bergpass = {
 
   // --- Eigenschaften der Welt (andere Welten haben diese Felder nicht: 2000 breit, 3 Spuren) ---
   schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
-  scharf: true,                  // in voller Schaerfe (spiel.js, bildBreite)
+  scharf: true,                  // in hoher Schaerfe (spiel.js, bildBreite)
+  voll: true,                    // bis zu jedem Bildpunkt des iPad 11 (Breite 2360)
   eng: true,
   strassenBreite: 1250,             // halbe Fahrbahnbreite
   spuren: 2,

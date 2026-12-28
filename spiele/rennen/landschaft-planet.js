@@ -151,8 +151,8 @@ Rennen.Landschaften.planet = {
     gewaechshausA:  { bild: 'bilder/planet/gewaechshaus-a.webp', gross: true, breite: 5.00, hoehe: 1.96, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     gewaechshausB:  { bild: 'bilder/planet/gewaechshaus-b.webp', gross: true, breite: 5.40, hoehe: 1.66, art: 'fels', farbe: '#c8b89a', hell: '#e8dcc0', dunkel: '#6a4a3a' },
     // Tafelberge an den Enden der Schwebebahn; mitte: Lage des Portals neben der Bildmitte (Anteil der Breite)
-    tafelbergPortal: { bild: 'bilder/planet/tafelberg-portal.webp', gross: true, breite: 6.94, hoehe: 3.94, mitte: 0.076, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
-    tafelbergBahn:  { bild: 'bilder/planet/tafelberg-bahn.webp', gross: true, breite: 6.94, hoehe: 4.09, mitte: 0.076, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    tafelbergPortal: { bild: 'bilder/planet/tafelberg-portal.webp', gross: true, breite: 8.10, hoehe: 3.59, mitte: 0.141, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
+    tafelbergBahn:  { bild: 'bilder/planet/tafelberg-bahn.webp', gross: true, breite: 8.10, hoehe: 3.59, mitte: 0.141, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },
     felsnadel:      { bild: 'bilder/planet/felsnadel.webp', breite: 1.10, hoehe: 1.56, art: 'felsnadel', farbe: '#8a4a3a', hell: '#c98a72', dunkel: '#4e2620' },
     kristallgruppe: { bild: 'bilder/planet/kristallgruppe.webp', breite: 0.75, hoehe: 1.10, art: 'kristall', farbe: '#e25ab4', hell: '#ffb4e6', dunkel: '#8a2a78', rand: '#5e1a58' },
     pilzfels:       { bild: 'bilder/planet/pilzfels.webp', breite: 1.00, hoehe: 1.33, art: 'fels', farbe: '#8a5a52', hell: '#c79a8c', dunkel: '#51302e' },

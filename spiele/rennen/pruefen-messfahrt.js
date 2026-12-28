@@ -2,7 +2,7 @@
 // Seite: pruefen-messfahrt.html (aus index.html erzeugt mit  python spiele/rennen/pruefen-messfahrt-bauen.py)
 (function () {
   'use strict';
-  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.7';
+  var R = window.Rennen, T = R.Technik, NUMMER = 13074, MERK = 'kinderspiele.rennen.messfahrt.8';
   var i, alle = document.body.children;
   function el(t, stil, text) { var e = document.createElement(t); e.style.cssText = stil; if (text) e.textContent = text; document.body.appendChild(e); return e; }
   var kinder = [];
@@ -26,7 +26,7 @@
   }
   function menue(hinweis) {
     tafel.style.display = 'block'; halt.style.display = 'none'; zeile.style.display = 'none';
-    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.22</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa drei Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
+    tafel.innerHTML = '<h1 style="margin:6px 0;font-size:26px">Messfahrt 14.23</h1><p style="margin:4px 0 8px">Die erste Taste misst alle Welten, etwa vier Minuten. Bitte dabei nichts antippen. Jede Welt geht auch einzeln.</p>' +
       (hinweis ? '<p style="color:#b00020;margin:4px 0 8px">' + hinweis + '</p>' : '') + '<div id="mf-tasten"></div>' + (ergebnis.length ? tabelle(ergebnis) : '') +
       '<div style="margin-top:8px;font-size:15px">Bildschirm ' + schirm + (letzterFehler ? ', FEHLER ' + letzterFehler : '') + '</div>';
     function taste(text, id, gross, was) {
@@ -38,8 +38,9 @@
     var fehlt = LISTE.filter(function (v) { return !ergebnis.some(function (z) { return z[0] === v[0] && z[1] === v[1] && z[3].toFixed; }); });
     if (ergebnis.length && fehlt.length) taste('Nur die fehlenden messen', 'mf-rest', true, function () { los(fehlt); });
     document.getElementById('mf-tasten').appendChild(document.createElement('br'));
-    var namen = []; LISTE.forEach(function (v) { if (namen.indexOf(v[0]) < 0) namen.push(v[0]); });
-    namen.forEach(function (n) { taste(n, '', false, function () { los(LISTE.filter(function (v) { return v[0] === n; })); }); });
+    function kurz(v) { return v[0].replace(VOLLNAME, ''); }
+    var namen = []; LISTE.forEach(function (v) { if (namen.indexOf(kurz(v)) < 0) namen.push(kurz(v)); });
+    namen.forEach(function (n) { taste(n, '', false, function () { los(LISTE.filter(function (v) { return kurz(v) === n; })); }); });
   }
   function los(liste) { plan = liste; letzterFehler = ''; tafel.style.display = 'none'; zeile.style.display = 'block'; stelle = 0; naechste(0); }
 
@@ -79,9 +80,10 @@
 
   // art 'dauer': freie Fahrt mit Tempo 120, zaehlt Stillstaende. 'tunnel' und 'runde': feste Stellen, wartet auf jedes fertig gemalte Bild.
   // (Der Browser legt Zeichenbefehle nur in eine Schlange; ohne Warten sieht man nicht, wie lange das Malen wirklich dauert.)
-  var VOLL = 2048, GANZ = schirm > VOLL ? schirm : 2360, jetztWelt = 0, LISTE = [['Fahrt', 'dauer', NUMMER, VOLL]];      // Name, Art, Strecke, Bildbreite
-  [['Bergpass', NUMMER, VOLL], ['Wüste', 3015, VOLL], ['Winterberge', 3002, VOLL], ['Sommerwald', 3300, VOLL], ['Versunkene Stadt', 8535, VOLL],
-    ['Hochstadt', 11501, VOLL], ['Roter Planet', 3007, VOLL], ['Korallenriff', 10001, VOLL], ['Bergpass, volle Schärfe', NUMMER, GANZ]].forEach(function (w) { ['tunnel', 'runde'].forEach(function (a) { LISTE.push([w[0], a, w[1], w[2]]); }); });
+  var VOLL = 2048, GANZ = schirm > VOLL ? schirm : 2360, jetztWelt = 0, VOLLNAME = ', volle Schärfe', LISTE = [['Fahrt', 'dauer', NUMMER, GANZ]];      // Name, Art, Strecke, Bildbreite
+  [['Bergpass', NUMMER], ['Wüste', 3015], ['Winterberge', 3002], ['Sommerwald', 3300], ['Versunkene Stadt', 8535], ['Hochstadt', 11501], ['Roter Planet', 3007], ['Korallenriff', 10001]].forEach(function (w) {
+    [['', VOLL], [VOLLNAME, GANZ]].forEach(function (g) { ['tunnel', 'runde'].forEach(function (a) { LISTE.push([w[0] + g[0], a, w[1], g[1]]); }); });      // jede Welt in beiden Schaerfen, ohne neu zu laden
+  });
   function merken(offen) { try { localStorage.setItem(MERK, JSON.stringify({ offen: offen, werte: ergebnis })); } catch (e) {} }
 
   var probe = document.createElement('canvas'), px; probe.width = probe.height = 1; px = probe.getContext('2d');
@@ -108,7 +110,7 @@
     if (V[1] === 'runde') { von = 0; bis = N; }
     if (V[1] === 'tunnel') { von = tu.von - 20; bis = tu.von + tu.laenge; }
     function bild(p) { fahre(Math.floor(von + (bis - von) * p) % N); }
-    var BILDER = V[1] === 'runde' ? 150 : 80, nr = -10, zeit = [], rech = 0, t0 = 0, vorher = 0, lang = 0, ort = 0, still = 0, stand = 0;
+    var BILDER = V[1] === 'runde' ? 150 : 80, nr = -10, zeit = [], rech = 0, t0 = 0, vorher = 0, lang = 0, ort = 0, still = 0, stand = 0, sprung = 0, alt = 0;
     function weiter(z) { eintragen([V[0], V[1], b].concat(z)); lauf++; setTimeout(function () { naechste(n + 1); }, 800); }       // Pause: Schlange leeren
     function mittel() { return zeit.reduce(function (x, y) { return x + y; }, 0) / zeit.length; }
     requestAnimationFrame(function takt(jetzt) { if (meine === lauf) versuchen(function () { schritt(jetzt, takt); }); });
@@ -117,7 +119,8 @@
       if (dauer) {
         if (!t0) t0 = vorher = jetzt;
         var weg = (jetzt - t0) / 1000 * 60, w = bis - von, hier = Math.round(von + weg % w), d = jetzt - vorher;
-        if (d > 0) zeit.push(d); if (d > lang) { lang = d; ort = hier; } if (d > 60) { still++; stand += d; } vorher = jetzt;
+        if (d > 0) zeit.push(d); if (hier < alt || zeit.length < 2) sprung = 4; alt = hier;      // Beginn und Ruecksprung von 2700 auf 900 gibt es im Spiel nicht: die vier Bilder danach zaehlen nicht
+        if (sprung) sprung--; else if (d > lang) { lang = d; ort = hier; } if (d > 60 && !sprung) { still++; stand += d; } vorher = jetzt;
         if (jetzt - t0 > 30000) { weiter([mittel(), lang, ort, rech / zeit.length, still, stand]); return; }
         bild(weg % w / w); rech += performance.now() - a;
       } else {
@@ -141,9 +144,9 @@
   }
 
   function tabelle(w) {
-    var s = 'padding:4px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '';
+    var s = 'padding:2px 12px;white-space:pre;border-bottom:1px solid #bbb;text-align:right', zeilen = [], je = {}, kopf = '';
     (w || []).forEach(function (z) {
-      if (z[1] === 'dauer') { kopf = 'Bergpass 14.22, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
+      if (z[1] === 'dauer') { kopf = 'Bergpass 14.23, Fahrt 30 Sekunden: ' + (z[3].toFixed ? z[3].toFixed(1) + ' ms, längstes ' + Math.round(z[4]) + ' ms bei ' + z[5] + ', Stillstände ' + z[7] : z[3]); return; }
       if (!je[z[0]]) zeilen.push(je[z[0]] = { name: z[0], breite: z[2] });
       je[z[0]][z[1]] = z;
     });
@@ -160,6 +163,7 @@
   function fertig() {
     menue(''); window.messfahrtFertig = ergebnis;
     var h = document.createElement('div'); h.style.cssText = 'font-size:24px;margin-bottom:6px'; h.textContent = 'Fertig. Bitte diese Seite fotografieren.'; tafel.insertBefore(h, tafel.firstChild);
+    tafel.appendChild(document.getElementById('mf-tasten'));      // Tabelle nach oben, damit sie auf ein Foto passt
   }
   start();
 })();

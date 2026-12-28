@@ -17,7 +17,7 @@ Rennen.Planetleben = {
   zurueck: function (strecke) {
     strecke.teile.forEach(function (t) {
       if (t.objekteVorher) t.objekte = t.objekteVorher;
-      t.objekteVorher = null; t.bahn = 0; t.bahnTief = 0;
+      t.objekteVorher = null; t.bahn = 0; t.bahnTief = 0; t.ohneStelze = false;
     });
   },
 
@@ -32,7 +32,7 @@ Rennen.Planetleben = {
     for (n = 100; n < N - 260;) {
       bis = n;
       while (bis < N - 40 && !teile[bis].tunnel && !teile[bis].grab && bis - n < 900) bis++;
-      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) teile[i].bahn = seite; enden.push([n + 4, seite, S.bahn.fels], [bis - 5, seite, S.bahn.portal]); seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
+      if (bis - n > 220) { for (i = n + 4; i < bis - 4; i++) { teile[i].bahn = seite; teile[i].ohneStelze = i < n + 44; } enden.push([n + 4, seite, S.bahn.fels], [bis - 5, seite, S.bahn.portal]); seite = -seite; n = bis + Math.round(zwischen([90, 170])); }
       else n = bis + 20;
     }
     function raeumen(q, s, a, b) {          // Platz schaffen: Randobjekte dieser Seite, die in den Bereich a bis b ragen, entfallen
@@ -187,7 +187,7 @@ Rennen.Planetleben = {
       if (y1(h1) >= y1(h0) - 0.3) return;
       W.fein(Z, m, [ax, y1(h0)], [ax, y1(h1)], [bx, y2(k0)], [bx, y2(k1)], u0, u1, vu, 1, a, b, 1);
     }
-    if (t.index % M.STELZE === 0 && y1(0) > y1(uS) + 1 && (bild = Rennen.Bilder.holen(F.stelzeBild))) {      // Stelze
+    if (t.index % M.STELZE === 0 && !t.ohneStelze && y1(0) > y1(uS) + 1 && (bild = Rennen.Bilder.holen(F.stelzeBild))) {      // Stelze
       var hs = Math.max(0, uS + 0.03 - t1) * a, ws = (uS + 0.03) * a * 200 / 494, ys = p.y - hs, sicht = Math.min(1, (y1(0) - ys) / hs);
       if (sicht > 0 && hs > 0.15 * a && deck < ein) { ctx.globalAlpha = ein; Z.bildAn(Z.umriss(bild), false, sicht, p.x + k * (M.QUER + M.BREIT / 2) * a - ws / 2, ys, ws, hs * sicht); ctx.globalAlpha = deck; }
       if (sicht > 0 && hs > 0.15 * a) Z.bildAn(Rennen.Zeichner.fein(bild, ws), false, sicht, p.x + k * (M.QUER + M.BREIT / 2) * a - ws / 2, ys, ws, hs * sicht);
