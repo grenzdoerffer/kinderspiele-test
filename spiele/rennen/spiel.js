@@ -401,11 +401,13 @@
     if (dt * 1000 > fps.laengster) fps.laengster = dt * 1000;
     if (fps.sichtbar && laeuft && lauf.zeit > 2 && !document.hidden && dt * 1000 > (fps.hilfe ? fps.hilfe.ms : 60)) fps.hilfe = { ms: Math.round(dt * 1000), ort: messOrt() };
     if (jetzt - fps.seit >= 500) {
+      var schnitt = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit));                 // langsamste Stelle dieses Rennens
+      if (fps.sichtbar && laeuft && lauf.zeit > 2 && !document.hidden && fps.laengster < 400 && (!fps.lahm || schnitt < fps.lahm.wert)) fps.lahm = { wert: schnitt, ort: messOrt() };
       if (fps.sichtbar) {
         elFps.textContent = Math.round(fps.anzahl * 1000 / (jetzt - fps.seit)) +
           ' Bilder/s, laengstes ' + Math.round(fps.laengster) + ' ms, Rechenzeit ' + fps.rechnen.toFixed(1) + ' ms' +
           (modus !== 'tasten' ? ', Drehen ' + Math.round(Rennen.Neigung.drehWinkel) + ' Grad, Kippen ' + Math.round(Rennen.Neigung.kippWinkel) + ' Grad' : '') +
-          ', Breite ' + BILDBREITE + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') +
+          ', Breite ' + BILDBREITE + ', Stelle ' + messOrt() + (fps.hilfe ? ', groesster Haenger ' + fps.hilfe.ms + ' ms bei ' + fps.hilfe.ort : '') + (fps.lahm ? ', langsamste Stelle ' + fps.lahm.wert + ' Bilder/s bei ' + fps.lahm.ort : '') +
           (fps.fehler ? ', FEHLER ' + fps.fehler : '') + (messAlt ? ' | davor: ' + messAlt : '');
         if (laeuft) try { localStorage.setItem(MESS_SCHLUESSEL, elFps.textContent.split(' | davor')[0]); } catch (e) {}
       }

@@ -11,8 +11,6 @@ Rennen.Hang = {
 
   NAH: 250,              // naeher an der Kamera wird abgeschnitten (Welteinheiten)
   ZURUECK: 6,            // so viele Teilstuecke hinter der Kamera werden noch betrachtet
-  STREIFEN: 32,          // breitester Texturstreifen in Bildpunkten (nahe Waende)
-  STUFE: 2,            // so viele Bildpunkte duerfen Steinreihen am Streifenrand hoechstens versetzt sein
 
   // Die Kamera folgt dem Auto quer nur bis kurz vor den Rand (sonst klebt sie an der Wand: grob und unscharf)
   kameraQuer: function (x) {
@@ -240,8 +238,13 @@ Rennen.Hang = {
       return { s: s, x: B / 2 + s * p[0] * B / 2, y: H / 2 - s * p[1] * H / 2 };
     }
     // Viereck (4 Kamerapunkte) an der nahen Grenze abschneiden und fuellen
-    function vier(a, b, c, d, farbe) {
-      var ein = [a, b, c, d], aus = [], q, u, v, t2;
+    function vier(a, b, c, d, farbe, dicht) {      // dicht: die ferne Kante (c, d) knapp verlaengern, damit zwischen zwei Stuecken nichts durchblitzt
+      var ein = [a, b, c, d], aus = [], q, u, v, t2, vx = 0, vy = 0;
+      if (dicht && Math.min(a[2], b[2], c[2], d[2]) > 0) {
+        vx = ((c[0] / c[2] + d[0] / d[2]) - (a[0] / a[2] + b[0] / b[2])) * tiefe * B / 4;
+        vy = -((c[1] / c[2] + d[1] / d[2]) - (a[1] / a[2] + b[1] / b[2])) * tiefe * H / 4;
+        t2 = Math.sqrt(vx * vx + vy * vy) || 1; vx *= 0.9 / t2; vy *= 0.9 / t2;
+      }
       for (q = 0; q < 4; q++) {
         u = ein[q]; v = ein[(q + 1) % 4];
         if (u[2] >= NAH) aus.push(u);
@@ -255,6 +258,7 @@ Rennen.Hang = {
       ctx.beginPath();
       for (q = 0; q < aus.length; q++) {
         var s = tiefe / aus[q][2], sx = B / 2 + s * aus[q][0] * B / 2, sy = H / 2 - s * aus[q][1] * H / 2;
+        if (dicht && (aus[q] === c || aus[q] === d)) { sx += vx; sy += vy; }
         if (q) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
       }
       ctx.closePath();
@@ -267,6 +271,22 @@ Rennen.Hang = {
     }
 
     var f = zeichner.daten.farben;
+    // Oberseite der niedrigen Mauer: einzelne Decksteine, nah mit Fugen, fern in einem Stueck
+    function mauerkrone(gr, sk, nebel) {
+      var n = gr.b - gr.a > 1 || gr.d > 5000 ? 1 : 2, i0 = (P.basis + gr.a) % N, innen = sk * halbW * (D.abstand - 0.012), aussen = sk * halbW * (D.abstand + 0.075), q;
+      function p(u, quer) {
+        var o = u <= 0 ? punkt(gr.a, quer) : u >= 1 ? punkt(gr.b, quer) : null, x, y;
+        if (!o) { x = punkt(gr.a, quer); y = punkt(gr.b, quer); o = [x[0] + (y[0] - x[0]) * u, x[1] + (y[1] - x[1]) * u, x[2] + (y[2] - x[2]) * u]; }
+        o[1] += D.niedrig * G.rau(i0 + u * (gr.b - gr.a), G.RAU.mauer) + 6;
+        return o;
+      }
+      for (q = 0; q < n; q++) {
+        var fuge = n > 1 ? 0.03 : 0, u1 = q / n, u2 = (q + 1) / n, ton = G.DECKSTEIN[Math.floor(G.zufall(i0 * 2 + q + (sk > 0 ? 5000 : 0)) * G.DECKSTEIN.length)];
+        if (gr.b - gr.a > 1) ton = G.DECKSTEIN[0];
+        if (fuge) vier(p(u1, innen), p(u1, aussen), p(u2, aussen), p(u2, innen), G.dunst('#77705f', nebel, f.nebel), true);
+        vier(p(u1 + fuge, innen), p(u1 + fuge, aussen), p(u2, aussen), p(u2, innen), G.dunst(ton, nebel, f.nebel), true);
+      }
+    }
     function stueck(gr) {
       var a = gr.a, b = gr.b, l;
       idx = (P.basis + a) % N;
@@ -296,12 +316,16 @@ Rennen.Hang = {
 
       // 2. Fahrbahn: Randstein, Asphalt, Linien, Ziel
       var hell = teil.hell;
-      vier(punkt(a, -halbW * 1.1), punkt(a, halbW * 1.1), punkt(b, halbW * 1.1), punkt(b, -halbW * 1.1), hell ? f.randstein.hell : f.randstein.dunkel);
-      vier(punkt(a, -halbW), punkt(a, halbW), punkt(b, halbW), punkt(b, -halbW), hell ? f.strasse.hell : f.strasse.dunkel);
-      if (gr.d < 5500 && b - a === 1) G.koernung(zeichner, a, idx, ort, bild, gr.d);
+      function farbig(x) { return G.dunst(x, nebel, f.nebel); }                    // Dunst gleich in die Farbe gemischt: keine durchsichtigen Schichten, keine Querstriche
+      var rs = farbig(hell ? f.randstein.hell : f.randstein.dunkel);
+      vier(punkt(a, -halbW * 1.1), punkt(a, -halbW * 0.99), punkt(b, -halbW * 0.99), punkt(b, -halbW * 1.1), rs, true);
+      vier(punkt(a, halbW * 0.99), punkt(a, halbW * 1.1), punkt(b, halbW * 1.1), punkt(b, halbW * 0.99), rs, true);
+      vier(punkt(a, -halbW), punkt(a, halbW), punkt(b, halbW), punkt(b, -halbW), farbig(f.strasse.hell), true);
+      if (gr.d < 8000) for (s2 = 0; s2 < G.SPUREN.length; s2 += 2)                     // abgefahrene Radspuren: laengs, ruhig
+        vier(punkt(a, halbW * G.SPUREN[s2]), punkt(a, halbW * G.SPUREN[s2 + 1]), punkt(b, halbW * G.SPUREN[s2 + 1]), punkt(b, halbW * G.SPUREN[s2]), farbig(f.strasse.dunkel), true);
       if (hell) {
         var lw = halbW / 32;
-        vier(punkt(a, -lw), punkt(a, lw), punkt(b, lw), punkt(b, -lw), f.linie);
+        vier(punkt(a, -lw), punkt(a, lw), punkt(b, lw), punkt(b, -lw), farbig(f.linie), true);
       }
       var zl, q2, zellen = 12;
       for (zl = a; zl < b; zl++) {
@@ -309,24 +333,19 @@ Rennen.Hang = {
         if (!tz.ziel) continue;
         for (q2 = 0; q2 < zellen; q2++) {
           var u1 = -halbW + 2 * halbW * q2 / zellen, u2 = u1 + 2 * halbW / zellen;
-          vier(punkt(zl, u1), punkt(zl, u2), punkt(zl + 1, u2), punkt(zl + 1, u1), ((q2 + tz.index) & 1) ? f.ziel.dunkel : f.ziel.hell);
+          vier(punkt(zl, u1), punkt(zl, u2), punkt(zl + 1, u2), punkt(zl + 1, u1), farbig(((q2 + tz.index) & 1) ? f.ziel.dunkel : f.ziel.hell));
         }
       }
-      if (nebel < 0.985) {
-        ctx.globalAlpha = Math.min(0.9, 1 - nebel);
-        vier(punkt(a, -halbW * 1.1), punkt(a, halbW * 1.1), punkt(b, halbW * 1.1), punkt(b, -halbW * 1.1), f.nebel);
-        ctx.globalAlpha = 1;
-      }
-
       // 3. Felswand (Bergseite) und niedrige Mauer
       for (s2 = 0; s2 < 2; s2++) {
         sk = seiten[s2]; var s3 = sk < 0 ? 0 : 1;
         // Fels eines tiefer liegenden Gegenstuecks (andere Etage) niedriger, damit man die Strasse darauf sieht
         var h1 = hoch[s3][idx] * G.sichtFels(P, a), h2 = hoch[s3][ib] * G.sichtFels(P, b);
         quer = sk * halbW * (D.abstand + 0.03);
-        if (h1 > 30 || h2 > 30) G.wandStueck(zeichner, tiefe, punkt(a, quer), punkt(b, quer), 0, 0, h1, h2, 'fels', tex.fels, idx, lang_(a, b), nebel);
+        if (h1 > 30 || h2 > 30) G.wandStueck(zeichner, tiefe, punkt(a, quer), punkt(b, quer), 0, 0, h1, h2, 'fels', tex.fels, idx, lang_(a, b), nebel, false, G.RAU.fels);
         quer = sk * halbW * D.abstand;
-        G.wandStueck(zeichner, tiefe, punkt(a, quer), punkt(b, quer), 0, 0, D.niedrig, D.niedrig, 'mauer', tex.mauer, idx, lang_(a, b), nebel);
+        G.wandStueck(zeichner, tiefe, punkt(a, quer), punkt(b, quer), 0, 0, D.niedrig, D.niedrig, 'mauer', tex.mauer, idx, lang_(a, b), nebel, false, G.RAU.mauer);
+        mauerkrone(gr, sk, nebel);
       }
 
       dinge(gr, nebel);
@@ -359,135 +378,125 @@ Rennen.Hang = {
     function lang_(p, q) { return q - p; }
   },
 
-  // Asphalt-Koernung: kleine helle und dunkle Flecken, Lage fest auf der Strasse (bewegt sich mit)
-  koernung: function (zeichner, j, idx, ort, bild, dist) {
-    var ctx = zeichner.ctx, halbW = Rennen.Technik.strassenBreite;
-    var anzahl = dist < 2500 ? 32 : dist < 4000 ? 16 : 8, hell = [], dunkel = [], i, h, p, s, gr;
-    for (i = 0; i < anzahl; i++) {
-      h = Math.imul(idx * 97 + i + 13, -1640531535) >>> 0;
-      h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
-      p = ort(j, (h & 1023) / 1024, (((h >>> 10) & 1023) / 1024 * 1.92 - 0.96) * halbW);
-      if (p[2] < Rennen.Hang.NAH) continue;
-      s = bild(p);
-      gr = Math.max(1, Math.min(4, (9 + ((h >>> 20) & 15)) * s.s * zeichner.hoehe / 2));
-      ((h >>> 31) ? hell : dunkel).push(s.x, s.y, gr);
-    }
-    function fuelle(l, farbe) {
-      if (!l.length) return;
-      ctx.fillStyle = farbe;
-      ctx.beginPath();
-      for (var q = 0; q < l.length; q += 3) ctx.rect(l[q] - l[q + 2], l[q + 1] - l[q + 2] * 0.3, l[q + 2] * 2, l[q + 2] * 0.6);
-      ctx.fill();
-    }
-    fuelle(hell, 'rgba(235,232,225,0.13)');
-    fuelle(dunkel, 'rgba(10,8,14,0.20)');
+  // Farbe mit Dunst gemischt (gemerkt, in 50 Stufen)
+  dunst: function (farbe, nebel, ziel) {
+    if (nebel >= 0.985) return farbe;
+    var G = Rennen.Hang, a = Math.round(Math.min(0.9, 1 - nebel) * 50), k = farbe + a, m = G.dunstMerk || (G.dunstMerk = {}), i, out = [];
+    if (m[k]) return m[k];
+    for (i = 1; i < 7; i += 2) out.push(Math.round(parseInt(farbe.substr(i, 2), 16) * (1 - a / 50) + parseInt(ziel.substr(i, 2), 16) * a / 50));
+    return (m[k] = 'rgb(' + out.join(',') + ')');
+  },
+
+  // Unregelmaessige Oberkante, fest an der Strecke (s in Teilstuecken): je Art [Abstand der Stuetzstellen, Anteil, ...], nur nach unten
+  RAU: { fels: [5.3, 0.17, 1.7, 0.11], mauer: [0.5, 0.05] },
+  SPUREN: [-0.76, -0.6, -0.4, -0.24, 0.24, 0.4, 0.6, 0.76],      // von, bis (halbe Strassenbreiten)
+  DECKSTEIN: ['#b9ae96', '#c6bca4', '#aba089', '#bfb39a', '#b2a994'],
+  zufall: function (n) { var h = Math.imul((n | 0) + 7919, -1640531535); h = Math.imul(h ^ (h >>> 15), -2048144777); h ^= h >>> 13; return (h >>> 0) / 4294967296; },
+  rau: function (s, art) {
+    var G = Rennen.Hang, w = 1, i, k, t;
+    for (i = 0; i < art.length; i += 2) { t = s / art[i]; k = Math.floor(t); t -= k; w -= art[i + 1] * (G.zufall(k + i * 9000) * (1 - t) + G.zufall(k + 1 + i * 9000) * t); }
+    return w;
   },
 
   // je Art: so viele Teilstuecke je Wiederholung der Textur, Hoehe der ganzen Textur (Welteinheiten), Farbe ohne Bild
   ART: {
-    fels:    { teile: 17, hoch: 2600, farbe: '#77726c', krone: '#8d877e' },
-    mauer:   { teile: 9,  hoch: 1400, farbe: '#8d7e66', krone: '#d6c9a8' },
+    fels:    { teile: 17, hoch: 2600, farbe: '#77726c', krone: '#7d8259' },
+    mauer:   { teile: 9,  hoch: 1400, farbe: '#8d7e66', krone: null },
     stuetze: { teile: 14, hoch: 2000, farbe: '#5d5446', krone: null }
   },
 
-  // Eine senkrechte Wandflaeche zwischen den Kamerapunkten pa und pb (Fuss auf Fahrbahnhoehe + u, Oberkante + o)
-  wandStueck: function (zeichner, tiefe, pa, pb, ua, ub, oa, ob, art, bild, idx, lang, nebel, unten) {
+  // Eine senkrechte Wandflaeche zwischen den Kamerapunkten pa und pb (Fuss auf Fahrbahnhoehe + u, Oberkante + o).
+  // Gefuellt wird mit dem Bild als Muster, je Feld zwei Dreiecke (so passt alles nahtlos aneinander). Fuer das iPad ist das viel
+  // leichter als frueher hunderte schraeg gestellte Bildstreifen. rau: unregelmaessige Oberkante (siehe RAU)
+  wandStueck: function (zeichner, tiefe, pa, pb, ua, ub, oa, ob, art, bild, idx, lang, nebel, unten, rau) {
     var G = Rennen.Hang, A = G.ART[art], ctx = zeichner.ctx, B = zeichner.breite, H = zeichner.hoehe, NAH = G.NAH;
-    var u0 = 0, u1 = 1, zug = 1;
-    var ax = pa[0], ay = pa[1], az = pa[2], bx = pb[0], by = pb[1], bz = pb[2];
+    var ax = pa[0], ay = pa[1], az = pa[2], bx = pb[0], by = pb[1], bz = pb[2], k, n;
     if (az < NAH && bz < NAH) return;
-    if (az < NAH) { u0 = (NAH - az) / (bz - az); }
-    if (bz < NAH) { u1 = (NAH - az) / (bz - az); }
     function ecke(u) {
-      var z = az + (bz - az) * u, s = tiefe / z, x = ax + (bx - ax) * u, y = ay + (by - ay) * u;
-      var lo = (ua + (ub - ua) * u) * zug, hi = (oa + (ob - oa) * u) * zug;
-      return { z: z, x: B / 2 + s * x * B / 2, yu: H / 2 - s * (y + lo) * H / 2, yo: H / 2 - s * (y + hi) * H / 2, h: hi - lo };
+      var z = az + (bz - az) * u, s = tiefe / z, x = ax + (bx - ax) * u, y = ay + (by - ay) * u, lo = ua + (ub - ua) * u, hi = oa + (ob - oa) * u;
+      if (rau) hi = lo + (hi - lo) * G.rau(idx + u * lang, rau);
+      return { u: u, s: s, y: y, lo: lo, hi: hi, x: B / 2 + s * x * B / 2, yu: H / 2 - s * (y + lo) * H / 2, yo: H / 2 - s * (y + hi) * H / 2 };
     }
-    var L = ecke(u0), R = ecke(u1);
-    if (L.x > R.x) { var tmp = L; L = R; R = tmp; var tu = u0; u0 = u1; u1 = tu; }
-    var breit = R.x - L.x;
-    if (R.x < 0 || L.x > B || breit < 0.3) return;
+    // Feste Teilung (1, 2, 4 oder 8 Felder je Stueck): nah fein, sonst waere das Bild verzerrt
+    var kurz = Math.max(NAH, Math.min(az, bz)), weit = Math.max(az, bz), hPx = tiefe / kurz * Math.max(oa - ua, ob - ub) * H / 2;
+    if (hPx < 0.7) return;
+    n = weit / kurz > 1.3 ? 8 : weit / kurz > 1.12 ? 4 : weit / kurz > 1.05 || (rau && hPx > 25) ? 2 : 1;
+    if (hPx < 25) n = 1;
+    var u0 = az < NAH ? (NAH - az) / (bz - az) : 0, u1 = bz < NAH ? (NAH - az) / (bz - az) : 1, c = [ecke(u0)];
+    for (k = 1; k < n; k++) if (k / n > u0 + 1e-4 && k / n < u1 - 1e-4) c.push(ecke(k / n));
+    c.push(ecke(u1)); n = c.length - 1;
+    var L = c[0], R = c[n], breit = Math.abs(R.x - L.x);
+    if (Math.max(L.x, R.x) < 0 || Math.min(L.x, R.x) > B || breit < 0.3) return;
     if (Math.min(L.yo, R.yo) > H || Math.max(L.yu, R.yu) < 0) return;
-    var hMax = Math.max(L.yu - L.yo, R.yu - R.yo);
-    if (hMax < 0.7) return;
+    var sinn = R.x >= L.x ? 1 : -1, gross = hPx > 9;
 
-    ctx.beginPath();
-    ctx.moveTo(L.x - 0.5, L.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yu + 0.7); ctx.lineTo(L.x - 0.5, L.yu + 0.7);
-    ctx.closePath();
-    var gross = hMax > 9;
+    function umriss() {                                          // ganzer Umriss, einen halben Bildpunkt groesser
+      ctx.beginPath();
+      for (k = 0; k <= n; k++) { var x = c[k].x + (k === 0 ? -0.5 : k === n ? 0.5 : 0) * sinn; if (k) ctx.lineTo(x, c[k].yo - 0.5); else ctx.moveTo(x, c[k].yo - 0.5); }
+      for (k = n; k >= 0; k--) ctx.lineTo(c[k].x + (k === 0 ? -0.5 : k === n ? 0.5 : 0) * sinn, c[k].yu + 0.7);
+      ctx.closePath();
+    }
     if (bild && gross) {
-      // Kein Zuschnitt auf die Wandform (ctx.clip): hunderte schraege Zuschnitte je Bild sind auf dem iPad sehr teuer.
-      // Oberes Band mit der Neigung der Oberkante, unteres mit der der Unterkante: so stimmen die Raender auch ohne.
-      // Texturlage (perspektivisch richtig) in Teilstuecken ab dem Anfang der Flaeche
-      // Texturstufe nach der staerksten Verkleinerung (waagerecht bei schraegem Blick, sonst senkrecht)
-      var je0 = bild[0].width / A.teile * lang * Math.abs(u1 - u0);
-      var klein = Math.max(je0 / breit, bild[0].height * Math.min(1, L.h / A.hoch) / Math.max(1, L.yu - L.yo));
-      var bilder = bild[klein > 6 ? 3 : klein > 3 ? 2 : klein > 1.5 ? 1 : 0];
-      var tw = bilder.width, th = bilder.height, je = tw / A.teile, start = (idx % A.teile) * je, weit = je * lang;
-      var x0 = Math.max(L.x, -2), x1 = Math.min(R.x, B + 2);
-      // Neigung der Ober- und Unterkante; laufen sie stark auseinander, wird jeder Streifen in Baender geteilt,
-      // jedes mit eigener Neigung (sonst wuerden die Steinreihen am Streifenrand treppenfoermig)
-      var mOben = (R.yo - L.yo) / breit, mUnten = (R.yu - L.yu) / breit, spanne = Math.abs(mUnten - mOben);
-      var fein = Math.max(1, B / 1180), STREIFEN = G.STREIFEN * fein, STUFE = G.STUFE * fein;      // auf feinen Bildschirmen gleich grosse Streifen, nicht doppelt so viele
-      var baender = Math.max(1, Math.min(3, Math.ceil(spanne * STREIFEN / (2 * STUFE))));
-      var schrittMax = Math.min(STREIFEN, Math.max(9 * fein, 2 * STUFE * baender / Math.max(spanne, 1e-3)));
-      var streifen = Math.max(1, Math.min(Math.ceil((x1 - x0) / schrittMax), 56));
-      var schritt = (x1 - x0) / streifen, i, j;
-      var zl = 1 / L.z, zr = 1 / R.z;
-      for (i = 0; i < streifen; i++) {
-        var xa = x0 + i * schritt, xb = xa + schritt;
-        var fa = (xa - L.x) / breit, fb = (xb - L.x) / breit, fm = (fa + fb) / 2;
-        var pa2 = fa * zr / ((1 - fa) * zl + fa * zr), pb2 = fb * zr / ((1 - fb) * zl + fb * zr), pm = fm * zr / ((1 - fm) * zl + fm * zr);
-        var va = u0 + (u1 - u0) * pa2, vb = u0 + (u1 - u0) * pb2;
-        var q0 = Math.min(va, vb), q1 = Math.max(va, vb);
-        // laeuft die Flaeche im Bild rueckwaerts (rechte Wand), wird die Textur gespiegelt: so schliessen die Streifen an
-        var qw = Math.max(0.5, (q1 - q0) * weit), qx = u1 >= u0 ? start + q0 * weit : -(start + q1 * weit);
-        qx = ((qx % tw) + tw) % tw;
-        if (qx + qw > tw) qx = tw - qw;
-        var yu = L.yu + (R.yu - L.yu) * fm, yo = L.yo + (R.yo - L.yo) * fm;
-        var hoeheW = L.h + (R.h - L.h) * pm;
-        var sh = th * Math.min(1, hoeheW / A.hoch);
-        // Fels und Mauer: unten anschlagen; Stuetzmauer: oben anschlagen (haengt nach unten)
-        var sy = art === 'stuetze' ? 0 : th - sh;
-        var hoehe = yu - yo, bh = hoehe / baender;
-        for (j = 0; j < baender; j++) {
-          var vm = (j + 0.5) / baender, m = mOben + (mUnten - mOben) * vm;
-          if (baender > 1) m = j === 0 ? mOben : j === baender - 1 ? mUnten : m;
-          ctx.setTransform(1, m, 0, 1, xa, yo + hoehe * vm - m * schritt / 2);
-          var oben = -bh / 2 - (j ? 1 : 0.5), hDest = bh + (j ? 1 : 0.5) + (j < baender - 1 ? 1 : 0.7), ym = yo + hoehe * vm;
-          var von = Math.max(oben, -40 - ym), bis = Math.min(oben + hDest, H + 40 - ym);
-          if (bis <= von) continue;
-          var q = sh / baender / hDest;
-          ctx.drawImage(bilder, qx, sy + sh * j / baender + (von - oben) * q, qw, Math.max(0.5, (bis - von) * q), 0, von, schritt + 0.7, bis - von);
+      // Bildstufe nach der staerksten Verkleinerung (waagerecht bei schraegem Blick, sonst senkrecht)
+      var klein = Math.max(bild[0].width / A.teile * lang * (u1 - u0) / breit, bild[0].height / A.hoch / (tiefe / weit * H / 2));
+      var bd = bild[klein > 6 ? 3 : klein > 3 ? 2 : klein > 1.5 ? 1 : 0], tw = bd.width, th = bd.height, je = tw / A.teile, start = (idx % A.teile) * je;
+      ctx.fillStyle = bd.muster || (bd.muster = ctx.createPattern(bd, 'repeat'));
+      var tx = function (e) { return start + e.u * je * lang; };
+      var tu = function (e) { return art === 'stuetze' ? th * Math.min(1, (e.hi - e.lo) / A.hoch) : th; };       // Stuetzmauer haengt nach unten, sonst steht das Bild auf dem Boden
+      var to = function (e) { return art === 'stuetze' ? 0 : th * (1 - Math.min(1, (e.hi - e.lo) / A.hoch)); };
+      var fuelle = function (x1, y1, a1, b1, x2, y2, a2, b2, x3, y3, a3, b3) {      // Muster so legen, dass drei Punkte stimmen
+        var d = (a2 - a1) * (b3 - b1) - (a3 - a1) * (b2 - b1);
+        if (Math.abs(d) < 1e-6) return;
+        var m11 = ((x2 - x1) * (b3 - b1) - (x3 - x1) * (b2 - b1)) / d, m21 = ((x3 - x1) * (a2 - a1) - (x2 - x1) * (a3 - a1)) / d;
+        var m12 = ((y2 - y1) * (b3 - b1) - (y3 - y1) * (b2 - b1)) / d, m22 = ((y3 - y1) * (a2 - a1) - (y2 - y1) * (a3 - a1)) / d;
+        if (Math.abs(m11 * m22 - m12 * m21) < 1e-9) return;
+        ctx.setTransform(m11, m12, m21, m22, x1 - m11 * a1 - m21 * b1, y1 - m12 * a1 - m22 * b1);
+        ctx.fill();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      };
+      for (k = 0; k < n; k++) {
+        var p = c[k], q = c[k + 1];
+        if (Math.max(p.x, q.x) < -1 || Math.min(p.x, q.x) > B + 1) continue;
+        var pu = tu(p), po = to(p), qu = tu(q), qo = to(q), px = tx(p), qx = tx(q), w = 0.6 * sinn;
+        // Verzerrung klein halten: laeuft das Feld stark auseinander, in mehrere Lagen teilen (hoechstens 5)
+        var lagen = Math.max(1, Math.min(5, Math.ceil(Math.abs((p.yu - p.yo) - (q.yu - q.yo)) / 9))), l;
+        for (l = 0; l < lagen; l++) {
+          var f1 = l / lagen, f2 = (l + 1) / lagen, py1 = p.yu + (p.yo - p.yu) * f1, py2 = p.yu + (p.yo - p.yu) * f2, qy1 = q.yu + (q.yo - q.yu) * f1, qy2 = q.yu + (q.yo - q.yu) * f2;
+          if (Math.max(py1, qy1) < 0 || Math.min(py2, qy2) > H) continue;
+          var pt1 = pu + (po - pu) * f1, pt2 = pu + (po - pu) * f2, qt1 = qu + (qo - qu) * f1, qt2 = qu + (qo - qu) * f2;
+          ctx.beginPath(); ctx.moveTo(p.x - w, py1 + 0.7); ctx.lineTo(p.x - w, py2 - 0.5); ctx.lineTo(q.x + w, qy2 - 0.5); ctx.lineTo(q.x + w, qy1 + 0.7); ctx.closePath();
+          fuelle(p.x, py1, px, pt1, p.x, py2, px, pt2, q.x, qy2, qx, qt2);
+          // zweites Dreieck nur, wenn es sichtbar anders liegt
+          if (Math.abs((py1 - py2) - (qy1 - qy2)) < 1.2) continue;
+          ctx.beginPath(); ctx.moveTo(p.x - w, py1 + 0.7); ctx.lineTo(q.x + w, qy2 - 0.5); ctx.lineTo(q.x + w, qy1 + 0.7); ctx.closePath();
+          fuelle(p.x, py1, px, pt1, q.x, qy2, qx, qt2, q.x, qy1, qx, qt1);
         }
       }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
     } else {
-      ctx.fillStyle = A.farbe;
-      ctx.fill();
+      umriss(); ctx.fillStyle = G.dunst(A.farbe, nebel, zeichner.daten.farben.nebel); ctx.fill();
     }
     if (art === 'stuetze' && gross && bild && unten) {      // untere Lagen im Schatten des Hangs
+      umriss();
       var g = ctx.createLinearGradient(0, Math.min(L.yo, R.yo), 0, Math.max(L.yu, R.yu));
       g.addColorStop(0, 'rgba(36,40,36,0.15)');
       g.addColorStop(1, 'rgba(36,40,36,0.7)');
       ctx.fillStyle = g;
       ctx.fill();
     }
-    // Abschlusskante oben (Krone)
-    if (A.krone && hMax > 2 && !unten) {
-      var dl = Math.max(1, (L.yu - L.yo) * (art === 'mauer' ? 0.14 : 0.03)), dr = Math.max(1, (R.yu - R.yo) * (art === 'mauer' ? 0.14 : 0.03));
-      ctx.fillStyle = A.krone;
-      ctx.beginPath();
-      ctx.moveTo(L.x, L.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yo - 0.5); ctx.lineTo(R.x + 0.5, R.yo + dr); ctx.lineTo(L.x, L.yo + dl);
-      ctx.fill();
-    }
-    if (nebel < 0.98) {
+    if (nebel < 0.98 && gross && bild) {
+      umriss();
       ctx.globalAlpha = Math.min(0.9, 1 - nebel);
       ctx.fillStyle = zeichner.daten.farben.nebel;
-      ctx.beginPath();
-      ctx.moveTo(L.x - 0.5, L.yo - 1); ctx.lineTo(R.x + 0.5, R.yo - 1); ctx.lineTo(R.x + 0.5, R.yu + 0.7); ctx.lineTo(L.x - 0.5, L.yu + 0.7);
       ctx.fill();
       ctx.globalAlpha = 1;
+    }
+    // Bewuchs auf der Felskante, unregelmaessig dick
+    if (A.krone && rau && gross) {
+      ctx.fillStyle = G.dunst(A.krone, nebel, zeichner.daten.farben.nebel);
+      ctx.beginPath();
+      for (k = 0; k <= n; k++) ctx.lineTo(c[k].x + (k === 0 ? -0.5 : k === n ? 0.5 : 0) * sinn, c[k].yo - 0.8);
+      for (k = n; k >= 0; k--) ctx.lineTo(c[k].x + (k === 0 ? -0.5 : k === n ? 0.5 : 0) * sinn, c[k].yo + c[k].s * H / 2 * (12 + 90 * G.zufall(Math.round((idx + c[k].u * lang) * 8) + 333)));
+      ctx.fill();
     }
   },
 
