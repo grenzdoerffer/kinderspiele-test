@@ -23,7 +23,7 @@ Rennen.Tempelberg = {
   zurueck: function (strecke) {
     strecke.teile.forEach(function (t) {
       if (t.bergVorher) { t.p1.welt.y = t.bergVorher[0]; t.p2.welt.y = t.bergVorher[1]; }
-      t.bergVorher = t.berg = null; t.bergFrei = false;
+      t.bergVorher = t.berg = t.bergDinge = t.bergAlle = null; t.bergFrei = false;
     });
     strecke.tempel = null;
   },
@@ -73,8 +73,40 @@ Rennen.Tempelberg = {
       } else { g.weit = n < b + M.PLATZ_TIEF || n >= c - M.PLATZ_TIEF; g.podest = n === b; g.davor = f - (f - ya) * M.STUFE_TIEF / 2 / M.TREPPE; g.platzEnde = n === b + M.PLATZ_TIEF; }
     }
     for (n = d; n < d + M.VORPLATZ; n++) teile[n % N].bergFrei = true;
+    if (daten.stadtBoden) M.bodenFuellen(teile, daten, a, d);
     strecke.tempel = { ya: ya, yd: yd, a: a, b: b, c: c, d: d, seite: best.seite, y: f, hoch: M.HOCH[Math.min(k, M.HOCH.length - 1)],
       ort: Math.min(best.von + M.TEMPEL_AB, best.bis - 20) - a };
+  },
+
+  // Unten rund um den Berg: Ruinen, Saeulen und Korallen in drei Entfernungen von der Strasse. Fest aus der Lage, keine Zufallszahl.
+  BODEN_BIS: 170,
+  bodenFuellen: function (teile, daten, a, d) {
+    var M = this, N = teile.length, E = Rennen.Eistunnel, K = daten.stadtBoden, n, s, t, i, zuletzt = {};
+    function lege(n, s, liste, quer, gr) {
+      var t = teile[n % N], nr = Math.floor(E.zahl(n, s + 41) * liste.length), name;
+      for (i = 0; i < liste.length; i++) {                      // dieselbe Art nicht kurz hintereinander
+        name = liste[(nr + i) % liste.length];
+        if (zuletzt[name] === undefined || n - zuletzt[name] > 26) break;
+      }
+      zuletzt[name] = n;
+      (t.bergDinge = t.bergDinge || []).push({ name: name, versatz: s * quer, groesse: gr, spiegel: E.zahl(n, s + 47) < 0.5 });
+    }
+    for (n = a + 3; n < d + M.BODEN_BIS; n++) {
+      t = teile[n % N];
+      if (t.tunnel || t.grab) break;
+      for (s = -1; s <= 1; s += 2) {
+        var z = E.zahl(n, s + 60), k = n + (s > 0 ? 3 : 0);
+        if (t.bergFrei && k % 7 === 0) lege(n, s, K.nah, 1.55 + 0.7 * z, 0.85 + 0.3 * z);
+        if (k % 9 === 4) lege(n, s, K.mitte, (t.berg ? 6 : t.bergFrei ? 3 : 5.2) + 3.4 * z, 0.9 + 0.4 * z);
+        if (k % 8 === 2) lege(n, s, K.mitte, 10.5 + 5 * z, 1 + 0.5 * z);
+        if (k % 17 === 9) lege(n, s, K.weit, 15 + 9 * z, 1 + 0.3 * z);
+      }
+    }
+  },
+  // Dinge am Rand dieses Teilstuecks samt denen rund um den Berg (null: keine)
+  dinge: function (t) {
+    if (!t.bergDinge || t.berg) return t.berg || t.bergFrei ? [] : t.objekte;
+    return t.bergAlle || (t.bergAlle = t.bergFrei ? t.bergDinge : t.bergDinge.concat(t.objekte));
   },
 
   // Der Tempel steht wie jedes Ding neben der Strasse fest auf der Terrasse: Wir fahren auf ihn zu und an ihm vorbei
@@ -147,12 +179,27 @@ Rennen.Tempelberg = {
       ctx.globalAlpha = dunst;
       if (g2 < g1) { ctx.fillStyle = t.hell ? f.gras.hell : f.gras.dunkel; ctx.fillRect(0, g2 - 0.5, B, g1 - g2 + 1); }
       M.haus(Z, t, g1, dunst);
+      if (t.bergDinge) M.amFuss(Z, t, g1, dunst);
       if (g.treppe) M.stufe(Z, t, hoch); else M.terrasse(Z, t, hoch, yG);
     }
     ctx.globalAlpha = 1;
   },
 
   genau: function (s, B) { s.x = s.gx; s.y = s.gy; s.w = s.scale * Rennen.Technik.strassenBreite * B / 2; },
+
+  // Kleinere Dinge unten neben Treppe und Terrasse
+  amFuss: function (Z, t, unten, dunst) {
+    var i, o, typ, dw, dh, x, w = t.p1.schirm.w, k = Z.strecke.tempel.seite, g = t.berg;
+    for (i = 0; i < t.bergDinge.length; i++) {
+      o = t.bergDinge[i]; typ = Z.objekte[o.name];
+      if (!typ || !typ.bild || (!g.treppe && (o.versatz > 0 ? 1 : -1) === k) || (g.weit && Math.abs(o.versatz) < 10)) continue;
+      dw = typ.breite * o.groesse * w; dh = dw * typ.verhaeltnis; x = t.p1.schirm.gx + o.versatz * w;
+      if (dw < 5 || x + dw / 2 < 0 || x - dw / 2 > Z.breite) continue;
+      Z.ctx.globalAlpha = dunst;
+      Z.bildAn(typ.bild, o.spiegel, 1, x - dw / 2, unten - dh, dw, dh);
+    }
+    Z.ctx.globalAlpha = dunst;
+  },
 
   // Haeuser unten in der Stadt, neben Treppe und Terrasse: von oben schaut man auf ihre Daecher
   haus: function (Z, t, unten, dunst) {

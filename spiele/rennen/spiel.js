@@ -390,7 +390,7 @@
   }
   // Einmal je Bild im Rennen: Knopf zeigen, Stand erkennen
   function umschauPruefen() {
-    var sp = lauf.spieler, da = laeuft && lauf.phase === 'rennen' && !sp.flug && !!tunnelHier() && Rennen.Umschau.moeglich();
+    var sp = lauf.spieler, da = laeuft && lauf.phase === 'rennen' && !sp.flug && !!tunnelHier() && !(daten.tunnel.gemalt && daten.tunnel.gemalt.halle) && Rennen.Umschau.moeglich();
     if (elUmschau.hidden === da) elUmschau.hidden = !da;
     if (!Rennen.Eingabe.bremse) umschauTempo = sp.tempo;
     else if (da && sp.tempo < 0.03 * T.hoechstTempo) umschauAuf();

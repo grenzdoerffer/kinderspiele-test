@@ -265,4 +265,5 @@ Tunnel mit U-Bahnhof (tunnel-*.webp, außer der alten Einfahrt): am eigenen PC m
 - Brett, Figuren, Würfel, Kachel und Töne: selbst entworfen und im Code berechnet, keine fremden Bilder oder Klänge.
 - Autorennen, Versunkene Stadt (`marmor-bahn`, `marmor-platz`, `marmor-stirn`, `marmormauer`, `tunnel-mosaikwand`, `tunnel-mosaikkuppel`, `tunnel-mosaikbogen`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
 - Autorennen, Tunnel im Sommerwald und in den Winterbergen (`wand-*`, `tunnel-igelnest`, `tunnel-igelnest2`, `eiskristall-lampe`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.
+- Autorennen, Versunkene Stadt (`panorama-ruinen`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach nachbearbeitet.
 - Autorennen, Roter Planet, Tunnel (`tunnel-fremdwand`, `tunnel-fremdhalle`, `tunnel-fremdbogen`, `tunnel-fremdsaeule`, `tunnel-fremdtor`, `fremdmauer`, `windfels`, `wand-*`): selbst erzeugt mit lokaler KI (Z-Image-Turbo, Apache 2.0), danach zusammengesetzt.

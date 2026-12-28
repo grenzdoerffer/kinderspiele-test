@@ -15,7 +15,7 @@ Rennen.Landschaften.versunkenestadt = {
   schnell: true,                 // malt der Grafikchip direkt (gl-leinwand.js)
   schild: 'stein',   // Material der Kurvenschilder (schilder.js)
 
-  panorama: 'bilder/versunkene-stadt/panorama-stadt.webp',
+  panorama: 'bilder/versunkene-stadt/panorama-ruinen.webp',
   vorschaubild: 'bilder/versunkene-stadt/vorschau-stadt.webp',
   kachelbild: 'bilder/versunkene-stadt/kachel.webp',       // echtes Spielbild ohne Fahrzeug (pruefen-kacheln-bauen.js)
 
@@ -92,6 +92,12 @@ Rennen.Landschaften.versunkenestadt = {
   },
 
   stadtUnten: ['hausA', 'palast', 'hausC', 'turm', 'hausB', 'tempel', 'arkade'],      // Haeuser unterhalb der Terrasse (tempelberg.js)
+  // Was unten rund um den Tempelberg auf dem Boden liegt, nach Abstand von der Strasse (tempelberg.js)
+  stadtBoden: {
+    nah: ['statue', 'saeule', 'anemonen', 'tonkruege', 'faecherkoralle', 'saeule', 'leuchtpflanze', 'roehrenkorallen'],
+    mitte: ['saeulentruemmer', 'riesenmuschel', 'torbogen', 'faecherkoralle', 'mauertreppe', 'statue', 'gartenmauer', 'felsen', 'anemonen', 'wrack', 'saeulentruemmer', 'anker'],
+    weit: ['arkade', 'hausB', 'torbogen', 'felsnadel', 'turm', 'tempel', 'gartenmauer', 'wrack', 'hausC', 'palast']
+  },
   // Treppe hinauf zu einer Terrasse und im Bogen um den Tempel herum (tempelberg.js)
   tempelberg: {
     tempel: 'bilder/versunkene-stadt/tempel-kuppel.webp', breite: 6.8,

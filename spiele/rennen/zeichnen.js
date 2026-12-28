@@ -1062,8 +1062,9 @@ Rennen.Zeichner.prototype.male = function (z, r) {
     if (this.daten.luftverkehr) Rennen.Himmelsleben.spur(this, t, tiefe, zeit);
     if (n > 0 && t.p1.kamera.z > tiefe) {
       s = t.p1.schirm.scale;
-      for (i = 0; !t.tunnel && !t.frei && !t.berg && !t.bergFrei && i < t.objekte.length; i++) {
-        o = t.objekte[i];
+      var dinge = S.tempel ? Rennen.Tempelberg.dinge(t) : t.objekte;
+      for (i = 0; !t.tunnel && !t.frei && i < dinge.length; i++) {
+        o = dinge[i];
         // welche Objekte ausgeduennt werden, folgt fest aus ihrer Lage (keine Zufallszahl, kein Flackern)
         grenze = duenn && !this.daten.objekte[o.name].gross && (Math.abs(o.versatz) * 97.13) % 1 < duenn.anteil ? duenn.ab : sicht;
         d = n - basisAnteil;                 // stufenlose Entfernung
