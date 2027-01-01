@@ -1,0 +1,383 @@
+:root {
+  color-scheme: light;
+  /* Sicherheitsabstände für Geräte mit Aussparung (Notch) und Heimbalken */
+  --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: #3D5A80;
+  font-family: -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0;
+  color: #fff;
+}
+button { border: none; font-family: inherit; font-size: inherit; font-weight: 700; cursor: pointer; touch-action: none; }
+
+#spiel { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 0; }
+#grund { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
+/* Abdunkelung des Hintergrunds nur während des Spiels, über die ganze Breite */
+#dimm { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(6, 14, 40, 0.42); opacity: 0; transition: opacity 0.3s; }
+#spiel.laeuft #dimm { opacity: 1; }
+#kopf {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: calc(var(--st) + 0.5rem) max(1rem, var(--sr)) 0.5rem max(1rem, var(--sl));
+  min-height: calc(var(--st) + 66px);
+  padding-left: calc(var(--sl) + var(--ps-breite));   /* oben links stehen "Zurück" und die Pause-Taste */
+}
+#punkte { font-size: 1.6rem; font-weight: 700; }
+#serie { font-size: 1.2rem; opacity: 0.9; }
+#strophe { font-size: 1.1rem; opacity: 0.9; white-space: nowrap; }
+#mitte { flex: 1; min-height: 0; display: flex; padding: 0 var(--sr) 0 var(--sl); }
+#feld { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#buehne { flex: 1; min-height: 0; width: 100%; display: block; }
+#tasten {
+  display: flex; width: 100%;
+  height: 30vh; min-height: 110px;
+  padding-bottom: var(--sb);
+}
+.taste {
+  flex: 1; border-radius: 22px; margin: 0 4px 6px 4px;
+  color: rgba(255,255,255,0.9); font-size: 1.6rem;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+.taste.an { transform: translateY(5px); filter: brightness(1.35); box-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+
+.schirm {
+  position: absolute; top: 0; bottom: 0; left: var(--sl); right: var(--sr); z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: calc(var(--st) + 0.5rem) 0.5rem calc(var(--sb) + 2rem);
+}
+/* Der Inhalt liegt in einem eigenen Kasten; passt er einmal nicht in das Fenster, verkleinert ihn spiel.js. */
+.inhalt { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.wahl-reihe { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: 2rem; row-gap: 0.6rem; width: 100%; }
+/* Weiche Abdunkelung hinter dem Text; reicht über den Rand hinaus und läuft ganz aus (keine Kante). */
+.schirm::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--sl)); right: calc(-1 * var(--sr)); z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 52% 72% at 50% 50%, rgba(10,20,55,0.76) 0, rgba(10,20,55,0.5) 50%, rgba(10,20,55,0) 100%);
+}
+.schirm h1 { margin: 0; font-size: 2.2rem; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+.schirm p, .werte { text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+.schirm p { margin: 0; font-size: 1.3rem; max-width: 34rem; }
+/* Festes Raster: alle Lieder einer Gruppe sind ohne Wischen sichtbar (bis 10). Die Spaltenzahl setzt spiel.js. */
+#lied-wahl { display: grid; grid-template-columns: repeat(var(--spalten, 5), minmax(0, 1fr)); gap: 0.8rem; width: 100%; max-width: 1100px; padding: 0 0.4rem; }
+#lied-wahl.eine-reihe { max-width: min(1100px, calc(var(--spalten) * 270px)); }
+/* Große Kachel: oben das Bild, darunter Titel und Sterne auf dunklem Grund. */
+.lied-knopf, .gruppen-knopf {
+  min-width: 0; padding: 0; border-radius: 1.2rem; overflow: hidden;
+  background: #152b4c; color: #fff; border: 5px solid #fff; font-size: 1.15rem; line-height: 1.15;
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.gruppen-knopf { background: #7d2434; border-color: #F4B942; }   /* führt zu weiteren Liedern, sieht deshalb anders aus */
+.gruppen-zahl { font-size: 0.95rem; font-weight: 600; min-height: 26px; line-height: 26px; }
+.lied-knopf:active, .gruppen-knopf:active { transform: scale(0.97); border-color: #EE6C4D; }
+.lied-bild { flex: none; width: 100%; height: min(22vh, 180px); object-fit: cover; pointer-events: none; }
+#lied-wahl.eine-reihe .lied-bild { height: min(34vh, 240px); }
+.lied-text {
+  flex: 1; min-width: 0; padding: 0.3rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+}
+.lied-sterne { display: flex; gap: 2px; line-height: 0; min-height: 26px; align-items: center; }
+@media (orientation: portrait) {
+  #lied-wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lied-bild { height: min(13vh, 160px); }
+}
+.stufe-knopf {
+  min-width: 190px; min-height: 76px; padding: 0.4rem 1.2rem; border-radius: 1.2rem;
+  background: #fff; color: #3D5A80; border: 5px solid transparent; font-size: 1.6rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+}
+#stufe-wahl, #hand-wahl, #tempo-wahl { display: flex; gap: 0.8rem; justify-content: flex-start; }
+[hidden] { display: none !important; }
+.stufe-knopf.gewaehlt { border-color: #EE6C4D; box-shadow: 0 0 0 4px rgba(238,108,77,0.45); }
+.knoepfe { display: flex; gap: 1.5rem; margin-top: 0.5rem; }
+.gross {
+  min-width: 190px; min-height: 76px; padding: 0.6rem 1.6rem;
+  border-radius: 1.2rem; font-size: 1.8rem;
+  background: #EE6C4D; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+}
+.gross.leise { background: #fff; color: #3D5A80; }
+#e-krone { min-height: 0; line-height: 0; }
+#e-sterne { display: flex; gap: 0.6rem; line-height: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
+.stern, .kroene { display: inline-block; }
+.stern.voll, .kroene { opacity: 0; animation: pop 0.55s cubic-bezier(.3,1.5,.5,1) forwards; }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.1) rotate(-25deg); } 60% { opacity: 1; transform: scale(1.3) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+#e-nett { font-size: 1.3rem; max-width: 30rem; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+.werte { font-size: 1.5rem; line-height: 1.5; }
+.werte b { font-size: 2.6rem; }
+.werte #e-ziel { font-size: 1.3rem; }
+#e-rekord { font-size: 1.5rem; font-weight: 700; min-height: 1.5em; }
+#e-rekord.neu { color: #FFE066; }
+.werte .e-zeile { font-size: 1.2rem; }
+.werte .e-zeile b { font-size: 1.4rem; }
+.version { position: absolute; bottom: max(8px, var(--sb)); left: 0; right: 0; font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+
+#zaehler {
+  position: absolute; left: var(--sl); right: var(--sr); top: 28%; z-index: 3; pointer-events: none;
+  text-align: center; font-size: min(7rem, 22vh); font-weight: 800; text-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+#quer-hinweis {
+  position: absolute; inset: 0; z-index: 20; background: #3D5A80;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;
+}
+
+button:disabled { opacity: 0.6; }
+/* Solange Start- oder Ergebnisbild offen ist, bleiben die Tasten unsichtbar (nur der Hintergrund soll wirken). */
+#spiel:has(#ergebnis-schirm:not([hidden])) #tasten,
+/* Auch die Kopfzeile: ihr "Zurück" läge dort unter dem Bild und ließe sich nicht antippen. */
+#spiel:has(#ergebnis-schirm:not([hidden])) #kopf { visibility: hidden; }
+
+/* ---------- Stufe Klavier ---------- */
+#klavier-hinweis {
+  position: absolute; left: var(--sl); right: var(--sr); top: 14%; z-index: 3; pointer-events: none;
+  text-align: center; font-size: min(1.5rem, 5.5vh); font-weight: 700; padding: 0 0.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+#tasten.klaviatur { display: block; position: relative; height: 34vh; }
+.ktaste { position: absolute; top: 0; margin: 0; padding: 0; }
+.ktaste.weiss {
+  bottom: calc(var(--sb) + 4px); background: #fff; color: #3D5A80;
+  border: 1px solid #33415c; border-radius: 0 0 10px 10px;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px;
+  font-size: 1.4rem; font-weight: 800;
+}
+.ktaste.weiss.an { background: #FFE066; }
+.ktaste.schwarz {
+  height: calc((100% - var(--sb) - 4px) * 0.6); z-index: 2; background: #1c2333;
+  border-radius: 0 0 7px 7px; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+}
+.ktaste.schwarz.an { background: #EE6C4D; }
+/* Im laufenden Klavier-Spiel nutzt die Tastatur die ganze Breite. */
+#spiel.klavier { --klavier-kopf: 56px; }
+#spiel.klavier #kopf { min-height: calc(var(--klavier-kopf) + var(--st)); padding-top: var(--st); padding-bottom: 0; }
+#spiel.klavier #zaehler { right: var(--sr); }
+
+/* ---------- Niedrigere Fenster (kleines Notebook-Fenster): alles etwas dichter ---------- */
+@media (max-height: 700px) {
+  .inhalt { gap: 0.35rem; }
+  .schirm h1 { font-size: 1.8rem; }
+  .schirm p { font-size: 1.1rem; }
+  #lied-wahl { gap: 0.6rem; }
+  .lied-knopf, .gruppen-knopf { font-size: 1rem; border-width: 4px; }
+  .lied-text { padding: 0.2rem; }
+  .stufe-knopf { min-height: 58px; font-size: 1.35rem; }
+  .wahl-reihe { row-gap: 0.35rem; }
+  .gross { min-height: 58px; font-size: 1.5rem; }
+  .knoepfe { margin-top: 0.3rem; }
+  #e-sterne .stern-bild { width: 80px; height: 80px; }
+  #e-krone .krone-bild { width: 72px; height: 58px; }
+  .werte { line-height: 1.35; }
+  .werte b { font-size: 2.1rem; }
+}
+
+/* ---------- Handy quer (sehr niedrig) ---------- */
+@media (max-height: 560px) {
+  #kopf { min-height: calc(var(--st) + 66px); padding-top: calc(var(--st) + 0.25rem); padding-bottom: 0.25rem; }
+  .schirm { padding: calc(var(--st) + 0.25rem) 0.4rem calc(var(--sb) + 1.2rem); }
+  .inhalt { gap: 0.3rem; }
+  .schirm h1 { font-size: 1.35rem; line-height: 1.15; }
+  .schirm p { font-size: 0.95rem; }
+  #lied-wahl { gap: 0.4rem; }
+  .lied-knopf, .gruppen-knopf { font-size: 0.8rem; border-width: 3px; border-radius: 0.8rem; }
+  .gruppen-zahl { font-size: 0.75rem; min-height: 18px; line-height: 18px; }
+  .lied-bild { height: 21vh; object-fit: contain; }
+  #lied-wahl.eine-reihe { max-width: calc(var(--spalten) * 180px); }
+  #lied-wahl.eine-reihe .lied-knopf, #lied-wahl.eine-reihe .gruppen-knopf { font-size: 1rem; }
+  #lied-wahl.eine-reihe .lied-bild { height: 34vh; object-fit: cover; }
+  .lied-text { padding: 0.15rem; gap: 0.1rem; }
+  .lied-sterne { min-height: 18px; }
+  .lied-sterne .stern-bild { width: 16px; height: 16px; }
+  .lied-sterne .krone-bild { width: 24px; height: 19px; }
+  .wahl-reihe { align-items: flex-end; column-gap: 0.8rem; }
+  #stufe-wahl, #hand-wahl, #tempo-wahl { gap: 0.4rem; }
+  .stufe-knopf { min-height: 52px; border-width: 3px; border-radius: 0.8rem; }
+  .stufe-knopf { min-width: 92px; padding: 0.1rem 0.5rem; font-size: 1.1rem; }
+  .knoepfe { gap: 1rem; margin-top: 0.15rem; }
+  .gross { min-width: 160px; min-height: 48px; padding: 0.2rem 1rem; font-size: 1.3rem; border-radius: 0.9rem; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+  .version { font-size: 0.65rem; bottom: max(3px, var(--sb)); }
+
+  /* Ergebnis: links Titel, Krone und Sterne, rechts die Zahlen, unten die Knöpfe */
+  #ergebnis-schirm .inhalt {
+    display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center;
+    align-items: center; justify-items: center; column-gap: 1.5rem; row-gap: 0.3rem;
+    grid-template-areas: "titel werte" "krone werte" "sterne werte" "nett werte" "knoepfe knoepfe";
+  }
+  #ergebnis-schirm h1 { grid-area: titel; }
+  #e-krone { grid-area: krone; }
+  #e-sterne { grid-area: sterne; }
+  #e-nett { grid-area: nett; font-size: 0.95rem; max-width: 15rem; }
+  #ergebnis-schirm .werte { grid-area: werte; font-size: 1.05rem; }
+  #ergebnis-schirm .knoepfe { grid-area: knoepfe; margin-top: 0.4rem; }
+  .werte b { font-size: 1.8rem; }
+  .werte #e-ziel, #e-rekord { font-size: 1.05rem; }
+  .werte .e-zeile { font-size: 0.95rem; }
+  .werte .e-zeile b { font-size: 1.1rem; }
+  #e-sterne .stern-bild { width: 60px; height: 60px; }
+  #e-krone .krone-bild { width: 54px; height: 43px; }
+}
+
+/* Kleines Handy quer: etwas kleinere Schrift, damit lange Liednamen in ihre Kachel passen */
+@media (max-height: 560px) and (max-width: 700px) {
+  .lied-knopf { font-size: 0.7rem; }
+}
+
+/* Niedrig und zugleich schmal (sehr kleines Fenster) */
+@media (max-height: 560px) and (max-width: 600px) {
+  .wahl-reihe { gap: 0.4rem; }
+  .stufe-knopf { min-width: 72px; padding: 0.1rem 0.3rem; }
+}
+
+.knoepfe { flex-wrap: wrap; justify-content: center; }
+@media (max-height: 560px) {
+  .gross { min-width: 0; }
+}
+
+/* ---------- Lieder: ganze Breite ---------- */
+#start-schirm, #wahl-schirm { right: var(--sr); }
+#start-schirm::before, #wahl-schirm::before {
+  right: calc(-1 * var(--sr)); background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(10,20,55,0.7) 0, rgba(10,20,55,0.45) 55%, rgba(10,20,55,0) 100%);
+}
+/* ---------- Zeichen „Karaoke“ auf jeder Liedkarte mit Text (nur Anzeige) ---------- */
+.karaoke-zeichen {
+  position: relative; z-index: 1; flex: none; align-self: flex-start; box-sizing: border-box; height: 1.5rem; margin: -1.85rem 0 0.35rem 0.35rem; display: flex; align-items: center; gap: 0.25rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.4rem; border-radius: 999px; background: #FFCF4A; color: #2B1D00;
+  font-size: 0.85rem; font-weight: 700; line-height: 1.2; pointer-events: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+/* Klaviertraining: Leicht, Mittel, Schwer (gleiche Form) */
+.grad-leicht { background: #BFE8C5; }
+.grad-schwer { background: #F6B8A6; }
+.karaoke-zeichen svg { flex: none; width: 1em; height: 1em; }
+
+/* ---------- Anhören: Lautsprecher auf jeder Liedkachel ---------- */
+.lied-knopf { position: relative; }
+.hoer-knopf {
+  position: absolute; top: 6px; right: 6px; min-width: 48px; min-height: 48px; padding: 0 12px 0 8px; border-radius: 24px;
+  display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(255,255,255,0.94); color: #3D5A80;
+  font-size: 1rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+.hoer-knopf svg { width: 28px; height: 28px; flex: none; }
+.hoer-knopf * { pointer-events: none; }
+#spiel.hoeren #punkte, #spiel.hoeren #serie { visibility: hidden; }
+@media (max-height: 560px), (max-width: 900px) {
+  .hoer-knopf { min-width: 44px; min-height: 44px; padding: 0; top: 2px; right: 2px; }
+  .hoer-knopf span { display: none; }
+}
+.zurueck-knopf { --zk-farbe: #3D5A80; }
+/* Niedrige Fenster: Die Lieder beginnen unter "Zurück", dafür ohne Überschrift */
+@media (max-height: 560px) {
+  #start-schirm { padding-top: calc(var(--st) + 66px); }
+  #start-schirm h1 { display: none; }
+}
+.schirm > .zurueck-knopf { z-index: 2; }   /* der Inhaltskasten (beim Verkleinern mit transform) darf ihn nicht verdecken */
+/* Kleines Fenster mit oberem Geraeterand: Platz fuer "Zurueck" */
+@media (max-width: 700px) and (max-height: 350px) { #ergebnis-schirm h1 { margin-top: 28px; } }
+
+/* ---------- Auswahl vor dem Lied: je Zeile links das Wort, rechts die Knöpfe ---------- */
+.wahl-zeile { display: grid; grid-template-columns: 6.2rem auto; align-items: center; column-gap: 0.8rem; width: 58rem; max-width: 100%; }
+.wahl-zeile > b { font-size: 1.5rem; text-align: right; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+.wahl-zeile .stufe-knopf { flex: 1 1 0; min-width: 0; flex-direction: row; gap: 0.5rem; padding: 0.3rem 0.5rem; font-size: 1.45rem; white-space: nowrap; }
+.wahl-zeile .stufe-knopf[data-id=beide] { flex-grow: 1.35; }
+.wahl-zeile .stufe-knopf.gewaehlt { background: #FFE9A8; }
+.wahl-zeile .stufe-knopf:disabled { opacity: 0.4; }
+.zeichen-l, .zeichen-r, #haende i {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%;
+  background: #6CB4EE; color: #10204a; font-style: normal; font-weight: 900; line-height: 1;
+}
+.zeichen-r, #haende .hand-r i { background: #F4B942; }
+#hand-hinweis { min-height: 1.4rem; font-size: 1.1rem; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+#wahl-sterne { min-height: 26px; line-height: 0; }
+#wahl-schirm .knoepfe { display: flex; gap: 1.2rem; }
+#wahl-hoeren { background: #fff; color: #3D5A80; }
+/* Im Spiel oben: welche Farbe zu welcher Hand gehört */
+#haende { display: flex; gap: 1.2rem; font-size: 1.3rem; font-weight: 700; white-space: nowrap; }
+#haende span { display: flex; align-items: center; gap: 0.4rem; }
+#haende.nur-l .hand-r, #haende.nur-r .hand-l { display: none; }
+@media (max-height: 560px), (max-width: 900px) {
+  .wahl-zeile { grid-template-columns: 4rem auto; width: 38rem; }
+  .wahl-zeile > b { font-size: 1.1rem; }
+  .wahl-zeile .stufe-knopf { font-size: 1.05rem; gap: 0.3rem; }
+  #hand-hinweis { font-size: 0.95rem; min-height: 1.1rem; }
+  #haende { font-size: 0.95rem; gap: 0.6rem; }
+}
+/* Niedriges Fenster: Die Knöpfe beginnen rechts von "Zurück" */
+@media (max-height: 560px) {
+  .wahl-zeile { grid-template-columns: 7.8rem minmax(0, 1fr); column-gap: 0.5rem; width: 44rem; }
+}
+
+/* ---------- Gruppen mit mehr als zehn Liedern: wischen statt verkleinern ---------- */
+#lied-wahl.viele { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; align-items: stretch; max-height: calc(100vh - 13.5rem); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: 0.4rem; }
+#lied-wahl.viele .lied-knopf { touch-action: pan-y; }
+#lied-wahl.viele .lied-bild { height: min(17vh, 140px); object-fit: cover; }
+@media (max-width: 900px) { #lied-wahl.viele { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (orientation: portrait) { #lied-wahl.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-height: 560px) { #lied-wahl.viele { max-height: calc(100vh - 8.2rem); } #lied-wahl.viele .lied-bild { height: 20vh; } }
+
+/* ---------- Karaoke ---------- */
+#karaoke { display: none; position: absolute; top: 0; bottom: 0; left: var(--sl); right: var(--sr); z-index: 3; padding: 4.5rem 1.2rem 1.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; text-align: center; pointer-events: none; }
+#spiel.singen #karaoke { display: flex; }
+#spiel.singen #tasten, #spiel.singen #buehne { visibility: hidden; }
+#spiel.singen #zaehler { top: 24%; }
+#k-jetzt { font-size: min(4.2rem, 7.2vw, 15vh); font-weight: 800; line-height: 1.25; white-space: pre-wrap; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.75)); }
+#k-jetzt span { color: transparent; -webkit-text-fill-color: transparent; background-image: linear-gradient(#FFC93C, #FFC93C), linear-gradient(#fff, #fff); background-repeat: no-repeat; background-size: 0% 100%, 100% 100%; -webkit-background-clip: text; background-clip: text; }
+#k-gleich { font-size: min(2.3rem, 4.4vw, 8vh); font-weight: 700; line-height: 1.25; min-height: 1.25em; color: #cfdcf2; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+.nur-k, .nur-ueben { display: none; }
+#wahl-schirm.uebt .nur-ueben { display: grid; }
+/* Zeile "Melodie" nur bei Karaoke und in den Einstellungen */
+#wahl-schirm.singt .nur-k, #wahl-schirm.einst .nur-k { display: grid; }
+#wahl-schirm.singt #wahl-los { background: #fff; color: #3D5A80; }
+#wahl-schirm.singt #wahl-singen { background: #EE6C4D; color: #fff; }
+/* ---------- Einstellungen: dieselben Zeilen ohne Lied, gelten für alle Lieder ---------- */
+#einst-knopf {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px);
+  height: 52px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; gap: 8px;
+  background: #fff; color: #3D5A80; font-size: 1.15rem; font-weight: 700; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+}
+#einst-knopf svg { width: 26px; height: 26px; flex: none; }
+#einst-knopf * { pointer-events: none; }
+#wahl-schirm.einst #wahl-sterne, #wahl-schirm.einst .knoepfe, #wahl-schirm.einst #liste-knopf { display: none; }
+/* Kleines Handy quer: der Hinweis steht unter dem Titel, so beginnen die Zeilen unterhalb von "Zurück" */
+@media (max-height: 360px) {
+  #wahl-schirm.einst .wahl-zeile { order: 1; }
+  #wahl-schirm.einst #hand-hinweis { margin-bottom: 0.7rem; }
+  #wahl-schirm.einst .stufe-knopf { min-height: 46px; }
+}
+#melodie-wahl { display: flex; gap: 0.8rem; }
+#lied-wahl.viele { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.45) transparent; }
+
+/* ---------- Suche: Knopf neben "Einstellungen", Suchfeld in der oberen Leiste, darunter die Genres ---------- */
+#suche-knopf, #suche-feld {
+  position: fixed; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 200px);
+  height: 52px; border-radius: 14px; display: flex; align-items: center; gap: 8px;
+  background: #fff; color: #3D5A80; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+}
+#suche-knopf { padding: 0 16px; font-size: 1.15rem; font-weight: 700; }
+#suche-knopf svg, #suche-feld svg { width: 26px; height: 26px; flex: none; pointer-events: none; }
+#suche-feld { left: calc(env(safe-area-inset-left, 0px) + 134px); padding: 0 10px 0 14px; max-width: 640px; }
+#suche-feld:focus-within { outline: 4px solid #F4B942; }
+#suche-text {
+  flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; color: #152b4c; font: 600 1.25rem -apple-system, system-ui, sans-serif;
+  user-select: text; -webkit-user-select: text; touch-action: auto; -webkit-appearance: none; appearance: none;
+}
+#suche-text::placeholder { color: #5d6b80; opacity: 1; }
+#start-schirm.sucht { justify-content: flex-start; padding-top: calc(var(--st) + 76px); }
+#start-schirm.sucht h1 { display: none; }
+#start-schirm.sucht .inhalt { flex: 1 1 0; min-height: 0; }
+#start-schirm.sucht #lied-wahl { flex: 0 1 auto; min-height: 0; max-height: none; }
+#genre-wahl { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; width: 100%; max-width: 1100px; padding: 0 0.4rem; }
+#genre-wahl button { flex: none; min-height: 46px; padding: 0 1rem; border-radius: 23px; background: #152b4c; color: #fff; border: 3px solid #fff; font-size: 1.1rem; white-space: nowrap; touch-action: manipulation; }
+#genre-wahl button.gewaehlt { background: #FFE9A8; color: #152b4c; border-color: #F4B942; }
+#suche-zahl { flex: none; font-size: 1.15rem; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+/* Handy quer: Genres in einer Zeile zum Wischen */
+@media (max-height: 560px) {
+  #start-schirm.sucht { padding-top: calc(var(--st) + 70px); padding-bottom: calc(var(--sb) + 1.4rem); }
+  #start-schirm.sucht .inhalt { gap: 0.35rem; }
+  #genre-wahl { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
+  #genre-wahl::-webkit-scrollbar { display: none; }
+  #genre-wahl button { min-height: 44px; touch-action: pan-x; font-size: 1rem; }
+  #suche-zahl { font-size: 0.95rem; line-height: 1.1; }
+}

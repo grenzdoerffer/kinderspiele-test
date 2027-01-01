@@ -2,6 +2,7 @@
 Sprache.texte({
   "Krone": "Crown",
   "Nachladen": "Reload",
+  "Rechte Maustaste zum Nachladen": "Right-click to reload",
   "Die Bilder konnten nicht geladen werden.": "The pictures could not be loaded.",
   "Bitte prüfe das Internet.": "Please check the internet connection.",
   "Nochmal versuchen": "Try again",

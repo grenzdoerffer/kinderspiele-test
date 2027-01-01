@@ -18,8 +18,11 @@ button, .gross { font-family: inherit; font-weight: 700; cursor: pointer; touch-
 #serie { min-width: 58px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: #e8a33c; color: #33200a; font-size: 1.6rem; font-weight: 800; }
 #serie.drei { background: #ff6b4a; color: #fff; }
 
-#lade-knopf { position: absolute; right: calc(var(--sr) + 8px); bottom: calc(var(--sb) + 8px); border-radius: 50%; border: 3px solid rgba(255,255,255,0.75); background: rgba(40,62,128,0.92); color: #fff; padding: 0; overflow: hidden; }
+#lade-knopf { position: absolute; right: calc(var(--sr) + 8px); bottom: var(--lade-unten); border-radius: 50%; border: 3px solid rgba(255,255,255,0.75); background: rgba(40,62,128,0.92); color: #fff; padding: 0; overflow: hidden; }
 #lade-knopf span { position: relative; }
+/* Mit der Maus: Hinweis unter dem Knopf, im freien Streifen rechts neben dem Holzstapel */
+#lade-hinweis { --breit: max(62px, min(calc(var(--lade) - 6px), calc(var(--lade) * 2 - 82px))); position: absolute; right: calc(var(--sr) + 4px + max(0px, (var(--lade) - 72px) * 0.13)); bottom: calc(var(--lade-unten) - 3px); width: var(--breit); transform: translateY(100%); text-align: center; font-size: clamp(11px, calc(var(--lade) * 0.1), 14px); line-height: 1.25; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #0a1030, 0 0 6px #0a1030; pointer-events: none; }
+html:not(.maus) #lade-hinweis { display: none; }
 #lade-knopf i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(160,200,255,0.55); }
 #lade-knopf.leer { background: #d4503c; border-color: #ffe08a; animation: puls 0.55s ease-in-out infinite alternate; }
 @keyframes puls { from { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(255,190,80,0.2); } to { transform: scale(1.04); box-shadow: 0 0 22px 8px rgba(255,190,80,0.85); } }

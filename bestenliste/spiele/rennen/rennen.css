@@ -500,32 +500,6 @@ button.klein {
 #pause-hinweis { margin: 0 0 22px; font-size: 20px; font-weight: 700; }
 #pause-hinweis:empty { display: none; }
 
-/* ===== Bestenliste (bestenliste.js) ===== */
-.bl { justify-content: flex-start; padding-top: calc(var(--oben) + 14px); }
-.bl h1 { min-height: 52px; line-height: 52px; font-size: clamp(24px, 3.6vw, 42px); }
-.bl-reihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 1000px; flex: none; }
-.bl-reihe button { min-height: 48px; padding: 0 16px; border-radius: 24px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); color: #fff; font-size: 17px; font-weight: 800; }
-.bl-reihe button.gewaehlt { background: #ffd84d; border-color: #ffd84d; color: #10163A; }
-#bl-spalten { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 16px 40px; width: 100%; flex: none; }
-#bl-spalten > div:first-child { flex: 1 1 340px; max-width: 520px; }
-#bl-zeilen { list-style: none; margin: 0; padding: 0; }
-#bl-zeilen li { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; text-align: left; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#bl-zeilen li:nth-child(odd) { background: rgba(255,255,255,0.08); }
-#bl-zeilen li.ich { background: #ffd84d; color: #10163A; }
-#bl-zeilen li.leer { opacity: 0.45; }
-#bl-text { margin: 8px auto 0; min-height: 1.4em; }
-#bl-seite { flex: 0 1 320px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-#bl-seite p { font-size: 18px; }
-#bl-seite #bl-ich { color: #ffd84d; font-weight: 900; font-size: 22px; margin-top: -8px; }
-#bl-name { font-size: clamp(30px, 5vw, 54px); font-weight: 900; color: #ffd84d; line-height: 1.2; }
-@media (max-height: 500px) {
-  .bl h1 { font-size: 24px; }
-  #bl-zeilen li { min-height: 30px; font-size: 16px; }
-  #bl-seite { gap: 8px; }
-  #bl-seite p, .bl p { font-size: 15px; }
-  .bl-reihe button { min-height: 44px; padding: 0 12px; font-size: 14px; }
-}
-
 /* ===== Serie (serie.js) ===== */
 .serie-kachel {
   grid-column: span 3; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2.4vw, 30px); min-height: 120px; padding: 12px 20px; border-radius: 30px;

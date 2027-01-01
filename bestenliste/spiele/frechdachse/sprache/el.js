@@ -2,6 +2,7 @@
 Sprache.texte({
   "Krone": "Κορόνα",
   "Nachladen": "Γέμισμα",
+  "Rechte Maustaste zum Nachladen": "Δεξί κλικ για γέμισμα",
   "Die Bilder konnten nicht geladen werden.": "Οι εικόνες δεν φόρτωσαν.",
   "Bitte prüfe das Internet.": "Έλεγξε τη σύνδεση στο ίντερνετ.",
   "Nochmal versuchen": "Δοκίμασε ξανά",

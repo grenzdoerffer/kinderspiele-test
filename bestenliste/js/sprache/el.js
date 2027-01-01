@@ -220,6 +220,7 @@ Sprache.texte({
   "{0} fordert dich heraus!": "Πρόκληση από: {0}!",
   "Jemand fordert dich heraus!": "Κάποιος σε προκαλεί!",
   "Schaffst du mehr?": "Μπορείς περισσότερα;",
+  "Kannst du das besser?": "Μπορείς καλύτερα;",
   "Bist du schneller?": "Είσαι πιο γρήγορος;",
   "Nein danke": "Όχι, ευχαριστώ",
   "Geschafft! Du hast den Rekord von {0} geschlagen.": "Τα κατάφερες! Έσπασες το ρεκόρ. Το είχε: {0}.",
@@ -228,5 +229,7 @@ Sprache.texte({
   "Knapp vorbei! Das Ziel war: {0}": "Παρά λίγο! Ο στόχος ήταν: {0}",
   "Noch nicht geschafft. Das Ziel war: {0}": "Όχι ακόμα. Ο στόχος ήταν: {0}",
   "{0} Punkte": "{0} βαθμοί",
+  "{0} Punkte · {1}": "{0} βαθμοί · {1}",
+  "1 Punkt · {0}": "1 βαθμός · {0}",
   "1 Punkt": "1 βαθμός"
 });

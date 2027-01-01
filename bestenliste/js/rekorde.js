@@ -4,20 +4,26 @@
 //   const rekorde = window.Rekorde.neu({
 //     spiel: 'frechdachse',            // Ordnername, nur Kleinbuchstaben; steht in den Speichernamen und im Link, nie ändern
 //     titel: 'Frechdachse',
-//     bereiche: { mittel: 'Leicht' },  // je Stufe, Strecke oder Lied eine eigene Liste: Kennung (nie ändern) und Anzeige
+//     ordner: 'pferdesport/fantasie',  // wahlweise: wenn das Spiel nicht in spiele/<spiel>/ liegt
+//     bereiche: { mittel: 'Leicht' },  // je Stufe, Strecke oder Lied eine eigene Liste: Kennung (a-z, 0-9, -; nie ändern) und Anzeige
 //     wenigerIstBesser: false,         // true bei Zeiten und Zügen
-//     text: w => w + ' Punkte',        // Ergebnis als Text; gespeichert und verschickt werden nur ganze Zahlen
+//     text: (w, b) => w + ' Punkte',   // Ergebnis als Text; gespeichert und verschickt werden nur ganze Zahlen
 //     min: 1, max: 99999,              // was als Ergebnis möglich ist; alles andere aus einem Link wird verworfen
+//     gueltig: (b, w) => true,         // wahlweise: genauer, je Liste
 //     alt: b => [[420, '']],           // wahlweise: Rekorde von früher, [Wert, Name], einmalig beim ersten Mal übernommen
 //     starten: (bereich, zusatz) => {},// aus Link oder Liste losspielen; kommt immer aus einem Tipp (Ton darf starten)
 //     da: () => true,                  // ist das Ergebnisbild noch zu sehen? Sonst geht nach dem Spiel kein Fenster auf
-//     zusatz: { leicht: 'Leicht' },    // wahlweise: Angabe je Ergebnis, die keine eigene Liste hat (Ballduell: Stufe)
+//     zusatz: { leicht: 'Leicht' },    // wahlweise: Angabe je Ergebnis, die keine eigene Liste hat (Ballduell: Stufe); Anzeige '' = nur merken
 //     fassung: 1,                      // wahlweise: erhöhen, wenn alte Ergebnisse nicht mehr vergleichbar sind; Listen beginnen neu
 //     hinweis: 'Satz', startText: 'Start',   // wahlweise: Knopf zum Losspielen in der Liste
+//     gruppen: [{ titel: 'Canyon', bereiche: { 'canyon-leicht': 'Leicht' } }],   // statt bereiche, wenn es viele Listen sind (je Strecke, je Lied):
+//                                      // oben stehen nur die Listen derselben Gruppe zur Wahl, darüber ihr Titel; auch zwei: ['Lied', 'Langsam']
+//     frage: 'Kannst du das besser?',  // wahlweise: Frage bei einer Herausforderung
+//     alleGruppen: true,               // dazu: auch die Gruppen selbst zur Wahl stellen (nur bei wenigen)
 //     zurueck: () => {}                // wahlweise: nach "Zurück" in der Liste
 //   });
 //   rekorde.bereit()                   einmal, sobald gespielt werden kann: zeigt die Herausforderung aus einem Link
-//   rekorde.fertig(bereich, wert, zusatz)   nach jedem Spiel; trägt ein, fragt nach dem Namen; gibt den Platz zurück, 0 = nicht dabei
+//   rekorde.fertig(bereich, wert, zusatz, warte)   nach jedem Spiel (warte: Millisekunden bis zum Fenster, sonst 1100); trägt ein, fragt nach dem Namen; gibt den Platz zurück, 0 = nicht dabei
 //   rekorde.zeigen(bereich)            Liste öffnen
 //   rekorde.zu()                       alles schließen
 //
@@ -31,7 +37,7 @@
   'use strict';
   const PLAETZE = 10, NAMEN = 10, LANG = 24, TIPPEN = 14, ALLE = 'kinderspiele.namen', SEITE = 'https://spiele-ag.de/spiele/';
   // Datenschutzseite neben dem Ordner js, mit derselben Versionsnummer wie dieser Baustein
-  const SKRIPT = document.currentScript.src.split('?'), DATEN = SKRIPT[0].replace(/js\/rekorde\.js$/, 'datenschutz.html') + (SKRIPT[1] ? '?' + SKRIPT[1] : '');
+  const SKRIPT = document.currentScript.src.split('?'), DATEN = SKRIPT[0].replace(/js\/rekorde\.js$/, ['datenschutz', 'html'].join('.')) + (SKRIPT[1] ? '?' + SKRIPT[1] : '');
   let tasten = null;                  // schon beim Laden angemeldet, damit es vor den Tasten des Spiels drankommt
   window.addEventListener('keydown', e => { if (tasten) tasten(e); }, true);
   const speicher = {};                // Ersatz, wenn der Browser nichts speichern darf
@@ -63,7 +69,7 @@
     merke(ALLE, namen().filter(x => x !== n));
     let k = Object.keys(speicher);
     try { k = k.concat(Object.keys(localStorage)); } catch (e) { /* kein Speicher */ }
-    k.filter(x => /^kinderspiele\.[a-z]+\.bestenliste\.[a-z]+$/.test(x)).forEach(x => {
+    k.filter(x => /^kinderspiele\.[a-z]+\.bestenliste\.[a-z0-9-]+$/.test(x)).forEach(x => {
       const l = lies(x);
       if (!l || !Array.isArray(l.e)) return;
       l.e.forEach(z => { if (Array.isArray(z) && z[1] === n) z[1] = ''; });
@@ -85,32 +91,39 @@
   const nameEl = (art, klasse, n, tun) => { const e = el(art, klasse, n || 'ohne Namen', tun); if (n) e.setAttribute('translate', 'no'); return e; };
 
   function neu(o) {
+    const gruppeVon = {}, leer = {};
+    if (o.gruppen) { const alle = {}; o.gruppen.forEach(g => Object.keys(g.bereiche).forEach(b => { alle[b] = g.bereiche[b]; gruppeVon[b] = g; })); o = Object.assign({}, o, { bereiche: alle }); }
+    const gruppe = b => gruppeVon[b] || leer, titelVon = b => [].concat(gruppe(b).titel || []);
+    // Wo: "Canyon" und "Leicht" als zwei Textstücke, damit jedes für sich übersetzt wird
+    const stuecke = l => { const p = el('p', 'rk-wo'); l.filter(x => x).forEach((x, i) => { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(el('span', '', x)); }); return p; };
+    const woEl = b => stuecke(titelVon(b).concat(o.bereiche[b]));
+    const woText = b => titelVon(b).concat(o.bereiche[b]).filter(x => x).map(t).join(', ');
     const bereiche = Object.keys(o.bereiche), FASSUNG = o.fassung || 1;
     const KEY = b => 'kinderspiele.' + o.spiel + '.bestenliste.' + b;
-    const wertOk = w => typeof w === 'number' && isFinite(w) && Math.floor(w) === w && w >= o.min && w <= o.max;
+    const wertOk = (w, b) => typeof w === 'number' && isFinite(w) && Math.floor(w) === w && w >= o.min && w <= o.max && (!o.gueltig || !!o.gueltig(b, w));
     const besser = (a, b) => o.wenigerIstBesser ? a < b : a > b;
     const zusatzOk = z => !!z && !!o.zusatz && hat(o.zusatz, z);
-    const wertText = (w, z) => o.text(w) + (zusatzOk(z) ? ' · ' + o.zusatz[z] : '');
+    const wertText = (w, z, b) => o.text(w, b || bereich) + (zusatzOk(z) && o.zusatz[z] ? ' · ' + o.zusatz[z] : '');
     let bereich = bereiche[0], wahl = -1, neueste = -1, ziel = null, uhr = null, zurueckZu = null;
 
-    function ordnen(l) {
-      return l.filter(z => Array.isArray(z) && wertOk(z[0])).map(z => [z[0], sauber(z[1] || '', LANG), zusatzOk(z[2]) ? z[2] : ''])
+    function ordnen(l, b) {
+      return l.filter(z => Array.isArray(z) && wertOk(z[0], b)).map(z => [z[0], sauber(z[1] || '', LANG), zusatzOk(z[2]) ? z[2] : ''])
         .sort((a, b) => o.wenigerIstBesser ? a[0] - b[0] : b[0] - a[0]).slice(0, PLAETZE);
     }
-    function liste(b) { const l = lies(KEY(b)); return l && l.f === FASSUNG && Array.isArray(l.e) ? ordnen(l.e) : []; }
+    function liste(b) { const l = lies(KEY(b)); return l && l.f === FASSUNG && Array.isArray(l.e) ? ordnen(l.e, b) : []; }
     const sichern = (b, l) => merke(KEY(b), { f: FASSUNG, e: l });
     // Rekorde aus der Zeit vor der Liste: nur beim ersten Mal, die alten Speicherstände bleiben unangetastet
-    if (o.alt) bereiche.forEach(b => { if (!lies(KEY(b))) { const l = ordnen(o.alt(b) || []); if (l.length) sichern(b, l); } });
+    if (o.alt) bereiche.forEach(b => { if (!lies(KEY(b))) { const l = ordnen(o.alt(b) || [], b); if (l.length) sichern(b, l); } });
 
     // ---------- Link ----------
     function link(b, e) {
       const eigen = /^https?:$/.test(location.protocol) && location.hostname !== 'localhost';
-      return (eigen ? location.origin + location.pathname : SEITE + o.spiel + '/') +
+      return (eigen ? location.origin + location.pathname : SEITE + (o.ordner || o.spiel) + '/') +
         '#rekord=' + ['1', o.spiel, FASSUNG, b, e[2] || '-', e[0], packe(e[1])].join('.');
     }
     function ausLink(h) {
-      const m = /^#rekord=1\.([a-z]{2,20})\.(\d{1,3})\.([a-z]{2,20})\.([a-z]{2,20}|-)\.(\d{1,9})\.(.{0,400})$/.exec(h);
-      if (!m || m[1] !== o.spiel || +m[2] !== FASSUNG || !hat(o.bereiche, m[3]) || !wertOk(+m[5]) || (m[4] !== '-' && !zusatzOk(m[4]))) return null;
+      const m = /^#rekord=1\.([a-z]{2,20})\.(\d{1,3})\.([a-z0-9-]{2,40})\.([a-z0-9-]{2,30}|-)\.(\d{1,9})\.(.{0,400})$/.exec(h);
+      if (!m || m[1] !== o.spiel || +m[2] !== FASSUNG || !hat(o.bereiche, m[3]) || !wertOk(+m[5], m[3]) || (m[4] !== '-' && !zusatzOk(m[4]))) return null;
       let n; try { n = decodeURIComponent(m[6]); } catch (e) { return null; }
       return { bereich: m[3], zusatz: m[4] === '-' ? '' : m[4], wert: +m[5], name: sauber(n, LANG) };
     }
@@ -222,16 +235,16 @@
     }
 
     function zielText(e) {      // e: 1 geschlagen, 0 gleich, -1 knapp, -2 weit weg
-      const w = wertText(ziel.wert, ziel.zusatz);
+      const w = wertText(ziel.wert, ziel.zusatz, ziel.bereich);
       return e > 0 ? (ziel.name ? 'Geschafft! Du hast den Rekord von ' + ziel.name + ' geschlagen.' : 'Geschafft! Du hast den Rekord geschlagen.')
         : e === 0 ? 'Genau gleich gut! Das Ziel war: ' + w : (e === -1 ? 'Knapp vorbei! Das Ziel war: ' : 'Noch nicht geschafft. Das Ziel war: ') + w;
     }
-    function fertig(b, wert, zusatz) {
+    function fertig(b, wert, zusatz, warte) {
       clearTimeout(uhr); uhr = null; neueste = -1;
-      if (!hat(o.bereiche, b) || !wertOk(wert)) { if (!(ziel && ziel.bereich === b)) return 0; }
+      if (!hat(o.bereiche, b) || !wertOk(wert, b)) { if (!(ziel && ziel.bereich === b)) return 0; }
       bereich = b;
       let platz = 0, e = null, satz = '';
-      if (wertOk(wert)) {
+      if (wertOk(wert, b)) {
         const l = liste(b); let k = 0;
         while (k < l.length && !besser(wert, l[k][0])) k++;
         if (k < PLAETZE) { l.splice(k, 0, [wert, '', zusatzOk(zusatz) ? zusatz : '']); sichern(b, l.slice(0, PLAETZE)); neueste = k; platz = k + 1; }
@@ -245,7 +258,7 @@
       const kopf = k => {
         if (satz) k.appendChild(el('h2', 'rk-ziel', satz));
         if (platz) k.appendChild(el(satz ? 'p' : 'h2', 'rk-platz', platz === 1 ? 'Neuer Rekord! Platz 1 in der Bestenliste.' : 'Platz ' + platz + ' in der Bestenliste!'));
-        k.appendChild(el('p', 'rk-wert', wertText(wert, zusatz)));
+        k.appendChild(el('p', 'rk-wert', wertText(wert, zusatz, b)));
       };
       const nr = neueste;
       uhr = setTimeout(() => {        // erst das Ergebnisbild des Spiels wirken lassen
@@ -253,7 +266,7 @@
         if (o.da && !o.da()) return;
         if (platz) return wer(n => { if (!n) return zu(); benennen(b, nr, n); zeigen(b, nr); }, '', kopf);
         const k = auf('karte', 'ziel-ende', zu); kopf(k); k.appendChild(reihe(knopf('rk-weiter', 'Weiter', zu)));
-      }, 1100);
+      }, warte || 1100);
       return platz;
     }
     function benennen(b, nr, n) { const l = liste(b); if (l[nr]) { l[nr][1] = n; sichern(b, l); } }
@@ -266,9 +279,15 @@
       if (neueste >= 0) wahl = neueste; else if (!l[wahl] || b) wahl = l.length ? 0 : -1;
       const k = auf('seite', 'liste', () => { zu(); if (o.zurueck) o.zurueck(); });
       k.appendChild(el('h1', '', 'Bestenliste'));
-      if (bereiche.length > 1) {
+      const reiter = o.gruppen ? Object.keys(gruppe(bereich).bereiche) : bereiche;
+      if (o.alleGruppen) {
+        const r = el('div', 'rk-bereiche'), nr = reiter.indexOf(bereich);
+        o.gruppen.forEach((g, i) => { const t = el('button', '', g.titel, () => { const l = Object.keys(g.bereiche); zeigen(l[nr] || l[0]); }); t.setAttribute('data-gruppe', i); t.setAttribute('aria-pressed', String(g === gruppe(bereich))); r.appendChild(t); });
+        k.appendChild(r);
+      } else if (o.gruppen) k.appendChild(reiter.length > 1 ? stuecke(titelVon(bereich)) : woEl(bereich));
+      if (reiter.length > 1) {
         const r = el('div', 'rk-bereiche');
-        bereiche.forEach(x => { const t = el('button', '', o.bereiche[x], () => zeigen(x)); t.setAttribute('data-bereich', x); t.setAttribute('aria-pressed', String(x === bereich)); r.appendChild(t); });
+        reiter.forEach(x => { const t = el('button', '', o.bereiche[x], () => zeigen(x)); t.setAttribute('data-bereich', x); t.setAttribute('aria-pressed', String(x === bereich)); r.appendChild(t); });
         k.appendChild(r);
       }
       const sp = el('div', 'rk-spalten'), ol = el('ol', 'rk-zeilen'), seite = el('div', 'rk-rechts');
@@ -300,7 +319,7 @@
         [aendern, weg].forEach(x => x.classList.add('rk-schmal')); seite.appendChild(reihe(aendern, weg));
       }
       seiteMalen(); sp.appendChild(ol); sp.appendChild(seite); k.appendChild(sp);
-      const akt = k.querySelector('.rk-bereiche [aria-pressed=true]'); if (akt && akt.parentNode.scrollWidth > akt.parentNode.clientWidth) akt.parentNode.scrollLeft = akt.offsetLeft - 20;
+      Array.prototype.forEach.call(k.querySelectorAll('.rk-bereiche [aria-pressed=true]'), akt => { if (akt.parentNode.scrollWidth > akt.parentNode.clientWidth) akt.parentNode.scrollLeft = akt.offsetLeft - 20; });
     }
 
     function namenZeigen(danach) {
@@ -321,7 +340,7 @@
 
     // ---------- Verschicken ----------
     function teilen(b, e, meldung) {
-      const adresse = link(b, e), text = t('Schlag meinen Rekord!') + ' ' + t(o.titel) + ', ' + t(o.bereiche[b]) + ': ' + t(o.text(e[0]));
+      const adresse = link(b, e), text = t('Schlag meinen Rekord!') + ' ' + t(o.titel) + ', ' + woText(b) + ': ' + t(o.text(e[0], b));
       const kopiert = () => { meldung.textContent = 'Der Link ist kopiert. Füge ihn in eine Nachricht ein.'; };
       const kopieren = () => {
         const alt = () => {
@@ -340,9 +359,9 @@
       if (!ziel) return false;
       const k = auf('karte', 'ziel', () => { ziel = null; zu(); });
       k.appendChild(el('h2', 'rk-ziel', ziel.name ? ziel.name + ' fordert dich heraus!' : 'Jemand fordert dich heraus!'));
-      k.appendChild(el('p', 'rk-wo', o.bereiche[ziel.bereich]));
-      k.appendChild(el('p', 'rk-wert', wertText(ziel.wert, ziel.zusatz)));
-      k.appendChild(el('p', 'rk-frage', o.wenigerIstBesser ? 'Bist du schneller?' : 'Schaffst du mehr?'));
+      k.appendChild(woEl(ziel.bereich));
+      k.appendChild(el('p', 'rk-wert', wertText(ziel.wert, ziel.zusatz, ziel.bereich)));
+      k.appendChild(el('p', 'rk-frage', o.frage ? o.frage : o.wenigerIstBesser ? 'Bist du schneller?' : 'Schaffst du mehr?'));
       k.appendChild(reihe(knopf('rk-los', 'Start', () => { const z = ziel; zu(); o.starten(z.bereich, z.zusatz); }), knopf('rk-nein', 'Nein danke', () => zurueckZu(), true)));
       return true;
     }

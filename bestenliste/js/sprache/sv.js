@@ -220,6 +220,7 @@ Sprache.texte({
   "{0} fordert dich heraus!": "{0} utmanar dig!",
   "Jemand fordert dich heraus!": "Någon utmanar dig!",
   "Schaffst du mehr?": "Klarar du fler?",
+  "Kannst du das besser?": "Kan du göra det bättre?",
   "Bist du schneller?": "Är du snabbare?",
   "Nein danke": "Nej tack",
   "Geschafft! Du hast den Rekord von {0} geschlagen.": "Du klarade det! Du slog rekordet som {0} hade.",
@@ -228,5 +229,7 @@ Sprache.texte({
   "Knapp vorbei! Das Ziel war: {0}": "Nära ögat! Målet var: {0}",
   "Noch nicht geschafft. Das Ziel war: {0}": "Inte än. Målet var: {0}",
   "{0} Punkte": "{0} poäng",
+  "{0} Punkte · {1}": "{0} poäng · {1}",
+  "1 Punkt · {0}": "1 poäng · {0}",
   "1 Punkt": "1 poäng"
 });

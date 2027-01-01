@@ -221,6 +221,7 @@ Sprache.texte({
   "{0} fordert dich heraus!": "{0} te lance un défi !",
   "Jemand fordert dich heraus!": "Quelqu’un te lance un défi !",
   "Schaffst du mehr?": "Peux-tu faire mieux ?",
+  "Kannst du das besser?": "Tu peux faire mieux ?",
   "Bist du schneller?": "Peux-tu aller plus vite ?",
   "Nein danke": "Non merci",
   "Geschafft! Du hast den Rekord von {0} geschlagen.": "Bravo ! Tu as battu le record de {0}.",
@@ -229,5 +230,7 @@ Sprache.texte({
   "Knapp vorbei! Das Ziel war: {0}": "Presque ! L’objectif était : {0}",
   "Noch nicht geschafft. Das Ziel war: {0}": "Pas encore. L’objectif était : {0}",
   "{0} Punkte": "{0} points",
+  "{0} Punkte · {1}": "{0} points · {1}",
+  "1 Punkt · {0}": "1 point · {0}",
   "1 Punkt": "1 point"
 });

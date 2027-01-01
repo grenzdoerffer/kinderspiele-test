@@ -1,0 +1,187 @@
+:root {
+  color-scheme: light;
+  --st: env(safe-area-inset-top, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: linear-gradient(170deg, #7ec8f2 0%, #a9b8f5 55%, #e7b8ea 100%);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0; overflow: hidden; color: #24406b;
+}
+button { border: none; font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none; color: #3D5A80; }
+#spiel, .schirm { position: absolute; inset: 0; }
+#rahmen { position: absolute; top: var(--st); right: var(--sr); bottom: var(--sb); left: var(--sl); }
+
+/* ===== Spielbild ===== */
+#spiel-schirm {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  gap: 2rem; padding: 0.75rem;
+  padding-left: var(--zk-breite);   /* oben links steht "Zurück" */
+}
+
+/* Rechter Bereich */
+.rechte-spalte {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.8rem;
+}
+.tafel {
+  background: rgba(255,255,255,0.72);
+  border-radius: 1rem; padding: 0.4rem 0.8rem;
+  text-align: center; font-size: 1rem; font-weight: 700;
+  min-width: 110px;
+}
+.tafel b { display: block; font-size: 1.7rem; }
+
+/* Zahlenknöpfe */
+#zahlen { display: grid; gap: 0.5rem; }
+.zahl-knopf {
+  width: min(96px, 11.5vmin); height: min(96px, 11.5vmin);
+  min-width: 56px; min-height: 56px; padding: 0;
+  border-radius: 0.8rem; background: #fff;
+  font-size: 2.4rem;
+  box-shadow: 0 3px 0 rgba(40,60,110,0.18);
+}
+.zahl-knopf.blass { opacity: 0.3; }
+
+/* Aktionen */
+#loeschen-knopf, #hilfe-knopf {
+  min-width: 110px; min-height: 52px;
+  padding: 0.4rem 1.2rem; border-radius: 1rem;
+  background: #fff; font-size: 1.1rem;
+  box-shadow: 0 3px 0 rgba(40,60,110,0.18);
+}
+
+/* ===== Spielfeld ===== */
+#feld {
+  display: grid;
+  border: 4px solid #3466b0;
+  border-radius: 0.8rem;
+  background: #fff;
+  overflow: hidden;
+}
+.cell {
+  background: #fff;
+  border: 1px solid #d4d4d4;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  min-width: 0; min-height: 0; overflow: hidden;
+  font-size: inherit; line-height: 1;
+}
+.cell.border-right  { border-right:  3px solid #3466b0; }
+.cell.border-bottom { border-bottom: 3px solid #3466b0; }
+
+.cell.bezogen      { background: #e8f4fd; }
+.cell.gleiche-zahl { background: #cce5ff; }
+.cell.konflikt     { background: #ffcccc; text-decoration: underline; }
+.cell.ausgewaehlt  {
+  background: #ffe066;
+  box-shadow: inset 0 0 0 3px #e09030;
+}
+.cell.ausgewaehlt.konflikt {
+  background: #ffd088;
+  text-decoration: underline;
+}
+.cell.vorgegeben { font-weight: 700; color: #1a2a4a; }
+.cell.eigen      { color: #2f8fe6; }
+
+/* ===== Overlays ===== */
+.schirm {
+  z-index: 5;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: min(1.1rem, 2.6vh);
+  text-align: center;
+  padding: calc(var(--st) + 0.5rem) calc(var(--sr) + 0.5rem)
+           calc(var(--sb) + 1.6rem) calc(var(--sl) + 0.5rem);
+  background: rgba(225,238,255,0.88);
+}
+.schirm h1 {
+  margin: 0; font-size: min(3.4rem, 11vh);
+  color: #3466b0; text-shadow: 0 3px 0 #fff;
+}
+.schirm p { margin: 0; font-size: 1.25rem; max-width: 32rem; }
+
+#stufe-wahl, .knoepfe {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+}
+.stufe-knopf {
+  width: 250px; min-height: min(210px, 40vh);
+  padding: 0.4rem 0.8rem; border-radius: 1.6rem;
+  background: #fff; border: 6px solid #fff;
+  font-size: 2.2rem;
+  box-shadow: 0 6px 0 rgba(40,60,110,0.22);
+}
+.stufe-knopf[data-id="mittel"] { background: #a5e3bf; }
+.stufe-knopf[data-id="schwer"] { background: #fbd98a; }
+.stufe-knopf[data-id="meister"] { background: #f9b3a0; }
+.stufe-knopf small {
+  display: block; margin-top: 0.2rem; font-size: 1.1rem; font-weight: 600;
+}
+.stufe-knopf.gewaehlt {
+  border-color: #3466b0;
+  box-shadow: 0 0 0 4px rgba(52,102,176,0.3);
+}
+.gross {
+  min-width: 190px; min-height: 72px;
+  padding: 0.5rem 1.6rem; border-radius: 1.2rem;
+  font-size: 1.8rem; background: #EE6C4D; color: #fff;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+}
+.gross.leise { background: #fff; color: #3D5A80; }
+.gross:active, .stufe-knopf:active,
+.zahl-knopf:active, #loeschen-knopf:active, #hilfe-knopf:active {
+  transform: translateY(3px);
+}
+.werte { font-size: 1.5rem; }
+.werte b { font-size: 2.6rem; }
+#e-bestzeit { font-size: 1.4rem; font-weight: 700; }
+
+/* Unter Start- und Ergebnisbild verschwindet das Spielfeld. */
+#spiel:has(.schirm:not([hidden])) #spiel-schirm { visibility: hidden; }
+
+/* Hochkant-Hinweis */
+#quer-hinweis {
+  position: absolute; inset: 0; z-index: 20;
+  background: #3D5A80; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;
+}
+
+/* ===== Kleine Fenster (844 × 390) ===== */
+@media (max-height: 420px) {
+  .schirm p            { font-size: 1rem; }
+  .stufe-knopf         { width: 200px; font-size: 1.6rem; }
+  .stufe-knopf small   { font-size: 0.9rem; }
+  .gross               { min-width: 160px; min-height: 52px; font-size: 1.4rem; }
+  .werte               { font-size: 1.2rem; }
+  .werte b             { font-size: 2rem; }
+  .zahl-knopf          { width: 68px; height: 60px; min-width: 0; min-height: 0; font-size: 1.8rem; }
+  #loeschen-knopf,
+  #hilfe-knopf         { min-width: 90px; min-height: 44px; font-size: 1rem; }
+  .tafel b             { font-size: 1.4rem; }
+  /* Niedrig: Knöpfe paarweise, damit die Zahlen groß bleiben */
+  .rechte-spalte       { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; justify-items: stretch; align-items: stretch; }
+  #zahlen              { grid-column: 1 / -1; justify-content: center; }
+  .tafel               { grid-column: 1 / -1; min-width: 90px; padding: 0.1rem 0.5rem; font-size: 0.8rem; }
+  #spiel-schirm        { gap: 1.5rem; padding: 0.25rem 0.5rem 0.25rem var(--zk-breite); }
+  .schirm              { gap: 0.5rem; }
+  .version             { font-size: 0.7rem; }
+}
+
+.version { position: absolute; bottom: max(4px, var(--sb)); left: 0; right: 0; font-size: 0.75rem; opacity: 0.6; }
+.zurueck-knopf { --zk-farbe: #3D5A80; --zk-schatten: 0 4px 0 rgba(40,60,110,0.22); }
+@media (max-height: 360px) {
+  #stufe-wahl { gap: 0.6rem; flex-wrap: nowrap; }
+  .stufe-knopf { width: 170px; padding: 0.3rem 0.4rem; }
+  .stufe-knopf small { font-size: 0.82rem; }
+}
+/* Pause unter "Zurück": So behält das Feld seine Größe */
+.pause-knopf { --ps-links: calc(env(safe-area-inset-left, 0px) + 10px); --ps-oben: calc(env(safe-area-inset-top, 0px) + var(--zk-hoehe)); }

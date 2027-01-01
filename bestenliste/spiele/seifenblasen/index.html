@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Seifenblasen</title>
+<script src="../../js/sprache.js?v=202701011427" data-liste="sprache/"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seifenblasen">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202701011427">
+<meta name="theme-color" content="#3D5A80">
+<link rel="stylesheet" href="../../css/leiste.css?v=202701011427">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202701011427">
+<link rel="stylesheet" href="../../css/rekorde.css?v=202701011427">
+<link rel="stylesheet" href="seifenblasen.css?v=202701011427">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #d8eaff"></div>
+<div id="spiel">
+  <div id="rahmen">
+    <canvas id="buehne"></canvas>
+    <div id="links" class="seite">
+      <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
+      <div class="tafel"><span>Punkte</span><b id="punkte">0</b></div>
+      <div class="tafel" id="rekord-tafel"><span>Rekord <span id="stufe-name"></span></span><b id="rekord">0</b></div>
+    </div>
+    <div id="rechts" class="seite">
+      <div class="tafel"><span>Neue Reihe in</span><div id="zaehler"></div></div>
+    </div>
+  </div>
+
+  <div id="start-schirm" class="schirm">
+    <button type="button" id="menue-knopf" class="zurueck-knopf">Zurück</button>
+    <button type="button" id="liste-knopf" class="rk-oben">Bestenliste</button>
+    <h1>Seifenblasen</h1>
+    <p>Ziehe zum Zielen und lass los. Drei gleiche platzen!</p>
+    <div id="stufe-wahl"></div>
+    <div class="version">Version 7.5</div>
+  </div>
+
+  <div id="ergebnis-schirm" class="schirm" hidden>
+    <button type="button" id="zurueck-knopf" class="zurueck-knopf">Zurück</button>
+    <h1 id="e-titel"></h1>
+    <p id="e-text"></p>
+    <div class="werte"><b id="e-punkte">0</b> Punkte</div>
+    <div id="e-rekord"></div>
+    <div class="knoepfe">
+      <button id="nochmal-knopf" class="gross">Nochmal</button>
+      <button type="button" id="e-liste-knopf" class="gross leise">Bestenliste</button>
+    </div>
+  </div>
+
+  <div id="quer-hinweis" hidden>Bitte das Gerät quer halten.</div>
+</div>
+
+<script src="logik.js?v=202701011427"></script>
+<script src="ton.js?v=202701011427"></script>
+<script src="../../js/rekorde.js?v=202701011427"></script>
+<script src="spiel.js?v=202701011427"></script>
+<script src="../../js/kaffeekasse.js?v=202701011427" data-nach="#ergebnis-schirm .knoepfe"></script>
+</body>
+</html>

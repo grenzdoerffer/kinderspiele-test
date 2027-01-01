@@ -35,12 +35,12 @@
   const LEBKUCHEN = '<svg class="lebkuchen" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#a8622c" stroke="#5c3114" stroke-width="3"/><path d="M20 7l3.4 5.6 6.4-1.2-1.2 6.4L34 21l-5.4 3.2 1.2 6.4-6.4-1.2L20 34l-3.4-4.6-6.4 1.2 1.2-6.4L6 21l5.4-3.2-1.2-6.4 6.4 1.2z" fill="none" stroke="#fff6e4" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="21" r="3.4" fill="#d8402f"/></svg>';
   const LAEUFT = i => !s || phase === 'start' || phase === 'hamster' || phase === 'ergebnis' || s.raeder[i] < L.HAMSTER.drehMs;
   function hamsterZeigen() {
-    $('hamster-knopf').innerHTML = '<img src="bilder/hamster1-ball.webp?v=202701011314" alt=""><span>Hamster</span>' + LEBKUCHEN + '<b>' + lebkuchen + '</b>';
+    $('hamster-knopf').innerHTML = '<img src="bilder/hamster1-ball.webp?v=202701011427" alt=""><span>Hamster</span>' + LEBKUCHEN + '<b>' + lebkuchen + '</b>';
     $('hamster-knopf').classList.toggle('reicht', hamster < PREISE.length && lebkuchen >= PREISE[hamster]);
     $('vorrat').innerHTML = LEBKUCHEN + '<b>' + lebkuchen + '</b> Lebkuchen';
     $('hamster-wahl').innerHTML = HAMSTER.map((name, i) => {
       const da = i < hamster, dran = i === hamster, fehlt = PREISE[i] - lebkuchen;
-      return '<div class="karte' + (da ? ' da' : '') + '"><img src="bilder/hamster' + (i + 1) + '-ball.webp?v=202701011314" alt=""><b>' + name + '</b>' +
+      return '<div class="karte' + (da ? ' da' : '') + '"><img src="bilder/hamster' + (i + 1) + '-ball.webp?v=202701011427" alt=""><b>' + name + '</b>' +
         (da ? '<span class="dabei">Dreht für dich!</span>'
           : dran && fehlt <= 0 ? '<button type="button" id="holen-knopf">Holen ' + LEBKUCHEN + PREISE[i] + '</button>'
             : '<span class="preis">' + LEBKUCHEN + PREISE[i] + '</span><small>' + (dran ? (fehlt === 1 ? 'Noch 1 Lebkuchen' : 'Noch ' + fehlt + ' Lebkuchen') : 'Kommt nach ' + HAMSTER[i - 1]) + '</small>') + '</div>';
@@ -73,7 +73,8 @@
     k.style.width = k.style.height = d + 'px';
     k.style.fontSize = Math.max(11.5, d * 0.14) + 'px';
     // rechts am Rand, ueber dem Holzstapel: dort steht kein Versteck
-    k.style.bottom = 'max(calc(var(--sb) + 8px), ' + Math.round(h - (sicht.oy + 590 * m)) + 'px)';
+    $('spiel').style.setProperty('--lade-unten', 'max(calc(var(--sb) + 8px), ' + Math.round(h - (sicht.oy + 590 * m)) + 'px)');
+    $('spiel').style.setProperty('--lade', d + 'px');
     $('quer-hinweis').hidden = !(h > w && w < 600);
     zeichnen();
   }
@@ -249,7 +250,7 @@
     $('hamster-schirm').hidden = neu !== 'hamster';
     $('ergebnis-schirm').hidden = neu !== 'ergebnis';
     $('anzeige').hidden = neu !== 'spiel' && neu !== 'pause';
-    $('lade-knopf').hidden = !((neu === 'spiel' || neu === 'pause') && !L.STUFEN[stufe].autoNachladen);
+    $('lade-knopf').hidden = $('lade-hinweis').hidden = !((neu === 'spiel' || neu === 'pause') && !L.STUFEN[stufe].autoNachladen);
   }
   function effekteLoeschen() { baelle = []; spritzer = []; texte = []; fluege = []; wackel = 0; buehne.style.transform = ''; }
   function los() {
@@ -313,11 +314,29 @@
   const pause = PAUSE.anhalten;
 
   // ---------- Eingaben ----------
+  function wurf(e) {
+    const q = buehne.getBoundingClientRect();
+    werfen((e.clientX - q.left - sicht.ox) / sicht.m, (e.clientY - q.top - sicht.oy) / sicht.m);
+  }
   buehne.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     e.preventDefault();
-    const q = buehne.getBoundingClientRect();
-    werfen((e.clientX - q.left - sicht.ox) / sicht.m, (e.clientY - q.top - sicht.oy) / sicht.m);
+    wurf(e);
+  });
+  // Am PC: rechte Maustaste oder R wie der Knopf "Nachladen" (auf Leicht gibt es ihn nicht). Langes Drücken mit dem Finger zählt nicht.
+  const ladeTaste = () => { if (!$('lade-knopf').hidden) nachladen(); };
+  const maus = an => document.documentElement.classList.toggle('maus', an);      // zeigt den Hinweis; es zählt, womit zuletzt gespielt wurde
+  maus(!!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  document.addEventListener('pointerdown', e => {
+    maus(e.pointerType === 'mouse');
+    if (e.pointerType === 'mouse' && e.button === 2) { e.preventDefault(); ladeTaste(); }
+  }, true);
+  // Ist schon eine Maustaste unten, meldet der Browser die zweite nur als Bewegung
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    maus(true);
+    if (e.button === 2 && e.buttons & 2) ladeTaste();
+    else if (e.button === 0 && e.buttons & 1 && e.target === buehne) wurf(e);
   });
   $('lade-knopf').addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); nachladen(); });
   $('ende-knopf').addEventListener('click', zumStart);
@@ -336,6 +355,7 @@
   });
   ['pointerdown', 'touchend', 'click'].forEach(n => document.addEventListener(n, () => Ton.wecken(), true));
   window.addEventListener('keydown', e => {
+    if ((e.key === 'r' || e.key === 'R') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(e.target.nodeName)) return ladeTaste();
     if (e.code !== 'Escape') return;
     e.preventDefault();
     if (phase === 'hamster') vonHamstern();

@@ -2,6 +2,7 @@
 Sprache.texte({
   "Krone": "Couronne",
   "Nachladen": "Recharger",
+  "Rechte Maustaste zum Nachladen": "Clic droit pour recharger",
   "Die Bilder konnten nicht geladen werden.": "Les images n’ont pas pu être chargées.",
   "Bitte prüfe das Internet.": "Vérifie la connexion internet.",
   "Nochmal versuchen": "Réessayer",

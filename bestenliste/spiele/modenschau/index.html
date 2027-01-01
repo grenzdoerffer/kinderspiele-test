@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Modenschau</title>
+<script src="../../js/sprache.js?v=202701011427" data-liste="sprache/"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Modenschau">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202701011427">
+<meta name="theme-color" content="#2b1f2c">
+<link rel="stylesheet" href="../../css/leiste.css?v=202701011427">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202701011427">
+<link rel="stylesheet" href="../../css/rekorde.css?v=202701011427">
+<link rel="stylesheet" href="../../css/pause.css?v=202701011427">
+<link rel="stylesheet" href="../../css/ladebild.css?v=202701011427">
+<link rel="stylesheet" href="../../css/eibrot.css?v=202701011427">
+<link rel="stylesheet" href="modenschau.css?v=202701011427">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #f5eee6"></div>
+  <section id="start" class="bild">
+    <header class="leiste"><a class="zurueck-knopf" href="../../index.html?v=202701011427">Zurück</a></header>
+    <button type="button" id="liste-knopf" class="rk-oben">Bestenliste</button>
+    <div class="start-mitte">
+      <div class="start-figur"><canvas id="start-figur" width="1116" height="1650"></canvas></div>
+      <div class="start-text">
+        <p class="klein">Atelier</p>
+        <h1>Modenschau</h1>
+        <div class="zierlinie"></div>
+        <div id="stufen" class="umschalter" role="group" aria-label="Stufe"></div>
+        <button type="button" id="zu-schau" class="knopf haupt gross" disabled>Lädt …</button>
+        <small id="bestwert"></small>
+        <div class="start-reihe">
+          <button type="button" id="zu-gestalten" class="knopf gross" disabled>Gestalten</button>
+          <button type="button" id="zu-lookbook" class="knopf gross" disabled>Lookbook</button>
+        </div>
+      </div>
+    </div>
+    <div class="version">Version 2.12</div>
+  </section>
+
+  <section id="gestalten" class="bild" hidden>
+    <header class="leiste">
+      <button type="button" class="zurueck-knopf zurueck">Zurück</button>
+      <div class="umschalter" role="group" aria-label="Bereich">
+        <button type="button" data-bereich="schminken">Schminken</button>
+        <button type="button" data-bereich="anziehen">Anziehen</button>
+      </div>
+      <div class="rechts">
+        <button type="button" id="rueckgaengig" class="knopf">Rückgängig</button>
+        <button type="button" id="zufall" class="knopf">Zufall</button>
+        <button type="button" id="zum-foto" class="knopf">Foto</button>
+        <button type="button" id="fertig" class="knopf haupt">Fertig</button>
+      </div>
+    </header>
+    <div id="aufgabe" class="aufgabe" hidden aria-live="polite"></div>
+    <main class="arbeit">
+      <div class="buehne">
+        <div id="spiegel" class="spiegel"><canvas id="gesicht" width="840" height="1170"></canvas></div>
+        <canvas id="figur" class="figur" width="1116" height="1650"></canvas>
+      </div>
+      <div class="tafel">
+        <div id="reiter" class="reiter"></div>
+        <div id="sorten" class="sorten" hidden></div>
+        <div id="auswahl" class="auswahl"></div>
+        <div id="farbreihe" class="farbreihe" hidden></div>
+        <div id="staerken" class="staerken"></div>
+      </div>
+    </main>
+  </section>
+
+  <section id="schau" class="bild dunkel" hidden>
+    <header class="leiste"><button type="button" class="zurueck-knopf zurueck">Zurück</button></header>
+    <div class="kulisse" aria-hidden="true"><i class="bogen"></i><i class="licht"></i><i class="steg"></i></div>
+    <main class="schau-mitte">
+      <div class="portraet"><canvas id="schau-gesicht" width="840" height="1170"></canvas></div>
+      <canvas id="schau-figur" class="figur" width="1116" height="1650"></canvas>
+      <div class="schau-knoepfe">
+        <p id="meldung" role="status"></p>
+        <button type="button" id="speichern" class="knopf haupt gross">Ins Lookbook</button>
+        <button type="button" id="schau-foto" class="knopf gross">Foto machen</button>
+        <button type="button" id="weiter" class="knopf gross">Weiter gestalten</button>
+        <button type="button" id="loeschen" class="knopf gross">Löschen</button>
+      </div>
+    </main>
+  </section>
+
+  <section id="foto" class="bild dunkel" hidden>
+    <header class="leiste"><button type="button" class="zurueck-knopf zurueck">Zurück</button><h2 id="foto-name"></h2></header>
+    <main class="foto-mitte">
+      <div class="abzug"><canvas id="foto-bild" width="1600" height="1200"></canvas><i id="foto-blitz" aria-hidden="true"></i></div>
+      <div class="foto-tafel">
+        <div id="szenen" class="szenen" role="group" aria-label="Szene"></div>
+        <p id="foto-meldung" role="status"></p>
+        <button type="button" id="ausloesen" class="knopf haupt gross">Foto machen</button>
+        <button type="button" id="foto-weiter" class="knopf haupt gross">Weiter gestalten</button>
+        <button type="button" id="foto-loeschen" class="knopf gross">Löschen</button>
+      </div>
+    </main>
+  </section>
+
+  <section id="lookbook" class="bild" hidden>
+    <header class="leiste"><button type="button" class="zurueck-knopf zurueck">Zurück</button><h2>Lookbook</h2><span id="anzahl"></span></header>
+    <div id="kacheln" class="kacheln"></div>
+  </section>
+
+  <section id="motto" class="bild" hidden>
+    <img class="hintergrund" alt="">
+    <header class="leiste"><button type="button" class="zurueck-knopf zum-start">Zurück</button></header>
+    <main class="mitte">
+      <div id="motto-karte" class="karte">
+        <p class="klein">Dein Motto</p>
+        <h2 id="motto-name"></h2>
+        <ul id="motto-wuensche"></ul>
+        <button type="button" id="motto-los" class="knopf haupt gross">Los gestalten</button>
+        <button type="button" id="motto-ziehen" class="knopf">Neu ziehen</button>
+      </div>
+    </main>
+  </section>
+
+  <section id="lauf" class="bild" hidden>
+    <img class="hintergrund" alt="">
+    <div id="scheinwerfer" aria-hidden="true"></div>
+    <div id="lauf-huelle"><i class="schatten"></i><canvas id="lauf-figur" width="1116" height="1650"></canvas><canvas id="lauf-gang" width="1296" height="1650" hidden></canvas></div>
+    <div id="glitzer" aria-hidden="true"></div>
+    <div id="blitze" aria-hidden="true"></div>
+    <div id="dunkel" aria-hidden="true"></div>
+    <header class="leiste"><button type="button" class="zurueck-knopf zum-start">Zurück</button></header>
+    <p id="lauf-wort" role="status"></p>
+    <div id="knoepfe"></div>
+  </section>
+
+  <section id="jury" class="bild" hidden>
+    <img class="hintergrund" alt="">
+    <header class="leiste"><button type="button" class="zurueck-knopf zum-start">Zurück</button><h2 id="jury-titel"></h2></header>
+    <main class="jury-mitte">
+      <canvas id="jury-figur" class="figur" width="1116" height="1650"></canvas>
+      <div class="jury-rechts">
+        <div id="jury-reihe"></div>
+        <p id="jury-fazit" role="status"></p>
+        <p id="spiel-meldung" role="status"></p>
+        <div class="jury-knoepfe">
+          <button type="button" id="speichern-spiel" class="knopf">Ins Lookbook</button>
+          <button type="button" id="nochmal" class="knopf">Nochmal laufen</button>
+      <button type="button" id="e-liste-knopf" class="knopf">Bestenliste</button>
+          <button type="button" id="neues-motto" class="knopf haupt">Neues Motto</button>
+        </div>
+      </div>
+    </main>
+    <div id="konfetti" aria-hidden="true"></div>
+  </section>
+
+  <div id="frage" class="frage" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="frage-text">
+      <p id="frage-text">Diesen Look wirklich löschen?</p>
+      <button type="button" id="nein" class="knopf haupt gross">Behalten</button>
+      <button type="button" id="ja" class="knopf gross">Löschen</button>
+    </div>
+  </div>
+
+<script src="../../js/pause.js?v=202701011427"></script>
+<script src="../../js/eibrot.js?v=202701011427"></script>
+<script src="../../js/ladebild.js?v=202701011427"></script>
+<script src="teile.js?v=202701011427"></script>
+<script src="farben.js?v=202701011427"></script>
+<script src="schminke.js?v=202701011427"></script>
+<script src="logik.js?v=202701011427"></script>
+<script src="musik.js?v=202701011427"></script>
+<script src="gang.js?v=202701011427"></script>
+<script src="../../js/rekorde.js?v=202701011427"></script>
+<script src="spiel.js?v=202701011427"></script>
+<script src="../../js/kaffeekasse.js?v=202701011427" data-nach=".jury-knoepfe"></script>
+</body>
+</html>

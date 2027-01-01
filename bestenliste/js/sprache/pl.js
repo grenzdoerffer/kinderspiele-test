@@ -221,6 +221,7 @@ Sprache.texte({
   "{0} fordert dich heraus!": "{0} rzuca ci wyzwanie!",
   "Jemand fordert dich heraus!": "Ktoś rzuca ci wyzwanie!",
   "Schaffst du mehr?": "Zdobędziesz więcej?",
+  "Kannst du das besser?": "Potrafisz lepiej?",
   "Bist du schneller?": "Pojedziesz szybciej?",
   "Nein danke": "Nie, dziękuję",
   "Geschafft! Du hast den Rekord von {0} geschlagen.": "Udało się! Pobity rekord, który miał gracz {0}.",
@@ -229,5 +230,7 @@ Sprache.texte({
   "Knapp vorbei! Das Ziel war: {0}": "Było blisko! Cel: {0}",
   "Noch nicht geschafft. Das Ziel war: {0}": "Jeszcze nie tym razem. Cel: {0}",
   "{0} Punkte": "{0} {0?one:punkt;few:punkty;other:punktów}",
+  "{0} Punkte · {1}": "{0} {0?one:punkt;few:punkty;other:punktów} · {1}",
+  "1 Punkt · {0}": "1 punkt · {0}",
   "1 Punkt": "1 punkt"
 });

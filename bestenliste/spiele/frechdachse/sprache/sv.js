@@ -2,6 +2,7 @@
 Sprache.texte({
   "Krone": "Krona",
   "Nachladen": "Ladda om",
+  "Rechte Maustaste zum Nachladen": "Högerklicka för att ladda om",
   "Die Bilder konnten nicht geladen werden.": "Det gick inte att ladda bilderna.",
   "Bitte prüfe das Internet.": "Kontrollera internetanslutningen.",
   "Nochmal versuchen": "Försök igen",

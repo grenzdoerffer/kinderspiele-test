@@ -220,6 +220,7 @@ Sprache.texte({
   "{0} fordert dich heraus!": "{0} challenges you!",
   "Jemand fordert dich heraus!": "Someone challenges you!",
   "Schaffst du mehr?": "Can you do better?",
+  "Kannst du das besser?": "Can you do better?",
   "Bist du schneller?": "Are you faster?",
   "Nein danke": "No thanks",
   "Geschafft! Du hast den Rekord von {0} geschlagen.": "You did it! You beat the record set by {0}.",
@@ -228,5 +229,7 @@ Sprache.texte({
   "Knapp vorbei! Das Ziel war: {0}": "So close! The target was: {0}",
   "Noch nicht geschafft. Das Ziel war: {0}": "Not yet. The target was: {0}",
   "{0} Punkte": "{0} points",
+  "{0} Punkte · {1}": "{0} points · {1}",
+  "1 Punkt · {0}": "1 point · {0}",
   "1 Punkt": "1 point"
 });

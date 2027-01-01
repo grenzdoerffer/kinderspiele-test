@@ -2,6 +2,7 @@
 Sprache.texte({
   "Krone": "Korona",
   "Nachladen": "Doładuj",
+  "Rechte Maustaste zum Nachladen": "Prawy przycisk myszy doładowuje",
   "Die Bilder konnten nicht geladen werden.": "Nie udało się wczytać obrazków.",
   "Bitte prüfe das Internet.": "Sprawdź połączenie z internetem.",
   "Nochmal versuchen": "Spróbuj ponownie",

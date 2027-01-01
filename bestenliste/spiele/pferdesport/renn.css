@@ -1,0 +1,147 @@
+/* Galopprennen. Grundlagen (Schirme, Tafeln, Knöpfe) stehen in pferdesport.css. */
+
+#rennbahn { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+#renn-vorschau { flex: 1 1 0; width: 100%; min-height: 0; display: block; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 6px rgba(40,30,10,0.4)); pointer-events: none; }
+#renn-rekord { font-size: min(1.1rem, 4.2vh); font-weight: 700; min-height: 1.4em; text-align: center; background: var(--tafel); }
+#renn-rekord:not(:empty) { border-radius: 0.8rem; padding: 0 0.9rem; }
+#renn-wahl { display: flex; flex-direction: column; justify-content: center; gap: min(0.8rem, 1.8vh); min-height: 0; }
+.kreihe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.kachelwahl { min-height: 64px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0.15rem; background: var(--tafel); border: 4px solid transparent; border-radius: 1rem; box-shadow: 0 4px 8px rgba(50,35,15,0.3); font-size: min(1rem, 3.6vh); }
+.kachelwahl.gewaehlt { border-color: var(--wein); background: #fff; box-shadow: 0 0 0 3px var(--gold); }
+.kachelwahl span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kachelwahl.pferd { height: min(15vh, 130px); }
+.kachelwahl.pferd canvas { flex: 1 1 0; width: 100%; min-height: 0; object-fit: contain; pointer-events: none; }
+.kachelwahl.trikot i { width: min(34px, 6vh); height: min(34px, 6vh); border-radius: 50%; border: 2px solid rgba(0,0,0,0.25); pointer-events: none; }
+.kachelwahl.ort { justify-content: flex-end; background-size: cover; background-position: center; padding: 0; overflow: hidden; }
+.kachelwahl.ort span { width: 100%; padding: 1px 2px; background: rgba(251,246,234,0.88); font-size: min(0.95rem, 4vh); }
+#renn-arten:not([hidden]) { margin-top: 72px; display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; }
+#renn-arten .kachelwahl { flex: 1 1 8.5rem; font-size: min(1.15rem, 4.6vh); font-weight: 700; }
+.zuschau .nur-ich { display: none !important; }
+#renn-orte { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kachelwahl.stufe { font-size: min(1.3rem, 4.8vh); }
+
+#renn-leiste { position: absolute; top: calc(var(--st) + 0.6rem); left: calc(var(--sl) + 0.7rem); right: calc(var(--sr) + 0.7rem); pointer-events: none; }
+.renn-reihe { display: flex; align-items: center; gap: 0.6rem; min-height: 52px; padding-left: calc(var(--ps-breite) - 0.7rem); }   /* oben links stehen "Zurück" und Pause */
+#renn-leiste .zurueck-knopf { position: static; pointer-events: auto; flex: none; }
+#kraft { flex: 1 1 0; min-width: 130px; position: relative; height: 40px; border-radius: 20px; background: var(--tafel); border: 2px solid var(--gold); box-shadow: 0 3px 8px rgba(40,30,15,0.25); overflow: hidden; }
+#kraft-fuell { position: absolute; left: 0; top: 0; bottom: 0; background: #3f9b4f; }
+#kraft.halb #kraft-fuell { background: #d8a021; }
+#kraft.knapp #kraft-fuell { background: #d9641f; }
+#kraft.muede #kraft-fuell { background: #b3263a; }
+#kraft-wort { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; color: #fff; -webkit-text-stroke: 0.18em var(--gruen); paint-order: stroke fill; }
+#strecke { position: relative; height: 10px; margin: 0.55rem 10px 0; border-radius: 5px; background: var(--tafel); border: 1px solid var(--gold); }
+#strecke::after { content: ""; position: absolute; right: -2px; top: -6px; bottom: -6px; width: 4px; background: #b3263a; }
+#strecke u { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #9db88a; }
+#re-zeit.satz { font-size: 1.25rem; line-height: 1.3; max-width: 16rem; }
+#strecke b { position: absolute; top: -5px; bottom: -5px; width: 5px; margin-left: -2px; border-radius: 2px; background: #6b4a26; }
+#strecke i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #fff; }
+#strecke i.ich { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-color: #ffc828; border-width: 4px; z-index: 1; }
+#wind, #hinweis { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-weight: 800; border-radius: 1rem; padding: 0.15rem 0.9rem; background: var(--tafel); border: 2px solid var(--gold); font-size: min(1.3rem, 4.8vh); }
+#wind { top: calc(var(--st) + 5.6rem); color: #1c5f8a; }
+#hinweis { top: calc(var(--st) + 8.2rem); color: var(--wein); }
+
+#renn-gas { right: calc(var(--sr) + 14px); background: radial-gradient(circle at 35% 26%, #a83c52, var(--wein) 55%, #551524); }
+.bahnknopf { position: absolute; left: calc(var(--sl) + 14px); width: clamp(66px, 13vmin, 104px); height: clamp(66px, 13vmin, 104px); border-radius: 1.2rem; font-size: clamp(1.7rem, 5.5vmin, 2.8rem); padding: 0; color: #fff; background: rgba(36,64,47,0.88); border: 3px solid #e3c67c; box-shadow: 0 5px 10px rgba(40,25,10,0.45); }
+#bahn-runter { bottom: calc(var(--sb) + 12px); }
+#bahn-hoch { bottom: calc(var(--sb) + 22px + clamp(66px, 13vmin, 104px)); }
+/* Aus dem Sattel: lenken nach links und rechts nebeneinander */
+.sattel #bahn-hoch { bottom: calc(var(--sb) + 12px); }
+.sattel #bahn-runter { left: calc(var(--sl) + 28px + clamp(66px, 13vmin, 104px)); }
+/* Hindernisrennen: "Sprung" ganz rechts, "Schneller" links daneben */
+#renn-sprung { right: calc(var(--sr) + 14px); background: radial-gradient(circle at 35% 26%, #3f7fc0, #1c5288 55%, #0f3358); }
+#renn-sprung.jetzt { border-color: #ffd65a; box-shadow: 0 0 0 10px rgba(255,214,90,0.9); }
+.hindernis #renn-gas { right: calc(var(--sr) + 30px + clamp(96px, 23vmin, 176px)); }
+@media (max-height: 560px) { .hindernis #zaehler { top: calc(var(--st) + 84px); } }
+.bahnknopf.gedrueckt { transform: scale(0.94); background: var(--gruen); box-shadow: 0 0 0 7px rgba(255,255,255,0.6); }
+
+#renn-ergebnis { z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(30,50,40,0.35); padding: calc(var(--st) + 0.5rem) calc(var(--sr) + 0.5rem) calc(var(--sb) + 0.5rem) calc(var(--sl) + 0.5rem); }
+#renn-ergebnis .karte { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.8rem; margin: auto; max-height: none; }
+.re-links { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(0.6rem, 1.4vh); }
+#re-krone svg { width: min(90px, 13vh); display: block; }
+#re-sterne { font-size: min(3.4rem, 10vh); line-height: 1; color: #f0b323; letter-spacing: 0.1em; }
+#re-sterne .leer { color: #d8d2c4; }
+#re-platz { font-size: min(1.6rem, 6vh); font-weight: 800; }
+#re-zeit { font-size: min(2rem, 7.5vh); font-weight: 800; font-variant-numeric: tabular-nums; }
+#re-rekord { font-size: min(1.1rem, 4.2vh); font-weight: 700; color: var(--wein); }
+#re-liste { list-style: none; margin: 0; padding: 0; align-self: center; min-width: 17rem; }
+#re-liste li { display: flex; align-items: center; gap: 0.6rem; padding: min(0.35rem, 0.9vh) 0.6rem; border-radius: 0.7rem; font-size: min(1.15rem, 4.6vh); font-weight: 700; }
+#re-liste li.ich { background: #fff; box-shadow: 0 0 0 3px var(--gold); }
+#re-liste em { font-style: normal; width: 1.4em; text-align: right; }
+#re-liste i { width: 1em; height: 1em; border-radius: 50%; flex: none; }
+#re-liste span { flex: 1; text-align: left; }
+#re-liste b { font-variant-numeric: tabular-nums; }
+
+#renn-lade { z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(30,45,30,0.55); }
+#renn-lade-text { font-size: 1.7rem; font-weight: 800; color: var(--gruen); max-width: 20em; }
+
+/* niedrige Bildschirme (Handy quer): kleine Überschrift, Auswahl in je einer Reihe */
+@media (max-height: 560px) {
+  #vorschau-kasten h1, #renn-kasten h1 { font-size: 1.15rem; }
+      #renn-start { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); }
+  #renn-pferde, #renn-trikots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem; }
+  #renn-start .gross { min-height: 64px; }
+  #renn-kasten   .kachelwahl.pferd { height: 76px; }
+  .kachelwahl.pferd, .kachelwahl.trikot { font-size: 0.72rem; border-width: 3px; }
+  .renn-reihe .tafel { font-size: 0.95rem; }
+  #wind { top: calc(var(--st) + 5rem); }
+  #hinweis { top: calc(var(--st) + 7rem); }
+}
+@media (max-height: 560px) and (max-width: 700px) {
+  .renn-reihe .lang { display: none; }
+  #renn-start { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr); }
+}
+/* schmale Handys quer: Überschrift und Sportwahl unter den Zurück-Knopf */
+@media (max-height: 560px) and (max-width: 950px) {
+  #vorschau-kasten h1, #renn-kasten h1 { margin-top: 3.5rem; }
+}
+@media (max-height: 340px) and (min-width: 600px) and (max-width: 800px) {
+  #vorschau-kasten h1 { margin-top: 0; }
+}
+
+/* Galopprennen zu zweit (renn-zuzweit.js) */
+.kachelwahl:disabled { opacity: 0.4; }
+.gross:disabled { opacity: 0.45; }
+#renn-duo-stufe, #re-warten { font-weight: 700; text-align: center; }
+#renn-duo-stufe { background: var(--tafel); border-radius: 0.8rem; font-size: min(1.4rem, 5vh); padding: 0.3rem; }
+#renn-duo-stufe:empty, #re-warten:empty { display: none; }
+#strecke i.anderes { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-color: #4fb4ff; border-width: 4px; z-index: 1; }
+#re-liste li.anderes { box-shadow: 0 0 0 3px #4fb4ff; }
+.zz { z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: linear-gradient(#fbf6ea, #e6d9b8); padding: calc(var(--st) + 74px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px); }
+.zz h1 { font-size: clamp(1.6rem, 4.4vw, 3rem); }
+.zz p { margin: 0; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 600; }
+.zz .zz-meldung { color: var(--wein); font-weight: 800; }
+.zz-meldung:empty { display: none; }
+.zz-knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 10px; }
+.zz .gross { min-width: 230px; min-height: 76px; }
+.zz-zahl { font-size: clamp(3.4rem, 11vw, 7.5rem); line-height: 1.1; font-weight: 900; color: var(--gruen); letter-spacing: 0.16em; margin-right: -0.16em; font-variant-numeric: tabular-nums; }
+.zz-spalten { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px clamp(24px, 7vw, 90px); }
+.zz-spalten > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(340px, 100%); }
+#zz-tasten { display: grid; grid-template-columns: repeat(3, 84px); gap: 12px; }
+#zz-tasten button { height: 76px; border-radius: 1.2rem; background: #fff; border: 2px solid var(--gold); font-size: 2rem; }
+#zz-tasten button:active { background: var(--gold); color: #fff; }
+@media (max-height: 560px) {
+  .zz { padding-top: calc(var(--st) + 12px); padding-bottom: 12px; gap: 10px; }
+  .zz .gross { min-height: 60px; }
+  .zz-spalten { gap: 12px 24px; }
+  .zz-spalten > div:first-child { width: 270px; gap: 8px; }
+  .zz-spalten .zz-zahl { font-size: 54px; }
+  #zz-tasten { grid-template-columns: repeat(3, 72px); gap: 8px; }
+  #zz-tasten button { height: 60px; font-size: 1.6rem; }
+}
+@media (max-height: 560px) and (max-width: 700px) {
+  .zz-spalten { flex-wrap: nowrap; }
+  .zz-spalten > div:first-child { width: 200px; padding-top: 48px; }
+  .zz-spalten h1 { font-size: 1.3rem; }
+  .zz-spalten .gross { min-width: 0; width: 100%; }
+  #zz-tasten { grid-template-columns: repeat(3, 60px); }
+  #zz-tasten button { height: 56px; }
+}
+@media (max-height: 330px) {
+  .zz { padding-top: calc(var(--st) + 66px); justify-content: flex-start; }
+  #zz-eingabe { padding-top: calc(var(--st) + 10px); }
+}
+/* Zu zweit: Pferderennen oder Fantasiepferde */
+.zz-karten { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 6px; }
+.zz-karten .sportkarte { width: min(400px, 42vw); height: min(300px, 52vh); }
+@media (max-width: 640px) { .zz-karten .sportkarte { width: min(340px, 84vw); height: min(210px, 30vh); } }

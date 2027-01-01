@@ -1,0 +1,142 @@
+/* Aussehen der Himmelsbahn: Menü, Anzeige und Tasten über dem 3D-Bild. Dunkles Glas, schräge Kanten, eine Signalfarbe. */
+:root { color-scheme: dark; --hell: #f3f6fb; --leise: #aab6c8; --glas: rgba(12, 16, 26, .78); --linie: rgba(255, 255, 255, .22); --signal: #ff6a1a;
+  --schrift: "Avenir Next Condensed", "HelveticaNeue-CondensedBold", "Roboto Condensed", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --o: env(safe-area-inset-top, 0px); --u: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0e18; color: var(--hell); font-family: var(--schrift);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#bild { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.zurueck-knopf { --zk-grund: rgba(12, 16, 26, .78); --zk-farbe: #f3f6fb; --zk-rand: 1px solid rgba(255, 255, 255, .22); --zk-schatten: none; border-radius: 6px !important; }
+.pause-knopf { border-radius: 6px !important; }
+.pause-schirm { background: rgba(6, 9, 16, .8) !important; font-family: var(--schrift) !important; }
+.pause-schirm .pause-text { font-style: italic; text-transform: uppercase; }
+.pause-schirm .pause-weiter { border-radius: 8px !important; background: var(--signal) !important; color: #fff !important; box-shadow: none !important; }
+
+.schirm { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: calc(var(--o) + 14px) calc(var(--r) + 16px) calc(var(--u) + 14px) calc(var(--l) + 16px);
+  display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(rgba(6, 9, 16, .5), rgba(6, 9, 16, .18) 45%, rgba(6, 9, 16, .6)); }
+.schirm::before, .schirm::after { content: ""; flex: 1 0 0; }
+h1, h2 { margin: 0 0 20px; font-size: 64px; font-size: clamp(34px, 9.5vh, 84px); line-height: 1; font-weight: 800; font-style: italic; text-transform: uppercase; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
+#start { overflow: hidden; padding-bottom: 0; }
+#start::before, #start::after { display: none; }
+#start h1 { flex: none; margin: 0 0 12px; font-size: clamp(34px, 7vh, 60px); }
+.wagen, .stufen { display: flex; justify-content: center; width: 100%; max-width: 900px; margin-bottom: 14px; }
+.strecken { flex: 1 1 0; min-height: 0; width: 100%; max-width: 1080px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 12px; gap: 12px; align-content: start; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 3px 3px calc(var(--u) + 16px); }
+.strecken button { position: relative; display: block; width: 100%; padding: 0; border: 2px solid var(--linie); border-radius: 8px; background: var(--glas); overflow: hidden; }
+.strecken button:active { border-color: var(--signal); }
+.wagen button, .stufen button { position: relative; flex: 1 1 0; min-width: 0; margin: 0 6px; padding: 0; border: 2px solid var(--linie); border-radius: 8px; background: var(--glas); overflow: hidden; }
+.wagen button[aria-pressed=true] { border-color: var(--signal); box-shadow: 0 0 0 2px var(--signal); }
+.strecken img { display: block; width: 100%; height: 17.5vh; min-height: 84px; max-height: 190px; object-fit: cover; }
+.strecken b { position: absolute; left: 10px; bottom: 7px; font-size: 24px; line-height: 1.1; font-weight: 800; font-style: italic; text-shadow: 0 1px 8px #000, 0 0 2px #000; }
+.strecken span { position: absolute; right: 6px; top: 6px; padding: 2px 8px; border-radius: 4px; background: rgba(6, 9, 16, .8); font-size: 14px; font-weight: 600; }
+.strecken i { position: absolute; right: 8px; bottom: 12px; display: flex; }
+.strecken u { width: 13px; height: 7px; margin-left: 3px; border-radius: 2px; background: rgba(6, 9, 16, .75); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); transform: skewX(-18deg); }
+.strecken u.da { background: var(--signal); }
+#wahl h2 { margin-bottom: 6px; }
+#wahl-info { margin: 0 0 20px; padding: 5px 16px; border-radius: 6px; background: var(--glas); font-size: 22px; font-weight: 600; text-shadow: 0 1px 8px #000, 0 0 2px #000; }
+.wagen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 8px 0; gap: 8px 0; max-width: 1060px; }
+.wagen button { display: block; background: #141a26; }
+.wagen img { display: block; width: 100%; height: 14vh; max-height: 150px; object-fit: cover; }
+.wagen i { display: block; padding: 4px 10px 6px; font-style: normal; text-align: left; }
+.wagen b, .stufen b { display: block; font-size: 23px; font-weight: 800; line-height: 1.1; }
+.wagen span, .stufen span { display: block; font-size: 15px; line-height: 1.2; color: var(--leise); }
+.stufen { margin-bottom: 0; }
+.stufen button { min-height: 76px; padding: 8px 6px; border-color: transparent; background: var(--signal); }
+.stufen b { font-size: 28px; font-style: italic; }
+.stufen span { color: #fff; }
+.stufen button:active, .gross:active { filter: brightness(.85); }
+.version { margin-top: 10px; font-size: 14px; color: var(--leise); }
+button:disabled { opacity: .5; }
+#laden { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9; display: flex; align-items: center; justify-content: center; margin: 0; background: #0a0e18; font-size: 26px; font-weight: 700; text-align: center; }
+
+#anzeige { position: fixed; top: calc(var(--o) + 10px); right: calc(var(--r) + 12px); display: flex; align-items: center; height: 52px; padding: 0 16px;
+  border: 1px solid var(--linie); border-radius: 6px; background: var(--glas); font-size: 29px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+#zeit { min-width: 76px; text-align: right; }
+#sterne { display: flex; align-items: center; margin-left: 16px; }
+#sterne svg { width: 24px; height: 24px; fill: #38e1ff; margin-right: 4px; }
+#sterne i { font-style: normal; min-width: 1.3em; text-align: left; }
+#weg { position: fixed; top: calc(var(--o) + 34px); left: calc(var(--l) + 220px); right: calc(var(--r) + 246px); height: 5px; background: rgba(255, 255, 255, .25); overflow: hidden; pointer-events: none; }
+#weg i { display: block; width: 100%; height: 100%; background: var(--signal); transform-origin: 0 50%; transform: scaleX(0); }
+#ruf { position: fixed; top: 20%; left: 0; right: 0; margin: 0; text-align: center; font-size: 40px; font-size: clamp(28px, 6.5vh, 54px); font-weight: 800; font-style: italic; text-transform: uppercase; color: #fff; text-shadow: 0 2px 14px #000, 0 0 3px #000; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#ruf.da { opacity: 1; transition: none; }
+#tempo { position: fixed; left: 50%; bottom: calc(var(--u) + 16px); width: 150px; margin-left: -75px; text-align: center; font-size: 17px; font-weight: 600; text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; }
+#tempo b { font-size: 46px; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; }
+
+/* Tasten: groß, zum Festhalten; ein Finger darf von links nach rechts rutschen */
+.taste { position: fixed; bottom: calc(var(--u) + 18px); display: flex; align-items: center; justify-content: center; width: 132px; height: 132px;
+  border: 2px solid rgba(255, 255, 255, .5); border-radius: 14px; background: rgba(12, 16, 26, .42); font-size: 25px; font-weight: 700; touch-action: none; }
+.taste svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: square; pointer-events: none; }
+.taste.an { background: rgba(255, 255, 255, .82); color: #0a0e18; border-color: #fff; }
+#links { left: calc(var(--l) + 18px); }
+#rechts { left: calc(var(--l) + 160px); }
+#gas { right: calc(var(--r) + 18px); width: 146px; height: 156px; border-color: var(--signal); font-size: 33px; font-style: italic; font-weight: 800; }
+#gas.an { background: var(--signal); color: #fff; }
+#bremse { right: calc(var(--r) + 176px); width: 112px; height: 112px; }
+
+/* Turbo: Balken unter den Kristallen, die Taste erscheint erst, wenn er voll ist */
+#ladung { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+#ladung i { display: block; width: 0; height: 100%; background: #ffb52e; }
+#ladung.voll i { background: #fff; }
+#turbo { right: calc(var(--r) + 18px); bottom: calc(var(--u) + 188px); width: 146px; height: 104px; border-color: #ffb52e; background: rgba(255, 150, 20, .82); font-size: 30px; font-style: italic; font-weight: 800; }
+
+#werte { margin: 0; font-size: 34px; font-weight: 700; padding: 12px 28px; border: 1px solid var(--linie); border-radius: 8px; background: var(--glas); }
+#best { margin: 12px 0 24px; font-size: 22px; font-weight: 600; text-shadow: 0 1px 8px #000, 0 0 2px #000; }
+.gross { flex: none; min-width: 250px; min-height: 80px; padding: 0 36px; border: 0; border-radius: 8px; background: var(--signal); color: #fff; font-size: 32px; font-weight: 800; font-style: italic; }
+#messen { position: fixed; left: 50%; bottom: 0; margin: 0; padding: 1px 8px; background: #000; font: 11px system-ui, sans-serif; pointer-events: none; z-index: 40; transform: translateX(-50%); white-space: nowrap; }
+
+/* Zu zweit: Codebildschirme, Hinweise, Abstand zum anderen Fahrzeug */
+.zz p { margin: 0 0 14px; max-width: 760px; font-size: 22px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 8px #000, 0 0 2px #000; }
+.zz p.zz-meldung { color: #ffb347; } .zz-meldung:empty { display: none; }
+.zz { background: rgba(6, 9, 16, .62); }
+.zz-knoepfe { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; } .zz-knoepfe .gross { margin: 8px; }
+.zz-zahl { font-size: clamp(56px, 11vw, 120px); line-height: 1.15; font-weight: 800; letter-spacing: .16em; margin-right: -.16em; font-variant-numeric: tabular-nums; }
+.zz-spalten { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; } .zz-spalten > div:first-child { width: 340px; max-width: 100%; margin: 0 28px 14px; }
+#zz-tasten { display: grid; grid-template-columns: repeat(3, 84px); grid-gap: 12px; gap: 12px; }
+#zz-tasten button { height: 76px; border: 2px solid var(--linie); border-radius: 8px; background: var(--glas); font-size: 32px; font-weight: 800; }
+#zz-tasten button:active { background: var(--signal); }
+.zz-status { flex: none; margin: 0 0 10px; padding: 5px 16px; border-radius: 6px; background: var(--glas); color: #ffb347; font-size: 20px; font-weight: 700; }
+#weg { overflow: visible; } #weg-er { position: absolute; top: -5px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: #ff7ad2; box-shadow: 0 0 0 2px rgba(6, 9, 16, .8); }
+#abstand { position: fixed; top: calc(var(--o) + 70px); right: calc(var(--r) + 12px); margin: 0; padding: 4px 12px; border-radius: 6px; background: var(--glas); color: #ff9ddd; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+#ruf.lang { font-size: clamp(20px, 4vh, 32px); padding: 0 12%; text-transform: none; }
+#pause-hinweis { margin: 14px 24px 0; min-height: 1.3em; color: #ffb347; font-size: 21px; font-weight: 700; text-align: center; }
+
+@media (max-height: 480px) {
+  .zz p { font-size: 18px; margin-bottom: 8px; } .zz-spalten .zz-zahl { font-size: 54px; } .zz-spalten > div:first-child { width: 270px; margin: 0 16px; } .zz .gross { min-height: 60px; font-size: 25px; min-width: 200px; }
+  #zz-tasten { grid-template-columns: repeat(3, 72px); grid-gap: 8px; gap: 8px; } #zz-tasten button { height: 60px; font-size: 26px; }
+  .zz-status { font-size: 16px; margin-bottom: 6px; padding: 3px 12px; } #abstand { font-size: 17px; }
+  .schirm { padding-top: calc(var(--o) + 8px); padding-bottom: calc(var(--u) + 8px); }
+  #start h1 { font-size: 30px; line-height: 52px; margin-bottom: 6px; } h2 { margin-bottom: 10px; }
+  .wagen { margin-bottom: 8px; } #wahl-info { margin-bottom: 12px; font-size: 18px; }
+  .strecken { gap: 8px; } .strecken img { height: 26vh; } .strecken b { font-size: 18px; left: 7px; bottom: 5px; } .strecken i { bottom: 8px; right: 6px; } .strecken span { font-size: 12px; }
+  .wagen { grid-gap: 5px 0; gap: 5px 0; } .wagen img { height: 15vh; } .wagen i { padding: 0 8px 2px; } .wagen b { font-size: 17px; } .wagen span { display: none; } .stufen span { font-size: 14px; }
+  .stufen button { min-height: 58px; padding: 4px; } .stufen b { font-size: 22px; }
+  .taste { width: 100px; height: 100px; bottom: calc(var(--u) + 12px); font-size: 20px; }
+  #rechts { left: calc(var(--l) + 126px); }
+  #gas { width: 114px; height: 122px; font-size: 27px; }
+  #bremse { width: 90px; height: 90px; right: calc(var(--r) + 142px); }
+  #turbo { bottom: calc(var(--u) + 144px); width: 114px; height: 78px; font-size: 24px; }
+  #tempo { bottom: calc(var(--u) + 6px); } #tempo b { font-size: 34px; }
+}
+@media (max-width: 600px) {
+  .zz { padding-top: calc(var(--o) + 72px); } .zz-spalten .zz-zahl { font-size: 60px; } #abstand { top: calc(var(--o) + 84px); font-size: 17px; }
+  h1, h2 { font-size: 42px; } #start h1 { margin-top: 56px; font-size: 42px; } #wahl { padding-top: calc(var(--o) + 72px); }
+  .strecken { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wagen button, .stufen button { margin: 0 4px; } #wahl-info { font-size: 18px; }
+  .strecken img { height: 13vh; } .strecken b { font-size: 19px; left: 8px; } .strecken u { width: 10px; }
+  .wagen button { margin: 0 3px; } .wagen img { height: 10vh; } .wagen i { padding: 3px 4px 5px; text-align: center; } .wagen span { display: none; }
+  .wagen b { font-size: 14px; } .stufen span { font-size: 14px; } .stufen b { font-size: 22px; } .stufen button { padding: 8px 2px; }
+  #ruf { font-size: 32px; }
+  #anzeige { font-size: 21px; padding: 0 10px; } #zeit { min-width: 54px; } #sterne { margin-left: 8px; } #sterne svg { width: 18px; height: 18px; }
+  #weg { top: calc(var(--o) + 72px); left: calc(var(--l) + 12px); right: calc(var(--r) + 12px); }
+  .taste { width: 80px; height: 100px; font-size: 19px; }
+  #links { left: calc(var(--l) + 10px); } #rechts { left: calc(var(--l) + 98px); }
+  #gas { right: calc(var(--r) + 10px); width: 96px; height: 104px; font-size: 26px; }
+  #bremse { right: calc(var(--r) + 10px); bottom: calc(var(--u) + 126px); width: 96px; height: 66px; }
+  #turbo { right: calc(var(--r) + 10px); bottom: calc(var(--u) + 204px); width: 96px; height: 76px; font-size: 22px; }
+  #tempo { bottom: calc(var(--u) + 126px); left: 14px; margin: 0; text-align: left; }
+  #werte { font-size: 27px; }
+}
+@media (prefers-reduced-motion: reduce) { #ruf { transition: none; } }

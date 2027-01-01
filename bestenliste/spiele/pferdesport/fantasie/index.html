@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Fantasiepferde</title>
+<script src="../../../js/sprache.js?v=202701011427" data-liste="../sprache/"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pferdesport">
+<link rel="apple-touch-icon" href="../../../icon-180.png?v=202701011427">
+<meta name="theme-color" content="#2e5d50">
+<link rel="stylesheet" href="../../../css/leiste.css?v=202701011427">
+<link rel="stylesheet" href="../../../css/zurueck.css?v=202701011427">
+<link rel="stylesheet" href="../../../css/rekorde.css?v=202701011427">
+<link rel="stylesheet" href="../../../css/pause.css?v=202701011427">
+<link rel="stylesheet" href="../../../css/ladebild.css?v=202701011427">
+<link rel="stylesheet" href="../../../css/schalter.css?v=202701011427">
+<link rel="stylesheet" href="stil.css?v=202701011427">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #8c9a9c"></div>
+<canvas id="bild" aria-label="Fantasiepferd"></canvas>
+<div id="laden" role="dialog" aria-label="Das Tal wird geladen"></div>
+<script src="../../../js/ladebild.js?v=202701011427"></script>
+<script src="lade.js?v=202701011427"></script>
+
+<section id="stall" hidden>
+  <a id="menue-knopf" class="zurueck-knopf" href="../index.html?v=202701011427">Zurück</a>
+  <h1 id="titel"></h1>
+  <div id="werkbank">
+    <div id="reiter" role="tablist"></div>
+    <div id="auswahl"></div>
+  </div>
+  <button id="striegel" type="button" aria-pressed="false"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 12Q24 0 43 12V19H5Z"/><path d="M9 20v9M15 20v10M21 20v10M27 20v10M33 20v10M39 20v9"/></svg><span>Striegeln</span></button>
+  <button id="striegelort" type="button" hidden>Zum Schweif</button>
+  <button id="zuzweit" type="button">Zu zweit</button>
+  <div id="stallfuss">
+    <button id="zufall" type="button">Überrasch mich</button>
+    <button id="los" class="gold" type="button">Losreiten</button>
+    <button id="musik" class="schalter" type="button" role="switch" aria-checked="true">Musik</button>
+  </div>
+</section>
+
+<div id="licht" aria-hidden="true"></div>
+<section id="stufen" class="schirm" hidden>
+  <button id="stufen-zurueck" class="zurueck-knopf" type="button">Zurück</button>
+  <button id="liste-knopf" class="rk-oben" type="button">Bestenliste</button>
+  <h2>Wie wild soll es werden?</h2>
+  <div class="reihe">
+    <button type="button" data-stufe="leicht"><b>Leicht</b><span>niedrige Hürden, große Ringe, Fliegen ohne Ende</span></button>
+    <button type="button" data-stufe="mittel"><b>Mittel</b><span>schneller, höhere Hürden, die Zeit läuft mit</span></button>
+    <button type="button" data-stufe="schwer"><b>Schwer</b><span>volles Tempo, enge Ringe, kurze Flugkraft</span></button>
+  </div>
+  <p id="quelle">Musik: Danny Boy (Volksweise), Satie, Debussy, Saint-Saëns und Brahms, eigene Bearbeitung. Klavier: Salamander Grand Piano von Alexander Holm (CC BY 3.0). Weitere Klänge: VSCO 2, MuseScore General</p>
+</section>
+
+<section id="ritt" hidden>
+  <div id="augenzu" aria-live="polite"><p>Augen zu!</p><b></b></div>
+  <button id="ende" class="zurueck-knopf" type="button">Zurück zum Stall</button>
+  <div id="rechtsoben"><canvas id="karte" width="280" height="280" aria-label="Karte"></canvas><p id="kristalle"></p></div>
+  <div id="oben"><p id="auftrag"></p><div id="pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4.500L5 20z"/></svg></div><button id="aufhoeren" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Abbrechen</span></button><button id="heim" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18"/></svg><span>Portal nach Hause</span></button></div>
+  <div id="meldung" aria-live="polite"><b></b><span></span></div>
+  <div id="links" class="taste" data-t="links" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15.500 4 7 12l8.500 8"/></svg></div>
+  <div id="rechts" class="taste" data-t="rechts" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="M8.500 4 17 12l-8.500 8"/></svg></div>
+  <div id="rueck" class="taste" data-t="rueck" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M4 8l8 8.500L20 8"/></svg><span>Rückwärts</span></div>
+  <div id="gangart" role="group" aria-label="Gangart"><button type="button" data-g="schritt">Schritt</button><button type="button" data-g="trab">Trab</button><button type="button" data-g="galopp">Galopp</button></div>
+  <button id="sicht" type="button">Sicht</button>
+  <button id="gemeinsam" type="button" hidden>Gemeinsam</button>
+  <button id="folgen" class="gold" type="button" hidden>Hinterherreiten</button>
+  <div id="freund" hidden></div>
+  <div id="fo-fertig" hidden><button id="fo-weiter" class="gold" type="button">Nächste Aufgabe</button><button id="fo-nochmal" type="button">Noch einmal</button><button id="fo-heim" type="button">Zum Stall</button></div>
+  <button id="umstylen" class="gold" type="button" hidden>Umstylen</button>
+  <div id="landen" class="taste" data-t="landen" hidden><span>Landen</span></div>
+  <div id="sprung" class="taste" data-t="sprung"><span>Sprung</span><i id="kraft"><u></u></i></div>
+  <div id="schneller" class="taste" data-t="schneller"><span>Schneller</span></div>
+</section>
+<!-- Zu zweit (zuzweit.js): Verbinden und gemeinsame Aufgaben -->
+<section id="duo" class="schirm" hidden>
+  <button id="duo-zurueck" class="zurueck-knopf" type="button">Zurück</button>
+  <h2>Gemeinsam</h2>
+  <p id="duo-text"></p>
+  <div class="reihe">
+    <button type="button" data-duo="tor"><b>Sternentor</b><span>stellt euch gleichzeitig auf zwei Steine</span></button>
+    <button type="button" data-duo="sterne"><b>Sterne fangen</b><span>einer fliegt, einer sucht am Boden</span></button>
+    <button type="button" data-duo="faehrte"><b>Fohlen suchen</b><span>jeder sieht nur die halbe Spur</span></button>
+    <button type="button" data-duo="formation"><b>Flug zu zweit</b><span>nebeneinander durch die Ringe</span></button>
+  </div>
+  <button id="duo-hin" class="breit" type="button"></button>
+</section>
+<section id="zz-start" class="schirm zz" hidden>
+  <button type="button" id="zz-start-zurueck" class="zurueck-knopf">Zurück</button>
+  <h2>Zu zweit reiten</h2>
+  <p>Jeder nimmt ein eigenes Gerät. Beide müssen im selben WLAN sein.</p>
+  <p class="zz-meldung" role="alert"></p>
+  <div class="zz-knoepfe"><button type="button" id="zz-erstellen" class="gold">Code erstellen</button><button type="button" id="zz-eingeben" class="gold">Code eingeben</button></div>
+</section>
+<section id="zz-verbunden" class="schirm zz" hidden>
+  <button type="button" id="zz-verbunden-zurueck" class="zurueck-knopf">Zurück</button>
+  <h2>Ihr seid verbunden</h2>
+  <p>Tippt beide auf „Losreiten“. Im Tal warten eure gemeinsamen Aufgaben.</p>
+  <p class="zz-meldung" role="alert"></p>
+  <div class="zz-knoepfe"><button type="button" id="zz-weiter" class="gold">Weiter</button><button type="button" id="zz-trennen" class="breit">Verbindung beenden</button></div>
+</section>
+<section id="zz-code" class="schirm zz" hidden>
+  <button type="button" id="zz-code-zurueck" class="zurueck-knopf">Zurück</button>
+  <h2>Dein Code</h2>
+  <div id="zz-code-zahl" class="zz-zahl"></div>
+  <p id="zz-code-text"></p>
+  <p class="zz-meldung" role="alert"></p>
+</section>
+<section id="zz-eingabe" class="schirm zz" hidden>
+  <button type="button" id="zz-eingabe-zurueck" class="zurueck-knopf">Zurück</button>
+  <div class="zz-spalten">
+    <div><h2>Code eingeben</h2><div id="zz-eingabe-zahl" class="zz-zahl" aria-live="polite"></div><p class="zz-meldung" role="alert"></p><button type="button" id="zz-verbinden" class="gold" disabled>Verbinden</button></div>
+    <div id="zz-tasten"></div>
+  </div>
+</section>
+<p id="dunkel" aria-live="polite"></p>
+<p id="hinweis" role="status" hidden></p>
+<div id="buerste" hidden aria-hidden="true"><svg viewBox="0 0 48 32"><path d="M5 12Q24 0 43 12V19H5Z"/><path d="M9 20v9M15 20v10M21 20v10M27 20v10M33 20v10M39 20v9"/></svg></div>
+<p id="messen" hidden></p>
+<script src="three.min.js?v=202701011427"></script>
+<script src="form.js?v=202701011427"></script>
+<script src="sattel.js?v=202701011427"></script>
+<script src="reiter-stern.js?v=202701011427"></script>
+<script src="reiter-kristall.js?v=202701011427"></script>
+<script src="reiter.js?v=202701011427"></script>
+<script src="pferd.js?v=202701011427"></script>
+<script src="land.js?v=202701011427"></script>
+<script src="nord-figuren.js?v=202701011427"></script>
+<script src="nord.js?v=202701011427"></script>
+<script src="fohlen.js?v=202701011427"></script>
+<script src="hoehle.js?v=202701011427"></script>
+<script src="hoehle-spiele.js?v=202701011427"></script>
+<script src="kueste.js?v=202701011427"></script>
+<script src="kueste-spiele.js?v=202701011427"></script>
+<script src="fohlen-spiele.js?v=202701011427"></script>
+<script src="weite.js?v=202701011427"></script>
+<script src="ritt.js?v=202701011427"></script>
+<script src="welt.js?v=202701011427"></script>
+<script src="klang.js?v=202701011427"></script>
+<script src="../../../js/pause.js?v=202701011427"></script>
+<script src="../verbindung.js?v=202701011427"></script>
+<script src="duo.js?v=202701011427"></script>
+<script src="zuzweit.js?v=202701011427"></script>
+<script src="../../../js/rekorde.js?v=202701011427"></script>
+<script src="spiel.js?v=202701011427"></script>
+</body>
+</html>
