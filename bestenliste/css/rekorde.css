@@ -31,7 +31,7 @@
 .rk-knopf:disabled { opacity: 0.4; }
 .rk-knopf:active, .rk-name:active { filter: brightness(0.88); }
 .rk-knopf.warnt, .rk-name.warnt { background: #c93a34; border-color: #ffb3ad; color: #fff; }
-.rk-name { min-height: 52px; max-width: 100%; margin: 4px; padding: 4px 18px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 26px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-name { min-height: 52px; max-width: 100%; margin: 4px; padding: 4px 18px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 26px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 20px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rk-name[aria-pressed=true], .rk-bereiche button[aria-pressed=true] { background: var(--rk-gold); border-color: var(--rk-gold); color: var(--rk-dunkel); }
 .rk-feld { width: 100%; margin: 6px 0 0; display: flex; flex-direction: column; align-items: center; }
 .rk-feld input { width: 100%; max-width: 360px; height: 56px; margin: 2px 0 4px; padding: 0 18px; border: 3px solid rgba(255, 255, 255, 0.5); border-radius: 18px; background: #fff; color: #10163a; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.2; text-align: center; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
@@ -41,7 +41,7 @@
 .rk-spalten { width: 100%; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
 .rk-zeilen { flex: 1 1 340px; max-width: 540px; margin: 0 12px 12px; padding: 0; list-style: none; }
 .rk-zeilen li { margin: 0; padding: 0; }
-.rk-zeile { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 2px 14px; border: 2px solid transparent; border-radius: 14px; background: transparent; color: #fff; font-size: 20px; font-weight: 700; line-height: 1.15; text-align: left; font-variant-numeric: tabular-nums; }
+.rk-zeile { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 2px 14px; border: 2px solid transparent; border-radius: 14px; background: transparent; color: #fff; font-size: 20px; font-weight: 700; line-height: 1.4; text-align: left; font-variant-numeric: tabular-nums; }
 .rk-zeilen li:nth-child(odd) .rk-zeile { background: rgba(255, 255, 255, 0.08); }
 .rk-zeile > span:nth-child(1) { flex: none; width: 2.1em; }
 .rk-zeile > span:nth-child(2) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
