@@ -1,0 +1,72 @@
+/* Bestenliste und Herausforderung für alle Spiele (dazu js/rekorde.js). Nach css/zurueck.css einbinden.
+   Ein Spiel darf nur die Farben ändern (--rk-...). Ohne "gap", "inset" und "dvh", damit es auf älteren iPads gleich aussieht. */
+.rk {
+  --rk-gold: #ffd84d; --rk-knopf: #ff8a2b; --rk-dunkel: #10163a; --rk-grund: #18214a;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+  overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; text-align: center; color: #fff;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 12px) calc(env(safe-area-inset-left, 0px) + 12px);
+  font: 500 19px/1.3 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif; letter-spacing: normal; text-shadow: none;
+}
+.rk[hidden], .rk [hidden] { display: none !important; }
+.rk * { box-sizing: border-box; }
+.rk-karte { background: rgba(10, 15, 40, 0.72); }
+.rk-karte::before, .rk-karte::after { content: ""; margin: auto; }
+.rk-seite.rk { background: var(--rk-grund); }
+.rk-kasten { flex: none; width: 100%; max-width: 980px; display: flex; flex-direction: column; align-items: center; }
+.rk-karte .rk-kasten { max-width: 620px; padding: 20px 22px; border-radius: 28px; background: var(--rk-grund); border: 3px solid rgba(255, 255, 255, 0.28); }
+.rk h1 { margin: 0 0 10px; min-height: 52px; line-height: 52px; font-size: 34px; font-weight: 800; color: #fff; letter-spacing: normal; }
+.rk h2 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; font-weight: 800; color: var(--rk-gold); overflow-wrap: anywhere; word-break: break-word; }
+.rk p { margin: 0 0 8px; max-width: 560px; font-size: 19px; line-height: 1.3; color: #d5dcf6; }
+.rk p.rk-platz, .rk p.rk-wo { color: #fff; font-weight: 700; }
+.rk p.rk-wert { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.15; }
+.rk p.rk-frage { font-weight: 700; color: #fff; }
+.rk p.rk-meldung { color: #ffc08a; font-weight: 700; }
+.rk p.rk-meldung:empty { display: none; }
+.rk p.rk-klein { font-size: 16px; }
+.rk button { font-family: inherit; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.rk-reihe, .rk-namen, .rk-bereiche { display: flex; flex-wrap: wrap; justify-content: center; }
+.rk-knopf { min-height: 60px; min-width: 150px; margin: 6px; padding: 6px 24px; border: 2px solid transparent; border-radius: 30px; background: var(--rk-knopf); color: var(--rk-dunkel); font-size: 22px; line-height: 1.15; font-weight: 800; }
+.rk-knopf.leise { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.rk-knopf.rk-schmal { min-height: 48px; min-width: 0; margin: 4px; padding: 4px 18px; font-size: 17px; }
+.rk-knopf:disabled { opacity: 0.4; }
+.rk-knopf:active, .rk-name:active { filter: brightness(0.88); }
+.rk-knopf.warnt, .rk-name.warnt { background: #c93a34; border-color: #ffb3ad; color: #fff; }
+.rk-name { min-height: 52px; max-width: 100%; margin: 4px; padding: 4px 18px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 26px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-name[aria-pressed=true], .rk-bereiche button[aria-pressed=true] { background: var(--rk-gold); border-color: var(--rk-gold); color: var(--rk-dunkel); }
+.rk-feld { width: 100%; margin: 6px 0 0; display: flex; flex-direction: column; align-items: center; }
+.rk-feld input { width: 100%; max-width: 360px; height: 56px; margin: 2px 0 4px; padding: 0 18px; border: 3px solid rgba(255, 255, 255, 0.5); border-radius: 18px; background: #fff; color: #10163a; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.2; text-align: center; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+.rk-feld input:focus { outline: none; border-color: var(--rk-gold); }
+.rk-bereiche { flex: none; max-width: 100%; margin-bottom: 8px; }
+.rk-bereiche button { min-height: 48px; margin: 3px; padding: 2px 16px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 24px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 17px; font-weight: 700; }
+.rk-spalten { width: 100%; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+.rk-zeilen { flex: 1 1 340px; max-width: 540px; margin: 0 12px 12px; padding: 0; list-style: none; }
+.rk-zeilen li { margin: 0; padding: 0; }
+.rk-zeile { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 2px 14px; border: 2px solid transparent; border-radius: 14px; background: transparent; color: #fff; font-size: 20px; font-weight: 700; line-height: 1.15; text-align: left; font-variant-numeric: tabular-nums; }
+.rk-zeilen li:nth-child(odd) .rk-zeile { background: rgba(255, 255, 255, 0.08); }
+.rk-zeile > span:nth-child(1) { flex: none; width: 2.1em; }
+.rk-zeile > span:nth-child(2) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-zeile .ohne { opacity: 0.6; font-weight: 500; }
+.rk-zeile .rk-was { flex: none; margin-left: 10px; }
+.rk-zeile.leer { opacity: 0.4; }
+.rk-zeile[aria-pressed=true] { border-color: var(--rk-gold); }
+.rk-zeilen li .rk-zeile.neu { background: var(--rk-gold); color: var(--rk-dunkel); }
+.rk-rechts { flex: 0 1 330px; margin: 0 12px; display: flex; flex-direction: column; align-items: center; }
+.rk p.rk-gewaehlt { margin-top: 8px; font-size: 21px; color: #fff; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.rk-gewaehlt b { color: var(--rk-gold); }
+.rk-knopf.teilen { background: #2fb56a; color: #06240f; }
+.rk-kopie { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+.rk .zurueck-knopf { --zk-grund: #fff; --zk-farbe: #18214a; --zk-rand: 0 solid transparent; --zk-schatten: 0 3px 0 rgba(0, 0, 0, 0.35); }
+/* Beim Tippen rückt das Feld nach oben, die Tastatur braucht den Platz */
+.rk.tippt::before { margin: 0; }
+.rk.tippt .rk-namen, .rk.tippt h2, .rk.tippt .rk-platz, .rk.tippt .rk-wert, .rk.tippt #rk-namen-auf { display: none; }
+@media (max-width: 620px) { .rk-seite.rk { padding-top: calc(env(safe-area-inset-top, 0px) + 72px); } .rk-zeile { font-size: 17px; padding: 2px 8px; } }
+@media (max-height: 480px) {
+  .rk h1 { font-size: 25px; margin-bottom: 4px; } .rk h2 { font-size: 21px; margin-bottom: 2px; }
+  .rk p { font-size: 16px; margin-bottom: 4px; } .rk p.rk-wert { font-size: 23px; }
+  .rk-karte .rk-kasten { padding: 10px 16px; max-width: 700px; }
+  .rk-knopf { min-height: 48px; margin: 3px 5px; font-size: 18px; } .rk-name { min-height: 44px; margin: 3px; font-size: 17px; } .rk-knopf.rk-schmal { min-height: 44px; font-size: 15px; }
+  .rk-bereiche button { min-height: 44px; padding: 2px 12px; font-size: 15px; }
+  .rk-zeile { min-height: 44px; font-size: 17px; }
+  .rk-feld { flex-direction: row; flex-wrap: wrap; justify-content: center; } .rk-feld input { width: 210px; height: 48px; font-size: 19px; }
+}
+@media (max-width: 760px) and (max-height: 480px) { .rk-zeilen { flex-basis: 280px; margin: 0 6px 8px; } .rk-rechts { flex-basis: 240px; margin: 0 6px; } }

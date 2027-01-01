@@ -1,0 +1,160 @@
+/* Startmenü: fröhlich und bunt, aber aufgeräumt. Jede Kachel zeigt das Bild aus dem Ordner ihres Spiels. */
+:root { color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: linear-gradient(160deg, #ffe4f0 0%, #efe3ff 45%, #d6f0ff 100%);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0;
+  overflow: hidden;
+}
+
+/* Verzierungen im Hintergrund, bewegen sich nur ganz leicht (nur Verschieben und Drehen) */
+#zier { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.z { position: absolute; width: 56px; height: 56px; opacity: 0.55; animation: schweben 7s ease-in-out infinite; }
+.z1  { left: 6%;  top: 10%; color: #ffc93c; width: 62px; height: 62px; animation-delay: -1s; }
+.z2  { left: 88%; top: 12%; color: #ff7aa8; width: 54px; height: 54px; animation-delay: -3s; }
+.z3  { left: 14%; top: 70%; color: #8e7cf0; width: 66px; height: 66px; animation-delay: -5s; }
+.z4  { left: 80%; top: 74%; color: #4cc9a7; width: 48px; height: 48px; animation-delay: -2s; }
+.z5  { left: 48%; top: 6%;  color: #ff9f45; width: 40px; height: 40px; animation-delay: -4s; }
+.z6  { left: 92%; top: 44%; color: #4aa8f0; width: 58px; height: 58px; animation-delay: -6s; }
+.z7  { left: 3%;  top: 40%; color: #ff7aa8; width: 36px; height: 36px; animation-delay: -2.5s; }
+.z8  { left: 60%; top: 86%; color: #ff9f45; width: 50px; height: 50px; animation-delay: -1.5s; }
+.z9  { left: 30%; top: 84%; color: #ffc93c; width: 42px; height: 42px; animation-delay: -4.5s; }
+.z10 { left: 70%; top: 22%; color: #8e7cf0; width: 32px; height: 32px; animation-delay: -3.5s; }
+@keyframes schweben {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50%      { transform: translateY(-14px) rotate(6deg); }
+}
+
+/* Passt einmal nicht alles auf den Bildschirm, wird hier gewischt (die Seite selbst steht fest). */
+#menue {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 0 calc(env(safe-area-inset-bottom, 0px) + 0.6rem);
+}
+/* Großer freundlicher Titel: bunte Buchstaben mit weißem Rand, hüpfen nacheinander leicht */
+#titel {
+  flex: none; margin: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+  font-size: clamp(3rem, 12vmin, 7rem); font-weight: 900; line-height: 1.05; letter-spacing: 0.01em;
+}
+#titel span {
+  display: inline-block;
+  -webkit-text-stroke: 0.14em #fff; paint-order: stroke fill;
+  text-shadow: 0 0.06em 0 rgba(120, 70, 160, 0.25);
+  animation: huepfen 4.8s ease-in-out infinite;
+}
+#titel .luecke { width: 0.35em; -webkit-text-stroke: 0; text-shadow: none; animation: none; }
+#titel span:nth-child(1)  { color: #ff5d9e; animation-delay: 0s; }
+#titel span:nth-child(2)  { color: #ff9f45; animation-delay: 0.1s; }
+#titel span:nth-child(3)  { color: #f2b411; animation-delay: 0.2s; }
+#titel span:nth-child(4)  { color: #3fbf9b; animation-delay: 0.3s; }
+#titel span:nth-child(5)  { color: #3f9de8; animation-delay: 0.4s; }
+#titel span:nth-child(7)  { color: #8e7cf0; animation-delay: 0.6s; }
+#titel span:nth-child(8)  { color: #ff5d9e; animation-delay: 0.7s; }
+#titel span:nth-child(9)  { color: #ff9f45; animation-delay: 0.8s; }
+#titel span:nth-child(10) { color: #f2b411; animation-delay: 0.9s; }
+#titel span:nth-child(11) { color: #3fbf9b; animation-delay: 1.0s; }
+#titel span:nth-child(12) { color: #3f9de8; animation-delay: 1.1s; }
+@keyframes huepfen {
+  0%, 12%, 100% { transform: translateY(0); }
+  6%            { transform: translateY(-0.12em); }
+}
+
+/* Kacheln: Bild im Hochformat 3:4, unten ein dunkler Verlauf mit dem Namen.
+   --k ist die Breite: so groß, dass alle Spalten und Reihen auf den Bildschirm passen,
+   aber nie kleiner als 88px (dann wird lieber gewischt).
+   --spalten, --reihen: Raster; --rand: Abstand links und rechts; --platz: Höhe für alles außer den Kacheln. */
+#kacheln {
+  --spalten: 5; --reihen: 2; --rand: 2.5rem; --luecke: clamp(0.5rem, 1.6vw, 1.2rem); --platz: 300px;
+  --breite: calc((100vw - 2 * var(--rand) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - (var(--spalten) - 1) * var(--luecke)) / var(--spalten));
+  --hoehe: calc((100vh - var(--platz)) / var(--reihen) * 0.75);
+  --hoehe: calc((100dvh - var(--platz) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--reihen) * 0.75);
+  --k: clamp(88px, min(var(--breite), var(--hoehe)), 230px);
+  flex: none; margin: clamp(0.4rem, 4vmin, 2.6rem) 0 auto;
+  /* höchstens --spalten nebeneinander, eine kürzere letzte Reihe steht mittig */
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--luecke); box-sizing: content-box;
+  width: calc(var(--spalten) * var(--k) + (var(--spalten) - 1) * var(--luecke) + 2px); max-width: 100%;
+}
+.kachel {
+  position: relative; display: block;
+  width: var(--k); height: calc(var(--k) * 4 / 3);
+  border-radius: 9%; background: #4a3a6b;
+  box-shadow: 0 8px 0 rgba(90, 40, 110, 0.18), 0 14px 28px rgba(90, 40, 110, 0.22);
+  color: #fff; text-decoration: none; overflow: hidden; isolation: isolate;
+  -webkit-touch-callout: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.kachel[hidden] { display: none; }
+.kachel img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.kachel::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  background: linear-gradient(to top, rgba(12, 8, 32, 0.82), rgba(12, 8, 32, 0.45) 45%, rgba(12, 8, 32, 0));
+}
+.kachel:active { transform: translateY(5px) scale(0.98); box-shadow: 0 3px 0 rgba(90, 40, 110, 0.18), 0 6px 14px rgba(90, 40, 110, 0.2); }
+.name {
+  position: absolute; left: 0; right: 0; bottom: 7%; z-index: 1; text-align: center; white-space: nowrap;
+  font-size: calc(var(--k) * 0.125); font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+.name.lang { font-size: calc(var(--k) * 0.105); }   /* langer Name */
+
+#version { flex: none; margin-top: 0.8rem; text-align: center; color: rgba(90, 60, 130, 0.5); font-size: 0.85rem; }
+
+/* Kleiner Knopf unten rechts: App neu laden (Home-Bildschirm-App aktualisieren) */
+#neu-laden {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 0.5rem; min-height: 52px; padding: 0.4rem 1.1rem 0.4rem 0.9rem;
+  border: none; border-radius: 26px; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  color: #6a4fc0; background: rgba(255,255,255,0.85); box-shadow: 0 3px 0 rgba(120,90,190,0.25), 0 6px 14px rgba(120,90,190,0.15);
+  touch-action: manipulation;
+}
+#neu-laden:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(120,90,190,0.25); }
+#neu-laden:disabled { opacity: 0.8; }
+
+/* Impressum, Datenschutz und Kaffeekasse unten links. Kommt der Feedback-Knopf zurück, braucht er einen anderen Platz. */
+#rechtliches { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; }
+#rechtliches a { display: flex; align-items: center; min-height: 48px; padding: 0 0.6rem; font-size: 0.95rem; color: #5a4390; touch-action: manipulation; }
+
+@media (prefers-reduced-motion: reduce) {
+  .z, #titel span { animation: none; }
+}
+
+/* Hochkant: Handy drei Spalten (vier Reihen), Tablet vier Spalten (drei Reihen) */
+@media (orientation: portrait) {
+  #menue { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  #titel { font-size: clamp(2.6rem, 11vw, 7rem); }
+  #kacheln { --spalten: 3; --reihen: 4; --rand: 1rem; --platz: 260px; }
+}
+/* Schmales Handy hochkant: die drei Links in zwei Zeilen, damit "Neu laden" frei bleibt */
+@media (orientation: portrait) and (max-width: 520px) {
+  #rechtliches { flex-wrap: wrap; width: 200px; bottom: max(4px, env(safe-area-inset-bottom)); }
+  #rechtliches a { min-height: 36px; padding: 0 0.4rem; font-size: 0.85rem; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  #kacheln { --spalten: 4; --reihen: 3; --rand: 2rem; --platz: 320px; }
+}
+
+/* Hochkant mit einer ausgeblendeten Kachel (9 statt 10): drei volle Reihen zu je drei */
+@media (orientation: portrait) {
+  #kacheln:has(> .kachel[hidden]) { --spalten: 3; --reihen: 3; }
+}
+
+/* Niedrig und quer (Handy): kleiner Titel, "Neu laden" oben rechts, damit es keine Kachel verdeckt */
+@media (orientation: landscape) and (max-height: 560px) {
+  #menue { padding-top: calc(env(safe-area-inset-top, 0px) + 0.4rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.3rem); }
+  #titel { font-size: 2.4rem; }
+  #kacheln { --rand: 1rem; --luecke: 0.6rem; --platz: 104px; margin-top: 0.5rem; }
+  #version { margin-top: 0.4rem; font-size: 0.7rem; line-height: 1; }
+  #neu-laden { top: max(6px, env(safe-area-inset-top)); bottom: auto; min-height: 44px; }
+  #rechtliches { top: max(6px, env(safe-area-inset-top)); bottom: auto; }
+  #rechtliches a { min-height: 44px; padding: 0 0.4rem; font-size: 0.8rem; }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  #titel { font-size: 2rem; }
+  #kacheln { --platz: 90px; margin-top: 0.4rem; }
+}

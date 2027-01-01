@@ -1,0 +1,15 @@
+/* Der eine Schiebeschalter für alle Spiele: Wort links, Schalter rechts. An = Punkt rechts, Grün. Aus = Punkt links, Rot.
+   Form und Größe stehen NUR hier. Ein Spiel setzt höchstens die Farben: --sch-an, --sch-aus (gedeckt, passend zum Spiel),
+   --sch-punkt; Fläche, Rahmen und Schrift des Knopfes kommen vom Spiel.
+   Verwendung: <button type="button" class="schalter" role="switch" aria-checked="true">Ton</button>
+   Im Skript nur aria-checked setzen ("true" oder "false"), das Wort bleibt immer gleich. */
+.schalter { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; }
+.schalter[hidden] { display: none; }
+.schalter::after {
+  content: ""; flex: none; box-sizing: border-box; width: 64px; height: 36px; border-radius: 18px;
+  border: 2px solid rgba(0, 0, 0, 0.22);
+  background: radial-gradient(circle, var(--sch-punkt, #fff) 0 12.5px, transparent 13.5px) 0 50% / 32px 32px no-repeat var(--sch-aus, #b5534a);
+  transition: background-position 0.16s ease-out, background-color 0.16s ease-out;
+}
+.schalter[aria-checked="true"]::after { background-position: 100% 50%; background-color: var(--sch-an, #4f8f5b); }
+@media (prefers-reduced-motion: reduce) { .schalter::after { transition: none; } }

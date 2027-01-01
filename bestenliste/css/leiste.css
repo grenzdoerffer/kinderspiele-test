@@ -1,0 +1,14 @@
+/* Unsichtbarer Streifen ganz oben, nur als App auf iPad und iPhone: iPadOS liest daraus die Farbe der Leiste mit
+   der Uhrzeit und legt dann keine Unschärfe über die Seite (WebKit 317153). background-clip: text malt nichts,
+   die Farbe wird trotzdem gelesen. Höhe muss über 10 px liegen. Jede Seite setzt NUR die Farbe, direkt am Element:
+   <div class="ios-leiste" aria-hidden="true" style="background-color: #123456"></div>   (erstes Element in <body>) */
+.ios-leiste { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    .ios-leiste {
+      display: block; position: fixed; top: 0; left: 0; right: 0; height: 12px; margin: 0; padding: 0;
+      -webkit-background-clip: text; background-clip: text;
+      z-index: 2147483647; pointer-events: none;
+    }
+  }
+}

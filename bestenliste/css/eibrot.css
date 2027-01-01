@@ -1,0 +1,36 @@
+/* Eibrot im Ladebild (js/eibrot.js). Alle Maße in Anteilen der Bühne, bewegt werden nur Lage und Durchsichtigkeit. */
+.eb { position: relative; width: 100%; height: 100%; }
+.eb > * { position: absolute; } .eb svg, .eb img { display: block; width: 100%; height: auto; }
+.eb-ei { left: 20%; top: 7%; width: 60%; transform: translateY(-3%) scale(.62); transition: transform .5s cubic-bezier(.3, .9, .4, 1.1); will-change: transform; }
+.eb-wippe { position: relative; animation: eb-wippen .7s ease-in-out infinite alternate; }
+.eb.ab1 .eb-wippe { animation: none; }
+.eb-wippe > *:not(.eb-weiss) { position: absolute; left: 0; top: 0; }
+.eb-dotter { opacity: 0; transform: scale(.5); transform-origin: 53% 55%; transition: opacity .2s linear, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.eb.ab3 .eb-dotter { opacity: 1; transform: none; }
+.eb-streu { width: 100%; opacity: 0; transform: translateY(-46%); transition: opacity .15s linear, transform .45s cubic-bezier(.5, 0, .7, 1); }
+.eb.ab4 .eb-streu { opacity: 1; transform: none; }
+.eb-schale { transition: transform .55s cubic-bezier(.4, 0, .8, 1), opacity .2s linear .35s; }
+.eb.ab1 .eb-oben { transform: translate(-62%, -26%) rotate(-58deg); opacity: 0; } .eb.ab1 .eb-unten { transform: translate(52%, 44%) rotate(44deg); opacity: 0; }
+/* 1 gepellt in der Mitte, 2 wartet oben, 3 und 4 auf dem Brot */
+.eb.ab1 .eb-ei { transform: scale(.9); } .eb.ab2 .eb-ei { transform: translate(58%, -33%) scale(.36) rotate(14deg); }
+.eb.ab3 .eb-ei { transform: translateY(-5%) scale(.66); }
+.eb-topf { left: 12%; bottom: 5%; width: 76%; transition: transform .4s cubic-bezier(.5, 0, .9, .6), opacity .15s linear .25s; }
+.eb.ab1 .eb-topf { transform: translateY(60%); opacity: 0; }
+.eb-topf i { position: absolute; top: 6%; width: 7%; height: 9.5%; border-radius: 50%; background: rgba(233, 248, 252, .9); animation: eb-blubb .8s ease-in-out infinite; }
+.eb-topf i:nth-of-type(1) { left: 16%; } .eb-topf i:nth-of-type(2) { left: 30%; animation-delay: -.3s; } .eb-topf i:nth-of-type(3) { left: 64%; animation-delay: -.55s; } .eb-topf i:nth-of-type(4) { left: 77%; animation-delay: -.15s; }
+.eb-dampf { left: 0; top: 0; width: 100%; height: 40%; transition: opacity .2s linear; } .eb.ab1 .eb-dampf { opacity: 0; }
+.eb-dampf i { position: absolute; bottom: 0; width: 11%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), transparent); animation: eb-dampf 1.8s linear infinite; }
+.eb-dampf i:nth-child(1) { left: 12%; } .eb-dampf i:nth-child(2) { left: 74%; animation-delay: -.7s; } .eb-dampf i:nth-child(3) { left: 84%; animation-delay: -1.2s; }
+.eb-brot { left: 8%; top: 14%; width: 84%; opacity: 0; transform: translateX(-90%) rotate(-14deg); transition: transform .5s cubic-bezier(.2, .9, .4, 1.05), opacity .2s linear; }
+.eb.ab2 .eb-brot { opacity: 1; transform: none; }
+.eb-butter { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; transform: scale(.2, .8); transform-origin: 20% 50%; transition: transform .7s ease-out .35s, opacity .15s linear .35s; } .eb.ab2 .eb-butter { opacity: 1; transform: none; }
+.eb-messer { left: 26%; top: 38%; width: 66%; opacity: 0; transform: translate(60%, 0); transition: transform .4s ease-out, opacity .2s linear; } .eb-messer div { animation: eb-schmieren .8s ease-in-out infinite alternate; }
+.eb.ab2 .eb-messer { opacity: 1; transform: none; } .eb.ab3 .eb-messer { opacity: 0; transform: translate(70%, 30%); }
+@keyframes eb-wippen { from { transform: translateY(3%) rotate(-4deg); } to { transform: translateY(-4%) rotate(5deg); } }
+@keyframes eb-blubb { 0% { transform: translateY(60%) scale(.3); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-90%) scale(1); opacity: 0; } }
+@keyframes eb-dampf { 0% { transform: translateY(20%) scale(.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-130%) scale(1.6); opacity: 0; } }
+@keyframes eb-schmieren { from { transform: translateX(-16%) rotate(-8deg); } to { transform: translateX(16%) rotate(6deg); } }
+
+/* allein auf der ganzen Fläche */
+.lb.eibrot { position: fixed; background: #1a4c52; } .lb.eibrot .lb-fuss { background: none; padding-top: 0; bottom: 5vh; } .lb.eibrot .lb-buehne { position: absolute; left: 50%; top: 44%; width: min(56vh, 74vw); height: min(56vh, 74vw); transform: translate(-50%, -50%); }
+@media (prefers-reduced-motion: reduce) { .eb-wippe, .eb-topf i, .eb-dampf i, .eb-messer div { animation: none; } }

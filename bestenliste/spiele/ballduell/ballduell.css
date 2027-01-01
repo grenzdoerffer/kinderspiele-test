@@ -1,0 +1,75 @@
+:root { color-scheme: light; --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  --links: #e8552f; --rechts: #2563d9; --zk-farbe: #3a2a63; --zk-grund: #fff; --zk-schatten: 0 3px 0 rgba(58, 42, 99, 0.3); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; background: #fff3e6; color: #3a2a63;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none;
+  position: fixed; inset: 0; overflow: hidden;
+}
+#spiel, #buehne, .schirm { position: absolute; inset: 0; }
+#buehne { width: 100%; height: 100%; display: block; touch-action: none; }
+button { border: none; font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none; color: inherit; }
+h1, h2, p { margin: 0; }
+
+/* Start und Ergebnis: links und rechts je ein Feld, gedreht zum Spieler an diesem Rand */
+.schirm { z-index: 5; display: flex; align-items: stretch; justify-content: space-between; text-align: center;
+  padding: var(--st) var(--sr) var(--sb) var(--sl);
+  background: linear-gradient(90deg, #ffe1d6 0 32%, #fff3e6 44% 56%, #dbe8ff 68% 100%); }
+/* --lang: Länge aus Sicht des Spielers (auf dem Bildschirm senkrecht), --tief: seine Höhe (waagerecht) */
+.platz { --lang: min(600px, calc(100dvh - 2 * var(--zk-hoehe) - var(--st) - var(--sb) + 56px)); --tief: min(230px, 25vw);
+  position: relative; flex: none; width: var(--tief); align-self: center; height: var(--lang); margin: 0 min(28px, 1.5vw); }
+.dreh { position: absolute; left: 50%; top: 50%; width: var(--lang); height: var(--tief);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(14px, 1.6vmin); }
+.platz.links .dreh { transform: translate(-50%, -50%) rotate(90deg); }
+.platz.rechts .dreh { transform: translate(-50%, -50%) rotate(-90deg); }
+.platz h2 { font-size: min(2rem, 6.5vmin); line-height: 1.1; }
+.platz.links h2 { color: var(--links); }
+.platz.rechts h2 { color: var(--rechts); }
+.platz p { font-size: min(1.25rem, 4.4vmin); font-weight: 600; }
+.stufen { display: flex; gap: min(12px, 1.6vmin); width: 100%; justify-content: center; }
+.stufe-knopf { flex: 1; max-width: 165px; height: min(90px, 15vmin); min-height: 56px; border-radius: 18px; background: #fff; border: 5px solid transparent; font-size: min(1.5rem, 5.2vmin); padding: 0; box-shadow: 0 4px 0 rgba(58, 42, 99, 0.18); }
+.links .stufe-knopf.gewaehlt { background: var(--links); border-color: var(--links); color: #fff; }
+.rechts .stufe-knopf.gewaehlt { background: var(--rechts); border-color: var(--rechts); color: #fff; }
+.mitte { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(20px, 3vmin); }
+.mitte h1 { font-size: min(4.2rem, 8vw, 14vmin); line-height: 1; font-weight: 900; }
+.mitte p { font-size: min(1.3rem, 4.4vmin); font-weight: 600; max-width: 90%; }
+.gross { min-width: min(220px, 34vmin); min-height: max(56px, min(84px, 14vmin)); padding: 0 1.4rem; border-radius: 22px; font-size: min(2rem, 7vmin); background: #7a4fd0; color: #fff; box-shadow: 0 6px 0 rgba(58, 42, 99, 0.3); }
+.links .gross { background: var(--links); }
+.rechts .gross { background: var(--rechts); }
+.stufe-knopf.liste-knopf { flex: none; min-width: 180px; height: 56px; padding: 0 22px; font-size: 1.25rem; }
+#spiel:not(.pc) .liste-knopf { display: none; }
+.gross:active, .stufe-knopf:active { transform: translateY(3px); }
+.gross:disabled { opacity: 0.45; }
+.stand { font-size: min(3.6rem, 12vmin); font-weight: 900; line-height: 1; }
+.version { position: absolute; bottom: max(4px, var(--sb)); left: 0; right: 0; font-size: 0.75rem; opacity: 0.55; }
+#ergebnis-schirm .platz { --tief: min(340px, 36vw); }
+
+#quer-hinweis { position: absolute; inset: 0; z-index: 20; background: #3D5A80; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem; }
+
+/* Gegen den Computer oder zu zweit */
+#gegner { display: flex; gap: 6px; padding: 6px; border-radius: 24px; background: rgba(58, 42, 99, 0.16); }
+#gegner button { min-height: 52px; padding: 0 clamp(12px, 3vmin, 26px); border-radius: 18px; background: none; font-size: clamp(1.05rem, 3vmin, 1.35rem); line-height: 1.1; }
+#gegner button[aria-pressed=true] { background: #3a2a63; color: #fff; }
+#pc-stufen { display: flex; justify-content: center; gap: 16px; width: min(760px, 92%); margin-top: min(10px, 1vmin); }
+#pc-stufen .stufe-knopf { max-width: none; height: auto; min-height: min(130px, 27vmin); padding: 8px 12px; border-radius: 26px; font-size: min(2rem, 7vmin); box-shadow: 0 6px 0 rgba(58, 42, 99, 0.25); }
+#pc-stufen small { display: block; margin-top: 4px; font-size: clamp(0.95rem, 2.6vmin, 1.15rem); font-weight: 600; line-height: 1.25; }
+/* Gegen den Computer: keine gedrehten Felder, alles aufrecht in der Mitte */
+.pc #start-schirm .platz, .pc #start-knopf, .pc .platz.links, #spiel:not(.pc) #pc-stufen { display: none; }
+.pc #ergebnis-schirm .platz.rechts { width: min(600px, 80%); height: auto; margin: auto; }
+.pc #ergebnis-schirm .platz.rechts .dreh { position: static; transform: none; width: 100%; height: auto; gap: min(24px, 3.4vmin); }
+.pc #ergebnis-schirm h2 { font-size: min(3rem, 10vmin); }
+
+/* Niedrig (Handy quer): die Felder sitzen unter der Ecke mit dem Zurück-Knopf */
+@media (max-height: 560px) {
+  .platz { --lang: calc(100dvh - var(--zk-hoehe) - var(--st) - var(--sb) - 10px); align-self: flex-end; margin-bottom: 8px; }
+}
+
+/* Ältere Geräte ohne dvh */
+@supports not (height: 100dvh) {
+  .platz { --lang: min(600px, calc(100vh - 2 * var(--zk-hoehe) - var(--st) - var(--sb) + 56px)); }
+  @media (max-height: 560px) { .platz { --lang: calc(100vh - var(--zk-hoehe) - var(--st) - var(--sb) - 10px); } }
+}
+/* Pause oben in der Mitte: für beide gleich nah und weit weg von den Schlägern */
+.pause-knopf { --ps-links: calc(50% - 32px); }

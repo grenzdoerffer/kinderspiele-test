@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Frechdachse</title>
+<script src="../../js/sprache.js?v=202701011234" data-liste="sprache/"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frechdachse">
+<link rel="apple-touch-icon" href="../../icon-180.png?v=202701011234">
+<meta name="theme-color" content="#16203f">
+<link rel="stylesheet" href="../../css/leiste.css?v=202701011234">
+<link rel="stylesheet" href="../../css/zurueck.css?v=202701011234">
+<link rel="stylesheet" href="../../css/rekorde.css?v=202701011234">
+<link rel="stylesheet" href="../../css/pause.css?v=202701011234">
+<link rel="stylesheet" href="../../css/ladebild.css?v=202701011234">
+<link rel="stylesheet" href="../../css/eibrot.css?v=202701011234">
+<link rel="stylesheet" href="stil.css?v=202701011234">
+</head>
+<body>
+<div class="ios-leiste" aria-hidden="true" style="background-color: #14264a"></div>
+<div id="spiel">
+  <canvas id="buehne"></canvas>
+
+  <div id="anzeige" hidden>
+    <button type="button" id="ende-knopf" class="zurueck-knopf">Zurück</button>
+    <div class="tafel"><span>Punkte</span><b id="punkte">0</b></div>
+    <div class="tafel"><span>Zeit</span><b id="zeit">90</b></div>
+    <div class="tafel" id="ball-tafel"><div id="baelle"></div></div>
+    <div id="serie" hidden></div>
+  </div>
+  <button id="lade-knopf" hidden><i></i><span>Nachladen</span></button>
+
+  <div id="lade-schirm" class="schirm">
+    <a class="zurueck-knopf" href="../../index.html?v=202701011234">Zurück</a>
+    <h1>Frechdachse</h1>
+    <div id="lade-fehler" hidden>
+      <p>Die Bilder konnten nicht geladen werden.<br>Bitte prüfe das Internet.</p>
+      <button id="neu-laden-knopf" class="gross">Nochmal versuchen</button>
+    </div>
+  </div>
+
+  <div id="start-schirm" class="schirm" hidden>
+    <a id="menue-knopf" class="zurueck-knopf" href="../../index.html?v=202701011234">Zurück</a>
+    <h1>Frechdachse</h1>
+    <p>Freche Dachse haben Lebkuchen geklaut: Tippe sie an und wirf Schneebälle!</p>
+    <div id="stufe-wahl"></div>
+    <div id="warnung"><canvas id="warn-bild" width="128" height="128"></canvas><span>Eichhörnchen nicht treffen!</span></div>
+    <div id="start-reihe">
+      <button type="button" id="hamster-knopf" class="hamster-knopf"></button>
+      <button type="button" id="liste-knopf" class="hamster-knopf"><span>Bestenliste</span></button>
+    </div>
+    <div class="version">Version 3.3</div>
+  </div>
+
+  <div id="hamster-schirm" class="schirm" hidden>
+    <button type="button" id="hamster-zurueck" class="zurueck-knopf">Zurück</button>
+    <h1>Fleißige Hamster</h1>
+    <p>Sie drehen im Hamsterrad Schneebälle für dich.<br>So musst du seltener nachladen.</p>
+    <div id="vorrat"></div>
+    <div id="hamster-wahl"></div>
+    <p class="klein">Jeder getroffene Dachs gibt 1 Lebkuchen zurück, ein goldener 5.</p>
+  </div>
+
+  <div id="ergebnis-schirm" class="schirm" hidden>
+    <button type="button" id="zurueck-knopf" class="zurueck-knopf">Zurück</button>
+    <div id="e-krone" hidden><svg viewBox="0 0 64 40" aria-label="Krone"><path d="M6 36 L2 8 L19 20 L32 2 L45 20 L62 8 L58 36 Z"/></svg></div>
+    <div id="e-sterne"></div>
+    <div class="werte"><b id="e-punkte">0</b> Punkte</div>
+    <p><span id="e-text"></span> <span id="e-lebkuchen"></span></p>
+    <div id="e-rekord" hidden>Neuer Rekord!</div>
+    <div class="knoepfe">
+      <button id="nochmal-knopf" class="gross">Nochmal</button>
+      <button type="button" id="e-hamster-knopf" class="gross leise" hidden>Hamster holen</button>
+      <button type="button" id="e-liste-knopf" class="gross leise">Bestenliste</button>
+    </div>
+  </div>
+
+  <div id="quer-hinweis" hidden>Bitte das Gerät quer halten.</div>
+</div>
+
+<script src="../../js/pause.js?v=202701011234"></script>
+<script src="../../js/eibrot.js?v=202701011234"></script>
+<script src="../../js/ladebild.js?v=202701011234"></script>
+<script src="../../js/rekorde.js?v=202701011234"></script>
+<script src="logik.js?v=202701011234"></script>
+<script src="bilder.js?v=202701011234"></script>
+<script src="ton.js?v=202701011234"></script>
+<script src="spiel.js?v=202701011234"></script>
+<script src="../../js/kaffeekasse.js?v=202701011234" data-nach="#ergebnis-schirm .knoepfe"></script>
+</body>
+</html>
