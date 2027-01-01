@@ -41,6 +41,7 @@
   var rennNummer = 0;
   var lauf = null;
   var zz = null;                  // Rennen zu zweit (zuzweit.js), weiter unten angelegt
+  var elBestzeit = document.getElementById('bestzeit');      // im Ziel: gleich die feste Strecke derselben Welt fahren
   var bl = null, rekordWelt = null;     // Bestenliste (bestenliste.js); rekordWelt: gerade wird deren feste Strecke gefahren
 
   var serie = null, serienFahrt = false;      // Serie durch alle Welten (serie.js); serienFahrt: gerade laeuft ein Rennen daraus
@@ -290,6 +291,7 @@
       zielGezeigt = true;
       Rennen.Eingabe.loslassen();
       zielKnoepfe(!serienFahrt);
+      if (elBestzeit) elBestzeit.style.display = 'none';
       if (serie) document.getElementById('serie-weiter').style.display = serienFahrt ? '' : 'none';
       if (lauf.fern) { gemeinsamesErgebnis(); return; }      // zaehlt nicht fuer das Niveau der Garage
       var erg = lauf.ergebnis;
@@ -307,6 +309,11 @@
       if (serienFahrt) { document.getElementById('ziel-warten').textContent = serie.fertig(lauf); return; }      // hat eigene Gegner, die Garage bleibt, wie sie ist
       // Das Rennen ist beendet: das Niveau fuer das naechste Rennen anpassen (abgebrochene Rennen kommen nie hierher)
       Rennen.Garage.rennenBeendet(platzNr, Rennen.Niveau.bewerten(lauf));
+      // Die Strecken wechseln und sind verschieden schnell (pruefen-vergleichbar.js): Fuer die Bestenliste zaehlt nur die feste Strecke der Welt
+      if (elBestzeit) {
+        elBestzeit.style.display = '';
+        document.getElementById('ziel-warten').textContent = 'Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.';
+      }
     }
   }
 
@@ -794,6 +801,13 @@
     letzteZeit = null;
     Rennen.Eingabe.loslassen();
     Rennen.Rennlauf.starten(lauf);
+  });
+
+  if (elBestzeit) elBestzeit.addEventListener('click', function (ev) {
+    if (startet) return;
+    var welt = Rennen.LandschaftWahl.schluessel(streckenNummer);
+    zumStartbild(ev);           // wie beim Start aus der Bestenliste: Wird das Laden abgebrochen, steht das Startbild da
+    weltTippen(welt, Rennen.Bestenliste.STRECKEN[welt]);
   });
 
   // Neue Strecke: würfelt eine neue Nummer und startet sofort das Rennen (gleiche Garage, gleiche Farbe, gleiches Niveau, kein Startbild)

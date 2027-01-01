@@ -525,6 +525,8 @@ Sprache.texte({
   "Hier steht noch keine Zeit. Fahr die erste!": "Här finns ingen tid än. Kör den första!",
   "Neue Bestzeit! Platz 1 in der Bestenliste.": "Ny bästa tid! Plats 1 på topplistan.",
   "Diesmal nicht unter den besten {0}.": "Inte bland de {0} bästa den här gången.",
+  "Bestzeit fahren": "Kör på rekordtid",
+  "Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.": "Varje bana är olika. Därför räknas den här tiden inte i topplistan.",
   "Platz {0} in der Bestenliste!": "Plats {0} på topplistan!",
   "Dreihorn und Raubsaurier": "Trehorning och rovdinosaurie",
   "Mit seinen Hörnern konnte sich das Dreihorn gut wehren.": "Med sina horn kunde trehorningen försvara sig bra.",

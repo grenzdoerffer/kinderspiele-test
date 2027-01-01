@@ -197,6 +197,8 @@ Sprache.texte({
   "Schlag meinen Rekord": "Bats mon record",
   "Schlag meinen Rekord!": "Bats mon record !",
   "Schick den Link an jemanden, der es auch versuchen soll.": "Envoie le lien à quelqu’un pour qu’il essaie aussi.",
+  "Das passiert mit deinen Daten": "Ce que deviennent tes données",
+  "Die Seite lässt sich gerade nicht öffnen.": "La page ne peut pas s’ouvrir pour le moment.",
   "Der Link ist kopiert. Füge ihn in eine Nachricht ein.": "Le lien est copié. Colle-le dans un message.",
   "Das Kopieren hat nicht geklappt.": "La copie n’a pas marché.",
   "Wer hat gespielt?": "Qui a joué ?",

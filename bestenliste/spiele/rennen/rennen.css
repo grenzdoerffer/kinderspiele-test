@@ -239,6 +239,7 @@ button.gross:active { transform: scale(0.97); }
 /* Im Ergebnisbild stehen drei grosse Knoepfe: etwas kleiner, bei wenig Breite in zwei Zeilen */
 #zielschirm .knoepfe { flex-wrap: wrap; justify-content: center; gap: 3vmin 4vmin; }
 #zielschirm .knoepfe .gross { min-width: 30vmin; padding: 1vmin 4vmin; font-size: 5.6vmin; }
+#zielschirm #bestzeit { background: #2fb56a; color: #06240f; }
 a.gross {
   display: flex; align-items: center; justify-content: center;
   min-width: 38vmin; min-height: 14vmin; padding: 1vmin 6vmin;

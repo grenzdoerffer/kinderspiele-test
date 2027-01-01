@@ -35,12 +35,12 @@
   const LEBKUCHEN = '<svg class="lebkuchen" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#a8622c" stroke="#5c3114" stroke-width="3"/><path d="M20 7l3.4 5.6 6.4-1.2-1.2 6.4L34 21l-5.4 3.2 1.2 6.4-6.4-1.2L20 34l-3.4-4.6-6.4 1.2 1.2-6.4L6 21l5.4-3.2-1.2-6.4 6.4 1.2z" fill="none" stroke="#fff6e4" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="21" r="3.4" fill="#d8402f"/></svg>';
   const LAEUFT = i => !s || phase === 'start' || phase === 'hamster' || phase === 'ergebnis' || s.raeder[i] < L.HAMSTER.drehMs;
   function hamsterZeigen() {
-    $('hamster-knopf').innerHTML = '<img src="bilder/hamster1-ball.webp?v=202701011238" alt=""><span>Hamster</span>' + LEBKUCHEN + '<b>' + lebkuchen + '</b>';
+    $('hamster-knopf').innerHTML = '<img src="bilder/hamster1-ball.webp?v=202701011314" alt=""><span>Hamster</span>' + LEBKUCHEN + '<b>' + lebkuchen + '</b>';
     $('hamster-knopf').classList.toggle('reicht', hamster < PREISE.length && lebkuchen >= PREISE[hamster]);
     $('vorrat').innerHTML = LEBKUCHEN + '<b>' + lebkuchen + '</b> Lebkuchen';
     $('hamster-wahl').innerHTML = HAMSTER.map((name, i) => {
       const da = i < hamster, dran = i === hamster, fehlt = PREISE[i] - lebkuchen;
-      return '<div class="karte' + (da ? ' da' : '') + '"><img src="bilder/hamster' + (i + 1) + '-ball.webp?v=202701011238" alt=""><b>' + name + '</b>' +
+      return '<div class="karte' + (da ? ' da' : '') + '"><img src="bilder/hamster' + (i + 1) + '-ball.webp?v=202701011314" alt=""><b>' + name + '</b>' +
         (da ? '<span class="dabei">Dreht für dich!</span>'
           : dran && fehlt <= 0 ? '<button type="button" id="holen-knopf">Holen ' + LEBKUCHEN + PREISE[i] + '</button>'
             : '<span class="preis">' + LEBKUCHEN + PREISE[i] + '</span><small>' + (dran ? (fehlt === 1 ? 'Noch 1 Lebkuchen' : 'Noch ' + fehlt + ' Lebkuchen') : 'Kommt nach ' + HAMSTER[i - 1]) + '</small>') + '</div>';

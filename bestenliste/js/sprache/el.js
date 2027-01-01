@@ -196,6 +196,8 @@ Sprache.texte({
   "Schlag meinen Rekord": "Σπάσε το ρεκόρ μου",
   "Schlag meinen Rekord!": "Σπάσε το ρεκόρ μου!",
   "Schick den Link an jemanden, der es auch versuchen soll.": "Στείλε τον σύνδεσμο σε κάποιον για να δοκιμάσει κι αυτός.",
+  "Das passiert mit deinen Daten": "Τι γίνεται με τα δεδομένα σου",
+  "Die Seite lässt sich gerade nicht öffnen.": "Η σελίδα δεν μπορεί να ανοίξει τώρα.",
   "Der Link ist kopiert. Füge ihn in eine Nachricht ein.": "Ο σύνδεσμος αντιγράφηκε. Επικόλλησέ τον σε ένα μήνυμα.",
   "Das Kopieren hat nicht geklappt.": "Η αντιγραφή δεν πέτυχε.",
   "Wer hat gespielt?": "Ποιος έπαιξε;",

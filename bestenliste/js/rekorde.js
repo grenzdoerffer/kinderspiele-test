@@ -30,6 +30,8 @@
 (function () {
   'use strict';
   const PLAETZE = 10, NAMEN = 10, LANG = 24, TIPPEN = 14, ALLE = 'kinderspiele.namen', SEITE = 'https://spiele-ag.de/spiele/';
+  // Datenschutzseite neben dem Ordner js, mit derselben Versionsnummer wie dieser Baustein
+  const SKRIPT = document.currentScript.src.split('?'), DATEN = SKRIPT[0].replace(/js\/rekorde\.js$/, 'datenschutz.html') + (SKRIPT[1] ? '?' + SKRIPT[1] : '');
   let tasten = null;                  // schon beim Laden angemeldet, damit es vor den Tasten des Spiels drankommt
   window.addEventListener('keydown', e => { if (tasten) tasten(e); }, true);
   const speicher = {};                // Ersatz, wenn der Browser nichts speichern darf
@@ -123,18 +125,44 @@
     const schirm = el('div', 'rk'); schirm.id = 'rekorde'; schirm.hidden = true;
     document.body.appendChild(schirm);
     // Das Spiel darunter bekommt nichts mit: weder Finger noch Tasten
-    ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'selectstart', 'dblclick'].forEach(n => schirm.addEventListener(n, e => e.stopPropagation()));
+    const abschirmen = s => ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'selectstart', 'dblclick'].forEach(n => s.addEventListener(n, e => e.stopPropagation()));
+    abschirmen(schirm);
+    let daten = null;                 // offene Datenschutzseite
     tasten = e => {
       if (schirm.hidden) return;
       e.stopImmediatePropagation();
-      if (e.key === 'Escape') { e.preventDefault(); if (zurueckZu) zurueckZu(); }
-      else if (!schirm.contains(e.target) && e.key !== 'Tab') e.preventDefault();
+      if (e.key === 'Escape') { e.preventDefault(); if (daten) datenZu(); else if (zurueckZu) zurueckZu(); }
+      else if (!(daten || schirm).contains(e.target) && e.key !== 'Tab') e.preventDefault();
     };
     function zu() {
-      clearTimeout(uhr); uhr = null;
+      clearTimeout(uhr); uhr = null; datenZu();
       if (schirm.contains(document.activeElement)) document.activeElement.blur();
       schirm.hidden = true; schirm.textContent = ''; zurueckZu = null;
     }
+    // Datenschutzseite über Liste und Spiel legen, gleich an der Stelle "Spielstände". Das Spiel bleibt dabei offen, es geht nichts verloren.
+    // Der Rahmen ist so hoch wie die Seite und gewischt wird außen: So klappt der Sprung auch auf älteren iPads.
+    function datenZeigen() {
+      if (daten) return;
+      const d = daten = el('div', 'rk rk-schirm rk-daten'), f = el('iframe'), m = el('p', 'rk-laedt', 'Einen Moment …'), z = el('button', 'zurueck-knopf', 'Zurück', datenZu);
+      d.id = 'rekorde-daten'; z.id = 'rk-daten-zurueck'; abschirmen(d);
+      const fehlt = () => { clearTimeout(frist); f.hidden = true; m.hidden = false; m.textContent = 'Die Seite lässt sich gerade nicht öffnen.'; }, frist = setTimeout(fehlt, 12000);
+      f.setAttribute('scrolling', 'no'); f.setAttribute('title', 'Datenschutz');
+      f.addEventListener('load', () => {
+        if (daten !== d) return;
+        let s = null, stelle = null; try { s = f.contentDocument; stelle = s && s.getElementById('spielstaende'); } catch (e) { /* fremde Seite */ }
+        if (!stelle) return fehlt();
+        clearTimeout(frist);
+        Array.prototype.forEach.call(s.querySelectorAll('.zurueck-knopf'), x => { x.hidden = true; });       // "Zurück" ist der Knopf außen
+        Array.prototype.forEach.call(s.querySelectorAll('a'), x => { x.target = '_blank'; x.rel = 'noopener'; });
+        s.addEventListener('keydown', e => { if (e.key === 'Escape') datenZu(); });
+        const hoch = () => { if (daten !== d) return window.removeEventListener('resize', hoch); f.style.height = '0'; f.style.height = s.documentElement.scrollHeight + 'px'; };
+        m.hidden = true; f.hidden = false; hoch(); window.addEventListener('resize', hoch);
+        d.scrollTop = f.offsetTop + stelle.getBoundingClientRect().top - 76;
+      });
+      f.hidden = true; f.src = DATEN;        // ohne #: Sonst springt der Browser nach dem Laden selbst noch einmal, unter den Knopf
+      d.appendChild(z); d.appendChild(m); d.appendChild(f); document.body.appendChild(d);
+    }
+    function datenZu() { if (!daten) return; const d = daten; daten = null; d.remove(); }
     // art: 'karte' (kleines Fenster über dem Spiel) oder 'seite' (ganzer Bildschirm mit "Zurück")
     function auf(art, kennung, zurueck) {
       clearTimeout(uhr); uhr = null;
@@ -267,6 +295,7 @@
         }, true);
         const wen = el('p', 'rk-gewaehlt'); wen.appendChild(el('span', '', nr + 1 + '. ')); wen.appendChild(nameEl('b', '', e[1]));
         seite.appendChild(wen); seite.appendChild(teil); seite.appendChild(el('p', 'rk-klein', 'Schick den Link an jemanden, der es auch versuchen soll.')); seite.appendChild(meldung);
+        const info = el('a', 'rk-info', 'Das passiert mit deinen Daten', x => { x.preventDefault(); datenZeigen(); }); info.id = 'rk-info'; info.href = DATEN + '#spielstaende'; seite.appendChild(info);
         const aendern = knopf('rk-aendern', 'Name ändern', () => wer(n => { if (n !== null) benennen(b, nr, n); zeigen(); wahl = nr; }, e[1], q => q.appendChild(el('p', 'rk-wert', wertText(e[0], e[2])))), true);
         [aendern, weg].forEach(x => x.classList.add('rk-schmal')); seite.appendChild(reihe(aendern, weg));
       }

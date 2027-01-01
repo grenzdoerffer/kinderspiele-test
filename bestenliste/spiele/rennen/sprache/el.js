@@ -525,6 +525,8 @@ Sprache.texte({
   "Hier steht noch keine Zeit. Fahr die erste!": "Δεν υπάρχει χρόνος ακόμα. Κάνε εσύ τον πρώτο!",
   "Neue Bestzeit! Platz 1 in der Bestenliste.": "Νέος καλύτερος χρόνος! Θέση 1 στον πίνακα.",
   "Diesmal nicht unter den besten {0}.": "Αυτή τη φορά όχι στους {0} καλύτερους.",
+  "Bestzeit fahren": "Οδήγησε για ρεκόρ",
+  "Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.": "Κάθε πίστα είναι διαφορετική. Γι’ αυτό αυτός ο χρόνος δεν μετράει για τον πίνακα ρεκόρ.",
   "Platz {0} in der Bestenliste!": "Θέση {0} στον πίνακα!",
   "Dreihorn und Raubsaurier": "Τρικέρατος και αρπακτικός δεινόσαυρος",
   "Mit seinen Hörnern konnte sich das Dreihorn gut wehren.": "Με τα κέρατά του ο τρικέρατος μπορούσε να αμυνθεί καλά.",

@@ -525,6 +525,8 @@ Sprache.texte({
   "Hier steht noch keine Zeit. Fahr die erste!": "Pas encore de temps ici. Fais le premier !",
   "Neue Bestzeit! Platz 1 in der Bestenliste.": "Nouveau record ! 1re place du classement.",
   "Diesmal nicht unter den besten {0}.": "Pas dans les {0} meilleurs cette fois.",
+  "Bestzeit fahren": "Viser un record",
+  "Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.": "Chaque circuit est différent. C’est pourquoi ce temps ne compte pas pour le classement.",
   "Platz {0} in der Bestenliste!": "Place {0} du classement !",
   "Dreihorn und Raubsaurier": "Tricératops et dinosaure chasseur",
   "Mit seinen Hörnern konnte sich das Dreihorn gut wehren.": "Avec ses cornes, le tricératops se défendait bien.",

@@ -196,6 +196,8 @@ Sprache.texte({
   "Schlag meinen Rekord": "Slå mitt rekord",
   "Schlag meinen Rekord!": "Slå mitt rekord!",
   "Schick den Link an jemanden, der es auch versuchen soll.": "Skicka länken till någon som också ska försöka.",
+  "Das passiert mit deinen Daten": "Det här händer med dina data",
+  "Die Seite lässt sich gerade nicht öffnen.": "Sidan går inte att öppna just nu.",
   "Der Link ist kopiert. Füge ihn in eine Nachricht ein.": "Länken är kopierad. Klistra in den i ett meddelande.",
   "Das Kopieren hat nicht geklappt.": "Det gick inte att kopiera.",
   "Wer hat gespielt?": "Vem spelade?",

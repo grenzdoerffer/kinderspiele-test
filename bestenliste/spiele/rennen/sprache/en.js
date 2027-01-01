@@ -525,6 +525,8 @@ Sprache.texte({
   "Hier steht noch keine Zeit. Fahr die erste!": "No time here yet. Set the first one!",
   "Neue Bestzeit! Platz 1 in der Bestenliste.": "New best time! Place 1 on the list.",
   "Diesmal nicht unter den besten {0}.": "Not in the top {0} this time.",
+  "Bestzeit fahren": "Race for a record",
+  "Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.": "Every track is different. That is why this time does not count for the leaderboard.",
   "Platz {0} in der Bestenliste!": "Place {0} on the list!",
   "Dreihorn und Raubsaurier": "Three-horn and hunting dinosaur",
   "Mit seinen Hörnern konnte sich das Dreihorn gut wehren.": "With its horns, the three-horn could defend itself well.",

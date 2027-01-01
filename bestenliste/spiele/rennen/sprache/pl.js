@@ -525,6 +525,8 @@ Sprache.texte({
   "Hier steht noch keine Zeit. Fahr die erste!": "Nie ma tu jeszcze czasu. Ustaw pierwszy!",
   "Neue Bestzeit! Platz 1 in der Bestenliste.": "Nowy rekord! Miejsce 1 na liście.",
   "Diesmal nicht unter den besten {0}.": "Tym razem poza najlepszą {0}.",
+  "Bestzeit fahren": "Jedź po rekord",
+  "Jede Strecke ist anders. Darum zählt diese Zeit nicht für die Bestenliste.": "Każda trasa jest inna. Dlatego ten czas nie liczy się do listy najlepszych.",
   "Platz {0} in der Bestenliste!": "Miejsce {0} na liście!",
   "Dreihorn und Raubsaurier": "Trójróg i drapieżny dinozaur",
   "Mit seinen Hörnern konnte sich das Dreihorn gut wehren.": "Dzięki rogom trójróg potrafił się dobrze bronić.",
